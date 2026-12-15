@@ -10,6 +10,8 @@ altura = 480
 
 tela = pygame.display.set_mode((largura,altura))
 
+pygame.display.set_caption('Jogo')
+
 while True: #Loop principal do jogo
     for event in pygame.event.get():
         if event.type == QUIT:
