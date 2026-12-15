@@ -10,6 +10,8 @@ altura = 480
 x = 0
 y = 0 
 
+velocidade = 3
+
 tela = pygame.display.set_mode((largura,altura))
 
 pygame.display.set_caption('Jogo')
@@ -24,16 +26,15 @@ while True: #Loop principal do jogo
         if event.type == QUIT:
             pygame.quit()
             exit()
-        if event.type == KEYDOWN:
-            if event.key == K_a:
-                x = x - 20 
-            if event.key == K_d:
-                x = x + 20 
-            if event.key == K_w:
-                y = y - 20
-            if event.key == K_s:
-                y = y + 20
-
+    teclas = pygame.key.get_pressed()
+    if teclas[K_a]:
+        x -= velocidade 
+    if teclas[K_d]:
+        x += velocidade
+    if teclas[K_w]:  
+        y -= velocidade 
+    if teclas[K_s]:
+        y += velocidade
 
     pygame.draw.rect(tela,(255,0,0), (x,y,40,50))
 
