@@ -67,6 +67,7 @@ func _atravessar(porta: Node2D, de: Vector2, tecla: int) -> void:
 func _rodar() -> void:
 	var cena: Node2D = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
+	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	j = cena.get_node("Jogador")
 	var portas: Node = cena.get_node("Portas")
 	var cobertura: CanvasItem = cena.get_node("Cobertura")
@@ -327,20 +328,20 @@ func _testar_celular(cena: Node, est: Node) -> void:
 
 
 func _testar_bicicleta(cena: Node) -> void:
-	var bici: Node2D = cena.get_node("Bicicleta")
+	var bici: Node2D = cena.get_node("Veiculos/bicicleta")
 	await _ir(13.5, 44.3)
 	await _segurar(KEY_E, 2)
-	_conferir("sobe na bicicleta", j.bicicleta == bici and not bici.visible and j.get_node("NaBicicleta").visible)
+	_conferir("sobe na bicicleta", j.veiculo == bici and not bici.visible and j.get_node("NoVeiculo").visible)
 	_tecla(KEY_D, true)
 	await _quadros(10)
 	_conferir("bicicleta e mais rapida", absf(j.velocity.length() - 320) < 1, j.velocity.length())
 	await _segurar(KEY_D, 1)
 	await _segurar(KEY_E, 2)
-	_conferir("desce e ela fica ali", j.bicicleta == null and bici.visible and bici.position.distance_to(j.position) < 8)
+	_conferir("desce e ela fica ali", j.veiculo == null and bici.visible and bici.position.distance_to(j.position) < 8)
 	await _segurar(KEY_E, 2)
 	await _ir(10.5, 43.4)
 	await _ir(10.5, 41.5)
-	_conferir("bicicleta nao entra em casa", j.bicicleta == null and bici.position.y > 43 * T, bici.position / T)
+	_conferir("bicicleta nao entra em casa", j.veiculo == null and bici.position.y > 43 * T, bici.position / T)
 
 
 func _contar(lista: Array, item: String) -> int:

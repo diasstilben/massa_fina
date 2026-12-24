@@ -79,6 +79,7 @@ func _cliente(policial: bool) -> Node2D:
 func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
+	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
 	gente = cena.get_node("Gente")

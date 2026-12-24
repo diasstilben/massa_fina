@@ -84,7 +84,7 @@ func _desenhar_linha(i: int) -> void:
 	var relogio := area.position + Vector2(62, 36)
 	draw_circle(relogio, 5.5, Color(COR_TEXTO, forca))
 	draw_polyline(PackedVector2Array([relogio + Vector2(0, -3.5), relogio, relogio + Vector2(2.5, 1)]), Color("#34533a"), 1.5)
-	_escrever("%d min com água" % roundi(dados.crescer / 60.0), area.position + Vector2(72, 40), 150, 11, Color(COR_TEXTO, forca * 0.8), HORIZONTAL_ALIGNMENT_LEFT, false)
+	_escrever("%s min com água" % Obras.curto(Canteiro.tempo_de(_sementes[i]) / 60.0), area.position + Vector2(72, 40), 150, 11, Color(COR_TEXTO, forca * 0.8), HORIZONTAL_ALIGNMENT_LEFT, false)
 	var valor := Rect2(area.end.x - 108, area.position.y + 9, 100, 34)
 	_redondo(valor, Color(0, 0, 0, 0.28), 8)
 	_item(pacote, Rect2(valor.position + Vector2(5, 5), Vector2(24, 24)), Color(1, 1, 1, forca))

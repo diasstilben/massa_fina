@@ -38,7 +38,17 @@ func _process(delta: float) -> void:
 
 ## Segundos de terra molhada até ficar no ponto.
 func tempo_para_crescer() -> float:
-	return Itens.LISTA[semente].crescer
+	return tempo_de(semente)
+
+
+## A luz de cultivo encurta o tempo.
+static func tempo_de(qual: String) -> float:
+	return Itens.LISTA[qual].crescer * Obras.fator("estufa")
+
+
+## A irrigação segura a água por mais tempo.
+static func agua_dura() -> float:
+	return AGUA_DURA * Obras.fator("irrigacao")
 
 
 func quanto_cresceu() -> float:
@@ -86,7 +96,7 @@ func dica() -> String:
 			return "E: escolher semente"
 		Fase.CRESCENDO:
 			var quanto := int(quanto_cresceu() * 100)
-			if agua > AGUA_DURA / 2.0:
+			if agua > agua_dura() / 2.0:
 				return "Crescendo: %d%%" % quanto
 			return "E: regar (%d%%)" % quanto if Estado.agua > 0 else "Regador vazio: encha no tanque"
 	return "E: colher"
@@ -102,9 +112,10 @@ func interagir() -> void:
 		Fase.VAZIO:
 			bunker.quer_plantar.emit(self)
 		Fase.CRESCENDO:
-			if agua <= AGUA_DURA / 2.0 and Estado.agua > 0:
+			if agua <= agua_dura() / 2.0 and Estado.agua > 0:
 				Estado.agua -= 1
-				agua = AGUA_DURA
+				agua = agua_dura()
+				Estado.contar("regar")
 		Fase.PRONTO:
 			_colher()
 
@@ -114,6 +125,7 @@ func plantar(qual: String) -> bool:
 	if fase != Fase.VAZIO or not (Estado.gastar(qual, Estado.sementes) or Estado.gastar(qual)):
 		return false
 	semente = qual
+	Estado.contar("plantar")
 	adubado = Estado.gastar("adubo")
 	fase = Fase.CRESCENDO
 	return true
@@ -126,6 +138,7 @@ func _colher() -> void:
 		return
 	for i in folhas:
 		Estado.guardar(_folha())
+	Estado.contar("colher")
 	var achou := randf() < chance_de_semente and Estado.guardar(semente, Estado.sementes)
 	bunker.avisou.emit("+%d folhas%s" % [folhas, " e 1 semente no baú" if achou else ""], 3.0, _folha(), "bom")
 	_esvaziar()

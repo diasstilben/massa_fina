@@ -27,12 +27,26 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## A obra no forno diminui um e aumenta o outro.
+func tempo_para_assar() -> float:
+	return maxf(TEMPO_PARA_ASSAR * Obras.fator("forno"), 1.5)
+
+
+func tempo_para_queimar() -> float:
+	return TEMPO_PARA_QUEIMAR + minf(Obras.nivel("forno"), 20) * 1.0
+
+
+## De 1, recém-pronta, até 0, queimada.
+func falta_para_queimar() -> float:
+	return 1.0 - (tempo - tempo_para_assar()) / tempo_para_queimar()
+
+
 func pronta() -> bool:
-	return sabor != "" and tempo >= TEMPO_PARA_ASSAR
+	return sabor != "" and tempo >= tempo_para_assar()
 
 
 func queimada() -> bool:
-	return tempo >= TEMPO_PARA_ASSAR + TEMPO_PARA_QUEIMAR
+	return tempo >= tempo_para_assar() + tempo_para_queimar()
 
 
 ## Pizza na mão que ninguém mais está esperando.
@@ -85,6 +99,7 @@ func interagir() -> void:
 		_limpar_tempo()
 	elif pronta() and pizzaria.jogador.carregando == "":
 		pizzaria.jogador.carregando = sabor
+		Estado.contar("tirar")
 		sabor = ""
 		_limpar_tempo()
 
@@ -104,10 +119,10 @@ func _draw() -> void:
 	draw_rect(caixa.grow(1.5), Color("#14151b"))
 	draw_rect(caixa, Color("#f4f1e6"))
 	draw_texture_rect_region(pizzas, Rect2(-14, -77, 28, 28), Rect2(quadro * 32, 0, 32, 32))
-	var parte := tempo / TEMPO_PARA_ASSAR
+	var parte := tempo / tempo_para_assar()
 	var cor := Color("#f0922c")
 	if pronta():
-		parte = 1.0 - (tempo - TEMPO_PARA_ASSAR) / TEMPO_PARA_QUEIMAR
+		parte = falta_para_queimar()
 		cor = Color("#5cba5a") if parte > 0.4 else Color("#e2473a")
 	draw_rect(Rect2(-14, -46, 28, 4), Color("#b9b3a6"))
 	draw_rect(Rect2(-14, -46, 28 * clampf(parte, 0.0, 1.0), 4), cor)

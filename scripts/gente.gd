@@ -49,6 +49,17 @@ static func quantos_civis(hora: float) -> int:
 	return 6 if hora < 8.0 or hora >= 21.0 else 9
 
 
+## A fama da pizzaria traz mais gente para a rua, menos de madrugada.
+func _quantos_agora() -> int:
+	var hora := Relogio.hora()
+	return quantos_civis(hora) + (mini(Obras.nivel("fama") + Obras.nivel("varanda"), 9) if hora >= 8.0 and hora < 23.0 else 0)
+
+
+## Puseram um móvel aqui: ninguém passa mais.
+func ocupar(celula: Vector2i) -> void:
+	_mapa.set_point_solid(celula)
+
+
 func pessoas() -> Array[Pessoa]:
 	var lista: Array[Pessoa] = []
 	for p in get_children():
@@ -85,7 +96,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_espera = 2.0
 	var civis := pessoas().filter(func(p: Pessoa) -> bool: return not p.policial and p.fase != Pessoa.Fase.INDO_EMBORA)
-	var certo := quantos_civis(Relogio.hora())
+	var certo := _quantos_agora()
 	if civis.size() < certo:
 		_criar(PONTAS.pick_random(), false)
 	elif civis.size() > certo:

@@ -37,7 +37,11 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
-- Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
+- Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
+- O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.
+- O personagem também cresce: da bicicleta para a moto, e dela para carros cada vez melhores.
+- O jogo vai ter um final, que ainda não foi escolhido.
+- A casa dele começa bagunçada e melhora junto. Fica para depois.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
 
@@ -132,5 +136,5 @@ Na rua e na praça: feira aos domingos, compradores à noite, um cachorro carame
 1. Como a planta se chama?
 2. Em que lugar do Brasil se passa? Cidade real ou inventada?
 3. O tom é de humor ou mais sério?
-4. Dá para vencer, ou o jogo segue até você ser pego?
+4. Qual é o final do jogo? Dá para continuar jogando depois dele?
 5. O que acontece quando a vida acaba?

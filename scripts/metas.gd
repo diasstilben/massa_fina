@@ -1,0 +1,141 @@
+class_name Metas
+extends Node
+## O que fazer agora e o que não deixar acontecer. Primeiro ensina a jogar, passo a
+## passo; depois cria metas maiores sem parar. O desenho fica em barra_dicas.gd.
+
+## Mesmos dados de Avisos.avisar().
+signal avisou(texto: String, tempo: float, icone: String, tom: String)
+
+## conta: o que Estado.contar() soma. quanto: até onde. premio em centavos.
+const PASSOS := [
+	{"texto": "Abra a pizzaria", "dica": "Vá até a caixa registradora, no balcão, e aperte E.", "icone": "caixa", "conta": "abrir", "quanto": 1, "premio": 0},
+	{"texto": "Anote um pedido", "dica": "Chegue perto do cliente que parou no balcão e aperte E.", "icone": "pedido", "conta": "anotar", "quanto": 1, "premio": 0},
+	{"texto": "Asse a pizza", "dica": "Aperte E no forno. Quando a barra ficar verde, aperte E de novo para tirar.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
+	{"texto": "Entregue na mesa", "dica": "Leve até quem pediu. Se for rápido, ganha gorjeta.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
+	{"texto": "Venda 3 pizzas", "dica": "O cliente paga depois de comer. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
+	{"texto": "Regue as plantas", "dica": "Nos fundos, desça pelo alçapão. Encha o regador no tanque e regue os canteiros.", "icone": "regador", "conta": "regar", "quanto": 2, "premio": 20_00},
+	{"texto": "Colha uma planta", "dica": "Ela só cresce com a terra molhada. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
+	{"texto": "Embale as folhas", "dica": "Na mesa do bunker, 2 folhas iguais viram 1 pacote, que vai para a estante.", "icone": "pacote", "conta": "embalar", "quanto": 1, "premio": 20_00},
+	{"texto": "Venda uma especial", "dica": "Alguns clientes pedem o pacote no balcão. Pegue na estante e entregue na mesa.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
+	{"texto": "Plante outra semente", "dica": "O Zé do Beco vende pelo celular (C). Depois, aperte E em um canteiro vazio.", "icone": "semente", "conta": "plantar", "quanto": 1, "premio": 30_00},
+	{"texto": "Faça a primeira obra", "dica": "No celular (C), abra Obras. O forno turbo é um bom começo.", "icone": "receita", "conta": "obra", "quanto": 1, "premio": 50_00},
+	{"texto": "Compre um veículo", "dica": "Junte dinheiro limpo e veja a Garagem no celular (C).", "icone": "moto", "conta": "veiculo", "quanto": 1, "premio": 100_00},
+]
+## Depois dos passos: estas se repetem para sempre, sempre maiores.
+const SEM_FIM := [
+	{"texto": "Venda mais %d pizzas", "dica": "Receita e propaganda, em Obras, fazem render mais.", "icone": "pizza", "conta": "pizza", "comeca": 8, "soma": 4},
+	{"texto": "Colha mais %d plantas", "dica": "As sementes caras demoram mais, mas rendem mais.", "icone": "folha", "conta": "colher", "comeca": 3, "soma": 2},
+	{"texto": "Faça mais %d obras", "dica": "Sempre tem um próximo nível, no celular, em Obras.", "icone": "receita", "conta": "obra", "comeca": 2, "soma": 1},
+	{"texto": "Venda mais %d especiais", "dica": "Ande com pacotes na mochila, longe dos policiais.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2},
+]
+const PREMIO_SEM_FIM := 80_00
+const PREMIO_SOBE := 20_00
+const DICAS: Array[String] = [
+	"Não deixe a porta dos fundos aberta: se alguém vir lá dentro, a suspeita sobe.",
+	"Não deixe a pizza passar do ponto: queimada não se vende, e a fumaça chama atenção.",
+	"Não ande com coisa ilegal perto de policial. A bolinha vermelha na mochila avisa.",
+	"Não deixe a planta seca por muito tempo: ela morre, e a semente se perde.",
+	"Não entregue pacote com policial no salão: ele vê, e a suspeita dispara.",
+	"Guarde R$ 200 em dinheiro sujo. É o preço do suborno se vier uma batida.",
+	"Use um cadeado na porta dos fundos fechada: ele salva a plantação numa batida.",
+	"Pizza entregue rápido ganha 10% de gorjeta.",
+	"De noite vem mais cliente. Deixe a despensa cheia antes das 18h.",
+	"Responda à Dona Cida com jeito no Zipzop: a suspeita baixa.",
+	"Dinheiro sujo só serve para o Zé do Beco, o suborno e as coisas do bunker.",
+	"Policial bem atendido na pizzaria baixa a suspeita.",
+]
+## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
+const DICA_NA_TELA := 10.0
+const DICA_A_CADA := 45.0
+const FESTA := 1.4
+const PERTO := 200.0
+
+var pizzaria: Pizzaria
+var forno: Forno
+var bunker: Bunker
+var fundos: Porta
+
+var _festa := 0.0
+var _tempo := 0.0
+
+
+func _process(delta: float) -> void:
+	_tempo += delta
+	if _festa > 0.0:
+		_festa -= delta
+		if _festa <= 0.0:
+			_avancar()
+	elif feito() >= atual().quanto:
+		_festa = FESTA
+
+
+## A meta de agora. Nas sem fim, quanto e premio crescem a cada volta.
+func atual() -> Dictionary:
+	if Estado.meta < PASSOS.size():
+		return PASSOS[Estado.meta]
+	var n := Estado.meta - PASSOS.size()
+	var meta: Dictionary = SEM_FIM[n % SEM_FIM.size()].duplicate()
+	meta.quanto = meta.comeca + meta.soma * (n / SEM_FIM.size())
+	meta.texto = meta.texto % meta.quanto
+	meta.premio = PREMIO_SEM_FIM + PREMIO_SOBE * n
+	return meta
+
+
+func feito() -> int:
+	return mini(Estado.contadores.get(atual().conta, 0) - Estado.meta_comecou_em, atual().quanto)
+
+
+func festejando() -> bool:
+	return _festa > 0.0
+
+
+func _avancar() -> void:
+	var premio: int = atual().premio
+	if premio:
+		Estado.ganhar(premio, false, "Meta cumprida")
+		avisou.emit("Meta cumprida!\n+%s" % Estado.em_reais(premio), 4.0, "limpo", "bom")
+	Estado.meta += 1
+	# Os passos aproveitam o que ele já fez; as metas sem fim contam a partir de agora
+	Estado.meta_comecou_em = 0 if Estado.meta < PASSOS.size() else Estado.contadores.get(atual().conta, 0)
+
+
+## A dica da vez, ou vazio.
+func dica() -> String:
+	var volta := fmod(_tempo, DICA_A_CADA)
+	return DICAS[int(_tempo / DICA_A_CADA) % DICAS.size()] if volta > DICA_A_CADA - DICA_NA_TELA else ""
+
+
+## O que está dando errado agora, do mais grave ao menos grave, e o que acontece se
+## ele não cuidar. Vazio quando está tudo bem.
+func perigo() -> Dictionary:
+	var jogador := pizzaria.jogador
+	if pizzaria.policia.em_batida:
+		if fundos.trancada:
+			return _aviso("Batida! O cadeado está segurando.", "Vão lacrar a pizzaria e levar o que for ilegal na mochila.", "cadeado")
+		return _aviso("Batida! Tranque os fundos!", "Ou pague o suborno. Se acharem a plantação, você perde tudo.", "perigo")
+	if forno.pronta() and not forno.queimada() and forno.falta_para_queimar() < 0.6:
+		return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
+	if fundos.aberta and pizzaria.clientes():
+		return _aviso("Feche a porta dos fundos!", "Tem cliente. Quem vê lá dentro levanta suspeita.", "perigo")
+	if Estado.carrega_ilegal() and _policial_perto(jogador.position):
+		return _aviso("Policial por perto!", "Você está com coisa ilegal. Saia de perto dele.", "perigo")
+	for p in pizzaria.clientes():
+		if p.fase in [Pessoa.Fase.QUER_PEDIR, Pessoa.Fase.ESPERANDO] and p.paciencia < p.paciencia_total * 0.3:
+			return _aviso("Um cliente vai embora!", "Quem cansa de esperar não paga, e reclama por aí.", "pedido")
+	if bunker.canteiros().any(func(c: Canteiro) -> bool: return c.sede > Canteiro.SECA_MATA * 0.5):
+		return _aviso("Regue as plantas!", "Tem planta quase morrendo de sede.", "regador")
+	if Estado.suspeita >= 75.0:
+		return _aviso("A suspeita está muito alta!", "Com a barra cheia, vem a batida. Feche os fundos e atenda bem.", "perigo")
+	if Estado.com_fome():
+		return _aviso("Você está com fome!", "De barriga vazia, a vida cai. Tem comida na geladeira.", "marmita")
+	if pizzaria.aberta and Pizzaria.CARDAPIO.keys().all(func(s: String) -> bool: return pizzaria.falta_para(s) != ""):
+		return _aviso("Acabaram os ingredientes!", "Compre no celular (C), no Feirão, em Cozinha.", "farinha")
+	return {}
+
+
+func _aviso(texto: String, senao: String, icone: String) -> Dictionary:
+	return {"texto": texto, "dica": senao, "icone": icone}
+
+
+func _policial_perto(onde: Vector2) -> bool:
+	return pizzaria.policiais().any(func(p: Pessoa) -> bool: return p.position.distance_to(onde) < PERTO)

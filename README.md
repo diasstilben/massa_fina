@@ -4,7 +4,15 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 ![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
 
-O jogo está no começo: já dá para atender clientes, cuidar da plantação, andar pelo bairro, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para atender clientes, cuidar da plantação, andar pelo bairro, comer, guardar itens, comprar pelo celular, fazer obras e dirigir. O jogo ainda não salva: ao fechar, começa de novo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+
+## O que fazer agora
+
+A barra no alto da tela mostra a meta do momento e como cumprir. As primeiras metas ensinam a jogar. Depois delas vêm outras, cada vez maiores, sem fim.
+
+Quando algo está dando errado, aparece um aviso vermelho com o que acontece se você não cuidar:
+
+![Barra de dicas com a meta "Regue as plantas" e o aviso vermelho da batida](prints/batida.webp)
 
 ## A pizzaria funcionando
 
@@ -48,8 +56,6 @@ Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 
 ## A batida
 
-![Dois policiais na cozinha durante a batida, com a barra de suspeita cheia](prints/batida.webp)
-
 Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há três finais:
 
 | O que você fez | O que acontece |
@@ -57,6 +63,29 @@ Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a
 | Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
 | Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 3 horas do jogo |
 | Nada | Acham a plantação, e o jogo recomeça do zero |
+
+## Crescer
+
+No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa mais que o anterior, e só a varanda tem limite.
+
+| Obra | O que faz | Paga com |
+| --- | --- | --- |
+| Forno turbo | Assa mais rápido e demora mais para queimar | Dinheiro limpo |
+| Receita da casa | Aumenta o preço da pizza | Dinheiro limpo |
+| Propaganda | Traz mais clientes | Dinheiro limpo |
+| Mesa na varanda | Põe mais uma mesa no gramado, até 3 | Dinheiro limpo |
+| Irrigação | A terra fica molhada por mais tempo | Dinheiro sujo |
+| Luz de cultivo | As plantas crescem mais rápido | Dinheiro sujo |
+
+![A varanda pronta à noite, com três mesas e varal de luzes](prints/varanda.webp)
+
+Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o outro:
+
+![Personagem dirigindo o Besouro 78, com a moto e a picape paradas na rua](prints/carro.webp)
+
+| Metas | Obras | Garagem |
+| --- | --- | --- |
+| ![Meta atual e lista do que não deixar acontecer](prints/metas.webp) | ![Lista de obras com preço e nível](prints/obras.webp) | ![Bicicleta, moto e carros à venda](prints/garagem.webp) |
 
 ## O quarteirão
 
@@ -84,7 +113,7 @@ Pelo celular você conversa, compra e vê o dinheiro. No Zipzop dá para respond
 
 | Início | Zipzop | Banco |
 | --- | --- | --- |
-| ![Tela inicial do celular, com seis aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
+| ![Tela inicial do celular, com nove aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
 
 ## Itens e baú
 
@@ -103,10 +132,11 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Usar o que está perto, escolher nos menus, subir e descer da bicicleta |
+| E | Usar o que está perto, escolher nos menus, subir e descer dos veículos |
 | Q | Levar o item da geladeira na mochila, aumentar o baú |
 | C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila |
+| H | Esconder e mostrar as dicas |
 | F11 | Ligar e desligar a tela cheia |
 | Esc | Voltar ou fechar o menu, sair da tela cheia |
 | F9 | Ganhar dinheiro para testar (só ao rodar pela Godot) |

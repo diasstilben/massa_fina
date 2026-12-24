@@ -5,6 +5,9 @@ extends Node
 signal mudou
 ## Um item que não é de comer foi usado, como a lanterna.
 signal usou(item: String)
+## Uma obra de Obras.LISTA subiu de nível.
+signal melhorou(obra: String)
+signal comprou_veiculo(tipo: String)
 
 const MAXIMO := 100.0
 ## Tempo, em segundos, para a barriga ir de cheia a vazia.
@@ -52,6 +55,14 @@ var sementes: Array[Dictionary] = []
 var estante: Array[Dictionary] = []
 ## Doses de água no regador.
 var agua: int
+## Nível de cada obra, e os veículos que ele já tem.
+var obras: Dictionary[String, int] = {}
+var veiculos: Array[String] = []
+## Quantas vezes cada coisa foi feita desde o começo, para as metas.
+var contadores: Dictionary[String, int] = {}
+## Em qual meta ele está, e quanto o contador dela marcava quando começou.
+var meta: int
+var meta_comecou_em: int
 ## Recado de quem atendeu o sinal usou, para aparecer na tela.
 var resposta := ""
 
@@ -67,6 +78,11 @@ func recomecar() -> void:
 	dinheiro_limpo = 150_00
 	dinheiro_sujo = 0
 	extrato.clear()
+	obras.clear()
+	veiculos.assign(["bicicleta"])
+	contadores.clear()
+	meta = 0
+	meta_comecou_em = 0
 	suspeita = 0.0
 	agua = 0
 	_esvaziar(mochila, ESPACOS)
@@ -81,6 +97,10 @@ func recomecar() -> void:
 		guardar("semente", sementes)
 	for item: String in ["chinelo", "raspadinha", "raspadinha", "camisa"]:
 		guardar(item, bau)
+
+
+func contar(o_que: String, quantos := 1) -> void:
+	contadores[o_que] = contadores.get(o_que, 0) + quantos
 
 
 func _esvaziar(onde: Array[Dictionary], espacos: int) -> void:

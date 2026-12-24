@@ -13,6 +13,8 @@ const FOTOS := [
 	["bunker", Vector2(14.5, 85.3), 11.0],
 	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(9.5, 40), 12.5],
 	["conversa", Vector2(9.5, 40), 20.0], ["banco", Vector2(9.5, 40), 15.0],
+	["metas", Vector2(9.5, 40), 12.5], ["obras", Vector2(9.5, 40), 12.5], ["garagem", Vector2(9.5, 40), 12.5],
+	["carro", Vector2(14, 46.7), 16.0], ["varanda", Vector2(32, 15.5), 19.5],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -28,6 +30,7 @@ func _rodar() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
+	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	j = cena.get_node("Jogador")
 	var estado: Node = root.get_node("Estado")
 	await create_timer(0.5).timeout
@@ -59,9 +62,9 @@ func _rodar() -> void:
 func _preparar(foto: String, estado: Node) -> void:
 	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar"]:
 		cena.get_node("Tela/" + tela).fechar()
-	if j.bicicleta:
+	if j.veiculo:
 		j.descer(j.position + Vector2(300, 0))
-	j._lado = 3 if foto == "bicicleta" else 0
+	j._lado = 3 if foto in ["bicicleta", "carro"] else 0
 	var portas: Node = cena.get_node("Portas")
 	match foto:
 		"pizzaria": portas.get_node("PortaDosFundos").interagir()
@@ -96,13 +99,43 @@ func _preparar(foto: String, estado: Node) -> void:
 				estado.ganhar(p[0], false, p[1])
 			cena.get_node("Tela/Celular").mostrar()
 			cena.get_node("Tela/Celular").abrir_em(4)
+		"metas", "obras", "garagem":
+			estado.obras.assign({"forno": 3, "receita": 2, "fama": 1})
+			estado.contadores.assign({"pizza": 27})
+			estado.meta = 9
+			estado.dinheiro_limpo = 860_00
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em({"metas": 7, "obras": 8, "garagem": 9}[foto])
+		"carro":
+			for tipo: String in ["moto", "besouro", "picape"]:
+				estado.veiculos.append(tipo)
+				estado.comprou_veiculo.emit(tipo)
+			var onde := j.position
+			cena.get_node("Veiculos/besouro").interagir()
+			j.position = onde + Vector2(150, 0)
+		"varanda":
+			estado.dinheiro_limpo = 5000_00
+			for i in 3:
+				load("res://scripts/obras.gd").melhorar("varanda")
+			estado.dinheiro_limpo = 860_00
+			estado.meta = 13
+			var gente: Array = cena.get_node("Gente").pessoas().filter(func(p: Node) -> bool: return p.cadeira < 0 and not p.policial)
+			for i in mini(5, gente.size()):
+				var p: Node2D = gente[i]
+				p.cadeira = 4 + i
+				p.pedido = ["calabresa", "frango", "mucarela", "portuguesa", "calabresa"][i]
+				p._caminho.clear()
+				p._sentar()
+				p._esperar(4 if i % 2 else 5, 60.0)
 		"celular", "loja", "sementes":
 			var celular: Control = cena.get_node("Tela/Celular")
 			celular.mostrar()
 			celular.abrir_em({"loja": 2, "sementes": 3}.get(foto, 0))
-		"bicicleta": cena.get_node("Bicicleta").interagir()
+		"bicicleta": cena.get_node("Veiculos/bicicleta").interagir()
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
-		"atendimento": _encher_a_pizzaria(estado)
+		"atendimento":
+			_encher_a_pizzaria(estado)
+			estado.meta = 4
 		"bunker": _encher_o_bunker(estado)
 		"batida":
 			cena.trocar_de_andar(false)
@@ -114,6 +147,7 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.get_node("Forno").queue_redraw()
 			var policia: Node = cena.get_node("Policia")
 			policia.comecar_batida()
+			estado.meta = 5
 			var onde := [Vector2(19.3, 13.3), Vector2(22, 14.8)]
 			for p in cena.get_node("Gente").policiais():
 				p.position = onde.pop_back() * 32

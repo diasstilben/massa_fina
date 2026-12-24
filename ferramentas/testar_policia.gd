@@ -96,6 +96,7 @@ func _batida() -> void:
 func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
+	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	current_scene = cena
 	est = root.get_node("Estado")
 	_pegar_nos()

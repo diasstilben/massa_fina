@@ -19,7 +19,7 @@ const LUGARES := {
 @onready var _tela_geladeira: TelaGeladeira = $Tela/TelaGeladeira
 @onready var _tela_bau: TelaBau = $Tela/TelaBau
 @onready var _celular: Celular = $Tela/Celular
-@onready var _bicicleta: Bicicleta = $Bicicleta
+@onready var _metas: Metas = $Metas
 @onready var _bunker: Bunker = $Bunker
 @onready var _camera: Camera2D = $Jogador/Camera2D
 @onready var _limites_da_camera := [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom]
@@ -39,8 +39,8 @@ func _ready() -> void:
 		bau.abriu.connect(_tela_bau.abrir)
 	_bunker.quer_plantar.connect($Tela/TelaPlantar.abrir)
 	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
-	_ultimo_lugar_fora = _bicicleta.position
-	_bicicleta.subiram.connect(_jogador.montar)
+	for veiculo: Veiculo in $Veiculos.get_children():
+		veiculo.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
@@ -57,12 +57,31 @@ func _ready() -> void:
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
 	$Pizzaria.avisou.connect($Tela/Avisos.avisar)
 	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
+	_metas.pizzaria = $Pizzaria
+	_metas.forno = $Forno
+	_metas.bunker = _bunker
+	_metas.fundos = _porta_dos_fundos
+	_metas.avisou.connect($Tela/Avisos.avisar)
+	$Tela/BarraDicas.metas = _metas
+	_celular.metas = _metas
+	Estado.melhorou.connect(_ao_melhorar)
+	_ao_melhorar("varanda")
 	_atualizar_cobertura()
 
 
-## Bicicleta não entra: ele desce na porta e ela fica do lado de fora.
+## A obra da varanda muda o mapa na hora.
+func _ao_melhorar(obra: String) -> void:
+	if obra != "varanda" or Obras.nivel(obra) == 0:
+		return
+	$Varanda.montar(Obras.nivel(obra), $Chao, $ParedesEMoveis, [$Bordas, $Marcas, $Sombras] as Array[TileMapLayer], $Gente)
+	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
+	if $Varanda.area().has_point(_jogador.position):
+		_jogador.position = Vector2(28.5, 20.8) * 32.0
+
+
+## Veículo não entra: ele desce na porta e o veículo fica do lado de fora.
 func _physics_process(_delta: float) -> void:
-	if _jogador.bicicleta == null:
+	if _jogador.veiculo == null:
 		return
 	if lugar_em(_jogador.position) in ["Rua", "Praça"]:
 		_ultimo_lugar_fora = _jogador.position

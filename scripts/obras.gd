@@ -1,0 +1,95 @@
+class_name Obras
+## As melhorias do negócio. Quase todas têm sempre um próximo nível, cada vez mais
+## caro: o jogo não tem teto. O nível de cada uma fica em Estado.obras.
+
+## preco do primeiro nível, em centavos, e quanto ele sobe a cada um. sujo: é no
+## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite.
+const LISTA := {
+	"forno": {"preco": 120_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
+	"receita": {"preco": 150_00, "sobe": 1.5, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
+	"fama": {"preco": 100_00, "sobe": 1.55, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
+	"varanda": {"preco": 300_00, "sobe": 2.5, "maximo": 3, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"irrigacao": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
+	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "As plantas crescem mais rápido."},
+}
+## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
+const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
+	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica"]
+## Quantas obras para o negócio ganhar cada nome.
+const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],
+	[25, "Rainha do quarteirão"], [40, "Império da massa"]]
+
+
+static func regiao(icone: String) -> Rect2:
+	return Rect2(ICONES.find(icone) * 32, 0, 32, 32)
+
+
+static func nivel(obra: String) -> int:
+	return Estado.obras.get(obra, 0)
+
+
+static func total() -> int:
+	var soma := 0
+	for obra in Estado.obras:
+		soma += Estado.obras[obra]
+	return soma
+
+
+static func no_maximo(obra: String) -> bool:
+	return LISTA[obra].has("maximo") and nivel(obra) >= LISTA[obra].maximo
+
+
+## Preço do próximo nível, arredondado em 10 reais.
+static func preco(obra: String) -> int:
+	return roundi(LISTA[obra].preco * pow(LISTA[obra].sobe, nivel(obra)) / 10_00) * 10_00
+
+
+static func melhorar(obra: String) -> bool:
+	if no_maximo(obra) or not Estado.pagar(preco(obra), LISTA[obra].has("sujo"), LISTA[obra].nome):
+		return false
+	Estado.obras[obra] = nivel(obra) + 1
+	Estado.contar("obra")
+	Estado.melhorou.emit(obra)
+	return true
+
+
+## Por quanto multiplicar o que cada obra muda, em um nível.
+static func fator(obra: String, n := -1) -> float:
+	var quanto: float = {"forno": 0.9, "receita": 1.08, "fama": 0.92, "irrigacao": 1.25, "estufa": 0.93}.get(obra, 1.0)
+	return pow(quanto, nivel(obra) if n < 0 else n)
+
+
+## O que muda do nível de agora para o próximo.
+static func efeito(obra: String) -> String:
+	var n := nivel(obra)
+	var agora := fator(obra, n)
+	var depois := fator(obra, n + 1)
+	match obra:
+		"forno": return "Assa em %s s (hoje %s)" % [curto(Forno.TEMPO_PARA_ASSAR * depois), curto(Forno.TEMPO_PARA_ASSAR * agora)]
+		"receita": return "Pizza a +%d%% (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
+		"fama": return "+%d%% de clientes (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
+		"irrigacao": return "Água dura %d s (hoje %d)" % [roundi(Canteiro.AGUA_DURA * depois), roundi(Canteiro.AGUA_DURA * agora)]
+		"estufa": return "+%d%% de pressa (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
+	return "%d de %d mesas" % [n, LISTA[obra].maximo]
+
+
+static func titulo() -> String:
+	var nome := ""
+	for t: Array in TITULOS:
+		if total() >= t[0]:
+			nome = t[1]
+	return nome
+
+
+## De quantas obras precisa o próximo nome, ou -1 se já é o último.
+static func proximo_titulo() -> int:
+	for t: Array in TITULOS:
+		if t[0] > total():
+			return t[0]
+	return -1
+
+
+## 4.0 vira "4" e 3.72 vira "3,7".
+static func curto(numero: float) -> String:
+	var texto := String.num(numero, 1)
+	return texto.trim_suffix(".0").replace(".", ",")

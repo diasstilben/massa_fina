@@ -1,6 +1,6 @@
 """Desenhos do celular. Uso: python arte_celular.py <pasta_arte> [copia ampliada]
 
-apps.png: 6 icones de 24x24. contatos.png: 5 fotos de 32x32, na ordem de
+apps.png: 9 icones de 24x24. contatos.png: 5 fotos de 32x32, na ordem de
 Celular.CONTATOS. papel_de_parede.png: dia, tarde e noite, 124x230 cada.
 cartao.png: o cartao do banco, 116x62. No jogo tudo aparece no dobro do tamanho,
 menos as fotos."""
@@ -97,6 +97,34 @@ def ajuda():
         for x in range(6, 18, 3):
             d.rectangle((x, y, x + 1, y + 1), fill="#69748a")
     d.rectangle((8, 15, 15, 15), fill="#69748a")
+    return im
+
+
+def metas():
+    im, d = degrade(24, 24, "#ffd35a", "#d9861a", 6)
+    d.ellipse((4, 4, 19, 19), fill="#ffffff")
+    d.ellipse((7, 7, 16, 16), fill="#d0392b")
+    d.ellipse((10, 10, 13, 13), fill="#ffffff")
+    d.line((12, 11, 20, 3), fill="#5a3a1a", width=2)
+    return im
+
+
+def obras():
+    im, d = degrade(24, 24, "#c98a52", "#6e4426", 6)
+    d.line((6, 19, 14, 11), fill="#f2d2a0", width=3)
+    d.polygon([(10, 7), (14, 4), (20, 10), (17, 14)], fill="#c3ccd4")
+    d.line((14, 4, 20, 10), fill="#ffffff")
+    return im
+
+
+def garagem():
+    im, d = degrade(24, 24, "#5fc0cc", "#235f6a", 6)
+    d.rounded_rectangle((7, 6, 16, 13), 3, fill="#ffffff")
+    d.rectangle((9, 8, 14, 11), fill="#235f6a")
+    d.rounded_rectangle((4, 11, 19, 17), 2, fill="#ffffff")
+    for x in (5, 16):
+        d.rectangle((x, 13, x + 2, 14), fill="#ffb04a")
+        d.rectangle((x, 18, x + 2, 19), fill="#1b2a30")
     return im
 
 
@@ -271,7 +299,7 @@ def fileira(quadros):
 
 
 tudo = {
-    "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda()]),
+    "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda(), metas(), obras(), garagem()]),
     "contatos": fileira([foto("#ffd0a8", "#e88a6a", mae), foto("#8a5ab8", "#4a2a70", ze), foto("#a8c8d8", "#5a8298", oswaldo),
                          foto("#f0d890", "#c89a4a", cida), foto("#b8e0a0", "#6aa860", familia)]),
     "papel_de_parede": fileira([papel(i) for i in range(3)]),
@@ -282,7 +310,7 @@ for nome, im in tudo.items():
 print(len(tudo), "desenhos do celular")
 
 if len(sys.argv) > 2:
-    ver = Image.new("RGB", (376, 310), "#6a6070")
+    ver = Image.new("RGB", (450, 310), "#6a6070")
     x = 2
     for nome in ("apps", "contatos"):
         ver.paste(tudo[nome], (x, 4), tudo[nome])

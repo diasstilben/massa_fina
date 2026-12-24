@@ -79,9 +79,9 @@ func _da_pizzaria() -> void:
 		var quadro: int = Pizzaria.QUADRO_QUEIMADA if forno.queimada() else Pizzaria.CARDAPIO[forno.sabor].quadro
 		draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 1), Vector2(28, 28)), Rect2(quadro * 32, 0, 32, 32))
 		if forno.pronta():
-			_barra(area, 1.0 - (forno.tempo - Forno.TEMPO_PARA_ASSAR) / Forno.TEMPO_PARA_QUEIMAR, COR_RUIM)
+			_barra(area, forno.falta_para_queimar(), COR_RUIM)
 		else:
-			_barra(area, forno.tempo / Forno.TEMPO_PARA_ASSAR, COR_MEIO)
+			_barra(area, forno.tempo / forno.tempo_para_assar(), COR_MEIO)
 	else:
 		_escrever("forno", area.position + Vector2(0, 23), QUADRO, 10, COR_FRACO, HORIZONTAL_ALIGNMENT_CENTER)
 

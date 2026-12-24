@@ -94,7 +94,7 @@ const CASAS := [
 ]
 const ARVORES := [
 	[1, 2], [6, 1], [11, 3], [16, 1], [21, 3], [26, 1], [28, 8], [41, 1], [46, 2], [52, 1], [58, 2], [64, 1], [70, 2],
-	[26, 13], [64, 12], [0, 34], [17, 36], [29, 36], [41, 30], [54, 30], [41, 39], [54, 39], [48, 29],
+	[26, 10], [64, 12], [0, 34], [17, 36], [29, 36], [41, 30], [54, 30], [41, 39], [54, 39], [48, 29],
 	[3, 53], [12, 52], [21, 53], [29, 52], [42, 53], [50, 52], [59, 53], [68, 52],
 ]
 # nome, x, y, largura, altura, camada de cima
@@ -123,7 +123,7 @@ const TELHADOS := [
 const TAPETES := [[7, 39], [60, 11]]
 const AVULSOS := {
 	Vector2i(11, 18): "lixeira", Vector2i(25, 17): "caixote", Vector2i(25, 18): "caixote", Vector2i(10, 9): "moita",
-	Vector2i(29, 15): "moita", Vector2i(30, 11): "moita", Vector2i(3, 9): "moita", Vector2i(65, 9): "moita",
+	Vector2i(30, 10): "moita", Vector2i(30, 11): "moita", Vector2i(3, 9): "moita", Vector2i(65, 9): "moita",
 	Vector2i(2, 32): "moita", Vector2i(2, 41): "moita", Vector2i(18, 33): "moita", Vector2i(30, 41): "moita",
 	Vector2i(45, 32): "moita", Vector2i(51, 32): "moita", Vector2i(45, 38): "moita", Vector2i(51, 38): "moita",
 	Vector2i(57, 35): "moita", Vector2i(66, 36): "lixeira", Vector2i(19, 41): "lixeira", Vector2i(44, 18): "lixeira",
@@ -154,6 +154,7 @@ func _initialize() -> void:
 		_acao("item_%d" % (i + 1), KEY_1 + i)
 	_acao("pegar", KEY_Q)
 	_acao("celular", KEY_C)
+	_acao("dicas", KEY_H)
 	_ok(ProjectSettings.save(), "project.godot")
 	var ts := _tileset()
 	_salvar_cena(_porta("Porta", "porta", Vector2i(2, 1), Vector2(32, 32), Vector2(68, 40)), "res://cenas/porta.tscn")
@@ -295,7 +296,7 @@ func _ajustar_camera() -> void:
 	var cam: Camera2D = j.get_node("Camera2D")
 	cam.limit_right = LARGURA * T
 	cam.limit_bottom = ALTURA * T
-	for nome: String in ["NaBicicleta", "Lanterna", "NaMao"]:
+	for nome: String in ["NaBicicleta", "NoVeiculo", "Lanterna", "NaMao"]:
 		if j.has_node(nome):
 			j.get_node(nome).free()
 	var bici := Sprite2D.new()
@@ -304,7 +305,7 @@ func _ajustar_camera() -> void:
 	bici.vframes = 4
 	bici.position = Vector2(0, -20)
 	bici.visible = false
-	_filho(j, bici, "NaBicicleta")
+	_filho(j, bici, "NoVeiculo")
 	j.move_child(bici, 1)
 	var luz := PointLight2D.new()
 	luz.texture = _textura_de_luz()
@@ -414,17 +415,42 @@ func _cidade(ts: TileSet) -> Node:
 	gente.cena_da_pessoa = load("res://cenas/pessoa.tscn")
 	gente.y_sort_enabled = true
 	_filho(raiz, gente, "Gente")
-	var bicicleta := Node2D.new()
-	bicicleta.set_script(load("res://scripts/bicicleta.gd"))
-	bicicleta.position = Vector2(13.5, 44) * T
-	_filho(raiz, bicicleta, "Bicicleta")
-	var desenho := Sprite2D.new()
-	desenho.texture = load("res://arte/bicicleta.png")
-	desenho.position = Vector2(0, -12)
-	_filho(bicicleta, desenho, "Sprite2D")
-	var subir := Area2D.new()
-	_filho(bicicleta, subir, "AreaDeUso")
-	_forma(subir, Vector2(44, 24), Vector2(0, -8))
+	var metas := Node.new()
+	metas.set_script(load("res://scripts/metas.gd"))
+	_filho(raiz, metas, "Metas")
+	var varanda := Node2D.new()
+	varanda.set_script(load("res://scripts/varanda.gd"))
+	varanda.material = _sem_luz()
+	varanda.z_index = 3
+	_filho(raiz, varanda, "Varanda")
+	var veiculos := _filho(raiz, Node2D.new(), "Veiculos")
+	# tipo, folha com ele em cima, desenho parado ("" = a mesma), lugar e corpo
+	for v: Array in [
+		["bicicleta", "jogador_bicicleta", "bicicleta", Vector2(13.5, 44), Vector2(18, 10)],
+		["moto", "jogador_moto", "moto_parada", Vector2(16.5, 44), Vector2(18, 10)],
+		["besouro", "besouro", "", Vector2(16, 46.7), Vector2(40, 18)],
+		["picape", "picape", "", Vector2(12, 46.7), Vector2(40, 18)],
+		["carrao", "carrao", "", Vector2(28.5, 46.7), Vector2(40, 18)],
+	]:
+		var veiculo := Node2D.new()
+		veiculo.set_script(load("res://scripts/veiculo.gd"))
+		veiculo.tipo = v[0]
+		veiculo.folha = load("res://arte/%s.png" % v[1])
+		veiculo.e_carro = v[2] == ""
+		veiculo.corpo = v[4]
+		veiculo.position = v[3] * T
+		_filho(veiculos, veiculo, v[0])
+		var desenho := Sprite2D.new()
+		desenho.texture = veiculo.folha if veiculo.e_carro else load("res://arte/%s.png" % v[2])
+		if veiculo.e_carro:
+			desenho.hframes = 4
+			desenho.vframes = 4
+			desenho.frame_coords = Vector2i(0, 2)
+		desenho.position = Vector2(0, 4 - desenho.texture.get_height() / desenho.vframes / 2.0)
+		_filho(veiculo, desenho, "Sprite2D")
+		var subir := Area2D.new()
+		_filho(veiculo, subir, "AreaDeUso")
+		_forma(subir, Vector2(90, 34) if veiculo.e_carro else Vector2(44, 24), Vector2(0, -8))
 	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
 	jogador.position = Vector2(19.5, 12.8) * T
 	_filho(raiz, jogador, "Jogador")
@@ -566,6 +592,7 @@ func _cidade(ts: TileSet) -> Node:
 			menu.contatos = load("res://arte/contatos.png")
 			menu.papel = load("res://arte/papel_de_parede.png")
 			menu.cartao = load("res://arte/cartao.png")
+			menu.desenhos_das_obras = load("res://arte/obras.png")
 		_filho(tela, menu, m[0])
 	var minimapa := Control.new()
 	minimapa.set_script(load("res://scripts/minimapa.gd"))
@@ -610,6 +637,18 @@ func _cidade(ts: TileSet) -> Node:
 	avisos.position = Vector2(14, 14)
 	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, avisos, "Avisos")
+	var dicas := Control.new()
+	dicas.set_script(load("res://scripts/barra_dicas.gd"))
+	dicas.itens = load("res://arte/itens.png")
+	dicas.obras = load("res://arte/obras.png")
+	dicas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	dicas.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	dicas.offset_left = -214
+	dicas.offset_right = 214
+	dicas.offset_top = 14
+	dicas.offset_bottom = 74
+	dicas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, dicas, "BarraDicas")
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")
