@@ -28,6 +28,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A casa tem um baú, que aumenta com dinheiro limpo.
 - O personagem tem celular, com mensagens, loja, banco e lanterna. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
 - Dá para andar de bicicleta, que fica do lado de fora dos lugares.
+- O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
@@ -88,12 +89,12 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 - [x] Uma pizzaria com balcão, forno, porta e quarto dos fundos
 - [x] Jogador andando e batendo nas paredes
-- [ ] Um cliente que entra, pede uma pizza, recebe e vai embora
-- [ ] Um forno em que a pizza fica pronta e depois queima
+- [x] Um cliente que entra, pede uma pizza, recebe e vai embora
+- [x] Um forno em que a pizza fica pronta e depois queima
 - [ ] Um canteiro que cresce e pode ser colhido
 - [x] Os dois saldos de dinheiro
-- [ ] A barra de suspeita
-- [ ] Um policial que entra e olha em volta
+- [x] A barra de suspeita
+- [x] Um policial que entra e olha em volta
 - [ ] Recomeçar do zero quando ele vê a plantação
 
 **Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
@@ -125,3 +126,4 @@ Na rua e na praça: feira aos domingos, compradores à noite, um cachorro carame
 3. O tom é de humor ou mais sério?
 4. Dá para vencer, ou o jogo segue até você ser pego?
 5. O que acontece quando a vida acaba?
+6. O que a polícia faz quando a suspeita chega a 100? Hoje a barra enche e nada acontece.

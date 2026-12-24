@@ -30,6 +30,9 @@ var barriga := 80.0
 var dinheiro_limpo := 150_00
 var dinheiro_sujo := 0
 
+## De 0 a 100. No alto, a polícia desconfia da pizzaria.
+var suspeita := 0.0
+
 ## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
@@ -156,6 +159,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_F9:
 		ganhar(500_00)
 		ganhar(500_00, true)
+
+func suspeitar(quanto: float) -> void:
+	suspeita = clampf(suspeita + quanto, 0.0, MAXIMO)
+
+
+## Tem algo na mochila que a polícia não pode ver?
+func carrega_ilegal() -> bool:
+	return mochila.any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("ilegal"))
+
 
 func ganhar(centavos: int, sujo := false) -> void:
 	if sujo:

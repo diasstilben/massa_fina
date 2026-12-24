@@ -17,6 +17,13 @@ enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 var ocupado := false
 ## A bicicleta em que ele está montado, ou null.
 var bicicleta: Bicicleta = null
+## Sabor da pizza pronta que ele leva na mão, ou vazio.
+var carregando := "":
+	set(sabor):
+		carregando = sabor
+		_na_mao.visible = sabor != ""
+		if sabor:
+			_na_mao.frame = Pizzaria.CARDAPIO[sabor].quadro
 
 var _lado := Lado.BAIXO
 var _tempo_andando := 0.0
@@ -26,6 +33,7 @@ var _tempo_andando := 0.0
 @onready var _dica: Label = $Dica
 @onready var _na_bicicleta: Sprite2D = $NaBicicleta
 @onready var _lanterna: PointLight2D = $Lanterna
+@onready var _na_mao: Sprite2D = $NaMao
 
 
 func _ready() -> void:
@@ -96,6 +104,7 @@ func _animar(direcao: Vector2, delta: float) -> void:
 
 
 ## Tudo que dá para usar tem uma Area2D cujo pai possui interagir() e dica().
+## Se também tiver disponivel(), só conta quando ele responde que sim.
 func _alvo_mais_perto() -> Node2D:
 	var escolhido: Node2D = null
 	var menor := INF
@@ -103,7 +112,12 @@ func _alvo_mais_perto() -> Node2D:
 		var alvo := area.get_parent() as Node2D
 		if alvo == null or not alvo.has_method("interagir"):
 			continue
+		if alvo.has_method("disponivel") and not alvo.disponivel():
+			continue
 		var distancia := global_position.distance_squared_to(alvo.global_position)
+		# Atender uma pessoa vem antes de mexer nas coisas em volta
+		if alvo is Pessoa:
+			distancia *= 0.1
 		if distancia < menor:
 			menor = distancia
 			escolhido = alvo

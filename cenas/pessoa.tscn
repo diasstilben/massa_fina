@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pessoa.gd" id="1_qorhg"]
+[ext_resource type="Texture2D" path="res://arte/pizzas.png" id="2_tia86"]
+[ext_resource type="Texture2D" path="res://arte/gente.png" id="3_k6xjv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q4tsi"]
+size = Vector2(44, 84)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kfhms"]
+light_mode = 1
+
+[node name="Pessoa" type="Node2D" unique_id=2119692759]
+script = ExtResource("1_qorhg")
+pizzas = ExtResource("2_tia86")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=580480400]
+position = Vector2(0, -18)
+texture = ExtResource("3_k6xjv")
+hframes = 44
+vframes = 4
+
+[node name="AreaDeUso" type="Area2D" parent="." unique_id=15800076]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=457617838]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_q4tsi")
+
+[node name="Balao" type="Node2D" parent="." unique_id=1606331792]
+z_index = 5
+material = SubResource("CanvasItemMaterial_kfhms")

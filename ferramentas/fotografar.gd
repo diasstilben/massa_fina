@@ -9,6 +9,7 @@ const FOTOS := [
 	["casa", Vector2(9.5, 40), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(13.5, 34.4), 10.0],
 	["bau", Vector2(11.5, 35.8), 10.0], ["celular", Vector2(9.5, 40), 12.5], ["loja", Vector2(9.5, 40), 12.5],
 	["bicicleta", Vector2(24, 44.4), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
+	["atendimento", Vector2(22.6, 16.4), 19.2],
 ]
 
 var cena: Node2D
@@ -75,3 +76,30 @@ func _preparar(foto: String, estado: Node) -> void:
 			celular.abrir_em(2 if foto == "loja" else 0)
 		"bicicleta": cena.get_node("Bicicleta").interagir()
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
+		"atendimento": _encher_a_pizzaria(estado)
+
+
+## Tres sentados (um policial), um no balcao, pizza no forno e outra na mao.
+func _encher_a_pizzaria(estado: Node) -> void:
+	var piz: Node2D = cena.get_node("Pizzaria")
+	piz.alternar()
+	piz._proximo_cliente = 9999.0
+	estado.suspeita = 35.0
+	var gente: Array = cena.get_node("Gente").pessoas()
+	var policial: Node2D = gente.filter(func(p: Node) -> bool: return p.policial)[0]
+	var quem: Array = gente.filter(func(p: Node) -> bool: return not p.policial).slice(0, 3)
+	quem.insert(1, policial)
+	for i in 4:
+		var p: Node2D = quem[i]
+		p.virar_cliente(0, i)
+		p.position = (Vector2(piz.BALCAO[0]) + Vector2(0.5, 0.7)) * 32
+		p._proximo = 9999
+		if i < 3:
+			p.fase = 2
+			p.interagir()
+			p._proximo = 9999
+	piz.pedidos.clear()
+	var forno: Node2D = cena.get_node("Forno")
+	forno.sabor = quem[1].pedido
+	forno.tempo = 6.0
+	j.carregando = quem[2].pedido

@@ -4,7 +4,18 @@ Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fund
 
 ![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
 
-O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para atender clientes, andar pelo bairro, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+
+## A pizzaria funcionando
+
+![Pizzaria com clientes sentados, um policial na mesa e a barra de suspeita](prints/atendimento.webp)
+
+1. Abra a pizzaria no caixa.
+2. Anote o pedido de quem chega ao balcão.
+3. Asse no forno e tire antes de queimar.
+4. Entregue na mesa certa e receba. Quem é atendido rápido dá gorjeta.
+
+Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
 
 ## O quarteirão
 

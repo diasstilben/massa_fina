@@ -1,0 +1,203 @@
+class_name Pessoa
+extends Node2D
+## Alguém do bairro: passeia pelas calçadas e às vezes vira cliente da pizzaria.
+## Policial é igual, só que fica de olho em coisa errada (ver pizzaria.gd).
+
+enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, INDO_EMBORA }
+
+const PACIENCIA_NO_BALCAO := 50.0
+const PACIENCIA_NA_MESA := 90.0
+const TEMPO_COMENDO := 10.0
+## Quanto tempo leva para sentir fome de pizza de novo.
+const DESCANSO := 120.0
+const PASSOS_POR_SEGUNDO := 7.0
+
+## Folha com as pizzas prontas, para o balão do pedido.
+@export var pizzas: Texture2D
+
+var policial := false
+var fase := Fase.PASSEANDO
+var pedido := ""
+var paciencia := 1.0
+var paciencia_total := 1.0
+var descanso := 0.0
+## Posições reservadas na pizzaria, ou -1.
+var balcao := -1
+var cadeira := -1
+
+var _gente: Gente
+var _pizzaria: Pizzaria
+var _aparencia := 0
+var _velocidade := 75.0
+var _faixa := Vector2.ZERO
+var _caminho := PackedVector2Array()
+var _proximo := 0
+var _pausa := 0.0
+var _tempo := 0.0
+var _lado := Jogador.Lado.BAIXO
+
+@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _balao: Node2D = $Balao
+
+
+func preparar(gente: Gente, pizzaria: Pizzaria, aparencia: int, e_policial: bool) -> void:
+	_gente = gente
+	_pizzaria = pizzaria
+	_aparencia = aparencia
+	policial = e_policial
+	_velocidade = randf_range(62.0, 88.0)
+	# Cada um anda um pouco fora do centro, para não virar fila
+	_faixa = Vector2(randf_range(-6, 6), randf_range(2, 12))
+
+
+func _ready() -> void:
+	_balao.draw.connect(_desenhar_balao)
+
+
+func _physics_process(delta: float) -> void:
+	descanso -= delta
+	var andando := _andar(delta)
+	match fase:
+		Fase.PASSEANDO:
+			if not andando:
+				_pausa -= delta
+				if _pausa <= 0.0:
+					_pausa = randf_range(0.5, 5.0)
+					ir_para(_gente.calcada_qualquer())
+		Fase.INDO_PEDIR:
+			if not andando:
+				_lado = Jogador.Lado.CIMA
+				_esperar(Fase.QUER_PEDIR, PACIENCIA_NO_BALCAO)
+		Fase.INDO_SENTAR:
+			if not andando:
+				_sentar()
+				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA)
+		Fase.QUER_PEDIR, Fase.ESPERANDO:
+			paciencia -= delta
+			if paciencia <= 0.0:
+				_pizzaria.perder_cliente(self)
+		Fase.COMENDO:
+			paciencia -= delta
+			if paciencia <= 0.0:
+				_pizzaria.receber(self)
+		Fase.INDO_EMBORA:
+			if not andando:
+				queue_free()
+	_desenhar_corpo(andando, delta)
+
+
+# --- andar ---
+
+func ir_para(celula: Vector2i) -> void:
+	_caminho = _gente.caminho(position, celula)
+	_proximo = 0
+
+
+func _andar(delta: float) -> bool:
+	if _proximo >= _caminho.size():
+		return false
+	var alvo := _caminho[_proximo] + _faixa
+	var falta := alvo - position
+	if absf(falta.x) > absf(falta.y):
+		_lado = Jogador.Lado.DIREITA if falta.x > 0 else Jogador.Lado.ESQUERDA
+	elif falta != Vector2.ZERO:
+		_lado = Jogador.Lado.BAIXO if falta.y > 0 else Jogador.Lado.CIMA
+	position = position.move_toward(alvo, _velocidade * delta)
+	if position == alvo:
+		_proximo += 1
+	return true
+
+
+func ir_embora(saida: Vector2i) -> void:
+	fase = Fase.INDO_EMBORA
+	ir_para(saida)
+
+
+# --- cliente ---
+
+func livre() -> bool:
+	return fase == Fase.PASSEANDO and descanso <= 0.0
+
+
+func virar_cliente(no_balcao: int, na_cadeira: int) -> void:
+	balcao = no_balcao
+	cadeira = na_cadeira
+	fase = Fase.INDO_PEDIR
+	ir_para(Pizzaria.BALCAO[balcao])
+
+
+func _esperar(nova: Fase, tempo: float) -> void:
+	fase = nova
+	paciencia = tempo
+	paciencia_total = tempo
+
+
+func _sentar() -> void:
+	position = (Vector2(Pizzaria.CADEIRAS[cadeira][0]) + Vector2(0.5, 0.75)) * 32.0
+	_lado = Pizzaria.CADEIRAS[cadeira][2]
+
+
+## Volta para a rua, satisfeito ou não.
+func sair() -> void:
+	if fase in [Fase.ESPERANDO, Fase.COMENDO]:
+		position = (Vector2(Pizzaria.CADEIRAS[cadeira][1]) + Vector2(0.5, 0.5)) * 32.0
+	balcao = -1
+	cadeira = -1
+	pedido = ""
+	fase = Fase.PASSEANDO
+	descanso = DESCANSO
+	_pausa = 1.0
+	ir_para(_gente.calcada_qualquer())
+
+
+# --- o que o jogador pode fazer com a pessoa ---
+
+func disponivel() -> bool:
+	return fase == Fase.QUER_PEDIR or fase == Fase.ESPERANDO and _pizzaria.jogador.carregando == pedido
+
+
+func dica() -> String:
+	return "E: anotar pedido" if fase == Fase.QUER_PEDIR else "E: entregar"
+
+
+func interagir() -> void:
+	if fase == Fase.QUER_PEDIR:
+		_pizzaria.anotar(self)
+		balcao = -1
+		fase = Fase.INDO_SENTAR
+		ir_para(Pizzaria.CADEIRAS[cadeira][1])
+	elif disponivel():
+		_pizzaria.jogador.carregando = ""
+		# Quem foi atendido rápido dá gorjeta
+		_pizzaria.anotar_gorjeta(self, paciencia / paciencia_total)
+		_esperar(Fase.COMENDO, TEMPO_COMENDO)
+
+
+# --- desenho ---
+
+func _desenhar_corpo(andando: bool, delta: float) -> void:
+	_tempo = _tempo + delta if andando else 0.0
+	var passo := int(_tempo * PASSOS_POR_SEGUNDO) % 4
+	_sprite.frame_coords = Vector2i(_aparencia * 4 + passo, _lado)
+	# Fica na frente do jogador quando está mais para baixo na tela
+	var dele := _pizzaria.jogador.position
+	z_index = 1 if position.y > dele.y and position.distance_squared_to(dele) < 2500.0 else 0
+	_balao.queue_redraw()
+
+
+func _desenhar_balao() -> void:
+	if fase not in [Fase.QUER_PEDIR, Fase.ESPERANDO, Fase.COMENDO]:
+		return
+	var caixa := Rect2(-15, -72, 30, 28)
+	_balao.draw_colored_polygon(PackedVector2Array([Vector2(-5, -45), Vector2(5, -45), Vector2(0, -39)]), Color("#14151b"))
+	_balao.draw_rect(caixa.grow(1.5), Color("#14151b"))
+	_balao.draw_rect(caixa, Color("#f4f1e6"))
+	if fase == Fase.QUER_PEDIR:
+		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -52), "!", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Color("#c9372c"))
+	else:
+		var quadro: int = Pizzaria.CARDAPIO[pedido].quadro
+		_balao.draw_texture_rect_region(pizzas, Rect2(-12, -73, 24, 24), Rect2(quadro * 32, 0, 32, 32))
+	var resta := clampf(paciencia / paciencia_total, 0.0, 1.0)
+	var cor := Color("#5cba5a") if fase == Fase.COMENDO or resta > 0.5 else Color("#f0b93c") if resta > 0.25 else Color("#e2473a")
+	_balao.draw_rect(Rect2(-13, -48, 26, 3), Color("#b9b3a6"))
+	_balao.draw_rect(Rect2(-13, -48, 26 * resta, 3), cor)

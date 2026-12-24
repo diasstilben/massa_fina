@@ -147,6 +147,7 @@ func _initialize() -> void:
 	_salvar_cena(_porta("PortaDupla", "porta_dupla", Vector2i(1, 2), Vector2(64, 32), Vector2(60, 72)), "res://cenas/porta_dupla.tscn")
 	_salvar_cena(_porta("PortaSimples", "porta_simples", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_simples.tscn")
 	_salvar_cena(_porta("PortaGrade", "porta_grade", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_grade.tscn")
+	_salvar_cena(_pessoa(), "res://cenas/pessoa.tscn")
 	_ajustar_camera()
 	_salvar_cena(_cidade(ts), "res://cenas/cidade.tscn")
 	print("MONTAGEM OK")
@@ -181,6 +182,9 @@ func _tileset() -> TileSet:
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "cor_mapa")
 	ts.set_custom_data_layer_type(0, TYPE_COLOR)
+	ts.add_custom_data_layer()
+	ts.set_custom_data_layer_name(1, "peso")
+	ts.set_custom_data_layer_type(1, TYPE_FLOAT)
 	var fonte := TileSetAtlasSource.new()
 	fonte.texture = load("res://arte/tiles.png")
 	fonte.texture_region_size = Vector2i(T, T)
@@ -190,12 +194,50 @@ func _tileset() -> TileSet:
 		fonte.create_tile(_pos(nome))
 		var dados := fonte.get_tile_data(_pos(nome), 0)
 		dados.set_custom_data("cor_mapa", Color(atlas[nome][3]))
+		dados.set_custom_data("peso", _peso(nome))
 		if atlas[nome][2]:
 			dados.add_collision_polygon(0)
 			dados.set_collision_polygon_points(0, 0, PackedVector2Array([
 				Vector2(-m, -m), Vector2(m, -m), Vector2(m, m), Vector2(-m, m)]))
 	_ok(ResourceSaver.save(ts, "res://arte/tileset.tres"), "tileset")
 	return ResourceLoader.load("res://arte/tileset.tres", "", ResourceLoader.CACHE_MODE_REPLACE)
+
+
+## Quanto custa para uma pessoa andar em cima: elas preferem a calcada e a faixa.
+func _peso(nome: String) -> float:
+	for p: Array in [["calcada", 1.0], ["faixa", 1.1], ["salao", 2.0], ["terra", 3.0], ["grama", 5.0], ["asfalto", 8.0], ["rua", 8.0], ["meio_fio", 8.0]]:
+		if nome.begins_with(p[0]):
+			return p[1]
+	return 30.0
+
+
+func _pessoa() -> Node:
+	var p := Node2D.new()
+	p.name = "Pessoa"
+	p.set_script(load("res://scripts/pessoa.gd"))
+	p.pizzas = load("res://arte/pizzas.png")
+	var s := Sprite2D.new()
+	s.texture = load("res://arte/gente.png")
+	s.hframes = 44
+	s.vframes = 4
+	s.position = Vector2(0, -18)
+	_filho(p, s, "Sprite2D")
+	var uso := Area2D.new()
+	_filho(p, uso, "AreaDeUso")
+	# Comprida para cima, para alcancar por cima do balcao
+	_forma(uso, Vector2(44, 84), Vector2(0, -14))
+	var balao := Node2D.new()
+	balao.z_index = 5
+	balao.material = _sem_luz()
+	_filho(p, balao, "Balao")
+	return p
+
+
+## Material que ignora a escuridao da noite.
+func _sem_luz() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return m
 
 
 func _filho(pai: Node, no: Node, nome: String) -> Node:
@@ -238,7 +280,7 @@ func _ajustar_camera() -> void:
 	var cam: Camera2D = j.get_node("Camera2D")
 	cam.limit_right = LARGURA * T
 	cam.limit_bottom = ALTURA * T
-	for nome: String in ["NaBicicleta", "Lanterna"]:
+	for nome: String in ["NaBicicleta", "Lanterna", "NaMao"]:
 		if j.has_node(nome):
 			j.get_node(nome).free()
 	var bici := Sprite2D.new()
@@ -256,6 +298,13 @@ func _ajustar_camera() -> void:
 	luz.position = Vector2(0, -14)
 	luz.visible = false
 	_filho(j, luz, "Lanterna")
+	var na_mao := Sprite2D.new()
+	na_mao.texture = load("res://arte/pizzas.png")
+	na_mao.hframes = 5
+	na_mao.position = Vector2(0, -8)
+	na_mao.scale = Vector2(0.8, 0.8)
+	na_mao.visible = false
+	_filho(j, na_mao, "NaMao")
 	_salvar_cena(j, "res://cenas/jogador.tscn")
 
 
@@ -318,6 +367,27 @@ func _cidade(ts: TileSet) -> Node:
 		var porta: Node2D = load("res://cenas/%s.tscn" % PORTAS[nome][0]).instantiate()
 		porta.position = Vector2(PORTAS[nome][1], PORTAS[nome][2]) * T
 		_filho(portas, porta, nome)
+	var pizzaria := Node2D.new()
+	pizzaria.set_script(load("res://scripts/pizzaria.gd"))
+	_filho(raiz, pizzaria, "Pizzaria")
+	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)]]:
+		var no := Node2D.new()
+		no.set_script(load("res://scripts/%s.gd" % u[1]))
+		no.position = u[2] * T
+		no.pizzaria = pizzaria
+		_filho(raiz, no, u[0])
+		var alcance := Area2D.new()
+		_filho(no, alcance, "AreaDeUso")
+		_forma(alcance, u[3])
+	var forno: Node2D = raiz.get_node("Forno")
+	forno.pizzas = load("res://arte/pizzas.png")
+	forno.material = _sem_luz()
+	forno.z_index = 5
+	var gente := Node2D.new()
+	gente.set_script(load("res://scripts/gente.gd"))
+	gente.cena_da_pessoa = load("res://cenas/pessoa.tscn")
+	gente.y_sort_enabled = true
+	_filho(raiz, gente, "Gente")
 	var bicicleta := Node2D.new()
 	bicicleta.set_script(load("res://scripts/bicicleta.gd"))
 	bicicleta.position = Vector2(13.5, 44) * T
@@ -471,6 +541,15 @@ func _cidade(ts: TileSet) -> Node:
 	minimapa.offset_bottom = 170
 	minimapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, minimapa, "Minimapa")
+	var suspeita := Control.new()
+	suspeita.set_script(load("res://scripts/barra_suspeita.gd"))
+	suspeita.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	suspeita.offset_left = -186
+	suspeita.offset_right = -14
+	suspeita.offset_top = 174
+	suspeita.offset_bottom = 194
+	suspeita.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, suspeita, "Suspeita")
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")

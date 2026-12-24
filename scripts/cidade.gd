@@ -38,6 +38,9 @@ func _ready() -> void:
 	_bicicleta.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
+	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
+	$Pizzaria.avisou.connect($Tela/Hud.avisar)
+	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
 	_atualizar_cobertura()
 
 
