@@ -1,13 +1,27 @@
-# 🗄️ Prática do PyGame - Tentando criar meu primeiro jogo.
+# Massa Fina
 
-Este repositório contém uma experiência única de um programador tentando criar seu primeiro jogo.
+Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fundos, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-## 🎯 Objetivo
+O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
-O objetivo principal é aprender o funcionamento do PyGame e tentar criar algo que seja jogável e divertido.
-O uso de IA para escrever códigos foi proibido.
+## Como jogar
 
-## 💡 Ideia Principal
+1. Baixe a [Godot 4.8](https://godotengine.org/download), versão padrão (não a .NET).
+2. Na tela inicial da Godot, clique em **Importar** e escolha o arquivo `project.godot` desta pasta.
+3. Aperte **F5**.
 
-O jogo é a tentativa de replicar o jogo do dinossauro do Google. 
+| Tecla | Ação |
+| --- | --- |
+| WASD ou setas | Andar |
+| E | Abrir e fechar a porta |
+| F11 | Ligar e desligar a tela cheia |
+| Esc | Sair da tela cheia |
 
+## Pastas
+
+| Pasta | O que tem nela |
+| --- | --- |
+| `cenas/` | Pizzaria, jogador e porta |
+| `scripts/` | Código em GDScript |
+| `arte/` | Sprites e tileset |
+| `audio/` | Músicas e efeitos sonoros |

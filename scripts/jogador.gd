@@ -1,0 +1,71 @@
+class_name Jogador
+extends CharacterBody2D
+## O dono da pizzaria: anda, vira para o lado certo e interage com o que está perto.
+
+## Avisa a tela qual dica mostrar. Texto vazio quer dizer "nada por perto".
+signal dica_mudou(texto: String)
+
+@export var velocidade := 90.0
+@export var passos_por_segundo := 8.0
+
+# Linhas da folha de sprites (arte/jogador.png)
+enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
+
+var _lado := Lado.BAIXO
+var _tempo_andando := 0.0
+var _dica_atual := ""
+
+@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _alcance: Area2D = $Alcance
+
+
+func _physics_process(delta: float) -> void:
+	# get_vector já corrige a velocidade na diagonal
+	var direcao := Input.get_vector("andar_esquerda", "andar_direita", "andar_cima", "andar_baixo")
+	velocity = direcao * velocidade
+	move_and_slide()
+	_animar(direcao, delta)
+	_atualizar_dica()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interagir"):
+		var alvo := _alvo_mais_perto()
+		if alvo:
+			alvo.interagir()
+
+
+func _animar(direcao: Vector2, delta: float) -> void:
+	if direcao == Vector2.ZERO:
+		_tempo_andando = 0.0
+	else:
+		_tempo_andando += delta
+		if absf(direcao.x) > absf(direcao.y):
+			_lado = Lado.DIREITA if direcao.x > 0 else Lado.ESQUERDA
+		else:
+			_lado = Lado.BAIXO if direcao.y > 0 else Lado.CIMA
+	var passo := int(_tempo_andando * passos_por_segundo) % _sprite.hframes
+	_sprite.frame_coords = Vector2i(passo, _lado)
+
+
+## Tudo que dá para usar tem uma Area2D cujo pai possui interagir() e dica().
+func _alvo_mais_perto() -> Node2D:
+	var escolhido: Node2D = null
+	var menor := INF
+	for area in _alcance.get_overlapping_areas():
+		var alvo := area.get_parent() as Node2D
+		if alvo == null or not alvo.has_method("interagir"):
+			continue
+		var distancia := global_position.distance_squared_to(alvo.global_position)
+		if distancia < menor:
+			menor = distancia
+			escolhido = alvo
+	return escolhido
+
+
+func _atualizar_dica() -> void:
+	var alvo := _alvo_mais_perto()
+	var dica: String = alvo.dica() if alvo else ""
+	if dica != _dica_atual:
+		_dica_atual = dica
+		dica_mudou.emit(dica)

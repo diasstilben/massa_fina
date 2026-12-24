@@ -1,0 +1,6 @@
+# Cache da Godot (recriado ao abrir o projeto)
+.godot/
+/android/
+
+# Jogo exportado
+/build/

@@ -1,0 +1,95 @@
+# Roteiro do Massa Fina
+
+Documento vivo: começa pequeno e cresce junto com o jogo.
+
+## Resumo
+
+Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzaria comum, com clientes, forno, estoque e contas. Nos fundos, esconde uma plantação ilegal. Você precisa tocar os dois negócios, crescer e nunca deixar a polícia descobrir.
+
+## O que já está decidido
+
+- 2D, visto de cima, em pixel art, no estilo de The Escapists. Leve para PC fraco.
+- A loja de fachada é uma **pizzaria**.
+- Começa do zero, com uma pizzaria bem pequena: duas mesas e um canteiro só. Depois dá para expandir e comprar outras.
+- A plantação fica escondida nos fundos da loja.
+- O dinheiro escondido precisa ser lavado antes de ser usado.
+- A polícia investiga, e ser descoberto é o grande risco.
+- No começo o jogador faz tudo sozinho: produz, atende e vende.
+- O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
+- Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
+- A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
+
+Daqui para baixo é proposta. Mude, corte ou complete à vontade.
+
+## Como funciona um dia
+
+| Período | O que o jogador faz |
+| --- | --- |
+| Tarde | Cuida da plantação, compra ingredientes e prepara a massa, com a pizzaria fechada |
+| Noite | Abre a pizzaria: anota pedidos, assa, entrega e faz as vendas escondidas |
+| Madrugada | Fecha o caixa, lava o dinheiro e decide o que comprar |
+
+A graça está no aperto: cada minuto nos fundos é um minuto com o balcão vazio e a pizza no forno. Pizza queimada e cliente esperando chamam atenção.
+
+## As peças do jogo
+
+### Pizzaria
+Rende pouco, mas é dinheiro limpo. O pedido passa por três etapas: anotar, assar e entregar. Também é o disfarce: pizzaria vazia ou sempre fechada levanta suspeita.
+
+### Entregas
+As vendas escondidas saem dentro das caixas de pizza, junto com os pedidos normais. Trocar as caixas e mandar a errada para um cliente comum aumenta muito a suspeita.
+
+### Plantação
+Rende muito, mas é dinheiro sujo. As plantas crescem com o passar dos dias e precisam de cuidado. Quanto maior a plantação, mais difícil de esconder.
+
+### Dinheiro limpo e dinheiro sujo
+São dois saldos separados. Aluguel, reformas e lojas novas só podem ser pagos com dinheiro limpo. O caixa da loja transforma um pouco de sujo em limpo por dia. Passar do limite aumenta a suspeita.
+
+### Suspeita
+Uma barra de 0 a 100.
+
+- **Sobe** com a porta dos fundos aberta, balcão vazio, dinheiro demais no caixa ou alguém vendo o que não devia.
+- **Desce** aos poucos, com dias normais e clientes satisfeitos.
+- **No alto**, a polícia passa a visitar a loja e depois faz uma revista.
+
+### Polícia
+Começa como um policial que passa na rua. Com mais suspeita, ele entra, faz perguntas e olha em volta. Na rua, pode parar e revistar quem está carregando mercadoria.
+
+A punição depende da gravidade:
+
+| Situação | O que acontece |
+| --- | --- |
+| Pego com mercadoria, com dinheiro para o suborno | Paga com dinheiro sujo, e a suspeita cai pela metade |
+| Pego com mercadoria, sem dinheiro | Perde o estoque, e a pizzaria fecha por alguns dias |
+| Flagrante na plantação | Perde tudo e recomeça do zero |
+
+### Bairro
+O mapa em volta da pizzaria, onde ficam os compradores, os fornecedores e a polícia. Vender na rua obriga a deixar a pizzaria sozinha e a andar com mercadoria. Caminhos mais curtos passam por mais policiais.
+
+### Crescimento
+Primeiro o jogador faz tudo. Depois contrata gente para o balcão, a plantação e as vendas, e passa a administrar. Também pode melhorar a loja, ampliar os fundos e comprar outras lojas. Cada loja nova dá mais lucro e mais um lugar para vigiar.
+
+## Primeira versão jogável
+
+Só o mínimo para descobrir se a ideia é divertida:
+
+- [x] Uma pizzaria com balcão, forno, porta e quarto dos fundos
+- [x] Jogador andando e batendo nas paredes
+- [ ] Um cliente que entra, pede uma pizza, recebe e vai embora
+- [ ] Um forno em que a pizza fica pronta e depois queima
+- [ ] Um canteiro que cresce e pode ser colhido
+- [ ] Os dois saldos de dinheiro
+- [ ] A barra de suspeita
+- [ ] Um policial que entra e olha em volta
+- [ ] Recomeçar do zero quando ele vê a plantação
+
+**Segunda fase:** um quarteirão em volta da pizzaria, com vendas na rua, revista e suborno.
+
+**Mais para frente:** o bairro inteiro, entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
+
+## Perguntas em aberto
+
+1. Como a planta se chama?
+2. Em que lugar do Brasil se passa? Cidade real ou inventada?
+3. O tom é de humor ou mais sério?
+4. Dá para vencer, ou o jogo segue até você ser pego?
