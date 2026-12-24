@@ -447,29 +447,71 @@ def bigode(d):
     d.arc((16, 10, 28, 20), 30, 120, fill="#7a5442")
 
 
-def semente(d):
+def sementes(d, base, luz, risco):
     for x, y in ((5, 15), (17, 17), (11, 5)):
-        d.ellipse((x, y, x + 9, y + 11), fill="#2f8f8a")
-        d.ellipse((x + 2, y + 2, x + 5, y + 6), fill="#8fe6d8")
-        d.line((x + 7, y + 3, x + 5, y + 9), fill="#e58fc0")
+        d.ellipse((x, y, x + 9, y + 11), fill=base)
+        d.ellipse((x + 2, y + 2, x + 5, y + 6), fill=luz)
+        d.line((x + 7, y + 3, x + 5, y + 9), fill=risco)
+
+
+def semente(d):
+    sementes(d, "#5a9a3f", "#b4e08a", "#2f5f26")
+
+
+def semente_braba(d):
+    sementes(d, "#2f6b3a", "#74c07a", "#f0802c")
+
+
+def semente_dourada(d):
+    sementes(d, "#d9a62e", "#fff0a0", "#8a6414")
 
 
 def folha(d):
-    d.line((16, 30, 16, 14), fill="#2b7a70", width=2)
-    for x, y in ((16, 1), (5, 5), (27, 5), (1, 14), (30, 14), (7, 22), (25, 22)):
-        mx, my = (16 + x) // 2, (17 + y) // 2
-        d.polygon([(16, 18), (mx - 2, my - 1), (x, y), (mx + 2, my + 1)], fill="#3fb5a6")
-        d.line((16, 18, x, y), fill="#a4f0e0")
-        d.point((x, y), fill="#e58fc0")
+    d.line((16, 31, 16, 22), fill="#3c6b2c", width=2)
+    d.polygon([(16, 1), (24, 8), (27, 16), (23, 23), (16, 26), (9, 23), (5, 16), (8, 8)], fill="#4f9a3a")
+    d.polygon([(16, 1), (8, 8), (5, 16), (9, 23), (16, 26)], fill="#6db850")
+    d.line((16, 4, 16, 25), fill="#b4e08a")
+    for y in (10, 15, 20):
+        d.line((16, y + 2, 10, y - 1), fill="#b4e08a")
+        d.line((16, y + 2, 22, y - 1), fill="#8ed06a")
+
+
+def folha_braba(d):
+    d.line((16, 31, 16, 20), fill="#26552f", width=2)
+    for x, y in ((3, 10), (18, 10), (10, 1)):
+        d.ellipse((x, y, x + 11, y + 14), fill="#2f7a3c")
+        d.line((x + 5, y + 2, x + 5, y + 12), fill="#7fd086")
+    d.ellipse((13, 17, 18, 22), fill="#f0802c")
+    d.point((15, 19), fill="#ffc48a")
+
+
+def folha_dourada(d):
+    d.line((16, 31, 16, 22), fill="#5d7a26", width=2)
+    d.polygon([(16, 1), (21, 9), (29, 11), (24, 18), (25, 26), (16, 23), (7, 26), (8, 18), (3, 11), (11, 9)], fill="#e2b83a")
+    d.polygon([(16, 5), (20, 11), (25, 13), (21, 18), (22, 23), (16, 20), (10, 23), (11, 18), (7, 13), (12, 11)], fill="#8fbf45")
+    d.line((16, 7, 16, 20), fill="#f0f7b0")
+
+
+def embrulho(d, fita, luz):
+    d.rectangle((4, 8, 27, 26), fill="#b88a55")
+    d.rectangle((4, 8, 27, 10), fill="#d6ac78")
+    d.rectangle((4, 15, 27, 18), fill=fita)
+    d.rectangle((14, 8, 17, 26), fill=fita)
+    d.line((4, 15, 27, 15), fill=luz)
+    d.line((14, 8, 14, 26), fill=luz)
+    d.line((5, 24, 12, 20), fill="#8f6636")
 
 
 def pacote(d):
-    d.rectangle((4, 8, 27, 26), fill="#b88a55")
-    d.rectangle((4, 8, 27, 10), fill="#d6ac78")
-    d.rectangle((4, 15, 27, 18), fill="#cfd6d8")
-    d.rectangle((14, 8, 17, 26), fill="#cfd6d8")
-    d.line((5, 24, 12, 20), fill="#8f6636")
-    d.point([(23, 12), (24, 13), (8, 13)], fill="#3fb5a6")
+    embrulho(d, "#4f9a3a", "#8ed06a")
+
+
+def pacote_braba(d):
+    embrulho(d, "#e0702c", "#ffc48a")
+
+
+def pacote_dourada(d):
+    embrulho(d, "#e2b83a", "#fff0a0")
 
 
 def nota_falsa(d):

@@ -1,13 +1,18 @@
 class_name Bau
 extends Node2D
-## O baú da casa. O que está guardado fica em Estado.bau.
+## Um lugar de guardar itens: o baú de casa, a despensa da cozinha, e a estante e o
+## baú de sementes do bunker. O conteúdo fica em Estado, na lista com o nome de "lugar".
 
-signal abriu
+signal abriu(lista: Array[Dictionary], titulo: String)
+
+@export var lugar := "bau"
+@export var titulo := "Baú de casa"
+@export var texto_da_dica := "E: abrir baú"
 
 
 func interagir() -> void:
-	abriu.emit()
+	abriu.emit(Estado.get(lugar), titulo)
 
 
 func dica() -> String:
-	return "E: abrir baú"
+	return texto_da_dica

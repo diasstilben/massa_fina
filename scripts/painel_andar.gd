@@ -1,58 +1,141 @@
 extends Control
-## Embaixo da suspeita, o que está esperando no outro andar: do bunker dá para saber
-## do balcão e do forno; de cima, das plantas.
+## Embaixo da suspeita, o que está acontecendo no outro andar. De cima se vê cada
+## canteiro do bunker; do bunker, o forno, os clientes e a água do regador.
 
+const COLUNAS := 4
+const QUADRO := 38.0
+const VAO := 4.0
+const TOPO := 22.0
+const MARGEM := 6.0
+
+const COR_FUNDO := Color(0.09, 0.11, 0.16, 0.82)
+const COR_QUADRO := Color("#2c3442")
 const COR_CONTORNO := Color("#14151b")
 const COR_TEXTO := Color("#ece6d6")
-const COR_PRESSA := Color("#ffd35a")
-const COR_ALERTA := Color("#ff6a55")
+const COR_FRACO := Color("#8d99ae")
+const COR_BOM := Color("#5cba5a")
+const COR_MEIO := Color("#f0b93c")
+const COR_RUIM := Color("#e2473a")
+const COR_PRONTO := Color("#ffd35a")
+const COR_AGUA := Color("#6ec3ff")
+
+@export var itens: Texture2D
+@export var pizzas: Texture2D
+@export var plantas: Texture2D
 
 var pizzaria: Pizzaria
 var forno: Forno
 var bunker: Bunker
 
-var _linhas := []
-
 
 func _process(_delta: float) -> void:
-	if pizzaria == null:
-		return
-	var agora := _do_balcao() if Bunker.fica_em(pizzaria.jogador.position) else _das_plantas()
-	if agora != _linhas:
-		_linhas = agora
-		queue_redraw()
-
-
-func _do_balcao() -> Array:
-	var linhas := [["Água no regador: %d" % Estado.agua, COR_TEXTO]]
-	var no_balcao := 0
-	var na_mesa := 0
-	for p in pizzaria.clientes():
-		no_balcao += int(p.fase == Pessoa.Fase.QUER_PEDIR)
-		na_mesa += int(p.fase == Pessoa.Fase.ESPERANDO)
-	if no_balcao:
-		linhas.append(["No balcão: %d" % no_balcao, COR_PRESSA])
-	if na_mesa:
-		linhas.append(["Esperando na mesa: %d" % na_mesa, COR_PRESSA])
-	if forno.queimada():
-		linhas.append(["Pizza queimada!", COR_ALERTA])
-	elif forno.pronta():
-		linhas.append(["Pizza pronta no forno!", COR_ALERTA])
-	return linhas
-
-
-func _das_plantas() -> Array:
-	var linhas := []
-	if bunker.prontas():
-		linhas.append(["Plantas no ponto: %d" % bunker.prontas(), COR_PRESSA])
-	if bunker.com_sede():
-		linhas.append(["Plantas com sede: %d" % bunker.com_sede(), COR_TEXTO])
-	return linhas
+	queue_redraw()
 
 
 func _draw() -> void:
-	var fonte := ThemeDB.fallback_font
-	for i in _linhas.size():
-		var onde := Vector2(0, 14 + i * 18)
-		draw_string_outline(fonte, onde, _linhas[i][0], HORIZONTAL_ALIGNMENT_RIGHT, size.x, 12, 4, COR_CONTORNO)
-		draw_string(fonte, onde, _linhas[i][0], HORIZONTAL_ALIGNMENT_RIGHT, size.x, 12, _linhas[i][1])
+	if pizzaria == null:
+		return
+	if Bunker.fica_em(pizzaria.jogador.position):
+		_da_pizzaria()
+	else:
+		_do_bunker()
+
+
+func _do_bunker() -> void:
+	var canteiros := bunker.canteiros()
+	var prontas := bunker.prontas()
+	_caixa("Bunker", "%d no ponto" % prontas if prontas else "%d com sede" % bunker.com_sede() if bunker.com_sede() else "tudo certo",
+		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, 2)
+	for i in canteiros.size():
+		var c := canteiros[i]
+		var area := _area(i)
+		var borda := COR_CONTORNO
+		if c.fase == Canteiro.Fase.PRONTO:
+			borda = COR_PRONTO
+		elif c.com_sede() and _pisca():
+			borda = COR_AGUA
+		_quadro(area, borda)
+		if c.fase == Canteiro.Fase.SEM_CANTEIRO:
+			_escrever("+", area.position + Vector2(0, 26), QUADRO, 20, Color(COR_FRACO, 0.5), HORIZONTAL_ALIGNMENT_CENTER)
+			continue
+		for quadro in c.quadros():
+			# Só a parte de cima do canteiro, para caber
+			draw_texture_rect_region(plantas, Rect2(area.position + Vector2(6, 1), Vector2(26, 32)), Rect2(quadro * 32, 1, 32, 40))
+		if c.fase == Canteiro.Fase.CRESCENDO:
+			_barra(area, c.quanto_cresceu(), COR_BOM)
+		if c.com_sede():
+			Canteiro.desenhar_gota(self, area.position + Vector2(30, 11), 4.0)
+
+
+func _da_pizzaria() -> void:
+	var clientes := pizzaria.clientes().filter(func(p: Pessoa) -> bool: return p.fase in [Pessoa.Fase.QUER_PEDIR, Pessoa.Fase.ESPERANDO])
+	_caixa("Pizzaria", "%d esperando" % clientes.size() if clientes else "aberta" if pizzaria.aberta else "fechada",
+		COR_PRONTO if clientes else COR_FRACO, 2 if clientes.size() > 3 else 1, 20.0)
+
+	var area := _area(0)
+	var borda := COR_RUIM if forno.pronta() and _pisca() else COR_CONTORNO
+	_quadro(area, borda)
+	if forno.sabor:
+		var quadro: int = Pizzaria.QUADRO_QUEIMADA if forno.queimada() else Pizzaria.CARDAPIO[forno.sabor].quadro
+		draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 1), Vector2(28, 28)), Rect2(quadro * 32, 0, 32, 32))
+		if forno.pronta():
+			_barra(area, 1.0 - (forno.tempo - Forno.TEMPO_PARA_ASSAR) / Forno.TEMPO_PARA_QUEIMAR, COR_RUIM)
+		else:
+			_barra(area, forno.tempo / Forno.TEMPO_PARA_ASSAR, COR_MEIO)
+	else:
+		_escrever("forno", area.position + Vector2(0, 23), QUADRO, 10, COR_FRACO, HORIZONTAL_ALIGNMENT_CENTER)
+
+	for i in clientes.size():
+		var p: Pessoa = clientes[i]
+		area = _area(i + 1)
+		var resta := p.paciencia / p.paciencia_total
+		_quadro(area, COR_RUIM if resta < 0.25 and _pisca() else COR_CONTORNO)
+		var onde := Rect2(area.position + Vector2(5, 1), Vector2(28, 28))
+		if p.fase == Pessoa.Fase.QUER_PEDIR:
+			_escrever("!", area.position + Vector2(0, 26), QUADRO, 22, COR_PRONTO, HORIZONTAL_ALIGNMENT_CENTER)
+		elif Pizzaria.e_especial(p.pedido):
+			draw_texture_rect_region(itens, onde, Itens.regiao(p.pedido))
+		else:
+			draw_texture_rect_region(pizzas, onde, Rect2(Pizzaria.CARDAPIO[p.pedido].quadro * 32, 0, 32, 32))
+		_barra(area, resta, COR_BOM if resta > 0.5 else COR_MEIO if resta > 0.25 else COR_RUIM)
+
+	var y := _area(4 if clientes.size() > 3 else 0).end.y + 13
+	_escrever("Regador", Vector2(MARGEM, y + 4), 60, 11, COR_FRACO)
+	for i in maxi(Estado.agua_maxima(), Estado.agua):
+		Canteiro.desenhar_gota(self, Vector2(66 + i * 13, y + 1), 3.6, i < Estado.agua)
+
+
+func _pisca() -> bool:
+	return Time.get_ticks_msec() / 350 % 2 == 0
+
+
+func _area(i: int) -> Rect2:
+	return Rect2(MARGEM + i % COLUNAS * (QUADRO + VAO), TOPO + i / COLUNAS * (QUADRO + VAO), QUADRO, QUADRO)
+
+
+func _caixa(titulo: String, situacao: String, cor: Color, linhas: int, extra := 0.0) -> void:
+	_redondo(Rect2(0, 0, size.x, TOPO + linhas * (QUADRO + VAO) + 2 + extra), COR_FUNDO, 6)
+	_escrever(titulo, Vector2(MARGEM + 1, 15), 80, 12, COR_TEXTO)
+	_escrever(situacao, Vector2(0, 15), size.x - MARGEM - 1, 11, cor, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _quadro(area: Rect2, borda: Color) -> void:
+	_redondo(area, borda, 5)
+	_redondo(area.grow(-1.5), COR_QUADRO, 4)
+
+
+func _barra(area: Rect2, quanto: float, cor: Color) -> void:
+	var tudo := Rect2(area.position + Vector2(4, QUADRO - 7), Vector2(QUADRO - 8, 4))
+	draw_rect(tudo, COR_CONTORNO)
+	draw_rect(Rect2(tudo.position, Vector2(tudo.size.x * clampf(quanto, 0.0, 1.0), 4)), cor)
+
+
+func _redondo(area: Rect2, cor: Color, raio: int) -> void:
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = cor
+	estilo.set_corner_radius_all(raio)
+	draw_style_box(estilo, area)
+
+
+func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string(ThemeDB.fallback_font, onde, texto, lado, largura, tamanho, cor)

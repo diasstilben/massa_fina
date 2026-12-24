@@ -67,7 +67,7 @@ const MOVEIS := {
 const BUNKER := {"em": Vector2i.ZERO, "planta": [
 	"#############",
 	"#############",
-	"#..........A#",
+	"#...........#",
 	"#...........#",
 	"#...........#",
 	"#...........#",
@@ -385,7 +385,7 @@ func _cidade(ts: TileSet) -> Node:
 	var pizzaria := Node2D.new()
 	pizzaria.set_script(load("res://scripts/pizzaria.gd"))
 	_filho(raiz, pizzaria, "Pizzaria")
-	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)], ["Bancada", "bancada", Vector2(22.5, 12), Vector2(36, 36)]]:
+	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)]]:
 		var no := Node2D.new()
 		no.set_script(load("res://scripts/%s.gd" % u[1]))
 		no.position = u[2] * T
@@ -394,6 +394,10 @@ func _cidade(ts: TileSet) -> Node:
 		var alcance := Area2D.new()
 		_filho(no, alcance, "AreaDeUso")
 		_forma(alcance, u[3])
+	var despensa := _coisa(raiz, "Bancada", "bau", "", Vector2(22.5, 12) * T, Vector2(36, 36))
+	despensa.lugar = "despensa"
+	despensa.titulo = "Despensa"
+	despensa.texto_da_dica = "E: abrir a despensa"
 	var forno: Node2D = raiz.get_node("Forno")
 	forno.pizzas = load("res://arte/pizzas.png")
 	forno.material = _sem_luz()
@@ -550,7 +554,7 @@ func _cidade(ts: TileSet) -> Node:
 	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
-	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"]]:
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"]]:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")
@@ -580,12 +584,26 @@ func _cidade(ts: TileSet) -> Node:
 	var andar := Control.new()
 	andar.set_script(load("res://scripts/painel_andar.gd"))
 	andar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	andar.offset_left = -240
-	andar.offset_right = -16
-	andar.offset_top = 198
-	andar.offset_bottom = 280
+	andar.offset_left = -188
+	andar.offset_right = -14
+	andar.offset_top = 200
+	andar.offset_bottom = 330
+	andar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	andar.itens = load("res://arte/itens.png")
+	andar.pizzas = load("res://arte/pizzas.png")
+	andar.plantas = load("res://arte/plantas.png")
 	andar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, andar, "PainelAndar")
+	var avisos := Control.new()
+	avisos.set_script(load("res://scripts/avisos.gd"))
+	avisos.itens = load("res://arte/itens.png")
+	avisos.pizzas = load("res://arte/pizzas.png")
+	avisos.dinheiro = load("res://arte/hud.png")
+	avisos.gente = load("res://arte/gente.png")
+	avisos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	avisos.position = Vector2(14, 14)
+	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, avisos, "Avisos")
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")
@@ -709,7 +727,11 @@ func _bunker(ts: TileSet) -> Node:
 	_coisa(raiz, "Escada", "escada", "escada", Vector2(1.5, 2.4) * T, Vector2(36, 50))
 	_coisa(raiz, "Tanque", "tanque", "tanque", Vector2(4.5, 2.5) * T, Vector2(40, 48), Vector2(30, 24))
 	_coisa(raiz, "Mesa", "mesa_embalar", "mesa_embalar", Vector2(7.5, 2.5) * T, Vector2(70, 48), Vector2(62, 24)).bunker = raiz
-	_coisa(raiz, "Estante", "estante", "estante_bunker", Vector2(10, 2.5) * T, Vector2(36, 48), Vector2(30, 24)).bunker = raiz
+	for b: Array in [["Estante", "estante_bunker", 9.9, "estante", "Estante do bunker", "E: abrir a estante"], ["BauDeSementes", "bau_sementes", 11.4, "sementes", "Baú de sementes", "E: abrir o baú de sementes"]]:
+		var bau := _coisa(raiz, b[0], "bau", b[1], Vector2(b[2], 2.5) * T, Vector2(36, 48), Vector2(30, 24))
+		bau.lugar = b[3]
+		bau.titulo = b[4]
+		bau.texto_da_dica = b[5]
 	var canteiros := _filho(raiz, Node2D.new(), "Canteiros")
 	for i in 8:
 		var c := _coisa(canteiros, "Canteiro%d" % (i + 1), "canteiro", "", Vector2(2.5 + i % 4 * 2.67, 5.3 + i / 4 * 2.2) * T, Vector2(44, 62), Vector2(28, 22))

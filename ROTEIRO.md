@@ -31,8 +31,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
 - O que sai do bunker é vendido no balcão, para clientes que pedem "a especial da casa". É assim que entra dinheiro sujo.
+- O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro.
+- O bunker tem um baú de sementes e uma estante para os pacotes.
 - São 8 lugares para canteiro. O jogo começa com 2 montados, e os outros custam dinheiro sujo.
-- Cada pizza gasta ingredientes, comprados no celular e entregues na pizzaria.
+- Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.

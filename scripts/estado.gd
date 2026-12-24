@@ -16,10 +16,14 @@ const VIDA_MINIMA := 5.0
 const BARRIGA_CHEIA := 95.0
 const ESPACOS := 6
 const MAXIMO_POR_ESPACO := 5
+const MAXIMO_NA_DESPENSA := 20
+const ESPACOS_DA_DESPENSA := 12
+const ESPACOS_DA_ESTANTE := 12
+const ESPACOS_DAS_SEMENTES := 6
 ## Espaços do baú em cada tamanho, e quanto custa passar para o próximo.
 const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
 const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
-## O que tem na cozinha da pizzaria ao começar, em porções.
+## O que tem na despensa da pizzaria ao começar.
 const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 10, "molho": 10, "queijo": 10, "manjericao": 5, "calabresa": 5, "presunto": 5, "frango": 5}
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
@@ -38,11 +42,13 @@ var suspeita: float
 ## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
-## Porções de cada ingrediente na cozinha da pizzaria.
-var despensa: Dictionary[String, int] = {}
-## Doses de água no regador e pacotes prontos na estante do bunker.
+## Os ingredientes, na cozinha da pizzaria.
+var despensa: Array[Dictionary] = []
+## No bunker: o baú das sementes e a estante dos pacotes.
+var sementes: Array[Dictionary] = []
+var estante: Array[Dictionary] = []
+## Doses de água no regador.
 var agua: int
-var pacotes: int
 ## Recado de quem atendeu o sinal usou, para aparecer na tela.
 var resposta := ""
 
@@ -58,17 +64,25 @@ func recomecar() -> void:
 	dinheiro_limpo = 150_00
 	dinheiro_sujo = 0
 	suspeita = 0.0
-	despensa = DESPENSA_INICIAL.duplicate()
 	agua = 0
-	pacotes = 0
-	mochila.clear()
-	bau.clear()
-	for i in ESPACOS:
-		mochila.append({})
-	for i in TAMANHOS_DO_BAU[0]:
-		bau.append({})
+	_esvaziar(mochila, ESPACOS)
+	_esvaziar(bau, TAMANHOS_DO_BAU[0])
+	_esvaziar(despensa, ESPACOS_DA_DESPENSA)
+	_esvaziar(sementes, ESPACOS_DAS_SEMENTES)
+	_esvaziar(estante, ESPACOS_DA_ESTANTE)
+	for item in DESPENSA_INICIAL:
+		for i in DESPENSA_INICIAL[item]:
+			guardar(item, despensa)
+	for i in 2:
+		guardar("semente", sementes)
 	for item: String in ["chinelo", "raspadinha", "raspadinha", "camisa"]:
 		guardar(item, bau)
+
+
+func _esvaziar(onde: Array[Dictionary], espacos: int) -> void:
+	onde.clear()
+	for i in espacos:
+		onde.append({})
 
 
 func _process(delta: float) -> void:
@@ -106,8 +120,10 @@ func comer_item(item: String) -> String:
 
 ## Põe uma unidade na mochila (ou no baú), juntando com as iguais. Devolve se coube.
 func guardar(item: String, onde: Array[Dictionary] = mochila) -> bool:
+	if not aceita(item, onde):
+		return false
 	for espaco in onde:
-		if espaco.get("item") == item and espaco.quantos < MAXIMO_POR_ESPACO:
+		if espaco.get("item") == item and espaco.quantos < limite(onde):
 			espaco.quantos += 1
 			return true
 	for espaco in onde:
@@ -189,26 +205,57 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		ganhar(500_00, true)
 
 
-func quantos_tem(item: String) -> int:
+func quantos_tem(item: String, onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in mochila:
+	for espaco in onde:
 		if espaco.get("item") == item:
 			total += espaco.quantos
 	return total
 
 
-func tem(item: String) -> bool:
-	return quantos_tem(item) > 0
+func tem(item: String, onde: Array[Dictionary] = mochila) -> bool:
+	return quantos_tem(item, onde) > 0
 
 
-func quantos_cabem(item: String) -> int:
+func quantos_cabem(item: String, onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in mochila:
+	for espaco in onde:
 		if espaco.is_empty():
-			total += MAXIMO_POR_ESPACO
+			total += limite(onde)
 		elif espaco.item == item:
-			total += MAXIMO_POR_ESPACO - espaco.quantos
-	return total
+			total += limite(onde) - espaco.quantos
+	return total if aceita(item, onde) else 0
+
+
+## Quantas unidades iguais cabem em cada espaço.
+func limite(onde: Array[Dictionary]) -> int:
+	return MAXIMO_NA_DESPENSA if is_same(onde, despensa) else MAXIMO_POR_ESPACO
+
+
+## Na despensa só entra ingrediente, e no baú de sementes, semente.
+func aceita(item: String, onde: Array[Dictionary]) -> bool:
+	if is_same(onde, despensa):
+		return Itens.LISTA[item].has("porcoes")
+	return Itens.LISTA[item].tipo == "semente" if is_same(onde, sementes) else true
+
+
+## Onde o entregador deixa o que foi comprado no celular.
+func destino(item: String) -> Array[Dictionary]:
+	for onde: Array[Dictionary] in [despensa, sementes]:
+		if aceita(item, onde):
+			return onde
+	return bau
+
+
+## Sobrou semente, folha ou pacote em algum lugar?
+func tem_da_plantacao() -> bool:
+	for onde: Array[Dictionary] in [mochila, bau, sementes, estante]:
+		for espaco in onde:
+			if not espaco.is_empty():
+				var dados: Dictionary = Itens.LISTA[espaco.item]
+				if dados.tipo == "semente" or dados.has("pacote") or dados.has("venda"):
+					return true
+	return false
 
 
 ## Com o regador do Feirão na mochila cabe o dobro.
@@ -216,9 +263,9 @@ func agua_maxima() -> int:
 	return 8 if tem("regador") else 4
 
 
-## Gasta uma unidade da mochila. Devolve se tinha.
-func gastar(item: String) -> bool:
-	for espaco in mochila:
+## Gasta uma unidade. Devolve se tinha.
+func gastar(item: String, onde: Array[Dictionary] = mochila) -> bool:
+	for espaco in onde:
 		if espaco.get("item") == item:
 			_gastar(espaco)
 			return true

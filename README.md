@@ -15,6 +15,10 @@ O jogo está no começo: já dá para atender clientes, cuidar da plantação, a
 3. Asse no forno e tire antes de queimar. Cada pizza gasta ingredientes, que você compra no celular.
 4. Entregue na mesa certa e receba. Quem é atendido rápido dá gorjeta.
 
+Os ingredientes ficam na despensa da cozinha:
+
+![Despensa aberta com farinha, molho, queijo e recheios](prints/despensa.webp)
+
 Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
 
 ## O bunker
@@ -24,9 +28,21 @@ Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a 
 O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizzaria continua: o canto da tela mostra quem espera no balcão e se a pizza está pronta.
 
 1. Encha o regador no tanque.
-2. Plante uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
-3. Colha e embale: 2 folhas fazem 1 pacote.
+2. Escolha uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
+3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
 4. Leve o pacote na mochila. Alguns clientes pedem "a especial da casa" e pagam em dinheiro sujo.
+
+O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro.
+
+| Semente | Preço | Tempo | Pacote |
+| --- | --- | --- | --- |
+| Verdinha | R$ 20 | 4 min | R$ 90 |
+| Braba | R$ 60 | 5 min | R$ 160 |
+| Dourada | R$ 150 | 6 min | R$ 300 |
+
+| Escolher a semente | Loja do Zé |
+| --- | --- |
+| ![Tela com as três sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
 
 Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 
@@ -64,7 +80,7 @@ Dá para comer na hora ou levar na mochila e usar depois.
 
 ## Itens, baú e celular
 
-São 57 itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
+São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
 
 | Baú | Loja do celular |
 | --- | --- |

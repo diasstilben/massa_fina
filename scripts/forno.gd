@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	if queimada() and not _queimou:
 		_queimou = true
 		Estado.suspeitar(SUSPEITA_DA_FUMACA)
-		pizzaria.avisou.emit("A pizza queimou!", 3.0)
+		pizzaria.avisou.emit("A pizza queimou!", 3.0, "queimada", "ruim")
 	queue_redraw()
 
 
@@ -69,14 +69,14 @@ func dica() -> String:
 func interagir() -> void:
 	if _e_sobra():
 		pizzaria.jogador.carregando = ""
-		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0)
+		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0, "pizza")
 	elif sabor == "":
 		if _qual() >= 0:
 			sabor = pizzaria.pedidos.pop_at(_qual())
 			pizzaria.gastar_ingredientes(sabor)
 			_limpar_tempo()
 		elif pizzaria.pedidos:
-			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0)
+			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
 	elif queimada():
 		# Quem pediu continua esperando: assa outra
 		if pizzaria.alguem_espera(sabor):

@@ -57,14 +57,14 @@ func _comecar_visita() -> void:
 			_visitante = p
 	if _visitante:
 		_visitante.mandar(Pessoa.Fase.INVESTIGANDO, RONDA, 2.0, _fim_da_visita)
-		_pizzaria.avisou.emit("Um policial vem dar uma olhada. Feche os fundos!", 5.0)
+		_pizzaria.avisou.emit("Um policial vem dar uma olhada. Feche os fundos!", 5.0, "policia", "ruim")
 
 
 func _fim_da_visita(policial: Pessoa) -> void:
 	_visitante = null
 	_folga = FOLGA
 	Estado.suspeitar(ALIVIO_DA_VISITA)
-	_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"", 4.0)
+	_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"", 4.0, "policia", "bom")
 	policial.sair()
 
 
@@ -76,7 +76,7 @@ func comecar_batida() -> void:
 	_pizzaria.esvaziar()
 	for p in _gente.policiais():
 		p.mandar(Pessoa.Fase.BATIDA, NA_PORTA, 0.5, _chegou_na_porta, PRESSA)
-	_pizzaria.avisou.emit("BATIDA! Tranque os fundos ou pague o suborno!", 6.0)
+	_pizzaria.avisou.emit("BATIDA! Tranque os fundos ou pague o suborno!", 6.0, "policia", "ruim")
 
 
 func dica_do_suborno() -> String:
@@ -87,7 +87,7 @@ func dica_do_suborno() -> String:
 func subornar() -> void:
 	if em_batida and Estado.pagar(SUBORNO, true):
 		_encerrar(Estado.suspeita / 2.0)
-		_pizzaria.avisou.emit("\"Não vi nada.\" A polícia foi embora.", 4.0)
+		_pizzaria.avisou.emit("\"Não vi nada.\" A polícia foi embora.", 4.0, "policia", "bom")
 
 
 func _chegou_na_porta(policial: Pessoa) -> void:
@@ -105,7 +105,7 @@ func _apreender() -> void:
 	Estado.perder_ilegais()
 	_pizzaria.interditar(INTERDICAO)
 	_encerrar(SUSPEITA_DEPOIS_DA_BATIDA)
-	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 3 horas.", 6.0)
+	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 3 horas.", 6.0, "cadeado", "ruim")
 
 
 func _achou(policial: Pessoa) -> void:

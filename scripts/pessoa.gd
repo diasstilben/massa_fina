@@ -202,7 +202,7 @@ func disponivel() -> bool:
 
 
 func _da_para_entregar() -> bool:
-	return Estado.tem("pacote") if pedido == Pizzaria.ESPECIAL else _pizzaria.jogador.carregando == pedido
+	return Estado.tem(pedido) if Pizzaria.e_especial(pedido) else _pizzaria.jogador.carregando == pedido
 
 
 func dica() -> String:
@@ -210,7 +210,7 @@ func dica() -> String:
 		return _pizzaria.policia.dica_do_suborno()
 	if fase == Fase.QUER_PEDIR:
 		return "E: anotar pedido"
-	return "E: entregar o pacote" if pedido == Pizzaria.ESPECIAL else "E: entregar"
+	return "E: entregar o pacote" if Pizzaria.e_especial(pedido) else "E: entregar"
 
 
 func interagir() -> void:
@@ -222,8 +222,8 @@ func interagir() -> void:
 		fase = Fase.INDO_SENTAR
 		ir_para(Pizzaria.CADEIRAS[cadeira][1])
 	elif disponivel():
-		if pedido == Pizzaria.ESPECIAL:
-			_pizzaria.entregar_especial()
+		if Pizzaria.e_especial(pedido):
+			_pizzaria.entregar_especial(self)
 		else:
 			_pizzaria.jogador.carregando = ""
 		# Quem foi atendido rápido dá gorjeta
@@ -257,8 +257,8 @@ func _desenhar_balao() -> void:
 	_balao.draw_rect(caixa, Color("#f4f1e6"))
 	if fase == Fase.QUER_PEDIR:
 		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -52), "!", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Color("#c9372c"))
-	elif pedido == Pizzaria.ESPECIAL:
-		_balao.draw_texture_rect_region(itens, Rect2(-11, -72, 22, 22), Itens.regiao("pacote"))
+	elif Pizzaria.e_especial(pedido):
+		_balao.draw_texture_rect_region(itens, Rect2(-11, -72, 22, 22), Itens.regiao(pedido))
 	else:
 		var quadro: int = Pizzaria.CARDAPIO[pedido].quadro
 		_balao.draw_texture_rect_region(pizzas, Rect2(-12, -73, 24, 24), Rect2(quadro * 32, 0, 32, 32))

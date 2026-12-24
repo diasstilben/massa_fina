@@ -68,6 +68,10 @@ func _ate(condicao: Callable, segundos: float) -> bool:
 	return false
 
 
+func _avisou(trecho: String) -> bool:
+	return cena.get_node("Tela/Avisos")._cartoes.any(func(a: Dictionary) -> bool: return trecho in a.texto)
+
+
 func _dica() -> String:
 	return j.get_node("Dica").text if j.get_node("Dica").visible else ""
 
@@ -91,7 +95,6 @@ func _rodar() -> void:
 	gente = cena.get_node("Gente")
 	bunker = cena.get_node("Bunker")
 	est = root.get_node("Estado")
-	var painel: Control = cena.get_node("Tela/PainelAndar")
 	var cam: Camera2D = j.get_node("Camera2D")
 	var limite := cam.limit_bottom
 	await _quadros(5)
@@ -131,9 +134,10 @@ func _rodar() -> void:
 	await _apertar_e()
 	await _quadros(60)
 	_conferir("molhada cresce", est.agua == 7 and c.crescimento > antes + 0.9, c.crescimento - antes)
-	c.crescimento = c.TEMPO_PARA_CRESCER - 0.2
-	_conferir("fica no ponto", await _ate(func() -> bool: return c.fase == 3, 2) and bunker.prontas() == 1)
+	c.crescimento = c.tempo_para_crescer() - 0.2
+	_conferir("fica no ponto", await _ate(func() -> bool: return c.fase == 3, 2) and bunker.prontas() == 1 and _avisou("no ponto"))
 	await _na_frente(c)
+	c.chance_de_semente = 1.0
 	for e: Dictionary in est.mochila:
 		e.merge({"item": "bola", "quantos": 5}, true)
 	await _apertar_e()
@@ -141,17 +145,45 @@ func _rodar() -> void:
 	for e: Dictionary in est.mochila:
 		e.clear()
 	await _apertar_e()
-	_conferir("colher", c.fase == 1 and est.quantos_tem("folha") == 3 and est.quantos_tem("semente") == 1, est.mochila)
+	_conferir("colher", c.fase == 1 and est.quantos_tem("folha") == 3 and est.quantos_tem("semente", est.sementes) == 3, est.mochila)
 	est.guardar("adubo")
+	var plantar: Control = cena.get_node("Tela/TelaPlantar")
 	await _apertar_e()
-	_conferir("plantar de novo, com adubo", c.fase == 2 and c.adubado and not est.tem("semente") and not est.tem("adubo"))
+	_conferir("canteiro vazio pergunta a semente", plantar.visible and j.ocupado and c.fase == 1)
+	await _apertar_e()
+	_conferir("plantar de novo, com adubo", c.fase == 2 and c.adubado and est.quantos_tem("semente", est.sementes) == 2 and not est.tem("adubo") and not plantar.visible)
 	c.fase = 3
 	await _apertar_e()
 	_conferir("adubo rende mais", est.quantos_tem("folha") == 8)
 	var seca: Node2D = cs[1]
 	seca.sede = seca.SECA_MATA - 0.1
 	await _quadros(12)
-	_conferir("sem agua, morre", seca.fase == 1)
+	_conferir("sem agua, morre", seca.fase == 1 and _avisou("morreu"))
+
+	# --- semente mais cara ---
+	await _na_frente(seca)
+	await _apertar_e()
+	_tecla(KEY_S, true)
+	await _quadros(3)
+	_tecla(KEY_S, false)
+	await _apertar_e()
+	_conferir("sem a semente, nao planta", plantar.visible and seca.fase == 1, plantar.recado)
+	var celular: Control = cena.get_node("Tela/Celular")
+	celular.abrir_em(3)
+	est.dinheiro_sujo = 60_00
+	celular._comprar("semente_braba")
+	_conferir("o Ze entrega no bunker", est.quantos_tem("semente_braba", est.sementes) == 1 and est.dinheiro_sujo == 0, celular.recado)
+	await _apertar_e()
+	_conferir("planta a Braba", seca.semente == "semente_braba" and seca.fase == 2 and seca.tempo_para_crescer() > c.tempo_para_crescer())
+	seca.fase = 3
+	seca.chance_de_semente = 0.0
+	await _apertar_e()
+	_conferir("Braba da outra folha", est.quantos_tem("folha_braba") == 3)
+	var lucro := []
+	for s: String in Itens.a_venda("semente"):
+		var pacote: Dictionary = Itens.LISTA[Itens.LISTA[Itens.LISTA[s].folha].pacote]
+		lucro.append((pacote.venda * 1.5 - Itens.LISTA[s].preco) / Itens.LISTA[s].crescer)
+	_conferir("a mais cara da mais lucro por minuto", lucro.size() == 3 and lucro[0] < lucro[1] and lucro[1] < lucro[2], lucro)
 	est.dinheiro_sujo = 150_00
 	await _na_frente(cs[2])
 	await _apertar_e()
@@ -163,16 +195,22 @@ func _rodar() -> void:
 	# --- pacotes ---
 	await _na_frente(bunker.get_node("Mesa"))
 	await _apertar_e()
-	_conferir("embalar", est.pacotes == 4 and not est.tem("folha"), est.pacotes)
+	_conferir("embalar cada tipo", est.quantos_tem("pacote", est.estante) == 4 and est.quantos_tem("pacote_braba", est.estante) == 1 and not est.tem("folha") and est.quantos_tem("folha_braba") == 1, est.estante)
 	await _na_frente(bunker.get_node("Estante"))
 	await _apertar_e()
 	await _apertar_e()
-	_conferir("pegar pacotes", est.pacotes == 2 and est.quantos_tem("pacote") == 2)
+	_conferir("pegar pacotes na estante", est.quantos_tem("pacote") == 4 and not est.tem("pacote", est.estante))
+	_tecla(KEY_ESCAPE, true)
+	await _quadros(3)
+	_tecla(KEY_ESCAPE, false)
+	est.gastar("pacote_braba", est.estante)
+	await _na_frente(bunker.get_node("BauDeSementes"))
+	_conferir("bau de sementes", _dica() == "E: abrir o baú de sementes" and not est.guardar("bola", est.sementes), _dica())
 
 	# --- os dois andares ao mesmo tempo ---
 	piz.chance_especial = 1.0
 	var f := await _especial()
-	_conferir("do bunker se sabe do balcao", f.fase == 2 and "No balcão: 1" in str(painel._linhas), painel._linhas)
+	_conferir("do bunker se sabe do balcao", f.fase == 2 and _avisou("Ding!"))
 	await _na_frente(bunker.get_node("Escada"))
 	_conferir("escada para subir", _dica() == "E: subir para a pizzaria", _dica())
 	await _apertar_e()
@@ -180,28 +218,37 @@ func _rodar() -> void:
 
 	# --- fregues especial ---
 	f.interagir()
-	_conferir("pede a especial", f.pedido == "especial" and piz.pedidos.is_empty())
+	_conferir("pede a especial", f.pedido == "pacote" and piz.pedidos.is_empty())
 	await _ate(func() -> bool: return f.fase == 4, 20)
 	await _ir(f.position.x / T, 16.7)
 	_conferir("da para entregar o pacote", _dica() == "E: entregar o pacote", _dica())
 	var limpo: int = est.dinheiro_limpo
 	var suspeita: float = est.suspeita
 	await _apertar_e()
-	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 1 and est.suspeita <= suspeita)
-	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 0, 12) and est.dinheiro_sujo == 50_00 + piz.PRECO_DO_ESPECIAL and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
+	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 3 and est.suspeita <= suspeita)
+	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 0, 12) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
 	f = await _especial()
 	f.interagir()
 	await _ate(func() -> bool: return f.fase == 4, 20)
 	gente.policiais()[0].position = Vector2(22.5, 18.5) * T
 	suspeita = est.suspeita
 	f.interagir()
-	_conferir("policial no salao ve a entrega", est.suspeita > suspeita + 20 and not est.tem("pacote"), est.suspeita)
+	_conferir("policial no salao ve a entrega", est.suspeita > suspeita + 20 and est.quantos_tem("pacote") == 2, est.suspeita)
 	est.suspeita = 0.0
-	est.pacotes = 0
+	est.gastar("pacote")
+	est.gastar("pacote")
 	f = await _especial()
 	f.interagir()
-	_conferir("sem pacote ninguem pede", f.pedido != "especial", f.pedido)
+	_conferir("sem pacote ninguem pede", f.pedido in piz.CARDAPIO, f.pedido)
 	est.recomecar()
-	_conferir("recomecar zera o bunker", est.pacotes == 0 and est.agua == 0)
+	_conferir("recomecar zera o bunker", not est.tem("pacote") and est.agua == 0)
+	for s in cs:
+		s.fase = 1
+	bunker._ajuda_do_ze()
+	_conferir("Ze nao ajuda quem tem semente", est.quantos_tem("semente", est.sementes) == 2)
+	est.gastar("semente", est.sementes)
+	est.gastar("semente", est.sementes)
+	bunker._ajuda_do_ze()
+	_conferir("Ze ajuda quem perdeu tudo", est.quantos_tem("semente", est.sementes) == 2)
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

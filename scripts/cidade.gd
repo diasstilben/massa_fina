@@ -33,17 +33,19 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaFlagrante]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
-	$Bau.abriu.connect(_tela_bau.abrir)
-	_celular.chegou_mensagem.connect(func(de: String) -> void: $Tela/Hud.avisar("Mensagem de %s (C)" % de, 5.0))
+	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
+		bau.abriu.connect(_tela_bau.abrir)
+	_bunker.quer_plantar.connect($Tela/TelaPlantar.abrir)
+	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
 	_ultimo_lugar_fora = _bicicleta.position
 	_bicicleta.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
 	_bunker.jogador = _jogador
-	_bunker.avisou.connect($Tela/Hud.avisar)
+	_bunker.avisou.connect($Tela/Avisos.avisar)
 	$Alcapao.usada.connect(trocar_de_andar)
 	$Bunker/Escada.usada.connect(trocar_de_andar)
 	$Tela/PainelAndar.bunker = _bunker
@@ -53,7 +55,7 @@ func _ready() -> void:
 	$Pizzaria.policia = $Policia
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
-	$Pizzaria.avisou.connect($Tela/Hud.avisar)
+	$Pizzaria.avisou.connect($Tela/Avisos.avisar)
 	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
 	_atualizar_cobertura()
 
@@ -86,7 +88,7 @@ func trocar_de_andar(desce: bool) -> void:
 
 
 func _ao_ser_pego() -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar]:
 		menu.fechar()
 	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
 

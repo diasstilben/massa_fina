@@ -6,22 +6,25 @@ const FOLHAS_POR_PACOTE := 2
 @export var bunker: Bunker
 
 
+## Tipos de folha que já dão para fechar um pacote.
+func _prontas() -> Array:
+	return Itens.LISTA.keys().filter(func(item: String) -> bool:
+		return Itens.LISTA[item].has("pacote") and Estado.quantos_tem(item) >= FOLHAS_POR_PACOTE)
+
+
 func interagir() -> void:
-	var feitos := 0
-	while Estado.quantos_tem("folha") >= FOLHAS_POR_PACOTE:
-		for i in FOLHAS_POR_PACOTE:
-			Estado.gastar("folha")
-		feitos += 1
-	if feitos == 0:
-		# Sem folha para embalar, serve para devolver o que está na mochila
-		while Estado.gastar("pacote"):
+	for folha: String in _prontas():
+		var pacote: String = Itens.LISTA[folha].pacote
+		var feitos := 0
+		while Estado.quantos_tem(folha) >= FOLHAS_POR_PACOTE and Estado.guardar(pacote, Estado.estante):
+			for i in FOLHAS_POR_PACOTE:
+				Estado.gastar(folha)
 			feitos += 1
-	Estado.pacotes += feitos
-	if feitos:
-		bunker.avisou.emit("+%d pacote%s na estante" % [feitos, "" if feitos == 1 else "s"], 3.0)
+		if feitos:
+			bunker.avisou.emit("+%d %s na estante" % [feitos, "pacote" if feitos == 1 else "pacotes"], 3.0, pacote, "bom")
+		else:
+			bunker.avisou.emit("A estante está cheia!", 3.0, pacote, "ruim")
 
 
 func dica() -> String:
-	if Estado.quantos_tem("folha") >= FOLHAS_POR_PACOTE:
-		return "E: embalar as folhas"
-	return "E: guardar os pacotes" if Estado.tem("pacote") else "Traga 2 folhas para embalar"
+	return "E: embalar as folhas" if _prontas() else "Traga 2 folhas iguais para embalar"

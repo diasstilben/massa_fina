@@ -63,6 +63,11 @@ func _ate(condicao: Callable, segundos: float) -> bool:
 	return false
 
 
+func _zerar(item: String) -> void:
+	while est.gastar(item, est.despensa):
+		pass
+
+
 func _dica() -> String:
 	return j.get_node("Dica").text if j.get_node("Dica").visible else ""
 
@@ -100,9 +105,9 @@ func _rodar() -> void:
 	piz.pedidos.append("calabresa")
 	await _ir(19.5, 12.7)
 	await _apertar(KEY_E)
-	_conferir("assar gasta ingredientes", forno.sabor == "calabresa" and est.despensa.farinha == 9 and est.despensa.calabresa == 4 and est.despensa.frango == 5, est.despensa)
+	_conferir("assar gasta ingredientes", forno.sabor == "calabresa" and est.quantos_tem("farinha", est.despensa) == 9 and est.quantos_tem("calabresa", est.despensa) == 4 and est.quantos_tem("frango", est.despensa) == 5, est.despensa)
 	forno.sabor = ""
-	est.despensa.queijo = 0
+	_zerar("queijo")
 	piz.pedidos.append("frango")
 	await _quadros(3)
 	_conferir("sem queijo, avisa", _dica() == "Falta queijo muçarela", _dica())
@@ -112,16 +117,26 @@ func _rodar() -> void:
 	var bau: int = est.bau.hash()
 	celular.abrir_em(2)
 	celular._comprar("queijo")
-	_conferir("ingrediente comprado vai para a cozinha", est.despensa.queijo == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 125_00, celular.recado)
-	est.despensa.frango = 0
+	_conferir("ingrediente comprado vai para a cozinha", est.quantos_tem("queijo", est.despensa) == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 125_00, celular.recado)
+	_zerar("frango")
 	piz.pedidos.append("calabresa")
 	await _quadros(3)
 	_conferir("o que da para fazer passa na frente", _dica() == "E: assar calabresa", _dica())
 	piz.pedidos.clear()
 	await _ir(22.5, 12.6)
-	_conferir("bancada mostra o estoque", _dica() == "E: ver ingredientes", _dica())
+	_conferir("bancada e a despensa", _dica() == "E: abrir a despensa", _dica())
+	var tela_bau: Control = cena.get_node("Tela/TelaBau")
+	var farinha: int = est.quantos_tem("farinha", est.despensa)
 	await _apertar(KEY_E)
-	_conferir("lista de ingredientes", "Queijo 5" in cena.get_node("Tela/Hud")._recado, cena.get_node("Tela/Hud")._recado)
+	_conferir("despensa abre com os ingredientes", tela_bau.visible and tela_bau._nome == "Despensa" and est.despensa[0].item == "farinha", est.despensa)
+	await _apertar(KEY_E)
+	_conferir("ingrediente vai para a mochila", est.quantos_tem("farinha") == farinha and not est.tem("farinha", est.despensa))
+	await _apertar(KEY_Q)
+	_conferir("despensa nao aumenta", est.despensa.size() == 12 and est.bau.size() == 6)
+	await _apertar(KEY_ESCAPE)
+	for i in farinha:
+		est.gastar("farinha")
+	_conferir("despensa so aceita ingrediente", not est.guardar("coxinha", est.despensa) and est.guardar("molho", est.despensa))
 
 	# --- visita ---
 	_trazer_policiais()
@@ -189,7 +204,7 @@ func _rodar() -> void:
 	await _quadros(10)
 	cena = current_scene
 	_pegar_nos()
-	_conferir("recomeca do zero", est.suspeita < 1.0 and est.dinheiro_limpo == 150_00 and est.dinheiro_sujo == 0 and est.mochila[2].is_empty() and est.despensa.farinha == 10 and est.bau.size() == 6)
+	_conferir("recomeca do zero", est.suspeita < 1.0 and est.dinheiro_limpo == 150_00 and est.dinheiro_sujo == 0 and est.mochila[2].is_empty() and est.quantos_tem("farinha", est.despensa) == 10 and est.bau.size() == 6)
 	_conferir("e o dia volta ao comeco", root.get_node("Relogio").dia() == 1 and root.get_node("Relogio").hora() < 8.1)
 	_conferir("bairro novo funcionando", gente.pessoas().size() == 11 and not policia.em_batida and not j.ocupado and not cena.get_node("Tela/TelaFlagrante").visible)
 	est.guardar("lanterna")

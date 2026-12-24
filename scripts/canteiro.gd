@@ -6,8 +6,6 @@ extends Node2D
 enum Fase { SEM_CANTEIRO, VAZIO, CRESCENDO, PRONTO }
 
 const PRECO := 100_00 # em dinheiro sujo
-## Segundos de terra molhada até ficar no ponto.
-const TEMPO_PARA_CRESCER := 240.0
 const AGUA_DURA := 80.0
 ## Segundos de terra seca que a planta aguenta.
 const SECA_MATA := 240.0
@@ -16,6 +14,8 @@ const FOLHAS_DO_ADUBO := 2
 
 @export var bunker: Bunker
 @export var fase := Fase.SEM_CANTEIRO
+## Que semente está plantada. O tempo e a folha de cada uma estão em Itens.LISTA.
+@export var semente := "semente"
 @export var crescimento := 0.0
 ## arte/plantas.png
 @export var desenhos: Texture2D
@@ -23,6 +23,8 @@ const FOLHAS_DO_ADUBO := 2
 var agua := 0.0
 var sede := 0.0
 var adubado := false
+## De a colheita devolver uma semente igual.
+var chance_de_semente := 0.35
 
 
 func _process(delta: float) -> void:
@@ -34,23 +36,38 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Segundos de terra molhada até ficar no ponto.
+func tempo_para_crescer() -> float:
+	return Itens.LISTA[semente].crescer
+
+
+func quanto_cresceu() -> float:
+	return crescimento / tempo_para_crescer()
+
+
 func _crescer(delta: float) -> void:
 	if agua > 0.0:
 		agua -= delta
 		sede = 0.0
 		crescimento += delta
-		if crescimento >= TEMPO_PARA_CRESCER:
+		if crescimento >= tempo_para_crescer():
 			fase = Fase.PRONTO
-			bunker.avisou.emit("Tem planta no ponto lá embaixo!", 4.0)
+			bunker.avisou.emit("Tem planta no ponto lá embaixo!", 4.0, _folha(), "bom")
+		elif agua <= 0.0:
+			bunker.avisou.emit("Uma planta ficou com sede.", 4.0, "regador")
 		return
 	sede += delta
 	if sede >= SECA_MATA:
 		_esvaziar()
-		bunker.avisou.emit("Uma planta secou e morreu.", 4.0)
+		bunker.avisou.emit("Uma planta secou e morreu.", 4.0, _folha(), "ruim")
 
 
 func com_sede() -> bool:
 	return fase == Fase.CRESCENDO and agua <= 0.0
+
+
+func _folha() -> String:
+	return Itens.LISTA[semente].folha
 
 
 func _esvaziar() -> void:
@@ -66,11 +83,9 @@ func dica() -> String:
 		Fase.SEM_CANTEIRO:
 			return "E: montar canteiro (%s sujo)" % Estado.em_reais(PRECO)
 		Fase.VAZIO:
-			if not Estado.tem("semente"):
-				return "Falta semente (Zé do Beco)"
-			return "E: plantar com adubo" if Estado.tem("adubo") else "E: plantar"
+			return "E: escolher semente"
 		Fase.CRESCENDO:
-			var quanto := int(crescimento / TEMPO_PARA_CRESCER * 100)
+			var quanto := int(quanto_cresceu() * 100)
 			if agua > AGUA_DURA / 2.0:
 				return "Crescendo: %d%%" % quanto
 			return "E: regar (%d%%)" % quanto if Estado.agua > 0 else "Regador vazio: encha no tanque"
@@ -83,11 +98,9 @@ func interagir() -> void:
 			if Estado.pagar(PRECO, true):
 				fase = Fase.VAZIO
 			else:
-				bunker.avisou.emit("Falta dinheiro sujo!", 3.0)
+				bunker.avisou.emit("Falta dinheiro sujo!", 3.0, "sujo", "ruim")
 		Fase.VAZIO:
-			if Estado.gastar("semente"):
-				adubado = Estado.gastar("adubo")
-				fase = Fase.CRESCENDO
+			bunker.quer_plantar.emit(self)
 		Fase.CRESCENDO:
 			if agua <= AGUA_DURA / 2.0 and Estado.agua > 0:
 				Estado.agua -= 1
@@ -96,36 +109,50 @@ func interagir() -> void:
 			_colher()
 
 
+## Usa uma semente do baú do bunker ou da mochila. Devolve se tinha.
+func plantar(qual: String) -> bool:
+	if fase != Fase.VAZIO or not (Estado.gastar(qual, Estado.sementes) or Estado.gastar(qual)):
+		return false
+	semente = qual
+	adubado = Estado.gastar("adubo")
+	fase = Fase.CRESCENDO
+	return true
+
+
 func _colher() -> void:
 	var folhas := FOLHAS + (FOLHAS_DO_ADUBO if adubado else 0)
-	if Estado.quantos_cabem("folha") < folhas:
-		bunker.avisou.emit("Abra espaço na mochila para %d folhas." % folhas, 3.0)
+	if Estado.quantos_cabem(_folha()) < folhas:
+		bunker.avisou.emit("Abra espaço na mochila para %d folhas." % folhas, 3.0, _folha(), "ruim")
 		return
 	for i in folhas:
-		Estado.guardar("folha")
-	var semente := Estado.guardar("semente")
-	bunker.avisou.emit("+%d folhas%s" % [folhas, " e 1 semente" if semente else ""], 3.0)
+		Estado.guardar(_folha())
+	var achou := randf() < chance_de_semente and Estado.guardar(semente, Estado.sementes)
+	bunker.avisou.emit("+%d folhas%s" % [folhas, " e 1 semente no baú" if achou else ""], 3.0, _folha(), "bom")
 	_esvaziar()
 
 
-func _draw() -> void:
-	var onde := Rect2(-16, -32, 32, 48)
+## Quadros de arte/plantas.png que formam o canteiro agora, de trás para a frente.
+func quadros() -> Array[int]:
 	if fase == Fase.SEM_CANTEIRO:
-		draw_texture_rect_region(desenhos, onde, _quadro(0))
-		return
-	draw_texture_rect_region(desenhos, onde, _quadro(2 if agua > 0.0 else 1))
-	if fase == Fase.VAZIO:
-		return
-	var idade := 3 if fase == Fase.PRONTO else int(crescimento / TEMPO_PARA_CRESCER * 3)
-	# Com sede, a planta vai perdendo a cor
-	var cor := Color.WHITE.lerp(Color("#b08a4a"), sede / SECA_MATA)
-	draw_texture_rect_region(desenhos, onde, _quadro(3 + idade), cor)
+		return [0]
+	var lista: Array[int] = [2 if agua > 0.0 else 1]
+	if fase != Fase.VAZIO:
+		var idade := 3 if fase == Fase.PRONTO else int(quanto_cresceu() * 3)
+		lista.append(3 + Itens.LISTA[semente].planta * 4 + idade)
+	return lista
+
+
+func _draw() -> void:
+	for quadro in quadros():
+		# Com sede, a planta vai perdendo a cor
+		var cor := Color.WHITE.lerp(Color("#b08a4a"), sede / SECA_MATA) if quadro > 2 else Color.WHITE
+		draw_texture_rect_region(desenhos, Rect2(-16, -32, 32, 48), Rect2(quadro * 32, 0, 32, 48), cor)
 	if com_sede():
-		draw_circle(Vector2(11, -20), 5.5, Color("#14151b"))
-		draw_colored_polygon(PackedVector2Array([Vector2(11, -29), Vector2(15.5, -21), Vector2(6.5, -21)]), Color("#14151b"))
-		draw_circle(Vector2(11, -20), 4.0, Color("#6ec3ff"))
-		draw_colored_polygon(PackedVector2Array([Vector2(11, -27), Vector2(14, -21), Vector2(8, -21)]), Color("#6ec3ff"))
+		desenhar_gota(self, Vector2(11, -20), 4.0)
 
 
-func _quadro(i: int) -> Rect2:
-	return Rect2(i * 32, 0, 32, 48)
+static func desenhar_gota(onde: CanvasItem, centro: Vector2, raio: float, cheia := true) -> void:
+	for camada: Array in [[raio + 1.5, Color("#14151b")], [raio, Color("#6ec3ff") if cheia else Color("#39465a")]]:
+		var r: float = camada[0]
+		onde.draw_circle(centro, r, camada[1])
+		onde.draw_colored_polygon(PackedVector2Array([centro + Vector2(0, -r * 1.9), centro + Vector2(r * 0.85, -r * 0.4), centro + Vector2(-r * 0.85, -r * 0.4)]), camada[1])

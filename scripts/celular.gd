@@ -1,9 +1,10 @@
 class_name Celular
 extends Menu
 ## O celular (tecla C): mensagens, compras, banco, lanterna e ajuda.
-## O que se compra chega no baú de casa; ingrediente vai direto para a pizzaria.
+## O que se compra chega no baú de casa; ingrediente vai para a despensa da pizzaria,
+## e semente, para o bunker.
 
-signal chegou_mensagem(de: String)
+signal chegou_mensagem(de: String, texto: String)
 
 enum Tela { INICIO, MENSAGENS, FEIRAO, BECO, BANCO, AJUDA }
 
@@ -21,14 +22,14 @@ const APPS := [
 ]
 const SECOES := {
 	Tela.FEIRAO: [["Comida", "comida"], ["Cozinha", "cozinha"], ["Coisas", "coisa"]],
-	Tela.BECO: [["Esquemas", "ilegal"], ["Armas", "arma"]],
+	Tela.BECO: [["Sementes", "semente"], ["Esquemas", "ilegal"], ["Armas", "arma"]],
 }
 ## Dia, hora, quem mandou e o texto. Em ordem de chegada.
 const MENSAGENS := [
 	[1, 8.2, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira."],
 	[1, 8.6, "Zé do Beco", "Deixei duas mudas no seu bunker. Desce pelo alçapão dos fundos, enche o regador e cuida delas."],
 	[1, 9.5, "Seu Oswaldo", "O aluguel da pizzaria vence no fim do mês, hein."],
-	[1, 12.0, "Zé do Beco", "Se precisar de uma parada diferente, me acha no celular. Só aceito daquele dinheiro."],
+	[1, 12.0, "Zé do Beco", "Tenho três tipos de semente. A cara demora mais, mas o pacote vale muito mais. Só aceito daquele dinheiro."],
 	[1, 14.0, "Zé do Beco", "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda."],
 	[1, 18.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?"],
 	[2, 7.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter."],
@@ -52,7 +53,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	while _recebidas < MENSAGENS.size() and _ja_chegou(MENSAGENS[_recebidas]):
 		_recebidas += 1
-		chegou_mensagem.emit(MENSAGENS[_recebidas - 1][2])
+		chegou_mensagem.emit(MENSAGENS[_recebidas - 1][2], MENSAGENS[_recebidas - 1][3])
 	if visible and _tela == Tela.MENSAGENS:
 		_lidas = _recebidas
 
@@ -141,15 +142,19 @@ func _comprar(item: String) -> void:
 	var preco: int = Itens.LISTA[item].preco
 	if preco > (Estado.dinheiro_sujo if sujo else Estado.dinheiro_limpo):
 		recado = "Falta dinheiro " + ("sujo!" if sujo else "limpo!")
-	elif Itens.LISTA[item].has("porcoes"):
-		Estado.pagar(preco, sujo)
-		Estado.despensa[item] += Itens.LISTA[item].porcoes
-		recado = "Entregue na pizzaria!"
-	elif not Estado.guardar(item, Estado.bau):
-		recado = "O baú está cheio!"
-	else:
-		Estado.pagar(preco, sujo)
+		return
+	var onde := Estado.destino(item)
+	var quantos: int = Itens.LISTA[item].get("porcoes", 1)
+	if Estado.quantos_cabem(item, onde) < quantos:
+		recado = "Não cabe mais lá!"
+		return
+	Estado.pagar(preco, sujo)
+	for i in quantos:
+		Estado.guardar(item, onde)
+	if is_same(onde, Estado.bau):
 		recado = "Chegou no baú!"
+	else:
+		recado = "Chegou na despensa!" if is_same(onde, Estado.despensa) else "Chegou no bunker!"
 
 
 func _painel() -> Rect2:
@@ -280,7 +285,11 @@ func _desenhar_loja() -> void:
 		_item(produtos[i], Rect2(linha.position + Vector2(5, 4), Vector2(32, 32)))
 		_escrever(dados.nome, linha.position + Vector2(43, 17), linha.size.x - 48, 11, COR_ESCOLHIDO if i == escolhido else COR_TEXTO)
 		_escrever(Estado.em_reais(dados.preco), linha.position + Vector2(43, 33), linha.size.x - 48, 11, Color("#d9a6e8") if sujo else COR_BOM)
-		var nota := "tem %d, vem %d" % [Estado.despensa[produtos[i]], dados.porcoes] if dados.has("porcoes") else Itens.efeito(produtos[i])
+		var nota := Itens.efeito(produtos[i])
+		if dados.has("porcoes"):
+			nota = "tem %d, vem %d" % [Estado.quantos_tem(produtos[i], Estado.despensa), dados.porcoes]
+		elif dados.tipo == "semente":
+			nota = "tem %d" % Estado.quantos_tem(produtos[i], Estado.sementes)
 		_escrever(nota, linha.position + Vector2(43, 33), linha.size.x - 50, 9, COR_FRACO, HORIZONTAL_ALIGNMENT_RIGHT)
 	_escrever(Itens.LISTA[produtos[escolhido]].texto, Vector2(area.position.x + 6, area.end.y - 30), area.size.x - 12, 10, COR_TEXTO)
 	var ajuda := "%d de %d    E: comprar    Esc: voltar" % [escolhido + 1, produtos.size()]

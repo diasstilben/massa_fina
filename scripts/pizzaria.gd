@@ -3,7 +3,8 @@ extends Node2D
 ## O atendimento: abre e fecha, chama clientes, guarda os pedidos e cobra.
 ## Também cuida do que levanta suspeita lá dentro.
 
-signal avisou(texto: String, tempo: float)
+## Mesmos dados de Avisos.avisar().
+signal avisou(texto: String, tempo: float, icone: String, tom: String, fileira: Array)
 
 const CARDAPIO := {
 	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 35_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
@@ -12,9 +13,6 @@ const CARDAPIO := {
 	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00, "leva": ["farinha", "molho", "queijo", "frango"]},
 }
 const QUADRO_QUEIMADA := 4
-## O pedido de quem veio atrás do que tem no bunker. Paga em dinheiro sujo.
-const ESPECIAL := "especial"
-const PRECO_DO_ESPECIAL := 90_00
 
 ## Onde o cliente para na frente do balcão, em quadros do mapa.
 const BALCAO: Array[Vector2i] = [Vector2i(18, 15), Vector2i(17, 15), Vector2i(20, 15)]
@@ -66,16 +64,27 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	Estado.usou.connect(_por_cadeado)
 
 
+## O pedido é um pacote do bunker? Esse se paga em dinheiro sujo.
+static func e_especial(pedido: String) -> bool:
+	return Itens.LISTA.has(pedido) and Itens.LISTA[pedido].has("venda")
+
+
+## Os tipos de pacote que ele tem para vender, na estante ou na mochila.
+func _pacotes_a_venda() -> Array:
+	return Itens.LISTA.keys().filter(func(item: String) -> bool:
+		return e_especial(item) and (Estado.tem(item, Estado.estante) or Estado.tem(item)))
+
+
 func alternar() -> void:
 	if policia.em_batida:
-		avisou.emit("Agora não, a polícia está aqui!", 3.0)
+		avisou.emit("Agora não, a polícia está aqui!", 3.0, "policia", "ruim")
 		return
 	if interditada():
-		avisou.emit("Lacrada pela polícia. Espere liberarem.", 3.0)
+		avisou.emit("Lacrada pela polícia. Espere liberarem.", 3.0, "policia", "ruim")
 		return
 	aberta = not aberta
 	_proximo_cliente = 2.0
-	avisou.emit("Pizzaria aberta!" if aberta else "Pizzaria fechada. Falta servir quem já entrou." if clientes() else "Pizzaria fechada.", 3.0)
+	avisou.emit("Pizzaria aberta!" if aberta else "Pizzaria fechada. Falta servir quem já entrou." if clientes() else "Pizzaria fechada.", 3.0, "pizza:mucarela", "bom" if aberta else "")
 	queue_redraw()
 
 
@@ -109,14 +118,14 @@ func _por_cadeado(item: String) -> void:
 ## O primeiro ingrediente que falta para esse sabor, ou vazio.
 func falta_para(sabor: String) -> String:
 	for item: String in CARDAPIO[sabor].leva:
-		if Estado.despensa[item] <= 0:
+		if not Estado.tem(item, Estado.despensa):
 			return item
 	return ""
 
 
 func gastar_ingredientes(sabor: String) -> void:
 	for item: String in CARDAPIO[sabor].leva:
-		Estado.despensa[item] -= 1
+		Estado.gastar(item, Estado.despensa)
 
 
 func clientes() -> Array[Pessoa]:
@@ -129,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	if interditada() and Relogio.minutos >= interditada_ate:
 		interditada_ate = 0.0
 		queue_redraw()
-		avisou.emit("A polícia liberou a pizzaria.", 4.0)
+		avisou.emit("A polícia liberou a pizzaria.", 4.0, "policia", "bom")
 	_proximo_cliente -= delta
 	if aberta and _proximo_cliente <= 0.0:
 		# De noite o movimento é maior
@@ -153,15 +162,16 @@ func chamar_cliente() -> Pessoa:
 
 
 func anotar(cliente: Pessoa) -> void:
-	if not cliente.policial and (Estado.pacotes > 0 or Estado.tem("pacote")) and randf() < chance_especial:
-		cliente.pedido = ESPECIAL
-		avisou.emit("Esse quer a especial da casa... (1 pacote)", 4.0)
+	var pacotes := _pacotes_a_venda()
+	if not cliente.policial and pacotes and randf() < chance_especial:
+		cliente.pedido = pacotes.pick_random()
+		avisou.emit("\"Me vê a especial da casa...\"\n%s" % Itens.LISTA[cliente.pedido].nome, 5.0, cliente.pedido, "sujo")
 		return
 	# De preferência, algo que ainda dá para fazer
 	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
 	cliente.pedido = (da if da else CARDAPIO.keys()).pick_random()
 	pedidos.append(cliente.pedido)
-	avisou.emit("Uma de %s!" % CARDAPIO[cliente.pedido].nome, 3.0)
+	avisou.emit("Uma de %s!" % CARDAPIO[cliente.pedido].nome, 5.0, "pizza:" + cliente.pedido, "", CARDAPIO[cliente.pedido].leva)
 
 
 func anotar_gorjeta(cliente: Pessoa, rapidez: float) -> void:
@@ -169,27 +179,28 @@ func anotar_gorjeta(cliente: Pessoa, rapidez: float) -> void:
 
 
 ## Entrega o pacote na mesa. Se tiver policial no salão, ele repara.
-func entregar_especial() -> void:
-	Estado.gastar("pacote")
+func entregar_especial(cliente: Pessoa) -> void:
+	Estado.gastar(cliente.pedido)
 	for p in _gente.policiais():
 		if SALAO.has_point(Vector2i(p.position / 32.0)):
 			Estado.suspeitar(POLICIAL_VE_A_ENTREGA)
-			avisou.emit("O policial viu a entrega!", 4.0)
+			avisou.emit("O policial viu a entrega!", 4.0, "policia", "ruim")
 			return
 
 
 ## Do bunker, dá para ouvir que chegou alguém.
 func tocar_campainha() -> void:
 	if Bunker.fica_em(jogador.position):
-		avisou.emit("Ding! Cliente no balcão.", 3.0)
+		avisou.emit("Ding! Cliente no balcão.", 3.0, "cliente")
 
 
 ## O cliente terminou de comer: paga e vai embora.
 func receber(cliente: Pessoa) -> void:
-	if cliente.pedido == ESPECIAL:
+	if e_especial(cliente.pedido):
+		var venda: int = Itens.LISTA[cliente.pedido].venda
 		_gorjetas.erase(cliente)
-		Estado.ganhar(PRECO_DO_ESPECIAL, true)
-		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(PRECO_DO_ESPECIAL), 3.0)
+		Estado.ganhar(venda, true)
+		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
 		cliente.sair()
 		return
 	var preco: int = CARDAPIO[cliente.pedido].preco
@@ -199,7 +210,7 @@ func receber(cliente: Pessoa) -> void:
 	atendidos += 1
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)
-	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0)
+	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
 	cliente.sair()
 
 
@@ -207,7 +218,7 @@ func receber(cliente: Pessoa) -> void:
 func perder_cliente(cliente: Pessoa) -> void:
 	pedidos.erase(cliente.pedido)
 	Estado.suspeitar(CLIENTE_IRRITADO)
-	avisou.emit("Um cliente cansou de esperar!", 3.0)
+	avisou.emit("Um cliente cansou de esperar!", 3.0, "cliente", "ruim")
 	cliente.sair()
 
 
@@ -247,7 +258,7 @@ func _vigiar(delta: float) -> void:
 	_silencio -= delta
 	if motivo and _silencio <= 0.0:
 		_silencio = 5.0
-		avisou.emit(motivo, 3.0)
+		avisou.emit(motivo, 3.0, "policia", "ruim")
 
 
 ## A plaquinha na fachada.

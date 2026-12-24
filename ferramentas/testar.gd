@@ -289,7 +289,7 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	_conferir("celular: clique abre o Ze do Beco", tela._tela == 3)
 	est.dinheiro_sujo = 25_00
 	await _segurar(KEY_E, 2)
-	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.bau, "semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00)
+	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.sementes, "semente") == 3 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00)
 	await _segurar(KEY_ESCAPE, 2)
 	await _clicar(tela, tela._app(4).get_center())
 	_conferir("celular: lanterna acende", j.lanterna_acesa())

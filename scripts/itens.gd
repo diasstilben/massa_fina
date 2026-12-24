@@ -4,9 +4,11 @@ class_name Itens
 ## O desenho de cada item fica em arte/itens.png, na mesma ordem desta lista. Para
 ## criar um item: escreva a linha aqui, desenhe em ferramentas/arte_itens.py e rode.
 ##
-## tipo: comida, cozinha, coisa, ilegal ou arma. preco em centavos; sem preco, não
-## está à venda. ilegal: a polícia não pode ver. porcoes: é ingrediente, vai direto
-## para a cozinha da pizzaria e dá para tantas pizzas.
+## tipo: comida, cozinha, coisa, semente, ilegal ou arma. preco em centavos; sem preco, não
+## está à venda. ilegal: a polícia não pode ver. porcoes: é ingrediente, vem com
+## tantas unidades e vai direto para a despensa da pizzaria.
+## Semente: folha que dá, segundos para crescer e qual planta de arte/plantas.png.
+## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo.
 
 const LISTA := {
 	"cerveja": {"tipo": "comida", "preco": 6_00, "barriga": 5, "nome": "Cerveja Redonda", "texto": "Latão trincando. Mata a sede, não a fome."},
@@ -56,9 +58,15 @@ const LISTA := {
 	"raspadinha": {"tipo": "coisa", "preco": 5_00, "nome": "Raspadinha", "texto": "Use para raspar. Vai que dá."},
 	"bigode": {"tipo": "coisa", "preco": 10_00, "nome": "Bigode falso", "texto": "Para pôr em cima do outro."},
 
-	"semente": {"tipo": "ilegal", "preco": 20_00, "ilegal": true, "nome": "Semente estranha", "texto": "Verde-água. Não é de manjericão."},
-	"folha": {"tipo": "ilegal", "ilegal": true, "nome": "Folha verde-água", "texto": "Colhida lá nos fundos."},
-	"pacote": {"tipo": "ilegal", "ilegal": true, "nome": "Pacote suspeito", "texto": "Muito bem embrulhado para ser orégano."},
+	"semente": {"tipo": "semente", "preco": 20_00, "ilegal": true, "folha": "folha", "crescer": 240.0, "planta": 0, "nome": "Semente de Verdinha", "texto": "Barata e sem frescura. Boa para começar."},
+	"semente_braba": {"tipo": "semente", "preco": 60_00, "ilegal": true, "folha": "folha_braba", "crescer": 300.0, "planta": 1, "nome": "Semente de Braba", "texto": "Custa mais, demora mais e vende bem mais."},
+	"semente_dourada": {"tipo": "semente", "preco": 150_00, "ilegal": true, "folha": "folha_dourada", "crescer": 360.0, "planta": 2, "nome": "Semente de Dourada", "texto": "A melhor que o Zé tem. Não deixe secar."},
+	"folha": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote", "nome": "Folha de Verdinha", "texto": "Duas dessas fazem um pacote."},
+	"folha_braba": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_braba", "nome": "Folha de Braba", "texto": "O cheiro chega antes dela."},
+	"folha_dourada": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_dourada", "nome": "Folha de Dourada", "texto": "Brilha até no escuro do bunker."},
+	"pacote": {"tipo": "ilegal", "ilegal": true, "venda": 90_00, "nome": "Pacote de Verdinha", "texto": "Muito bem embrulhado para ser orégano."},
+	"pacote_braba": {"tipo": "ilegal", "ilegal": true, "venda": 160_00, "nome": "Pacote de Braba", "texto": "Tem freguês que só pede desse."},
+	"pacote_dourada": {"tipo": "ilegal", "ilegal": true, "venda": 300_00, "nome": "Pacote de Dourada", "texto": "Vale mais que o seu forno."},
 	"nota_falsa": {"tipo": "ilegal", "preco": 30_00, "ilegal": true, "nome": "Nota de três reais", "texto": "Quase perfeita."},
 	"relogio_falso": {"tipo": "ilegal", "preco": 50_00, "ilegal": true, "nome": "Relógio do Paraguai", "texto": "Original de fábrica. De outra fábrica."},
 	"gatonet": {"tipo": "ilegal", "preco": 90_00, "ilegal": true, "nome": "Gatonet", "texto": "Todos os canais, nenhuma conta."},
