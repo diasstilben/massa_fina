@@ -8,6 +8,8 @@ enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, 
 const PACIENCIA_NO_BALCAO := 50.0
 const PACIENCIA_NA_MESA := 90.0
 const TEMPO_COMENDO := 10.0
+## Por quanto tempo o valor pago fica subindo na tela.
+const TEMPO_DO_PAGO := 2.2
 ## Quanto tempo leva para sentir fome de pizza de novo.
 const DESCANSO := 120.0
 const PASSOS_POR_SEGUNDO := 7.0
@@ -42,6 +44,9 @@ var _ao_terminar := Callable()
 var _pressa := 1.0
 var _tempo := 0.0
 var _lado := Jogador.Lado.BAIXO
+## Quanto ele acabou de pagar, que sobe em cima da cabeça.
+var _pago := ""
+var _cor_do_pago := Color.WHITE
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _balao: Node2D = $Balao
@@ -87,7 +92,7 @@ func _physics_process(delta: float) -> void:
 		Fase.COMENDO:
 			paciencia -= delta
 			if paciencia <= 0.0:
-				_pizzaria.receber(self)
+				sair()
 		Fase.INDO_EMBORA:
 			if not andando:
 				queue_free()
@@ -226,8 +231,8 @@ func interagir() -> void:
 			_pizzaria.entregar_especial(self)
 		else:
 			_pizzaria.jogador.carregando = ""
-		# Quem foi atendido rápido dá gorjeta
-		_pizzaria.anotar_gorjeta(self, paciencia / paciencia_total)
+		_pago = "+" + Estado.em_reais(_pizzaria.cobrar(self, paciencia / paciencia_total))
+		_cor_do_pago = Color("#d9a2f2") if Pizzaria.e_especial(pedido) else Color("#8fe08a")
 		_esperar(Fase.COMENDO, TEMPO_COMENDO)
 
 
@@ -266,3 +271,16 @@ func _desenhar_balao() -> void:
 	var cor := Color("#5cba5a") if fase == Fase.COMENDO or resta > 0.5 else Color("#f0b93c") if resta > 0.25 else Color("#e2473a")
 	_balao.draw_rect(Rect2(-13, -48, 26, 3), Color("#b9b3a6"))
 	_balao.draw_rect(Rect2(-13, -48, 26 * resta, 3), cor)
+	if fase == Fase.ESPERANDO and _da_para_entregar():
+		# Seta verde: é para este que ele leva o que tem na mão
+		var y := -80.0 - absf(sin(Time.get_ticks_msec() / 220.0)) * 6.0
+		for s: Array in [[2.5, Color("#14151b")], [0.0, Color("#6fe06a")]]:
+			var g: float = s[0]
+			_balao.draw_rect(Rect2(-4 - g, y - 15 - g, 8 + g * 2, 10 + g), s[1])
+			_balao.draw_colored_polygon(PackedVector2Array([Vector2(-10 - g * 1.6, y - 6 - g * 0.6), Vector2(10 + g * 1.6, y - 6 - g * 0.6), Vector2(0, y + 4 + g * 1.5)]), s[1])
+	var subiu := paciencia_total - paciencia
+	if fase == Fase.COMENDO and subiu < TEMPO_DO_PAGO:
+		var onde := Vector2(-60, -82 - subiu * 14.0)
+		var forca := clampf((TEMPO_DO_PAGO - subiu) * 2.0, 0.0, 1.0)
+		_balao.draw_string_outline(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(Color("#14151b"), forca))
+		_balao.draw_string(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(_cor_do_pago, forca))

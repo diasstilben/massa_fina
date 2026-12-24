@@ -56,7 +56,6 @@ var interditada_ate := 0.0
 var _gente: Gente
 var _porta_dos_fundos: Porta
 var _proximo_cliente := 0.0
-var _gorjetas := {}
 var _abri_sozinha := false
 var _silencio := 0.0
 
@@ -97,6 +96,10 @@ func policiais() -> Array[Pessoa]:
 func _pacotes_a_venda() -> Array:
 	return Itens.LISTA.keys().filter(func(item: String) -> bool:
 		return e_especial(item) and (Estado.tem(item, Estado.estante) or Estado.tem(item)))
+
+
+func tem_pacote() -> bool:
+	return not _pacotes_a_venda().is_empty()
 
 
 func alternar() -> void:
@@ -199,10 +202,27 @@ func anotar(cliente: Pessoa) -> void:
 	avisou.emit("Uma de %s!" % CARDAPIO[cliente.pedido].nome, 5.0, "pizza:" + cliente.pedido, "", CARDAPIO[cliente.pedido].leva)
 
 
-func anotar_gorjeta(cliente: Pessoa, rapidez: float) -> void:
-	if not e_especial(cliente.pedido):
-		Estado.contar("entregar")
-	_gorjetas[cliente] = 0.1 if rapidez > 0.5 else 0.0
+## O cliente recebeu o pedido e paga na hora. Rapidez vai de 0 a 1, e quem foi
+## atendido rápido dá gorjeta. Devolve quanto entrou.
+func cobrar(cliente: Pessoa, rapidez: float) -> int:
+	if e_especial(cliente.pedido):
+		var venda: int = Itens.LISTA[cliente.pedido].venda
+		Estado.ganhar(venda, true)
+		Estado.contar("especial")
+		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
+		return venda
+	var preco := preco_de(cliente.pedido)
+	var gorjeta := roundi(preco * 0.1) if rapidez > 0.5 else 0
+	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
+	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
+	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
+	atendidos += 1
+	Estado.contar("entregar")
+	Estado.contar("pizza")
+	if cliente.policial:
+		Estado.suspeitar(POLICIAL_SATISFEITO)
+	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
+	return preco + gorjeta
 
 
 ## Entrega o pacote na mesa. Se tiver policial no salão, ele repara.
@@ -219,28 +239,6 @@ func entregar_especial(cliente: Pessoa) -> void:
 func tocar_campainha() -> void:
 	if Bunker.fica_em(jogador.position):
 		avisou.emit("Ding! Cliente no balcão.", 3.0, "cliente")
-
-
-## O cliente terminou de comer: paga e vai embora.
-func receber(cliente: Pessoa) -> void:
-	if e_especial(cliente.pedido):
-		var venda: int = Itens.LISTA[cliente.pedido].venda
-		_gorjetas.erase(cliente)
-		Estado.ganhar(venda, true)
-		Estado.contar("especial")
-		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
-		cliente.sair()
-		return
-	var preco := preco_de(cliente.pedido)
-	var gorjeta := roundi(preco * _gorjetas.get(cliente, 0.0))
-	_gorjetas.erase(cliente)
-	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
-	atendidos += 1
-	Estado.contar("pizza")
-	if cliente.policial:
-		Estado.suspeitar(POLICIAL_SATISFEITO)
-	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
-	cliente.sair()
 
 
 ## Cansou de esperar.

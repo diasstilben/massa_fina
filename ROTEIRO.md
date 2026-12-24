@@ -12,7 +12,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A loja de fachada é uma **pizzaria**.
 - Começa do zero, com uma pizzaria bem pequena: duas mesas e um canteiro só. Depois dá para expandir e comprar outras.
 - A plantação fica escondida nos fundos da loja.
-- O dinheiro escondido precisa ser lavado antes de ser usado.
+- O dinheiro sujo é lavado em uma máquina de lavar, no bunker, e perde 10%. Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Passar do espaço levanta suspeita.
 - A polícia investiga, e ser descoberto é o grande risco.
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
@@ -40,7 +40,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
 - O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.
 - O personagem também cresce: da bicicleta para a moto, e dela para carros cada vez melhores.
-- O jogo vai ter um final, que ainda não foi escolhido.
+- O jogo vai ter um final, que fica para depois.
+- O jogo começa em casa, que fica de frente para a pizzaria.
+- O personagem usa uma roupa em cada lugar: normal em casa, de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
+- O cliente paga na hora em que recebe o pedido.
 - A casa dele começa bagunçada e melhora junto. Fica para depois.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
@@ -67,7 +70,7 @@ As vendas escondidas saem dentro das caixas de pizza, junto com os pedidos norma
 Rende muito, mas é dinheiro sujo. As plantas crescem em alguns minutos e precisam de água. Quanto maior a plantação, mais difícil de esconder.
 
 ### Dinheiro limpo e dinheiro sujo
-São dois saldos separados. Aluguel, reformas e lojas novas só podem ser pagos com dinheiro limpo. O caixa da loja transforma um pouco de sujo em limpo por dia. Passar do limite aumenta a suspeita.
+São dois saldos separados. Aluguel, reformas e lojas novas só podem ser pagos com dinheiro limpo. Quem vende mais pizza consegue lavar mais.
 
 ### Suspeita
 Uma barra de 0 a 100.

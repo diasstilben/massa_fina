@@ -88,9 +88,9 @@ func _rodar() -> void:
 	await _atravessar(portas.get_node("PortaDoDelegado"), Vector2(58, 12.8), KEY_D)
 	await _atravessar(portas.get_node("CelaA"), Vector2(47.5, 14), KEY_W)
 	await _atravessar(portas.get_node("CelaB"), Vector2(51.5, 14), KEY_W)
-	await _atravessar(portas.get_node("PortaDaCasa"), Vector2(10.5, 44), KEY_W)
-	await _atravessar(portas.get_node("PortaDoQuarto"), Vector2(14, 35.8), KEY_A)
-	await _atravessar(portas.get_node("PortaDoBanheiro"), Vector2(8, 35.8), KEY_A)
+	await _atravessar(portas.get_node("PortaDaCasa"), Vector2(19.5, 30.5), KEY_S)
+	await _atravessar(portas.get_node("PortaDoQuarto"), Vector2(17.5, 36.5), KEY_S)
+	await _atravessar(portas.get_node("PortaDoBanheiro"), Vector2(20.5, 40.8), KEY_D)
 
 	await _ir(74, 21.5)
 	await _segurar(KEY_D, 40)
@@ -118,7 +118,7 @@ func _rodar() -> void:
 	est.passar_tempo(100000)
 	_conferir("vida nao passa do minimo", est.vida == 5.0, est.vida)
 	var aberta: Control = cena.get_node("Tela/TelaGeladeira")
-	for g: Array in [["DaPizzaria", Vector2(17.5, 12.5)], ["DaCasa", Vector2(13.5, 34.5)]]:
+	for g: Array in [["DaPizzaria", Vector2(17.5, 12.5)], ["DaCasa", Vector2(22.5, 34.5)]]:
 		var gel: Node2D = cena.get_node("Geladeiras/" + g[0])
 		var itens: Array = gel.estoque.keys()
 		est.barriga = 20.0
@@ -234,8 +234,8 @@ func _testar_bau(cena: Node, est: Node) -> void:
 	for i in 6:
 		est.mochila[i].clear()
 	est.dinheiro_limpo = 100_00
-	await _ir(11.5, 35.7)
-	await _segurar(KEY_S, 8)
+	await _ir(20.5, 40.9)
+	await _segurar(KEY_W, 8)
 	await _segurar(KEY_E, 2)
 	_conferir("bau abre", tela.visible and j.ocupado and est.bau.size() == 6)
 	var item: String = est.bau[0].item
@@ -329,7 +329,7 @@ func _testar_celular(cena: Node, est: Node) -> void:
 
 func _testar_bicicleta(cena: Node) -> void:
 	var bici: Node2D = cena.get_node("Veiculos/bicicleta")
-	await _ir(13.5, 44.3)
+	await _ir(21.5, 28.2)
 	await _segurar(KEY_E, 2)
 	_conferir("sobe na bicicleta", j.veiculo == bici and not bici.visible and j.get_node("NoVeiculo").visible)
 	_tecla(KEY_D, true)
@@ -339,9 +339,9 @@ func _testar_bicicleta(cena: Node) -> void:
 	await _segurar(KEY_E, 2)
 	_conferir("desce e ela fica ali", j.veiculo == null and bici.visible and bici.position.distance_to(j.position) < 8)
 	await _segurar(KEY_E, 2)
-	await _ir(10.5, 43.4)
-	await _ir(10.5, 41.5)
-	_conferir("bicicleta nao entra em casa", j.veiculo == null and bici.position.y > 43 * T, bici.position / T)
+	await _ir(19.5, 30.4)
+	await _ir(19.5, 33.6)
+	_conferir("bicicleta nao entra em casa", j.veiculo == null and bici.position.y < 31 * T, bici.position / T)
 
 
 func _contar(lista: Array, item: String) -> int:
@@ -376,8 +376,8 @@ func _alcance(moveis: TileMapLayer) -> void:
 			fila.append(n)
 	var alvos := {
 		"fundos": Vector2i(15, 11), "cela A": Vector2i(47, 10), "cela B": Vector2i(51, 10), "sala do delegado": Vector2i(61, 13),
-		"arquivos da delegacia": Vector2i(56, 10), "quarto": Vector2i(9, 34), "banheiro": Vector2i(5, 35), "cozinha da casa": Vector2i(13, 34),
-		"sala da casa": Vector2i(9, 40), "praca": Vector2i(46, 37), "rua de baixo": Vector2i(20, 47), "atras da pizzaria": Vector2i(18, 7),
+		"arquivos da delegacia": Vector2i(56, 10), "quarto": Vector2i(17, 40), "banheiro": Vector2i(23, 40), "cozinha da casa": Vector2i(22, 34),
+		"sala da casa": Vector2i(19, 35), "praca": Vector2i(46, 37), "rua de baixo": Vector2i(20, 47), "atras da pizzaria": Vector2i(18, 7),
 		"patio da delegacia": Vector2i(40, 18),
 	}
 	for a: String in alvos:

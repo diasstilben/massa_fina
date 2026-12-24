@@ -36,20 +36,21 @@ const PREDIOS := {
 		"#v...........m...v#",
 		"########EE#########",
 	], "piso": "dp", "salas": [[0, 0, 8, 6, "fundos"], [14, 0, 5, 9, "madeira"]]},
-	"casa": {"em": Vector2i(4, 31), "planta": [
-		"#############",
-		"#############",
-		"#t#.w..k#Gfi#",
-		"#q#n....#...#",
-		"#.d.....d...#",
-		"#u#e.O.b#..l#",
-		"#########...#",
-		"#########...#",
-		"#.r....v....#",
-		"#...........#",
-		"#v.s.....cMC#",
+	# de frente para a pizzaria: a porta da para a rua de cima
+	"casa": {"em": Vector2i(13, 31), "planta": [
 		"######E######",
-	], "piso": "madeira", "salas": [[0, 0, 3, 6, "azulejo"], [8, 0, 5, 8, "cozinha"]]},
+		"######E######",
+		"#vr.....lGfi#",
+		"#...........#",
+		"#...........#",
+		"#.s......cMC#",
+		"####E########",
+		"####E########",
+		"#.w..k.b.#qt#",
+		"#n.......d..#",
+		"#v...e.O.#.u#",
+		"#############",
+	], "piso": "madeira", "salas": [[9, 6, 4, 6, "azulejo"], [8, 0, 5, 6, "cozinha"]]},
 }
 # letra: nome, largura, altura, camada das linhas de cima ("solido" = tudo bloqueia)
 const MOVEIS := {
@@ -81,20 +82,20 @@ const PORTAS := {
 	"PortaDosFundos": ["porta", 16.5, 12.5], "PortaDaPizzaria": ["porta_dupla", 19.0, 19.5],
 	"PortaDaDelegacia": ["porta_dupla", 54.0, 19.5], "PortaDoDelegado": ["porta", 59.5, 12.5],
 	"CelaA": ["porta_grade", 47.5, 12.5], "CelaB": ["porta_grade", 51.5, 12.5],
-	"PortaDaCasa": ["porta_simples", 10.5, 42.5], "PortaDoBanheiro": ["porta", 6.5, 35.5],
-	"PortaDoQuarto": ["porta", 12.5, 35.5],
+	"PortaDaCasa": ["porta_simples", 19.5, 32.5], "PortaDoBanheiro": ["porta", 22.5, 40.5],
+	"PortaDoQuarto": ["porta_simples", 17.5, 38.5],
 }
 # x, y, largura e altura do telhado, cor e fachada: so cenario
 const CASAS := [
 	[1, 12, 8, 7, "a", ["lisa", "janela", "lisa", "porta", "lisa", "janela", "janela", "lisa"]],
 	[67, 11, 8, 8, "b", ["loja", "loja", "loja", "lisa", "porta", "lisa", "janela", "lisa"]],
-	[20, 33, 9, 9, "d", ["lisa", "janela", "janela", "lisa", "porta", "lisa", "janela", "janela", "lisa"]],
+	[2, 33, 9, 9, "d", ["lisa", "janela", "janela", "lisa", "porta", "lisa", "janela", "janela", "lisa"]],
 	[58, 34, 8, 8, "c", ["lisa", "porta", "lisa", "janela", "janela", "lisa", "janela", "lisa"]],
 	[67, 33, 8, 9, "a", ["janela", "lisa", "loja", "loja", "loja", "lisa", "porta", "lisa"]],
 ]
 const ARVORES := [
 	[1, 2], [6, 1], [11, 3], [16, 1], [21, 3], [26, 1], [28, 8], [41, 1], [46, 2], [52, 1], [58, 2], [64, 1], [70, 2],
-	[26, 10], [64, 12], [0, 34], [17, 36], [29, 36], [41, 30], [54, 30], [41, 39], [54, 39], [48, 29],
+	[26, 10], [64, 12], [0, 34], [27, 34], [29, 36], [41, 30], [54, 30], [41, 39], [54, 39], [48, 29],
 	[3, 53], [12, 52], [21, 53], [29, 52], [42, 53], [50, 52], [59, 53], [68, 52],
 ]
 # nome, x, y, largura, altura, camada de cima
@@ -102,7 +103,7 @@ const OBJETOS := [
 	["fonte", 47, 34, 3, 3, "solido"],
 	["banco", 43, 35, 2, 1, ""], ["banco", 52, 35, 2, 1, ""], ["banco", 47, 40, 2, 1, ""],
 	["poste", 10, 19, 1, 3, "NaFrente"], ["poste", 29, 19, 1, 3, "NaFrente"], ["poste", 43, 19, 1, 3, "NaFrente"],
-	["poste", 65, 19, 1, 3, "NaFrente"], ["poste", 18, 42, 1, 3, "NaFrente"], ["poste", 45, 42, 1, 3, "NaFrente"],
+	["poste", 65, 19, 1, 3, "NaFrente"], ["poste", 12, 42, 1, 3, "NaFrente"], ["poste", 45, 42, 1, 3, "NaFrente"],
 	["poste", 66, 42, 1, 3, "NaFrente"], ["orelhao", 27, 19, 1, 2, "NaFrente"], ["orelhao", 56, 42, 1, 2, "NaFrente"],
 	["carro_a", 5, 22, 3, 2, "Detalhes"], ["carro_b", 24, 25, 3, 2, "Detalhes"], ["carro_c", 67, 22, 3, 2, "Detalhes"],
 	["carro_b", 22, 45, 3, 2, "Detalhes"], ["carro_a", 60, 48, 3, 2, "Detalhes"], ["carro_c", 8, 48, 3, 2, "Detalhes"],
@@ -117,16 +118,16 @@ const ENFEITES := [
 # caixa d'agua (2x2), antena e claraboia em cima das casas
 const TELHADOS := [
 	["caixa_dagua", 5, 13, 2], ["antena", 2, 16, 1], ["claraboia", 71, 16, 1], ["caixa_dagua", 68, 12, 2], ["antena", 73, 13, 1],
-	["caixa_dagua", 26, 34, 2], ["claraboia", 22, 38, 1], ["antena", 21, 34, 1], ["claraboia", 60, 39, 1], ["antena", 64, 35, 1],
+	["caixa_dagua", 8, 34, 2], ["claraboia", 4, 38, 1], ["antena", 3, 34, 1], ["claraboia", 60, 39, 1], ["antena", 64, 35, 1],
 	["caixa_dagua", 71, 35, 2], ["claraboia", 69, 39, 1],
 ]
-const TAPETES := [[7, 39], [60, 11]]
+const TAPETES := [[15, 34], [60, 11]]
 const AVULSOS := {
 	Vector2i(11, 18): "lixeira", Vector2i(25, 17): "caixote", Vector2i(25, 18): "caixote", Vector2i(10, 9): "moita",
 	Vector2i(30, 10): "moita", Vector2i(30, 11): "moita", Vector2i(3, 9): "moita", Vector2i(65, 9): "moita",
-	Vector2i(2, 32): "moita", Vector2i(2, 41): "moita", Vector2i(18, 33): "moita", Vector2i(30, 41): "moita",
+	Vector2i(2, 32): "moita", Vector2i(0, 41): "moita", Vector2i(28, 32): "moita", Vector2i(30, 41): "moita",
 	Vector2i(45, 32): "moita", Vector2i(51, 32): "moita", Vector2i(45, 38): "moita", Vector2i(51, 38): "moita",
-	Vector2i(57, 35): "moita", Vector2i(66, 36): "lixeira", Vector2i(19, 41): "lixeira", Vector2i(44, 18): "lixeira",
+	Vector2i(57, 35): "moita", Vector2i(66, 36): "lixeira", Vector2i(12, 41): "lixeira", Vector2i(44, 18): "lixeira",
 	Vector2i(7, 54): "moita", Vector2i(17, 53): "moita", Vector2i(46, 54): "moita", Vector2i(64, 54): "moita",
 }
 const VARIACOES := {"grama": 6, "calcada": 4, "asfalto": 4, "terra": 3, "salao": 4, "cozinha": 3, "fundos": 4, "madeira": 3, "dp": 3, "azulejo": 2}
@@ -299,6 +300,7 @@ func _ajustar_camera() -> void:
 	for nome: String in ["NaBicicleta", "NoVeiculo", "Lanterna", "NaMao"]:
 		if j.has_node(nome):
 			j.get_node(nome).free()
+	j.roupas.assign({"casa": load("res://arte/jogador_casa.png"), "pizzaria": load("res://arte/jogador.png"), "bunker": load("res://arte/jogador_bunker.png")})
 	var bici := Sprite2D.new()
 	bici.texture = load("res://arte/jogador_bicicleta.png")
 	bici.hframes = 4
@@ -345,7 +347,8 @@ func _chao_da_rua(x: int, y: int) -> String:
 		if r >= 0 and r <= 4:
 			if rua_v:
 				return "asfalto"
-			if calc_v:
+			# A outra faixa liga a casa dele a pizzaria
+			if calc_v or topo_rua == 22 and x in [18, 19]:
 				return "faixa_h"
 			return ["meio_fio", "asfalto", "rua", "asfalto", "meio_fio_b"][r]
 		if r in [-2, -1, 5, 6]:
@@ -353,6 +356,9 @@ func _chao_da_rua(x: int, y: int) -> String:
 	if rua_v:
 		return ["meio_fio_e", "asfalto", "rua_v", "asfalto", "meio_fio_d"][x - 33] if y < 52 else "calcada"
 	if calc_v:
+		return "calcada"
+	# do portao ate a porta da casa
+	if y in [29, 30] and x >= 18 and x <= 20:
 		return "calcada"
 	# patio da delegacia, praca e becos
 	if x >= 40 and x <= 44 and y >= 12 and y < 20:
@@ -363,7 +369,7 @@ func _chao_da_rua(x: int, y: int) -> String:
 		return "grama"
 	if y < 20 and y >= 8 and x in [9, 10, 11, 25]:
 		return "terra"
-	if y >= 30 and y <= 42 and x in [18, 19, 56, 57, 66]:
+	if y >= 30 and y <= 42 and x in [11, 12, 56, 57, 66]:
 		return "terra"
 	return "grama"
 
@@ -426,17 +432,19 @@ func _cidade(ts: TileSet) -> Node:
 	var veiculos := _filho(raiz, Node2D.new(), "Veiculos")
 	# tipo, folha com ele em cima, desenho parado ("" = a mesma), lugar e corpo
 	for v: Array in [
-		["bicicleta", "jogador_bicicleta", "bicicleta", Vector2(13.5, 44), Vector2(18, 10)],
-		["moto", "jogador_moto", "moto_parada", Vector2(16.5, 44), Vector2(18, 10)],
-		["besouro", "besouro", "", Vector2(16, 46.7), Vector2(40, 18)],
-		["picape", "picape", "", Vector2(12, 46.7), Vector2(40, 18)],
-		["carrao", "carrao", "", Vector2(28.5, 46.7), Vector2(40, 18)],
+		["bicicleta", "jogador_bicicleta", "bicicleta", Vector2(21.5, 27.9), Vector2(18, 10)],
+		["moto", "jogador_moto", "moto_parada", Vector2(24, 27.9), Vector2(18, 10)],
+		["besouro", "besouro", "", Vector2(15.5, 26.2), Vector2(40, 18)],
+		["picape", "picape", "", Vector2(12, 26.2), Vector2(40, 18)],
+		["carrao", "carrao", "", Vector2(8.5, 26.2), Vector2(40, 18)],
 	]:
 		var veiculo := Node2D.new()
 		veiculo.set_script(load("res://scripts/veiculo.gd"))
 		veiculo.tipo = v[0]
 		veiculo.folha = load("res://arte/%s.png" % v[1])
 		veiculo.e_carro = v[2] == ""
+		if not veiculo.e_carro:
+			veiculo.folha_de_casa = load("res://arte/%s_casa.png" % v[1])
 		veiculo.corpo = v[4]
 		veiculo.position = v[3] * T
 		_filho(veiculos, veiculo, v[0])
@@ -452,7 +460,8 @@ func _cidade(ts: TileSet) -> Node:
 		_filho(veiculo, subir, "AreaDeUso")
 		_forma(subir, Vector2(90, 34) if veiculo.e_carro else Vector2(44, 24), Vector2(0, -8))
 	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
-	jogador.position = Vector2(19.5, 12.8) * T
+	# Acorda do lado da cama
+	jogador.position = Vector2(15.5, 40.6) * T
 	_filho(raiz, jogador, "Jogador")
 	# Copas, folhas altas e toldos passam na frente do jogador
 	var frente := _camada(raiz, ts, "NaFrente")
@@ -512,7 +521,7 @@ func _cidade(ts: TileSet) -> Node:
 	for x in LARGURA:
 		if x < 31 or x > 39:
 			moveis.set_cell(Vector2i(x, 5), 0, _pos("cerca"))
-		if x < 31 or x > 56:
+		if x < 31 and x not in [18, 19, 20] or x > 56:
 			moveis.set_cell(Vector2i(x, 29), 0, _pos("cerca"))
 	for e: Array in TELHADOS:
 		for k: int in e[3]:
@@ -544,7 +553,7 @@ func _cidade(ts: TileSet) -> Node:
 	var geladeiras := _filho(raiz, Node2D.new(), "Geladeiras")
 	for g: Array in [
 		["DaPizzaria", 17.5, 11.5, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
-		["DaCasa", 13.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
+		["DaCasa", 22.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
 	]:
 		var gel := Node2D.new()
 		gel.set_script(load("res://scripts/geladeira.gd"))
@@ -557,7 +566,7 @@ func _cidade(ts: TileSet) -> Node:
 		_forma(uso, Vector2(28, 20), Vector2(0, 20))
 	var bau := Node2D.new()
 	bau.set_script(load("res://scripts/bau.gd"))
-	bau.position = Vector2(11.5, 36.5) * T
+	bau.position = Vector2(20.5, 39.5) * T
 	_filho(raiz, bau, "Bau")
 	var usar_bau := Area2D.new()
 	_filho(bau, usar_bau, "AreaDeUso")
@@ -580,13 +589,15 @@ func _cidade(ts: TileSet) -> Node:
 	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
-	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"]]:
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"]]:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")
 		menu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 		menu.visible = false
+		if m[0] == "TelaLavar":
+			menu.dinheiro = load("res://arte/hud.png")
 		if m[0] == "Celular":
 			menu.apps = load("res://arte/apps.png")
 			menu.contatos = load("res://arte/contatos.png")
@@ -771,6 +782,10 @@ func _bunker(ts: TileSet) -> Node:
 		sombras.set_cell(Vector2i(1, y), 0, _pos("sombra_l"))
 	_coisa(raiz, "Escada", "escada", "escada", Vector2(1.5, 2.4) * T, Vector2(36, 50))
 	_coisa(raiz, "Tanque", "tanque", "tanque", Vector2(4.5, 2.5) * T, Vector2(40, 48), Vector2(30, 24))
+	var lavadora := _coisa(raiz, "Lavadora", "lavadora", "lavadora", Vector2(3, 2.5) * T, Vector2(36, 48), Vector2(30, 24))
+	lavadora.bunker = raiz
+	# As notas girando passam na frente do desenho
+	lavadora.get_node("Sprite2D").show_behind_parent = true
 	_coisa(raiz, "Mesa", "mesa_embalar", "mesa_embalar", Vector2(7.5, 2.5) * T, Vector2(70, 48), Vector2(62, 24)).bunker = raiz
 	for b: Array in [["Estante", "estante_bunker", 9.9, "estante", "Estante do bunker", "E: abrir a estante"], ["BauDeSementes", "bau_sementes", 11.4, "sementes", "Baú de sementes", "E: abrir o baú de sementes"]]:
 		var bau := _coisa(raiz, b[0], "bau", b[1], Vector2(b[2], 2.5) * T, Vector2(36, 48), Vector2(30, 24))
@@ -843,8 +858,8 @@ func _luzes(raiz: Node) -> void:
 	var lista := [
 		["Forno", 19.5, 12, "#ff9a4d", 0.45, 1.7], ["Salao", 18.5, 17, "#ffd9a0", 0.35, 2.6],
 		["Deposito", 14.2, 12.8, "#ffd9a0", 0.35, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],
-		["Delegado", 61.5, 11.5, "#ffd9a0", 0.3, 1.6], ["Quarto", 9.5, 35, "#ffd9a0", 0.3, 1.8],
-		["Sala", 9, 40.5, "#ffc98a", 0.35, 2.0], ["CozinhaDaCasa", 14.5, 35, "#ffe6c0", 0.3, 1.6],
+		["Delegado", 61.5, 11.5, "#ffd9a0", 0.3, 1.6], ["Quarto", 17.5, 40.5, "#ffd9a0", 0.3, 1.8],
+		["Sala", 17, 35, "#ffc98a", 0.35, 2.0], ["CozinhaDaCasa", 23, 35, "#ffe6c0", 0.3, 1.6],
 	]
 	for o: Array in OBJETOS:
 		if o[0] == "poste":

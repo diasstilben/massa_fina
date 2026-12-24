@@ -70,36 +70,38 @@ ImageDraw.Draw(com_sombra).ellipse((4, 26, 44, 31), fill=(12, 8, 10, 95))
 com_sombra.alpha_composite(parada)
 com_sombra.save(pasta / "bicicleta.png")
 
-gente = Image.open(pasta / "jogador.png").convert("RGBA")
-folha = Image.new("RGBA", (L * 4, A * 4), (0, 0, 0, 0))
-for lado in range(4):  # baixo, cima, esquerda, direita
-    for passo in range(4):
-        q = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-        ImageDraw.Draw(q).ellipse((6 if lado > 1 else 14, 41, 42 if lado > 1 else 33, 47), fill=(12, 8, 10, 95))
-        # so o que e opaco: a sombra de quem anda a pe nao serve aqui
-        corpo = gente.crop((passo * 32, (3 if lado > 1 else lado) * 44, passo * 32 + 32, (3 if lado > 1 else lado) * 44 + 44))
-        corpo.putalpha(corpo.getchannel("A").point(lambda v: 255 if v == 255 else 0))
-        bici = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-        d = ImageDraw.Draw(bici)
-        if lado > 1:
-            de_lado(d, 45, passo)
-            q.alpha_composite(contornar(bici))
-            q.alpha_composite(corpo.crop((0, 0, 32, 40)), (5, 0))
-            # perna e guidao por cima
-            frente = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-            f = ImageDraw.Draw(frente)
-            f.line((37, 37, 32, 22), fill=QUADRO, width=2)
-            f.line((30, 21, 36, 21), fill=PNEU, width=2)
-            f.rectangle((26, 24, 31, 26), fill="#e2ddd0")
-            q.alpha_composite(contornar(frente))
-        else:
-            de_frente(d, 45, lado == 1)
-            q.alpha_composite(corpo.crop((0, 0, 32, 40)), (8, 0))
-            q.alpha_composite(contornar(bici))
-        if lado == 2:
-            q = q.transpose(Image.FLIP_LEFT_RIGHT)
-        folha.paste(q, (passo * L, lado * A))
-folha.save(pasta / "jogador_bicicleta.png")
+# uma folha para cada roupa com que ele anda na rua
+for roupa, manga in (("_casa", "#3f8f5a"), ("", "#e2ddd0")):
+    gente = Image.open(pasta / f"jogador{roupa}.png").convert("RGBA")
+    folha = Image.new("RGBA", (L * 4, A * 4), (0, 0, 0, 0))
+    for lado in range(4):  # baixo, cima, esquerda, direita
+        for passo in range(4):
+            q = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+            ImageDraw.Draw(q).ellipse((6 if lado > 1 else 14, 41, 42 if lado > 1 else 33, 47), fill=(12, 8, 10, 95))
+            # so o que e opaco: a sombra de quem anda a pe nao serve aqui
+            corpo = gente.crop((passo * 32, (3 if lado > 1 else lado) * 44, passo * 32 + 32, (3 if lado > 1 else lado) * 44 + 44))
+            corpo.putalpha(corpo.getchannel("A").point(lambda v: 255 if v == 255 else 0))
+            bici = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+            d = ImageDraw.Draw(bici)
+            if lado > 1:
+                de_lado(d, 45, passo)
+                q.alpha_composite(contornar(bici))
+                q.alpha_composite(corpo.crop((0, 0, 32, 40)), (5, 0))
+                # perna e guidao por cima
+                frente = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+                f = ImageDraw.Draw(frente)
+                f.line((37, 37, 32, 22), fill=QUADRO, width=2)
+                f.line((30, 21, 36, 21), fill=PNEU, width=2)
+                f.rectangle((26, 24, 31, 26), fill=manga)
+                q.alpha_composite(contornar(frente))
+            else:
+                de_frente(d, 45, lado == 1)
+                q.alpha_composite(corpo.crop((0, 0, 32, 40)), (8, 0))
+                q.alpha_composite(contornar(bici))
+            if lado == 2:
+                q = q.transpose(Image.FLIP_LEFT_RIGHT)
+            folha.paste(q, (passo * L, lado * A))
+    folha.save(pasta / f"jogador_bicicleta{roupa}.png")
 if len(sys.argv) > 2:
     ver = Image.new("RGB", (L * 4, A * 4 + 32), "#807c74")
     ver.paste(folha, (0, 0), folha)

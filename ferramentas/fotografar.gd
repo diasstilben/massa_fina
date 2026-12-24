@@ -6,15 +6,15 @@ const PRINTS := "res://prints/"
 # nome, posicao do jogador, hora
 const FOTOS := [
 	["rua", Vector2(30.5, 21.6), 10.0], ["pizzaria", Vector2(20.5, 13), 10.0], ["delegacia", Vector2(54.5, 15.5), 10.0],
-	["casa", Vector2(9.5, 40), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(13.5, 34.4), 10.0],
-	["bau", Vector2(11.5, 35.8), 10.0], ["celular", Vector2(9.5, 40), 12.5], ["loja", Vector2(9.5, 40), 12.5],
-	["bicicleta", Vector2(24, 44.4), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
+	["casa", Vector2(18.5, 35), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(22.5, 34.4), 10.0],
+	["bau", Vector2(20.5, 40.6), 10.0], ["celular", Vector2(18.5, 35), 12.5], ["loja", Vector2(18.5, 35), 12.5],
+	["bicicleta", Vector2(21.5, 27.9), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
 	["atendimento", Vector2(22.6, 16.4), 19.2],
-	["bunker", Vector2(14.5, 85.3), 11.0],
-	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(9.5, 40), 12.5],
-	["conversa", Vector2(9.5, 40), 20.0], ["banco", Vector2(9.5, 40), 15.0],
-	["metas", Vector2(9.5, 40), 12.5], ["obras", Vector2(9.5, 40), 12.5], ["garagem", Vector2(9.5, 40), 12.5],
-	["carro", Vector2(14, 46.7), 16.0], ["varanda", Vector2(32, 15.5), 19.5],
+	["bunker", Vector2(14.5, 85.3), 11.0], ["lavar", Vector2(15, 82.9), 11.0], ["entrega", Vector2(18.2, 18.3), 19.2],
+	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(18.5, 35), 12.5],
+	["conversa", Vector2(18.5, 35), 20.0], ["banco", Vector2(18.5, 35), 15.0],
+	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5], ["garagem", Vector2(18.5, 35), 12.5],
+	["carro", Vector2(14, 26.2), 16.0], ["varanda", Vector2(32, 15.5), 19.5],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -60,10 +60,11 @@ func _rodar() -> void:
 
 
 func _preparar(foto: String, estado: Node) -> void:
-	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar"]:
+	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar"]:
 		cena.get_node("Tela/" + tela).fechar()
 	if j.veiculo:
 		j.descer(j.position + Vector2(300, 0))
+	j.carregando = ""
 	j._lado = 3 if foto in ["bicicleta", "carro"] else 0
 	var portas: Node = cena.get_node("Portas")
 	match foto:
@@ -136,7 +137,34 @@ func _preparar(foto: String, estado: Node) -> void:
 		"atendimento":
 			_encher_a_pizzaria(estado)
 			estado.meta = 4
-		"bunker": _encher_o_bunker(estado)
+		"bunker":
+			_encher_o_bunker(estado)
+			cena.get_node("Bunker/Lavadora").valor = 100_00
+			cena.get_node("Bunker/Lavadora").resta = 22.0
+		"lavar":
+			var onde := j.position
+			cena.trocar_de_andar(true)
+			j.position = onde
+			estado.espaco_no_caixa = 85_00
+			cena.get_node("Bunker/Lavadora").valor = 0
+			cena.get_node("Tela/TelaLavar").abrir(cena.get_node("Bunker/Lavadora"))
+			cena.get_node("Tela/TelaLavar")._mover(3, 0)
+		"entrega":
+			var onde := j.position
+			cena.trocar_de_andar(false)
+			j.position = onde
+			j.carregando = "calabresa"
+			while estado.gastar("folha"):
+				pass
+			cena.get_node("Forno").sabor = ""
+			var sentados: Array = cena.get_node("Pizzaria").clientes().filter(func(p: Node) -> bool: return p.cadeira < 3)
+			for p: Node2D in sentados:
+				p._caminho.clear()
+				p.pedido = "calabresa" if p.cadeira == 2 else "frango"
+				p._sentar()
+				p._esperar(4, 90.0)
+				if p.cadeira == 0:
+					p.interagir.call_deferred()
 		"batida":
 			cena.trocar_de_andar(false)
 			j.position = Vector2(20.4, 13.0) * 32

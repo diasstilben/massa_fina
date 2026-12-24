@@ -681,35 +681,60 @@ BRANCO, BRANCO_S, VERM, VERM_S = "#e9e5da", "#b9b3a6", "#b8382c", "#8a2822"
 CALCA, CALCA_S, SAP = "#46506a", "#333b50", "#2b2224"
 
 
-def boneco(lado, passo):
+# camisa e sombra, calca e sombra, sapato, mao
+ROUPAS = {
+    "pizzaria": (BRANCO, BRANCO_S, CALCA, CALCA_S, SAP, PELE),
+    "casa": ("#3f8f5a", "#2c6b42", "#c2a572", "#957c50", "#3f86b8", PELE),
+    "bunker": ("#f2c52e", "#c4921c", "#f2c52e", "#c4921c", "#3b4048", "#2f6fb5"),
+}
+
+
+def boneco(lado, passo, roupa):
+    camisa, camisa_s, calca, calca_s, sap, mao = ROUPAS[roupa]
     im, d = novo(32, 44)
     b = 1 if passo in (1, 3) else 0
     e = 2 if passo == 1 else 0
     r = 2 if passo == 3 else 0
     if lado == "lado":
         a = 3 if passo in (1, 3) else 0
-        d.rectangle((12 - a, 33, 16 - a, 38), fill=CALCA_S)
-        d.rectangle((11 - a, 38, 17 - a, 40), fill=SAP)
-        d.rectangle((15 + a, 33, 19 + a, 38), fill=CALCA)
-        d.rectangle((15 + a, 38, 21 + a, 40), fill=SAP)
-        d.rounded_rectangle((10, 23 - b, 22, 35 - b), 3, fill=BRANCO)
-        d.rectangle((10, 26 - b, 12, 34 - b), fill=BRANCO_S)
-        d.rectangle((17, 25 - b, 22, 36 - b), fill=VERM)
-        d.line((17, 25 - b, 17, 36 - b), fill=VERM_S)
+        d.rectangle((12 - a, 33, 16 - a, 38), fill=calca_s)
+        d.rectangle((11 - a, 38, 17 - a, 40), fill=sap)
+        d.rectangle((15 + a, 33, 19 + a, 38), fill=calca)
+        d.rectangle((15 + a, 38, 21 + a, 40), fill=sap)
+        if roupa == "casa":  # bermuda: a canela aparece
+            d.rectangle((12 - a, 36, 16 - a, 38), fill=PELE_S)
+            d.rectangle((15 + a, 36, 19 + a, 38), fill=PELE)
+        d.rounded_rectangle((10, 23 - b, 22, 35 - b), 3, fill=camisa)
+        d.rectangle((10, 26 - b, 12, 34 - b), fill=camisa_s)
+        if roupa == "pizzaria":
+            d.rectangle((17, 25 - b, 22, 36 - b), fill=VERM)
+            d.line((17, 25 - b, 17, 36 - b), fill=VERM_S)
+        elif roupa == "casa":
+            d.rectangle((10, 28 - b, 22, 29 - b), fill="#f2d64a")
+        else:
+            d.line((19, 26 - b, 19, 34 - b), fill=camisa_s)
         bx = {0: 0, 1: 2, 2: 0, 3: -2}[passo]
-        d.rounded_rectangle((13 + bx, 25 - b, 17 + bx, 32 - b), 2, fill=BRANCO, outline=BRANCO_S)
-        d.rectangle((14 + bx, 32 - b, 17 + bx, 34 - b), fill=PELE)
+        d.rounded_rectangle((13 + bx, 25 - b, 17 + bx, 32 - b), 2, fill=camisa, outline=camisa_s)
+        d.rectangle((14 + bx, 32 - b, 17 + bx, 34 - b), fill=mao)
     else:
-        d.rectangle((10, 33, 14, 38 - e), fill=CALCA)
-        d.rectangle((17, 33, 21, 38 - r), fill=CALCA_S)
-        d.rectangle((9, 38 - e, 14, 40 - e), fill=SAP)
-        d.rectangle((17, 38 - r, 22, 40 - r), fill=SAP)
-        d.rounded_rectangle((8, 23 - b, 23, 35 - b), 3, fill=BRANCO)
-        d.rectangle((21, 26 - b, 23, 34 - b), fill=BRANCO_S)
+        d.rectangle((10, 33, 14, 38 - e), fill=calca)
+        d.rectangle((17, 33, 21, 38 - r), fill=calca_s)
+        if roupa == "casa":
+            d.rectangle((10, 36 - e, 14, 38 - e), fill=PELE)
+            d.rectangle((17, 36 - r, 21, 38 - r), fill=PELE_S)
+        d.rectangle((9, 38 - e, 14, 40 - e), fill=sap)
+        d.rectangle((17, 38 - r, 22, 40 - r), fill=sap)
+        d.rounded_rectangle((8, 23 - b, 23, 35 - b), 3, fill=camisa)
+        d.rectangle((21, 26 - b, 23, 34 - b), fill=camisa_s)
         for x, s in ((5, r), (23, e)):
-            d.rounded_rectangle((x, 25 - b, x + 3, 32 - b - s // 2), 1, fill=BRANCO if x == 5 else BRANCO_S)
-            d.rectangle((x, 32 - b - s // 2, x + 3, 34 - b - s // 2), fill=PELE)
-        if lado == "baixo":
+            d.rounded_rectangle((x, 25 - b, x + 3, 32 - b - s // 2), 1, fill=camisa if x == 5 else camisa_s)
+            d.rectangle((x, 32 - b - s // 2, x + 3, 34 - b - s // 2), fill=mao)
+        if roupa == "casa":
+            d.rectangle((8, 28 - b, 23, 29 - b), fill="#f2d64a")
+        elif roupa == "bunker":
+            d.line((15, 26 - b, 15, 34 - b), fill=camisa_s)
+            d.rectangle((8, 31 - b, 23, 31 - b), fill=camisa_s)
+        elif lado == "baixo":
             d.rectangle((11, 26 - b, 20, 36 - b), fill=VERM)
             d.rectangle((19, 26 - b, 20, 36 - b), fill=VERM_S)
             d.line((11, 26 - b, 18, 26 - b), fill="#d8685a")
@@ -717,7 +742,42 @@ def boneco(lado, passo):
         else:
             d.rectangle((8, 29 - b, 23, 30 - b), fill=VERM)
             d.rectangle((14, 29 - b, 17, 33 - b), fill=VERM_S)
-    # cabeca
+    if roupa == "bunker":
+        capuz(d, lado, b, camisa, camisa_s)
+    else:
+        cabeca(d, lado, b, roupa == "pizzaria")
+    im = contornar(im)
+    fim, ds = novo(32, 44)
+    ds.ellipse((5, 36, 27, 43), fill=(12, 8, 10, 95))
+    fim.alpha_composite(im)
+    return fim
+
+
+def capuz(d, lado, b, cor, sombra):
+    """Macacao fechado, com visor e mascara de dois filtros."""
+    vidro, brilho, mascara, filtro = "#2c3d45", "#8fd0dc", "#59616e", "#9aa4ae"
+    d.rounded_rectangle((6, 4 - b, 25, 25 - b), 7, fill=cor)
+    d.line((10, 5 - b, 20, 5 - b), fill="#ffe27a")
+    if lado == "baixo":
+        d.rectangle((23, 9 - b, 25, 21 - b), fill=sombra)
+        d.rounded_rectangle((9, 11 - b, 22, 17 - b), 2, fill=vidro)
+        d.line((11, 15 - b, 14, 12 - b), fill=brilho)
+        d.rounded_rectangle((12, 17 - b, 19, 23 - b), 2, fill=mascara)
+        for x in (8, 18):
+            d.ellipse((x, 18 - b, x + 5, 23 - b), fill=filtro)
+            d.point((x + 2, 20 - b), fill=mascara)
+    elif lado == "cima":
+        d.line((15, 6 - b, 15, 23 - b), fill=sombra)
+        d.rectangle((10, 23 - b, 21, 24 - b), fill=sombra)
+    else:
+        d.rectangle((6, 10 - b, 9, 22 - b), fill=sombra)
+        d.rounded_rectangle((17, 11 - b, 25, 17 - b), 2, fill=vidro)
+        d.line((19, 15 - b, 21, 12 - b), fill=brilho)
+        d.rounded_rectangle((20, 17 - b, 27, 23 - b), 2, fill=mascara)
+        d.ellipse((18, 18 - b, 23, 23 - b), fill=filtro)
+
+
+def cabeca(d, lado, b, com_chapeu):
     d.rounded_rectangle((6, 9 - b, 25, 25 - b), 6, fill=PELE)
     if lado == "baixo":
         d.rectangle((22, 13 - b, 24, 22 - b), fill=PELE_S)
@@ -740,25 +800,24 @@ def boneco(lado, passo):
         d.line((19, 13 - b, 22, 13 - b), fill=CAB)
         d.rectangle((25, 17 - b, 27, 19 - b), fill=PELE)
         d.rectangle((19, 20 - b, 25, 21 - b), fill=CAB)
-    # chapeu
+    if not com_chapeu:
+        d.rounded_rectangle((6, 5 - b, 25, 13 - b if lado == "cima" else 11 - b), 5, fill=CAB)
+        d.line((11, 7 - b, 18, 6 - b), fill="#6e4b3e")
+        return
     d.ellipse((5, 2 - b, 15, 11 - b), fill=BRANCO)
     d.ellipse((16, 2 - b, 26, 11 - b), fill=BRANCO_S)
     d.ellipse((9, 1 - b, 22, 10 - b), fill="#f6f3ea")
     d.rectangle((8, 8 - b, 23, 11 - b), fill=BRANCO)
     d.line((8, 11 - b, 23, 11 - b), fill=BRANCO_S)
-    im = contornar(im)
-    fim, ds = novo(32, 44)
-    ds.ellipse((5, 36, 27, 43), fill=(12, 8, 10, 95))
-    fim.alpha_composite(im)
-    return fim
 
 
-folha_j = Image.new("RGBA", (128, 176), (0, 0, 0, 0))
-for l, lado in enumerate(("baixo", "cima", "esquerda", "direita")):
-    for passo in range(4):
-        q = boneco(lado if l < 2 else "lado", passo)
-        if lado == "esquerda":
-            q = q.transpose(Image.FLIP_LEFT_RIGHT)
-        folha_j.paste(q, (passo * 32, l * 44))
-folha_j.save(saida / "jogador.png")
+for roupa, arquivo in (("pizzaria", "jogador"), ("casa", "jogador_casa"), ("bunker", "jogador_bunker")):
+    folha_j = Image.new("RGBA", (128, 176), (0, 0, 0, 0))
+    for l, lado in enumerate(("baixo", "cima", "esquerda", "direita")):
+        for passo in range(4):
+            q = boneco(lado if l < 2 else "lado", passo, roupa)
+            if lado == "esquerda":
+                q = q.transpose(Image.FLIP_LEFT_RIGHT)
+            folha_j.paste(q, (passo * 32, l * 44))
+    folha_j.save(saida / f"{arquivo}.png")
 print(len(quadros), "quadros")

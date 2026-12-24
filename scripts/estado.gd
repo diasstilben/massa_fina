@@ -39,6 +39,8 @@ var barriga: float
 # Dinheiro sempre em centavos, para nunca errar conta por arredondamento
 var dinheiro_limpo: int
 var dinheiro_sujo: int
+## Quanto dinheiro as pizzas vendidas ainda conseguem explicar, para a lavagem.
+var espaco_no_caixa: int
 ## O que entrou e saiu da conta, o mais novo primeiro: motivo, valor, dia e hora.
 var extrato: Array[Dictionary] = []
 
@@ -77,6 +79,7 @@ func recomecar() -> void:
 	barriga = 80.0
 	dinheiro_limpo = 150_00
 	dinheiro_sujo = 0
+	espaco_no_caixa = 0
 	extrato.clear()
 	obras.clear()
 	veiculos.assign(["bicicleta"])

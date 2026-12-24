@@ -45,7 +45,16 @@ func _do_bunker() -> void:
 	var canteiros := bunker.canteiros()
 	var prontas := bunker.prontas()
 	_caixa("Bunker", "%d no ponto" % prontas if prontas else "%d com sede" % bunker.com_sede() if bunker.com_sede() else "tudo certo",
-		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, 2)
+		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, 2, 20.0)
+	var maquina := bunker.lavadora()
+	var y := _area(4).end.y + 14
+	_escrever("Lavadora", Vector2(MARGEM, y + 3), 60, 11, COR_FRACO)
+	if maquina.lavando():
+		var barra := Rect2(66, y - 4, size.x - 66 - MARGEM, 6)
+		draw_rect(barra, COR_CONTORNO)
+		draw_rect(Rect2(barra.position, Vector2(barra.size.x * (1.0 - maquina.resta / Lavadora.TEMPO), 6)), COR_AGUA)
+	else:
+		_escrever("pegue o dinheiro!" if maquina.pronta() else "parada", Vector2(66, y + 3), size.x - 66 - MARGEM, 11, COR_PRONTO if maquina.pronta() and _pisca() else COR_FRACO, HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in canteiros.size():
 		var c := canteiros[i]
 		var area := _area(i)

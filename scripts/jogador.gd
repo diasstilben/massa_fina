@@ -14,6 +14,10 @@ const CORPO := Vector2(18, 10)
 # Linhas da folha de sprites (arte/jogador.png)
 enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 
+## A folha de cada roupa: casa, pizzaria e bunker.
+@export var roupas: Dictionary[String, Texture2D] = {}
+
+var roupa := "casa"
 ## Verdadeiro com um menu aberto: ele fica parado e não usa mais nada.
 var ocupado := false
 ## O que ele está dirigindo ou pedalando, ou null.
@@ -40,6 +44,7 @@ var _tempo_andando := 0.0
 
 func _ready() -> void:
 	_forma.size = CORPO
+	_sprite.texture = roupas[roupa]
 	Estado.usou.connect(func(item: String) -> void:
 		if item == "lanterna":
 			alternar_lanterna(LUZ_DA_LANTERNA))
@@ -65,12 +70,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			alvo.interagir()
 
 
+## Troca de roupa, com um clarão rápido.
+func vestir(qual: String) -> void:
+	if qual == roupa:
+		return
+	roupa = qual
+	_sprite.texture = roupas[roupa]
+	_sprite.modulate = Color(3, 3, 3)
+	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.35)
+
+
 func montar(qual: Veiculo) -> void:
 	veiculo = qual
 	veiculo.guardar()
 	position = veiculo.position
 	_forma.size = veiculo.corpo
-	_no_veiculo.texture = veiculo.folha
+	_no_veiculo.texture = veiculo.folha_de_casa if roupa == "casa" and veiculo.folha_de_casa else veiculo.folha
 	# As rodas ficam no chão, seja qual for o tamanho do desenho
 	_no_veiculo.position.y = 4.0 - veiculo.folha.get_height() / 8.0
 	_trocar_desenho()

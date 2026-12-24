@@ -17,6 +17,8 @@ const TIPOS := {
 @export var tipo := "bicicleta"
 ## Ele em cima, ou dentro: 4 passos por 4 lados.
 @export var folha: Texture2D
+## A mesma, com a roupa de casa. Em carro não precisa: ele não aparece.
+@export var folha_de_casa: Texture2D
 ## Tamanho do corpo na rua enquanto dirige.
 @export var corpo := Vector2(18, 10)
 ## Carro parado usa a mesma folha, virado para onde estava indo.

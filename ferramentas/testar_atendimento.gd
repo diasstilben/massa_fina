@@ -139,7 +139,9 @@ func _rodar() -> void:
 	await _apertar_e()
 	_conferir("entregue", j.carregando == "" and c.fase == 5 and not j.get_node("NaMao").visible)
 	var preco: int = piz.CARDAPIO[c.pedido].preco
-	_conferir("paga com gorjeta e sai", await _ate(func() -> bool: return c.fase == 0, 12) and est.dinheiro_limpo == limpo + roundi(preco * 1.1), est.dinheiro_limpo - limpo)
+	_conferir("paga na hora, com gorjeta", est.dinheiro_limpo == limpo + roundi(preco * 1.1), est.dinheiro_limpo - limpo)
+	_conferir("a pizza abre espaco no caixa", est.espaco_no_caixa == preco, est.espaco_no_caixa)
+	_conferir("come, nao paga de novo e sai", await _ate(func() -> bool: return c.fase == 0, 12) and est.dinheiro_limpo == limpo + roundi(preco * 1.1))
 	_conferir("volta para a rua", await _ate(func() -> bool: return c.position.y > 20 * T, 20))
 
 	# --- queimou, cliente irritado e sobra ---

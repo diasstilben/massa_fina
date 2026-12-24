@@ -9,12 +9,14 @@ const LISTA := {
 	"receita": {"preco": 150_00, "sobe": 1.5, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
 	"fama": {"preco": 100_00, "sobe": 1.55, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
 	"varanda": {"preco": 300_00, "sobe": 2.5, "maximo": 3, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"contador": {"preco": 200_00, "sobe": 1.55, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
 	"irrigacao": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
 	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "As plantas crescem mais rápido."},
+	"lavadora": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
-	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica"]
+	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora"]
 ## Quantas obras para o negócio ganhar cada nome.
 const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],
 	[25, "Rainha do quarteirão"], [40, "Império da massa"]]
@@ -55,7 +57,7 @@ static func melhorar(obra: String) -> bool:
 
 ## Por quanto multiplicar o que cada obra muda, em um nível.
 static func fator(obra: String, n := -1) -> float:
-	var quanto: float = {"forno": 0.9, "receita": 1.08, "fama": 0.92, "irrigacao": 1.25, "estufa": 0.93}.get(obra, 1.0)
+	var quanto: float = {"forno": 0.9, "receita": 1.08, "fama": 0.92, "irrigacao": 1.25, "estufa": 0.93, "contador": 1.25, "lavadora": 1.3}.get(obra, 1.0)
 	return pow(quanto, nivel(obra) if n < 0 else n)
 
 
@@ -70,6 +72,8 @@ static func efeito(obra: String) -> String:
 		"fama": return "+%d%% de clientes (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
 		"irrigacao": return "Água dura %d s (hoje %d)" % [roundi(Canteiro.AGUA_DURA * depois), roundi(Canteiro.AGUA_DURA * agora)]
 		"estufa": return "+%d%% de pressa (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
+		"contador": return "+%d%% de espaço (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
+		"lavadora": return "Lava %s (hoje %s)" % [Estado.em_reais(roundi(Lavadora.CAPACIDADE * depois / 10_00) * 10_00).trim_suffix(",00"), Estado.em_reais(Lavadora.capacidade()).trim_suffix(",00")]
 	return "%d de %d mesas" % [n, LISTA[obra].maximo]
 
 

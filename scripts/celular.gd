@@ -53,9 +53,13 @@ const MENSAGENS := [
 		[["Deixa comigo.", "Boa. Planta com sede não dá lucro.", 0], ["Que bunker?", "Isso. É assim que se fala.", 0]]],
 	[1, 9.5, "Seu Oswaldo", "O aluguel da pizzaria vence no fim do mês, hein.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Brincadeira, quero em dinheiro.", 0]]],
+	[1, 10.5, "Zé do Beco", "Pacote pronto se vende aí no balcão. Quem pedir a especial da casa é freguês meu. Leva na mochila até a mesa.",
+		[["Entendi.", "E olho no salão: com guarda sentado, não entrega.", 0], ["Isso não vai dar ruim?", "Só se você for lerdo.", 0]]],
 	[1, 12.0, "Zé do Beco", "Tenho três tipos de semente. A cara demora mais, mas o pacote vale muito mais. Só aceito daquele dinheiro."],
 	[1, 14.0, "Zé do Beco", "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda.",
 		[["Valeu pelo toque.", "Tamo junto. Apaga essa conversa.", 0], ["E se ele não aceitar?", "Todo mundo aceita. Alguns só demoram mais.", 0]]],
+	[1, 16.0, "Zé do Beco", "Esse dinheiro aí está sujo. Bota na máquina de lavar do bunker. Quanto mais pizza vender, mais dá para lavar sem ninguém estranhar.",
+		[["Lavar na máquina? Sério?", "Sério. Sai até cheiroso.", 0], ["E se eu lavar demais?", "Aí o caixa não explica, e o guarda aparece.", 0]]],
 	[1, 18.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?",
 		[["É orégano da pizza!", "Ah, bom. Guarda uma fatia para mim.", -4], ["A senhora está sonhando.", "Sonhando nada. Estou de olho, viu?", 4]]],
 	[2, 7.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter.",
@@ -724,6 +728,8 @@ func _desenhar_banco() -> void:
 	_item("pacote", Rect2(colchao.position + Vector2(8, 6), Vector2(24, 24)))
 	_letra("Debaixo do colchão", colchao.position + Vector2(40, 15), 180, 10, Color("#b79bc9"))
 	_letra(Estado.em_reais(Estado.dinheiro_sujo), colchao.position + Vector2(40, 30), 180, 14, Color("#e6bdf2"))
+	_letra("O caixa explica", colchao.position + Vector2(0, 15), colchao.size.x - 10, 10, Color("#b79bc9"), HORIZONTAL_ALIGNMENT_RIGHT)
+	_letra(Estado.em_reais(Estado.espaco_no_caixa), colchao.position + Vector2(0, 30), colchao.size.x - 10, 12, Color("#a5e39a"), HORIZONTAL_ALIGNMENT_RIGHT)
 
 	var y := area.position.y + TITULO + 198.0
 	_letra("Extrato", Vector2(area.position.x + 12, y), 100, 13, tema.texto)

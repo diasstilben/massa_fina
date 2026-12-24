@@ -105,6 +105,21 @@ def estante():
     return contornar(im)
 
 
+def lavadora():
+    im, d = novo(32, 48)
+    d.rounded_rectangle((3, 10, 28, 44), 3, fill="#dfe5ea")
+    d.rectangle((25, 13, 28, 43), fill="#aeb9c3")
+    d.rectangle((4, 11, 27, 16), fill="#b7c2cc")
+    d.rectangle((6, 12, 13, 14), fill="#f6f8fa")
+    for x, cor in ((17, "#6fcf6a"), (20, "#ffd35a"), (23, "#ff5f4c")):
+        d.rectangle((x, 13, x + 1, 14), fill=cor)
+    d.ellipse((6, 19, 25, 38), fill="#8f9ca8")
+    d.ellipse((8, 21, 23, 36), fill="#27465e")
+    d.line((11, 27, 14, 24), fill="#8fd0dc")
+    d.rectangle((4, 41, 27, 43), fill="#b7c2cc")
+    return contornar(im)
+
+
 def terra(cor, luz, escura):
     im, d = novo(32, 48)
     d.rounded_rectangle((1, 20, 30, 45), 3, fill="#7a5233")
@@ -187,15 +202,15 @@ plantas = [lugar(), terra("#6e4d36", "#8f6a4c", "#543824"), terra("#3f2a20", "#5
 folha_p = Image.new("RGBA", (32 * len(plantas), 48), (0, 0, 0, 0))
 for n, q in enumerate(plantas):
     folha_p.paste(q, (n * 32, 0))
-tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "plantas": folha_p}
+tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "plantas": folha_p}
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
 print(len(tudo), "desenhos do bunker")
 
 if len(sys.argv) > 2:
-    ver = Image.new("RGB", (486, 130), "#6a6070")
+    ver = Image.new("RGB", (520, 130), "#6a6070")
     x = 2
-    for nome in ("alcapao", "escada", "tanque", "mesa_embalar", "estante_bunker", "bau_sementes"):
+    for nome in ("alcapao", "escada", "tanque", "mesa_embalar", "estante_bunker", "bau_sementes", "lavadora"):
         ver.paste(tudo[nome], (x, 4), tudo[nome])
         x += tudo[nome].width + 4
     for n in range(15):

@@ -8,15 +8,16 @@ signal avisou(texto: String, tempo: float, icone: String, tom: String)
 
 ## conta: o que Estado.contar() soma. quanto: até onde. premio em centavos.
 const PASSOS := [
-	{"texto": "Abra a pizzaria", "dica": "Vá até a caixa registradora, no balcão, e aperte E.", "icone": "caixa", "conta": "abrir", "quanto": 1, "premio": 0},
+	{"texto": "Abra a pizzaria", "dica": "Saia de casa e atravesse a rua. Na pizzaria, aperte E na caixa registradora.", "icone": "caixa", "conta": "abrir", "quanto": 1, "premio": 0},
 	{"texto": "Anote um pedido", "dica": "Chegue perto do cliente que parou no balcão e aperte E.", "icone": "pedido", "conta": "anotar", "quanto": 1, "premio": 0},
 	{"texto": "Asse a pizza", "dica": "Aperte E no forno. Quando a barra ficar verde, aperte E de novo para tirar.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
-	{"texto": "Entregue na mesa", "dica": "Leve até quem pediu. Se for rápido, ganha gorjeta.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
-	{"texto": "Venda 3 pizzas", "dica": "O cliente paga depois de comer. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
+	{"texto": "Entregue na mesa", "dica": "Leve até o cliente com a seta verde e aperte E. Ele paga na hora.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
+	{"texto": "Venda 3 pizzas", "dica": "Anote, asse e entregue. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
 	{"texto": "Regue as plantas", "dica": "Nos fundos, desça pelo alçapão. Encha o regador no tanque e regue os canteiros.", "icone": "regador", "conta": "regar", "quanto": 2, "premio": 20_00},
 	{"texto": "Colha uma planta", "dica": "Ela só cresce com a terra molhada. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
 	{"texto": "Embale as folhas", "dica": "Na mesa do bunker, 2 folhas iguais viram 1 pacote, que vai para a estante.", "icone": "pacote", "conta": "embalar", "quanto": 1, "premio": 20_00},
-	{"texto": "Venda uma especial", "dica": "Alguns clientes pedem o pacote no balcão. Pegue na estante e entregue na mesa.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
+	{"texto": "Venda uma especial", "dica": "Pegue um pacote na estante e abra a pizzaria. Quem pedir \"a especial\" quer isso: leve até a mesa.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
+	{"texto": "Lave o dinheiro sujo", "dica": "Use a máquina de lavar do bunker. Cada pizza vendida deixa lavar mais.", "icone": "lavadora", "conta": "lavar", "quanto": 1, "premio": 30_00},
 	{"texto": "Plante outra semente", "dica": "O Zé do Beco vende pelo celular (C). Depois, aperte E em um canteiro vazio.", "icone": "semente", "conta": "plantar", "quanto": 1, "premio": 30_00},
 	{"texto": "Faça a primeira obra", "dica": "No celular (C), abra Obras. O forno turbo é um bom começo.", "icone": "receita", "conta": "obra", "quanto": 1, "premio": 50_00},
 	{"texto": "Compre um veículo", "dica": "Junte dinheiro limpo e veja a Garagem no celular (C).", "icone": "moto", "conta": "veiculo", "quanto": 1, "premio": 100_00},
@@ -27,6 +28,7 @@ const SEM_FIM := [
 	{"texto": "Colha mais %d plantas", "dica": "As sementes caras demoram mais, mas rendem mais.", "icone": "folha", "conta": "colher", "comeca": 3, "soma": 2},
 	{"texto": "Faça mais %d obras", "dica": "Sempre tem um próximo nível, no celular, em Obras.", "icone": "receita", "conta": "obra", "comeca": 2, "soma": 1},
 	{"texto": "Venda mais %d especiais", "dica": "Ande com pacotes na mochila, longe dos policiais.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2},
+	{"texto": "Lave dinheiro mais %d vezes", "dica": "Contador e lavadora maior, em Obras, deixam lavar mais de cada vez.", "icone": "lavadora", "conta": "lavar", "comeca": 2, "soma": 1},
 ]
 const PREMIO_SEM_FIM := 80_00
 const PREMIO_SOBE := 20_00
@@ -41,7 +43,9 @@ const DICAS: Array[String] = [
 	"Pizza entregue rápido ganha 10% de gorjeta.",
 	"De noite vem mais cliente. Deixe a despensa cheia antes das 18h.",
 	"Responda à Dona Cida com jeito no Zipzop: a suspeita baixa.",
-	"Dinheiro sujo só serve para o Zé do Beco, o suborno e as coisas do bunker.",
+	"Dinheiro sujo não paga obra na pizzaria nem veículo. Lave na máquina do bunker.",
+	"Não lave mais do que o caixa explica: a suspeita sobe. Venda pizza para abrir espaço.",
+	"Quem pede \"a especial da casa\" quer um pacote do bunker, e paga em dinheiro sujo.",
 	"Policial bem atendido na pizzaria baixa a suspeita.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
@@ -103,6 +107,21 @@ func _avancar() -> void:
 func dica() -> String:
 	var volta := fmod(_tempo, DICA_A_CADA)
 	return DICAS[int(_tempo / DICA_A_CADA) % DICAS.size()] if volta > DICA_A_CADA - DICA_NA_TELA else ""
+
+
+## O próximo passo de uma entrega que já começou, ou vazio.
+func agora() -> Dictionary:
+	var na_mao := pizzaria.jogador.carregando
+	if na_mao and pizzaria.alguem_espera(na_mao):
+		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
+	for p in pizzaria.clientes():
+		if p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO] and Pizzaria.e_especial(p.pedido):
+			if Estado.tem(p.pedido):
+				return _aviso("Entregue a especial", "Siga a seta verde e aperte E. Só não entregue com policial no salão.", p.pedido)
+			return _aviso("Busque a especial no bunker", "Pegue um pacote de %s na estante e leve até a mesa." % Itens.LISTA[p.pedido].nome, p.pedido)
+	if not pizzaria.aberta and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
+		return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: alguns clientes pedem \"a especial da casa\" no balcão.", "pacote")
+	return {}
 
 
 ## O que está dando errado agora, do mais grave ao menos grave, e o que acontece se

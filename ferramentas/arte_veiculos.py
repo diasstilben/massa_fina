@@ -162,7 +162,9 @@ def quadro_do_carro(tipo):
 # --- moto: 64x56, virada para a direita ---
 
 COR, LUZ, ESC = "#2f6fb5", "#86b8ec", "#1d4676"
-gente = Image.open(pasta / "jogador.png").convert("RGBA")
+# as duas roupas com que ele anda na rua, e a cor da manga de cada uma
+ROUPAS = {"": "#e2ddd0", "_casa": "#3f8f5a"}
+gente = {roupa: Image.open(pasta / f"jogador{roupa}.png").convert("RGBA") for roupa in ROUPAS}
 
 
 def moto_de_lado(d, passo, base=52):
@@ -183,22 +185,22 @@ def moto_de_lado(d, passo, base=52):
     d.rectangle((48, cy - 15, 52, cy - 11), fill="#ffe88a")
 
 
-def corpo(lado, passo):
+def corpo(lado, passo, roupa):
     linha = 3 if lado > 1 else lado
-    im = gente.crop((passo * 32, linha * 44, passo * 32 + 32, linha * 44 + 44))
+    im = gente[roupa].crop((passo * 32, linha * 44, passo * 32 + 32, linha * 44 + 44))
     im.putalpha(im.getchannel("A").point(lambda v: 255 if v == 255 else 0))
     return im
 
 
-def moto_montada(lado, passo):
+def moto_montada(lado, passo, roupa):
     im, d = novo(64, 56)
     if lado > 1:
         moto_de_lado(d, passo)
         q = contornar(im)
-        q.alpha_composite(corpo(lado, 0).crop((0, 0, 32, 36)), (14, 2))
+        q.alpha_composite(corpo(lado, 0, roupa).crop((0, 0, 32, 36)), (14, 2))
         frente, f = novo(64, 56)
         f.line((40, 27, 48, 27), fill=PNEU, width=2)
-        f.rectangle((34, 28, 41, 30), fill="#e2ddd0")
+        f.rectangle((34, 28, 41, 30), fill=ROUPAS[roupa])
         f.polygon([(26, 36), (38, 36), (40, 41), (28, 41)], fill=COR)
         q.alpha_composite(contornar(frente))
         q = com_sombra(q, (5, 46, 58, 55))
@@ -217,7 +219,7 @@ def moto_montada(lado, passo):
         d.rectangle((43, 30, 46, 32), fill=PNEU)
         d.ellipse((28, 33, 35, 40), fill="#ffe88a")
     q = Image.new("RGBA", (64, 56), (0, 0, 0, 0))
-    q.alpha_composite(corpo(lado, 0).crop((0, 0, 32, 38)), (16, 4))
+    q.alpha_composite(corpo(lado, 0, roupa).crop((0, 0, 32, 38)), (16, 4))
     q.alpha_composite(contornar(im))
     return com_sombra(q, (20, 46, 43, 55))
 
@@ -226,7 +228,9 @@ parada, d = novo(64, 56)
 moto_de_lado(d, 0)
 parada = com_sombra(contornar(parada), (5, 46, 58, 55))
 
-tudo = {"moto_parada": parada, "jogador_moto": folha_de(moto_montada, 64, 56)}
+tudo = {"moto_parada": parada}
+for roupa in ROUPAS:
+    tudo["jogador_moto" + roupa] = folha_de(lambda lado, passo: moto_montada(lado, passo, roupa), 64, 56)
 for tipo in CARROS:
     tudo[tipo] = folha_de(quadro_do_carro(tipo), 96, 64)
 
@@ -337,6 +341,27 @@ def i_dica(d):
     d.line((12, 26, 19, 26), fill="#c3ccd4")
 
 
+def i_contador(d):
+    d.rounded_rectangle((5, 3, 24, 28), 2, fill="#3f4a5c")
+    d.rectangle((8, 6, 21, 11), fill="#a5e39a")
+    for y in (14, 18, 22):
+        for x in (8, 13, 18):
+            d.rectangle((x, y, x + 3, y + 2), fill="#ffb04a" if (x, y) == (18, 22) else "#dfe5ea")
+    d.ellipse((18, 16, 30, 28), fill="#ffd35a")
+    d.line((24, 19, 24, 25), fill="#a8781c", width=2)
+
+
+def i_lavadora(d):
+    d.rounded_rectangle((3, 3, 28, 29), 3, fill="#dfe5ea")
+    d.rectangle((5, 5, 26, 8), fill="#b7c2cc")
+    d.point([(21, 6), (24, 6)], fill="#ff5f4c")
+    d.ellipse((7, 10, 24, 27), fill="#8f9ca8")
+    d.ellipse((9, 12, 22, 25), fill="#3f86b8")
+    d.rectangle((11, 17, 16, 20), fill="#b57be0")
+    d.rectangle((15, 21, 20, 23), fill="#7fd08a")
+    d.line((12, 15, 14, 13), fill="#d6f0ff")
+
+
 icones = []
 for desenhar in (i_forno, i_receita, i_fama, i_varanda, i_irrigacao, i_estufa):
     im, d = novo(32, 32)
@@ -349,7 +374,7 @@ for im in (bicicleta, parada, *(tudo[t].crop((288, 192, 384, 256)) for t in CARR
     q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     q.paste(im, (0, (32 - im.height) // 2))
     icones.append(q)
-for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica):
+for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lavadora):
     im, d = novo(32, 32)
     desenhar(d)
     icones.append(contornar(im))

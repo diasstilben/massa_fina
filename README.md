@@ -6,11 +6,17 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 O jogo está no começo: já dá para atender clientes, cuidar da plantação, andar pelo bairro, comer, guardar itens, comprar pelo celular, fazer obras e dirigir. O jogo ainda não salva: ao fechar, começa de novo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
+## A casa e as roupas
+
+![A casa do personagem, com a porta de frente para a rua da pizzaria](prints/casa.webp)
+
+O jogo começa em casa, de frente para a pizzaria: é só atravessar a rua. O personagem troca de roupa sozinho: roupa normal em casa, uniforme de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
+
 ## O que fazer agora
 
 A barra no alto da tela mostra a meta do momento e como cumprir. As primeiras metas ensinam a jogar. Depois delas vêm outras, cada vez maiores, sem fim.
 
-Quando algo está dando errado, aparece um aviso vermelho com o que acontece se você não cuidar:
+Quando algo está dando errado, aparece um aviso vermelho com o que acontece se você não cuidar. O aviso verde mostra o próximo passo de uma entrega.
 
 ![Barra de dicas com a meta "Regue as plantas" e o aviso vermelho da batida](prints/batida.webp)
 
@@ -21,7 +27,9 @@ Quando algo está dando errado, aparece um aviso vermelho com o que acontece se 
 1. Abra a pizzaria no caixa.
 2. Anote o pedido de quem chega ao balcão.
 3. Asse no forno e tire antes de queimar. Cada pizza gasta ingredientes, que você compra no celular.
-4. Entregue na mesa certa e receba. Quem é atendido rápido dá gorjeta.
+4. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
+
+![Seta verde em cima do cliente que pediu a pizza](prints/entrega.webp)
 
 Os ingredientes ficam na despensa da cozinha:
 
@@ -38,7 +46,8 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 1. Encha o regador no tanque.
 2. Escolha uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
 3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
-4. Leve o pacote na mochila. Alguns clientes pedem "a especial da casa" e pagam em dinheiro sujo.
+4. Pegue o pacote na estante e abra a pizzaria. Alguns clientes pedem "a especial da casa" no balcão.
+5. Leve o pacote na mochila até a mesa de quem pediu. Ele paga na hora, em dinheiro sujo.
 
 O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro.
 
@@ -53,6 +62,14 @@ O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para cr
 | ![Tela com as três sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
 
 Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
+
+## Lavar o dinheiro
+
+![Tela da máquina de lavar, com o valor, quanto sai limpo e quanto o caixa explica](prints/lavar.webp)
+
+O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 segundos e perde 10% do valor.
+
+Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Dá para lavar mais do que isso, mas a suspeita sobe.
 
 ## A batida
 
@@ -74,8 +91,10 @@ No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa 
 | Receita da casa | Aumenta o preço da pizza | Dinheiro limpo |
 | Propaganda | Traz mais clientes | Dinheiro limpo |
 | Mesa na varanda | Põe mais uma mesa no gramado, até 3 | Dinheiro limpo |
+| Contador amigo | Cada pizza explica mais dinheiro na lavagem | Dinheiro limpo |
 | Irrigação | A terra fica molhada por mais tempo | Dinheiro sujo |
 | Luz de cultivo | As plantas crescem mais rápido | Dinheiro sujo |
+| Lavadora maior | Lava mais dinheiro de cada vez | Dinheiro sujo |
 
 ![A varanda pronta à noite, com três mesas e varal de luzes](prints/varanda.webp)
 
@@ -92,12 +111,8 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 | Rua | Delegacia |
 | --- | --- |
 | ![Rua em frente à pizzaria](prints/rua.webp) | ![Delegacia com uma cela aberta](prints/delegacia.webp) |
-| **Casa do personagem** | **Praça** |
-| ![Casa do personagem](prints/casa.webp) | ![Praça com fonte](prints/praca.webp) |
-
-## Dia e noite
-
-![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp)
+| **Pizzaria à noite** | **Praça** |
+| ![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp) | ![Praça com fonte](prints/praca.webp) |
 
 Um dia no jogo dura 24 minutos.
 

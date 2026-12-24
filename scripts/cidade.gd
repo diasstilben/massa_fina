@@ -7,9 +7,12 @@ extends Node2D
 const LUGARES := {
 	"Pizzaria": [Rect2i(12, 9, 13, 11), Color("#ff5a48")],
 	"Delegacia": [Rect2i(45, 7, 19, 13), Color("#4f9bff")],
-	"Casa": [Rect2i(4, 31, 13, 12), Color("#6fdc7a")],
+	"Casa": [Rect2i(13, 31, 13, 12), Color("#6fdc7a")],
 	"Praça": [Rect2i(41, 29, 15, 14), Color("#ffd35a")],
 }
+
+## O que ele veste ao entrar. Na rua, continua com a última roupa.
+const ROUPA_DO_LUGAR := {"Casa": "casa", "Pizzaria": "pizzaria", "Bunker": "bunker"}
 
 @onready var _jogador: Jogador = $Jogador
 @onready var _porta_dos_fundos: Porta = $Portas/PortaDosFundos
@@ -33,11 +36,12 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaFlagrante]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
 	_bunker.quer_plantar.connect($Tela/TelaPlantar.abrir)
+	_bunker.lavadora().abriu.connect($Tela/TelaLavar.abrir)
 	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
 	for veiculo: Veiculo in $Veiculos.get_children():
 		veiculo.subiram.connect(_jogador.montar)
@@ -79,11 +83,15 @@ func _ao_melhorar(obra: String) -> void:
 		_jogador.position = Vector2(28.5, 20.8) * 32.0
 
 
-## Veículo não entra: ele desce na porta e o veículo fica do lado de fora.
+## Cuida da roupa de cada lugar. E veículo não entra: ele desce na porta e o veículo
+## fica do lado de fora.
 func _physics_process(_delta: float) -> void:
+	var lugar := lugar_em(_jogador.position)
+	if ROUPA_DO_LUGAR.has(lugar):
+		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
 	if _jogador.veiculo == null:
 		return
-	if lugar_em(_jogador.position) in ["Rua", "Praça"]:
+	if lugar in ["Rua", "Praça"]:
 		_ultimo_lugar_fora = _jogador.position
 	else:
 		_jogador.descer(_ultimo_lugar_fora)
@@ -107,7 +115,7 @@ func trocar_de_andar(desce: bool) -> void:
 
 
 func _ao_ser_pego() -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar]:
 		menu.fechar()
 	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
 

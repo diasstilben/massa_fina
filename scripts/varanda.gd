@@ -12,7 +12,7 @@ const CADEIRA_E := 27
 const MESA := 28
 const CADEIRA_D := 29
 ## De onde copiar cada desenho: o piso da casa e uma mesa do salão.
-const PISOS: Array[Vector2i] = [Vector2i(6, 41), Vector2i(11, 40)]
+const PISOS: Array[Vector2i] = [Vector2i(15, 36), Vector2i(18, 36)]
 const MODELO := {CADEIRA_E: Vector2i(14, 17), MESA: Vector2i(15, 17), CADEIRA_D: Vector2i(16, 17)}
 const LUZES: Array[Color] = [Color("#ffe25a"), Color("#ff7a5a"), Color("#7ad0ff"), Color("#9ae07a")]
 

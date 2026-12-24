@@ -67,13 +67,115 @@ func _rodar() -> void:
 	metas = cena.get_node("Metas")
 	est = root.get_node("Estado")
 	await _quadros(5)
+	await _testar_casa_e_roupas()
 	await _testar_metas()
 	_testar_perigos()
 	await _testar_obras()
 	await _testar_varanda()
+	await _testar_lavagem()
 	await _testar_veiculos()
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
+
+
+func _testar_casa_e_roupas() -> void:
+	var sprite: Sprite2D = j.get_node("Sprite2D")
+	_conferir("comeca em casa, de roupa normal", cena.lugar_em(j.position) == "Casa" and j.roupa == "casa" and sprite.texture == j.roupas.casa, j.position / T)
+	var casa: Node2D = cena.get_node("Portas/PortaDaCasa")
+	var pizzaria: Node2D = cena.get_node("Portas/PortaDaPizzaria")
+	_conferir("a casa fica de frente para a pizzaria", absf(casa.position.x - pizzaria.position.x) <= T and casa.position.y > pizzaria.position.y)
+	# Da porta de casa ate o balcao, andando de verdade
+	await _ir(19.5, 31)
+	_tecla(KEY_W, true)
+	await _quadros(120)
+	_tecla(KEY_W, false)
+	_conferir("e so atravessar a rua", j.position.y < 21 * T and j.roupa == "casa", j.position / T)
+	await _apertar(KEY_E)
+	_tecla(KEY_W, true)
+	await _quadros(40)
+	_tecla(KEY_W, false)
+	_conferir("na pizzaria vira pizzaiolo", cena.lugar_em(j.position) == "Pizzaria" and j.roupa == "pizzaria" and sprite.texture == j.roupas.pizzaria, j.position / T)
+	cena.trocar_de_andar(true)
+	await _quadros(3)
+	_conferir("no bunker, macacao amarelo", j.roupa == "bunker" and sprite.texture == j.roupas.bunker)
+	cena.trocar_de_andar(false)
+	await _quadros(3)
+	await _ir(30, 21)
+	_conferir("na rua fica com a ultima roupa", j.roupa == "pizzaria")
+	await _ir(19.5, 35)
+	_conferir("em casa volta a roupa normal", j.roupa == "casa")
+
+
+func _testar_lavagem() -> void:
+	var maquina: Node2D = cena.get_node("Bunker/Lavadora")
+	var tela: Control = cena.get_node("Tela/TelaLavar")
+	cena.trocar_de_andar(true)
+	est.dinheiro_limpo = 0
+	est.dinheiro_sujo = 0
+	est.espaco_no_caixa = 0
+	est.suspeita = 0.0
+	j.position = maquina.global_position + Vector2(0, 30)
+	await _quadros(4)
+	_conferir("dica da lavadora", _dica() == "E: lavar dinheiro", _dica())
+	await _apertar(KEY_E)
+	_conferir("sem dinheiro sujo nao abre", not tela.visible)
+	est.dinheiro_sujo = 340_00
+	est.espaco_no_caixa = 75_00
+	await _apertar(KEY_E)
+	_conferir("abre ja no que o caixa explica", tela.visible and tela._quanto == 70_00, tela._quanto)
+	for i in 20:
+		await _apertar(KEY_D)
+	_conferir("nao passa do que cabe na maquina", tela._quanto == 100_00, tela._quanto)
+	await _apertar(KEY_Q)
+	_conferir("Q volta para o que cabe no caixa", tela._quanto == 70_00)
+	await _apertar(KEY_E)
+	_conferir("lavando, sem suspeita", not tela.visible and maquina.lavando() and est.dinheiro_sujo == 270_00 and est.suspeita == 0.0 and est.espaco_no_caixa == 5_00)
+	maquina.interagir()
+	_conferir("no meio da lavagem nao sai nada", est.dinheiro_limpo == 0 and maquina.lavando())
+	maquina.resta = 0.05
+	await _quadros(8)
+	await _apertar(KEY_E)
+	_conferir("sai limpo, menos a taxa", est.dinheiro_limpo == 63_00 and est.extrato[0].motivo == "Vendas no balcão" and maquina.valor == 0, est.dinheiro_limpo)
+	_conferir("passar do caixa levanta suspeita", maquina.lavar(100_00) and absf(est.suspeita - 19.0) < 0.5 and est.espaco_no_caixa == 0, est.suspeita)
+	_conferir("uma lavagem por vez", not maquina.lavar(10_00) and est.dinheiro_sujo == 170_00)
+	maquina.valor = 0
+	est.obras.lavadora = 2
+	_conferir("obra lava mais de cada vez", maquina.capacidade() == 170_00, maquina.capacidade())
+	est.obras.erase("lavadora")
+	est.suspeita = 0.0
+
+	# --- a barra explica a venda ---
+	piz.esvaziar()
+	est.contadores.clear()
+	est.guardar("pacote", est.estante)
+	_conferir("pacote parado: manda abrir a pizzaria", "pizzaria" in metas.agora().get("texto", ""), metas.agora())
+	var p: Node2D = piz._gente.pessoas().filter(func(q: Node) -> bool: return not q.policial)[0]
+	p.virar_cliente(0, 0)
+	p.pedido = "pacote"
+	p._caminho.clear()
+	p._sentar()
+	p._esperar(4, 90.0)
+	_conferir("pediram a especial: manda buscar", "bunker" in metas.agora().texto, metas.agora())
+	est.gastar("pacote", est.estante)
+	est.guardar("pacote")
+	_conferir("com ela na mochila: manda entregar", "Entregue" in metas.agora().texto and p.disponivel())
+	var sujo: int = est.dinheiro_sujo
+	p.interagir()
+	_conferir("especial paga na hora, em dinheiro sujo", est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and p._pago == "+R$ 90,00", p._pago)
+	p.sair()
+	j.carregando = "mucarela"
+	p.virar_cliente(0, 0)
+	p.pedido = "mucarela"
+	p._caminho.clear()
+	p._sentar()
+	p._esperar(4, 90.0)
+	_conferir("pizza na mao: manda levar", "Leve a pizza" in metas.agora().texto)
+	var limpo: int = est.dinheiro_limpo
+	p.interagir()
+	piz.esvaziar()
+	_conferir("pagou mesmo se a pizzaria esvaziar", est.dinheiro_limpo > limpo, est.dinheiro_limpo - limpo)
+	cena.trocar_de_andar(false)
+	await _quadros(4)
 
 
 func _testar_metas() -> void:
@@ -97,7 +199,7 @@ func _testar_metas() -> void:
 	_conferir("H esconde as dicas", barra.escondida)
 	await _apertar(KEY_H)
 	_conferir("H mostra de novo", not barra.escondida)
-	var conhecidos := ["abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "plantar", "obra", "veiculo"]
+	var conhecidos := ["abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "lavar", "plantar", "obra", "veiculo"]
 	_conferir("todo passo conta algo que existe", metas.PASSOS.all(func(p: Dictionary) -> bool: return p.conta in conhecidos))
 
 	est.meta = metas.PASSOS.size()

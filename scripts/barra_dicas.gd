@@ -32,6 +32,10 @@ func _process(delta: float) -> void:
 	if novo:
 		novo.cor = COR_PERIGO
 		novo.rotulo = "CUIDADO"
+	elif not escondida and metas.agora():
+		novo = metas.agora()
+		novo.cor = COR_FEITO
+		novo.rotulo = "AGORA"
 	elif not escondida and metas.dica():
 		novo = {"texto": "", "dica": metas.dica(), "icone": "dica", "cor": COR_DICA, "rotulo": "DICA"}
 	if novo:

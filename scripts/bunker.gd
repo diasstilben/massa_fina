@@ -32,6 +32,10 @@ func canteiros() -> Array[Canteiro]:
 	return lista
 
 
+func lavadora() -> Lavadora:
+	return $Lavadora
+
+
 func com_sede() -> int:
 	return canteiros().filter(func(c: Canteiro) -> bool: return c.com_sede()).size()
 
