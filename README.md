@@ -1,30 +1,25 @@
-# Jogo de Fuga
+# Massa Fina
 
-Jogo 2D de fuga da prisão, visto de cima e em pixel art, feito na Godot. O nome é provisório.
+Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fundos, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-A inspiração é o estilo de The Escapists, mas com mapas, personagens e arte próprios. A ideia é ser simples, bem detalhado e leve o bastante para rodar em PC fraco.
+O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
-Este é também um projeto de aprendizado: o código do jogo é escrito por mim, sem IA.
-
-## Como abrir
+## Como jogar
 
 1. Baixe a [Godot 4.8](https://godotengine.org/download), versão padrão (não a .NET).
 2. Na tela inicial da Godot, clique em **Importar** e escolha o arquivo `project.godot` desta pasta.
+3. Aperte **F5**.
+
+| Tecla | Ação |
+| --- | --- |
+| WASD ou setas | Andar |
+| E | Abrir e fechar a porta |
 
 ## Pastas
 
-| Pasta | O que vai nela |
+| Pasta | O que tem nela |
 | --- | --- |
-| `cenas/` | Cenas da Godot (`.tscn`): jogador, mapas, guardas |
-| `scripts/` | Código em GDScript (`.gd`) |
-| `arte/` | Sprites e tilesets |
+| `cenas/` | Pizzaria, jogador e porta |
+| `scripts/` | Código em GDScript |
+| `arte/` | Sprites e tileset |
 | `audio/` | Músicas e efeitos sonoros |
-
-## Próximos passos
-
-- [ ] Personagem andando em uma cela com paredes
-- [ ] Câmera que segue o jogador
-- [ ] Itens e inventário
-- [ ] Portas que abrem com a chave certa
-- [ ] Guarda que patrulha e persegue
-- [ ] Rotina do dia e condição de fuga

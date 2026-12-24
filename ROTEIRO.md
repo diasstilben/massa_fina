@@ -73,8 +73,8 @@ Primeiro o jogador faz tudo. Depois contrata gente para o balcão, a plantação
 
 Só o mínimo para descobrir se a ideia é divertida:
 
-- [ ] Uma pizzaria com balcão, forno, porta e quarto dos fundos
-- [ ] Jogador andando e batendo nas paredes
+- [x] Uma pizzaria com balcão, forno, porta e quarto dos fundos
+- [x] Jogador andando e batendo nas paredes
 - [ ] Um cliente que entra, pede uma pizza, recebe e vai embora
 - [ ] Um forno em que a pizza fica pronta e depois queima
 - [ ] Um canteiro que cresce e pode ser colhido
