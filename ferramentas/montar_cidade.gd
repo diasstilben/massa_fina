@@ -1,0 +1,548 @@
+extends SceneTree
+# Monta tileset e cenas do bairro. Depois tudo se edita na Godot.
+
+const PASTA := "res://ferramentas/"
+const T := 32
+const LARGURA := 76
+const ALTURA := 55
+
+# '.' e chao; '#' e parede; E, d e g sao vaos de porta; o resto esta em MOVEIS
+const PREDIOS := {
+	"pizzaria": {"em": Vector2i(12, 9), "planta": [
+		"#############",
+		"#############",
+		"#A..#GF...P.#",
+		"#...d.......#",
+		"#V..#.......#",
+		"#####BBKB...#",
+		"#####.......#",
+		"#...........#",
+		"#.cMC..cMC..#",
+		"#v.........v#",
+		"######EE#####",
+	], "piso": "salao", "salas": [[0, 0, 5, 6, "fundos"], [5, 0, 8, 6, "cozinha"]]},
+	"delegacia": {"em": Vector2i(45, 7), "planta": [
+		"###################",
+		"###################",
+		"#..t#..t#aa.az#h.a#",
+		"#x..#x..#.....#.O.#",
+		"#...#...#.....#D..#",
+		"#=g=#=g=#.....d...#",
+		"#.............#...#",
+		"#.e...e...e...#..v#",
+		"#.O...O...O...#####",
+		"#.............#####",
+		"#BBBKBBBB.........#",
+		"#v...........m...v#",
+		"########EE#########",
+	], "piso": "dp", "salas": [[0, 0, 8, 6, "fundos"], [14, 0, 5, 9, "madeira"]]},
+	"casa": {"em": Vector2i(4, 31), "planta": [
+		"#############",
+		"#############",
+		"#t#.w..k#Gfi#",
+		"#q#n....#...#",
+		"#.d.....d...#",
+		"#u#e.O..#..l#",
+		"#########...#",
+		"#########...#",
+		"#.r....v....#",
+		"#...........#",
+		"#v.s.....cMC#",
+		"######E######",
+	], "piso": "madeira", "salas": [[0, 0, 3, 6, "azulejo"], [8, 0, 5, 8, "cozinha"]]},
+}
+# letra: nome, largura, altura, camada das linhas de cima ("solido" = tudo bloqueia)
+const MOVEIS := {
+	"A": ["caixote", 1, 1, ""], "G": ["geladeira", 1, 2, "Detalhes"], "F": ["forno", 3, 2, "Detalhes"],
+	"P": ["bancada", 1, 1, ""], "V": ["canteiro", 2, 2, "NaFrente"], "B": ["balcao", 1, 1, ""],
+	"K": ["caixa", 1, 1, ""], "c": ["cadeira_e", 1, 1, ""], "M": ["mesa", 1, 1, ""], "C": ["cadeira_d", 1, 1, ""],
+	"v": ["vaso", 1, 1, ""], "t": ["privada", 1, 1, ""], "q": ["pia_b", 1, 1, ""], "u": ["chuveiro", 1, 1, ""],
+	"n": ["cama", 1, 2, "solido"], "w": ["guarda_roupa", 1, 2, "Detalhes"], "k": ["estante", 1, 2, "Detalhes"],
+	"e": ["mesa_pc", 2, 1, ""], "O": ["cad_esc", 1, 1, ""], "f": ["fogao", 1, 1, ""], "i": ["pia_coz", 1, 1, ""],
+	"l": ["lixeira", 1, 1, ""], "r": ["tv", 2, 1, ""], "s": ["sofa", 2, 1, ""], "x": ["beliche", 1, 2, "solido"],
+	"a": ["arquivo", 1, 2, "Detalhes"], "z": ["bebedouro", 1, 2, "Detalhes"], "h": ["bandeira", 1, 2, "Detalhes"],
+	"D": ["mesa_chefe", 2, 1, ""], "m": ["banco", 2, 1, ""], "=": ["grade", 1, 1, ""],
+}
+# cena, x e y do centro em quadros
+const PORTAS := {
+	"PortaDosFundos": ["porta", 16.5, 12.5], "PortaDaPizzaria": ["porta_dupla", 19.0, 19.5],
+	"PortaDaDelegacia": ["porta_dupla", 54.0, 19.5], "PortaDoDelegado": ["porta", 59.5, 12.5],
+	"CelaA": ["porta_grade", 47.5, 12.5], "CelaB": ["porta_grade", 51.5, 12.5],
+	"PortaDaCasa": ["porta_simples", 10.5, 42.5], "PortaDoBanheiro": ["porta", 6.5, 35.5],
+	"PortaDoQuarto": ["porta", 12.5, 35.5],
+}
+# x, y, largura e altura do telhado, cor e fachada: so cenario
+const CASAS := [
+	[1, 12, 8, 7, "a", ["lisa", "janela", "lisa", "porta", "lisa", "janela", "janela", "lisa"]],
+	[67, 11, 8, 8, "b", ["loja", "loja", "loja", "lisa", "porta", "lisa", "janela", "lisa"]],
+	[20, 33, 9, 9, "d", ["lisa", "janela", "janela", "lisa", "porta", "lisa", "janela", "janela", "lisa"]],
+	[58, 34, 8, 8, "c", ["lisa", "porta", "lisa", "janela", "janela", "lisa", "janela", "lisa"]],
+	[67, 33, 8, 9, "a", ["janela", "lisa", "loja", "loja", "loja", "lisa", "porta", "lisa"]],
+]
+const ARVORES := [
+	[1, 2], [6, 1], [11, 3], [16, 1], [21, 3], [26, 1], [28, 8], [41, 1], [46, 2], [52, 1], [58, 2], [64, 1], [70, 2],
+	[26, 13], [64, 12], [0, 34], [17, 36], [29, 36], [41, 30], [54, 30], [41, 39], [54, 39], [48, 29],
+	[3, 53], [12, 52], [21, 53], [29, 52], [42, 53], [50, 52], [59, 53], [68, 52],
+]
+# nome, x, y, largura, altura, camada de cima
+const OBJETOS := [
+	["fonte", 47, 34, 3, 3, "solido"],
+	["banco", 43, 35, 2, 1, ""], ["banco", 52, 35, 2, 1, ""], ["banco", 47, 40, 2, 1, ""],
+	["poste", 10, 19, 1, 3, "NaFrente"], ["poste", 29, 19, 1, 3, "NaFrente"], ["poste", 43, 19, 1, 3, "NaFrente"],
+	["poste", 65, 19, 1, 3, "NaFrente"], ["poste", 18, 42, 1, 3, "NaFrente"], ["poste", 45, 42, 1, 3, "NaFrente"],
+	["poste", 66, 42, 1, 3, "NaFrente"], ["orelhao", 27, 19, 1, 2, "NaFrente"], ["orelhao", 56, 42, 1, 2, "NaFrente"],
+	["carro_a", 5, 22, 3, 2, "Detalhes"], ["carro_b", 24, 25, 3, 2, "Detalhes"], ["carro_c", 67, 22, 3, 2, "Detalhes"],
+	["carro_b", 22, 45, 3, 2, "Detalhes"], ["carro_a", 60, 48, 3, 2, "Detalhes"], ["carro_c", 8, 48, 3, 2, "Detalhes"],
+	["viatura", 41, 13, 3, 2, "Detalhes"], ["viatura", 41, 16, 3, 2, "Detalhes"], ["viatura", 48, 22, 3, 2, "Detalhes"],
+	["moto", 22, 20, 2, 1, ""],
+]
+# nome, x, y, largura, camada
+const ENFEITES := [
+	["prateleira", 22, 10, 1, "Detalhes"], ["quadro", 14, 15, 1, "Detalhes"], ["mural", 60, 16, 1, "Detalhes"],
+	["toldo", 17, 19, 4, "NaFrente"], ["placa_mf", 13, 19, 3, "Detalhes"], ["placa_dp", 49, 19, 3, "Detalhes"],
+]
+# caixa d'agua (2x2), antena e claraboia em cima das casas
+const TELHADOS := [
+	["caixa_dagua", 5, 13, 2], ["antena", 2, 16, 1], ["claraboia", 71, 16, 1], ["caixa_dagua", 68, 12, 2], ["antena", 73, 13, 1],
+	["caixa_dagua", 26, 34, 2], ["claraboia", 22, 38, 1], ["antena", 21, 34, 1], ["claraboia", 60, 39, 1], ["antena", 64, 35, 1],
+	["caixa_dagua", 71, 35, 2], ["claraboia", 69, 39, 1],
+]
+const TAPETES := [[7, 39], [60, 11]]
+const AVULSOS := {
+	Vector2i(11, 18): "lixeira", Vector2i(25, 17): "caixote", Vector2i(25, 18): "caixote", Vector2i(10, 9): "moita",
+	Vector2i(29, 15): "moita", Vector2i(30, 11): "moita", Vector2i(3, 9): "moita", Vector2i(65, 9): "moita",
+	Vector2i(2, 32): "moita", Vector2i(2, 41): "moita", Vector2i(18, 33): "moita", Vector2i(30, 41): "moita",
+	Vector2i(45, 32): "moita", Vector2i(51, 32): "moita", Vector2i(45, 38): "moita", Vector2i(51, 38): "moita",
+	Vector2i(57, 35): "moita", Vector2i(66, 36): "lixeira", Vector2i(19, 41): "lixeira", Vector2i(44, 18): "lixeira",
+	Vector2i(7, 54): "moita", Vector2i(17, 53): "moita", Vector2i(46, 54): "moita", Vector2i(64, 54): "moita",
+}
+const VARIACOES := {"grama": 6, "calcada": 4, "asfalto": 4, "terra": 3, "salao": 4, "cozinha": 3, "fundos": 4, "madeira": 3, "dp": 3, "azulejo": 2}
+
+var atlas: Dictionary
+var nome_de := {}
+var sorteio := RandomNumberGenerator.new()
+
+
+func _initialize() -> void:
+	sorteio.seed = 21
+	atlas = JSON.parse_string(FileAccess.get_file_as_string(PASTA + "atlas.json"))
+	for nome: String in atlas:
+		nome_de[_pos(nome)] = nome
+	for p: String in PREDIOS:
+		for linha: String in PREDIOS[p].planta:
+			if linha.length() != PREDIOS[p].planta[0].length():
+				push_error("Linha torta em %s: %s" % [p, linha])
+				quit(1)
+				return
+	ProjectSettings.set_setting("application/run/main_scene", "res://cenas/cidade.tscn")
+	ProjectSettings.set_setting("autoload/Estado", "*res://scripts/estado.gd")
+	_ok(ProjectSettings.save(), "project.godot")
+	var ts := _tileset()
+	_salvar_cena(_porta("Porta", "porta", Vector2i(2, 1), Vector2(32, 32), Vector2(68, 40)), "res://cenas/porta.tscn")
+	_salvar_cena(_porta("PortaDupla", "porta_dupla", Vector2i(1, 2), Vector2(64, 32), Vector2(60, 72)), "res://cenas/porta_dupla.tscn")
+	_salvar_cena(_porta("PortaSimples", "porta_simples", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_simples.tscn")
+	_salvar_cena(_porta("PortaGrade", "porta_grade", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_grade.tscn")
+	_ajustar_camera()
+	_salvar_cena(_cidade(ts), "res://cenas/cidade.tscn")
+	print("MONTAGEM OK")
+	quit()
+
+
+func _ok(erro: int, o_que: String) -> void:
+	if erro != OK:
+		push_error("Falhou: %s (%d)" % [o_que, erro])
+		quit(1)
+
+
+func _pos(nome: String) -> Vector2i:
+	if not atlas.has(nome):
+		push_error("Sem quadro: " + nome)
+		quit(1)
+		return Vector2i.ZERO
+	return Vector2i(int(atlas[nome][0]), int(atlas[nome][1]))
+
+
+func _tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(T, T)
+	ts.add_physics_layer()
+	ts.add_custom_data_layer()
+	ts.set_custom_data_layer_name(0, "cor_mapa")
+	ts.set_custom_data_layer_type(0, TYPE_COLOR)
+	var fonte := TileSetAtlasSource.new()
+	fonte.texture = load("res://arte/tiles.png")
+	fonte.texture_region_size = Vector2i(T, T)
+	ts.add_source(fonte, 0)
+	var m := T / 2.0
+	for nome: String in atlas:
+		fonte.create_tile(_pos(nome))
+		var dados := fonte.get_tile_data(_pos(nome), 0)
+		dados.set_custom_data("cor_mapa", Color(atlas[nome][3]))
+		if atlas[nome][2]:
+			dados.add_collision_polygon(0)
+			dados.set_collision_polygon_points(0, 0, PackedVector2Array([
+				Vector2(-m, -m), Vector2(m, -m), Vector2(m, m), Vector2(-m, m)]))
+	_ok(ResourceSaver.save(ts, "res://arte/tileset.tres"), "tileset")
+	return ResourceLoader.load("res://arte/tileset.tres", "", ResourceLoader.CACHE_MODE_REPLACE)
+
+
+func _filho(pai: Node, no: Node, nome: String) -> Node:
+	no.name = nome
+	pai.add_child(no)
+	return no
+
+
+func _forma(pai: Node, tamanho: Vector2, pos := Vector2.ZERO) -> void:
+	var ret := RectangleShape2D.new()
+	ret.size = tamanho
+	var c := CollisionShape2D.new()
+	c.shape = ret
+	c.position = pos
+	_filho(pai, c, "CollisionShape2D")
+
+
+func _porta(nome: String, imagem: String, quadros: Vector2i, corpo: Vector2, uso_: Vector2) -> Node:
+	var p := StaticBody2D.new()
+	p.name = nome
+	p.set_script(load("res://scripts/porta.gd"))
+	var s := Sprite2D.new()
+	s.texture = load("res://arte/%s.png" % imagem)
+	s.hframes = quadros.x
+	s.vframes = quadros.y
+	_filho(p, s, "Sprite2D")
+	_forma(p, corpo)
+	var uso := Area2D.new()
+	_filho(p, uso, "AreaDeUso")
+	_forma(uso, uso_)
+	var vao := Area2D.new()
+	vao.collision_mask = 2
+	_filho(p, vao, "Vao")
+	_forma(vao, corpo)
+	return p
+
+
+func _ajustar_camera() -> void:
+	var j: Node = load("res://cenas/jogador.tscn").instantiate()
+	var cam: Camera2D = j.get_node("Camera2D")
+	cam.limit_right = LARGURA * T
+	cam.limit_bottom = ALTURA * T
+	_salvar_cena(j, "res://cenas/jogador.tscn")
+
+
+func _camada(raiz: Node, ts: TileSet, nome: String, bloqueia := false) -> TileMapLayer:
+	var c := TileMapLayer.new()
+	c.tile_set = ts
+	c.collision_enabled = bloqueia
+	return _filho(raiz, c, nome) as TileMapLayer
+
+
+func _variar(nome: String) -> String:
+	if not VARIACOES.has(nome):
+		return nome
+	return "%s%d" % [nome, 0 if sorteio.randf() < 0.5 else sorteio.randi_range(0, VARIACOES[nome] - 1)]
+
+
+func _chao_da_rua(x: int, y: int) -> String:
+	var rua_v := x >= 33 and x <= 37
+	var calc_v := x in [31, 32, 38, 39]
+	for topo_rua: int in [22, 45]:
+		var r := y - topo_rua
+		if r >= 0 and r <= 4:
+			if rua_v:
+				return "asfalto"
+			if calc_v:
+				return "faixa_h"
+			return ["meio_fio", "asfalto", "rua", "asfalto", "meio_fio_b"][r]
+		if r in [-2, -1, 5, 6]:
+			return "faixa_v" if rua_v else "calcada"
+	if rua_v:
+		return ["meio_fio_e", "asfalto", "rua_v", "asfalto", "meio_fio_d"][x - 33] if y < 52 else "calcada"
+	if calc_v:
+		return "calcada"
+	# patio da delegacia, praca e becos
+	if x >= 40 and x <= 44 and y >= 12 and y < 20:
+		return "asfalto"
+	if y >= 29 and y <= 42 and x >= 41 and x <= 55:
+		if absi(x - 48) <= 3 and absi(y - 35) <= 3 or x in [48] or y in [35]:
+			return "calcada"
+		return "grama"
+	if y < 20 and y >= 8 and x in [9, 10, 11, 25]:
+		return "terra"
+	if y >= 30 and y <= 42 and x in [18, 19, 56, 57, 66]:
+		return "terra"
+	return "grama"
+
+
+func _cidade(ts: TileSet) -> Node:
+	var raiz := Node2D.new()
+	raiz.name = "Cidade"
+	raiz.set_script(load("res://scripts/cidade.gd"))
+	var chao := _camada(raiz, ts, "Chao")
+	var bordas := _camada(raiz, ts, "Bordas")
+	var marcas := _camada(raiz, ts, "Marcas")
+	var sombras := _camada(raiz, ts, "Sombras")
+	var moveis := _camada(raiz, ts, "ParedesEMoveis", true)
+	var detalhes := _camada(raiz, ts, "Detalhes")
+	var portas := _filho(raiz, Node2D.new(), "Portas")
+	for nome: String in PORTAS:
+		var porta: Node2D = load("res://cenas/%s.tscn" % PORTAS[nome][0]).instantiate()
+		porta.position = Vector2(PORTAS[nome][1], PORTAS[nome][2]) * T
+		_filho(portas, porta, nome)
+	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
+	jogador.position = Vector2(19.5, 12.8) * T
+	_filho(raiz, jogador, "Jogador")
+	# Copas, folhas altas e toldos passam na frente do jogador
+	var frente := _camada(raiz, ts, "NaFrente")
+	var camadas := {"Detalhes": detalhes, "NaFrente": frente, "solido": moveis, "": moveis}
+
+	# --- chao de fora ---
+	var tipo := {}
+	for y in ALTURA:
+		for x in LARGURA:
+			tipo[Vector2i(x, y)] = _chao_da_rua(x, y)
+	var dentro := {}
+	for p: String in PREDIOS:
+		var pr: Dictionary = PREDIOS[p]
+		for ly in pr.planta.size():
+			for lx: int in pr.planta[0].length():
+				var piso: String = pr.piso
+				for s: Array in pr.salas:
+					if Rect2i(s[0], s[1], s[2], s[3]).has_point(Vector2i(lx, ly)):
+						piso = s[4]
+				tipo[pr.em + Vector2i(lx, ly)] = piso
+				dentro[pr.em + Vector2i(lx, ly)] = true
+	for c: Vector2i in tipo:
+		chao.set_cell(c, 0, _pos(_variar(tipo[c])))
+		if dentro.has(c):
+			continue
+		var s := sorteio.randf()
+		if tipo[c] in ["calcada", "terra"]:
+			var m := 0
+			var vizinhos := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+			for i in 4:
+				if tipo.get(c + vizinhos[i], "") == "grama":
+					m |= 1 << i
+			if m:
+				bordas.set_cell(c, 0, _pos("franja%d" % m))
+			if s < 0.09:
+				marcas.set_cell(c, 0, _pos(["m_folhas", "m_papel", "m_rachadura", "m_rachadura", "m_poca"][sorteio.randi() % 5]))
+		elif tipo[c] == "asfalto" and s < 0.07:
+			marcas.set_cell(c, 0, _pos(["m_oleo", "m_rachadura", "m_poca", "m_bueiro"][sorteio.randi() % 4]))
+		elif tipo[c] == "grama" and s < 0.24:
+			marcas.set_cell(c, 0, _pos(["m_tufo", "m_tufo", "m_flores", "m_pedras", "m_folhas"][sorteio.randi() % 5]))
+
+	# --- predios com interior ---
+	for p: String in PREDIOS:
+		_predio(PREDIOS[p], moveis, camadas)
+	for t in TAPETES:
+		for j in 2:
+			for i in 3:
+				marcas.set_cell(Vector2i(t[0] + i, t[1] + j), 0, _pos("tapete_%d_%d" % [i, j]))
+
+	# --- casas de cenario, cercas, arvores e objetos ---
+	for casa: Array in CASAS:
+		for i: int in casa[2]:
+			for k: int in casa[3]:
+				var m := (1 if k > 0 else 0) | (2 if k < casa[3] - 1 else 0) | (4 if i > 0 else 0) | (8 if i < casa[2] - 1 else 0)
+				moveis.set_cell(Vector2i(casa[0] + i, casa[1] + k), 0, _pos("telhado%d" % m))
+			moveis.set_cell(Vector2i(casa[0] + i, casa[1] + casa[3]), 0, _pos("casa_%s_%s" % [casa[4], casa[5][i]]))
+	for x in LARGURA:
+		if x < 31 or x > 39:
+			moveis.set_cell(Vector2i(x, 5), 0, _pos("cerca"))
+		if x < 31 or x > 56:
+			moveis.set_cell(Vector2i(x, 29), 0, _pos("cerca"))
+	for e: Array in TELHADOS:
+		for k: int in e[3]:
+			for i: int in e[3]:
+				detalhes.set_cell(Vector2i(e[1] + i, e[2] + k), 0, _pos(e[0] if e[3] == 1 else "%s_%d_%d" % [e[0], i, k]))
+	for a: Array in ARVORES:
+		_objeto(["arvore", a[0], a[1], 2, 2, "NaFrente"], moveis, camadas)
+	for o: Array in OBJETOS:
+		_objeto(o, moveis, camadas)
+	for c: Vector2i in AVULSOS:
+		moveis.set_cell(c, 0, _pos(AVULSOS[c]))
+	for e: Array in ENFEITES:
+		for i: int in e[3]:
+			camadas[e[4]].set_cell(Vector2i(e[1] + i, e[2]), 0, _pos(e[0] if e[3] == 1 else "%s_%d_0" % [e[0], i]))
+
+	# --- sombras, a partir do que ja foi colocado ---
+	for y in ALTURA:
+		for x in LARGURA:
+			var aqui := _nome_em(moveis, x, y)
+			if _parede(aqui):
+				continue
+			var cima := _nome_em(moveis, x, y - 1)
+			var c := cima != "" and not _sem_sombra(cima)
+			var l := _parede(_nome_em(moveis, x - 1, y))
+			if c or l:
+				sombras.set_cell(Vector2i(x, y), 0, _pos("sombra_" + ("c" if c else "") + ("l" if l else "")))
+
+	_fundos(raiz)
+	var geladeiras := _filho(raiz, Node2D.new(), "Geladeiras")
+	for g: Array in [["DaPizzaria", 17.5, 11.5], ["DaCasa", 13.5, 33.5]]:
+		var gel := Node2D.new()
+		gel.set_script(load("res://scripts/geladeira.gd"))
+		gel.position = Vector2(g[1], g[2]) * T
+		_filho(geladeiras, gel, g[0])
+		var uso := Area2D.new()
+		_filho(gel, uso, "AreaDeUso")
+		_forma(uso, Vector2(28, 20), Vector2(0, 20))
+	_limites(raiz)
+	_luzes(raiz)
+
+	var cobertura := ColorRect.new()
+	cobertura.color = Color("#15100f")
+	cobertura.position = Vector2(13, 11) * T
+	cobertura.size = Vector2(3, 3) * T
+	cobertura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(raiz, cobertura, "Cobertura")
+
+	var tela := CanvasLayer.new()
+	_filho(raiz, tela, "Tela")
+	var minimapa := Control.new()
+	minimapa.set_script(load("res://scripts/minimapa.gd"))
+	minimapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	minimapa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	minimapa.offset_left = -188
+	minimapa.offset_right = -14
+	minimapa.offset_top = 14
+	minimapa.offset_bottom = 150
+	minimapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, minimapa, "Minimapa")
+	var hud := Control.new()
+	hud.set_script(load("res://scripts/hud.gd"))
+	hud.icones = load("res://arte/hud.png")
+	hud.position = Vector2(14, 14)
+	hud.size = Vector2(172, 112)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, hud, "Hud")
+	return raiz
+
+
+func _nome_em(camada: TileMapLayer, x: int, y: int) -> String:
+	if camada.get_cell_source_id(Vector2i(x, y)) == -1:
+		return ""
+	return nome_de[camada.get_cell_atlas_coords(Vector2i(x, y))]
+
+
+func _parede(nome: String) -> bool:
+	return nome.begins_with("topo") or nome.begins_with("frente") or nome.begins_with("casa_") or nome.begins_with("telhado")
+
+
+func _sem_sombra(nome: String) -> bool:
+	for p in ["arvore", "moita", "cerca", "carro", "viatura", "fonte", "grade", "poste", "orelhao"]:
+		if nome.begins_with(p):
+			return true
+	return false
+
+
+func _predio(pr: Dictionary, moveis: TileMapLayer, camadas: Dictionary) -> void:
+	var planta: Array = pr.planta
+	var em := func(x: int, y: int) -> String:
+		if y < 0 or y >= planta.size() or x < 0 or x >= planta[0].length():
+			return " "
+		return planta[y][x]
+	var topo := func(x: int, y: int) -> bool:
+		return em.call(x, y) == "#" and em.call(x, y + 1) == "#"
+	for y in planta.size():
+		for x: int in planta[0].length():
+			var c: String = em.call(x, y)
+			var onde: Vector2i = pr.em + Vector2i(x, y)
+			if c == "#":
+				if topo.call(x, y):
+					var m := 0
+					m |= 1 if topo.call(x, y - 1) else 0
+					m |= 2 if topo.call(x, y + 1) else 0
+					m |= 4 if topo.call(x - 1, y) else 0
+					m |= 8 if topo.call(x + 1, y) else 0
+					moveis.set_cell(onde, 0, _pos("topo%d" % m))
+				else:
+					var esq := 0 if em.call(x - 1, y) in ["#", "E"] else 1
+					var dir_ := 0 if em.call(x + 1, y) in ["#", "E"] else 1
+					moveis.set_cell(onde, 0, _pos("frente%d%d" % [esq, dir_]))
+			elif MOVEIS.has(c):
+				var o: Array = MOVEIS[c]
+				_objeto([o[0], onde.x, onde.y - o[2] + 1, o[1], o[2], o[3]], moveis, camadas)
+
+
+## o = nome, x, y (canto de cima), largura, altura, camada das linhas de cima
+func _objeto(o: Array, moveis: TileMapLayer, camadas: Dictionary) -> void:
+	for j: int in o[4]:
+		for i: int in o[3]:
+			var destino: TileMapLayer = moveis if j == o[4] - 1 else camadas[o[5]]
+			var quadro: String = o[0] if o[3] * o[4] == 1 else "%s_%d_%d" % [o[0], i, j]
+			destino.set_cell(Vector2i(o[1] + i, o[2] + j), 0, _pos(quadro))
+
+
+func _fundos(raiz: Node) -> void:
+	var fundos := Area2D.new()
+	fundos.position = Vector2(14.5, 12.5) * T
+	fundos.collision_mask = 2
+	_filho(raiz, fundos, "AreaDosFundos")
+	_forma(fundos, Vector2(3, 3) * T)
+
+
+## Paredes invisiveis na beira do mapa.
+func _limites(raiz: Node) -> void:
+	var corpo := StaticBody2D.new()
+	_filho(raiz, corpo, "LimitesDoMapa")
+	var w := LARGURA * T
+	var h := ALTURA * T
+	for l: Array in [["Cima", w / 2.0, -16, w, 32], ["Baixo", w / 2.0, h + 16, w, 32], ["Esquerda", -16, h / 2.0, 32, h], ["Direita", w + 16, h / 2.0, 32, h]]:
+		var ret := RectangleShape2D.new()
+		ret.size = Vector2(l[3], l[4])
+		var c := CollisionShape2D.new()
+		c.shape = ret
+		c.position = Vector2(l[1], l[2])
+		_filho(corpo, c, l[0])
+
+
+func _luzes(raiz: Node) -> void:
+	var ambiente := CanvasModulate.new()
+	ambiente.color = Color("#c9c2c4")
+	_filho(raiz, ambiente, "Ambiente")
+	var luzes := _filho(raiz, Node2D.new(), "Luzes")
+	var g := Gradient.new()
+	g.set_color(0, Color.WHITE)
+	g.set_color(1, Color.BLACK)
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 128
+	tex.height = 128
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var lista := [
+		["Forno", 19.5, 12, "#ff9a4d", 0.45, 1.7], ["Salao", 18.5, 17, "#ffd9a0", 0.35, 2.6],
+		["Plantas", 14.2, 12.8, "#c58bff", 0.5, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],
+		["Delegado", 61.5, 11.5, "#ffd9a0", 0.3, 1.6], ["Quarto", 9.5, 35, "#ffd9a0", 0.3, 1.8],
+		["Sala", 9, 40.5, "#ffc98a", 0.35, 2.0], ["CozinhaDaCasa", 14.5, 35, "#ffe6c0", 0.3, 1.6],
+	]
+	for o: Array in OBJETOS:
+		if o[0] == "poste":
+			lista.append(["Poste%d" % lista.size(), o[1] + 0.5, o[2] + 0.5, "#ffe2a0", 0.3, 1.5])
+	for l: Array in lista:
+		var luz := PointLight2D.new()
+		luz.texture = tex
+		luz.position = Vector2(l[1], l[2]) * T
+		luz.color = Color(l[3])
+		luz.energy = l[4]
+		luz.texture_scale = l[5]
+		_filho(luzes, luz, l[0])
+
+
+func _donos(no: Node, raiz: Node) -> void:
+	for f in no.get_children():
+		f.owner = raiz
+		if f.scene_file_path == "":
+			_donos(f, raiz)
+
+
+func _salvar_cena(raiz: Node, caminho: String) -> void:
+	raiz.scene_file_path = ""
+	_donos(raiz, raiz)
+	var cena := PackedScene.new()
+	_ok(cena.pack(raiz), "empacotar " + caminho)
+	_ok(ResourceSaver.save(cena, caminho), caminho)
+	cena.take_over_path(caminho)
+	raiz.free()

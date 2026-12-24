@@ -2,7 +2,17 @@
 
 Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fundos, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
+
+O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares e comer. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+
+## O quarteirão
+
+| Rua | Delegacia |
+| --- | --- |
+| ![Rua em frente à pizzaria](prints/rua.webp) | ![Delegacia com uma cela aberta](prints/delegacia.webp) |
+| **Casa do personagem** | **Praça** |
+| ![Casa do personagem](prints/casa.webp) | ![Praça com fonte](prints/praca.webp) |
 
 ## Como jogar
 
@@ -13,9 +23,11 @@ O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROT
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Abrir e fechar portas |
+| E | Abrir e fechar portas, comer na geladeira |
 | F11 | Ligar e desligar a tela cheia |
 | Esc | Sair da tela cheia |
+
+O painel do canto mostra a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
 
 ## Pastas
 
@@ -25,3 +37,5 @@ O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROT
 | `scripts/` | Código em GDScript |
 | `arte/` | Sprites e tileset |
 | `audio/` | Músicas e efeitos sonoros |
+| `prints/` | Imagens deste README |
+| `ferramentas/` | Scripts que geram a arte e o mapa, testam o jogo e tiram os prints |

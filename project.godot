@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Janela="*res://scripts/janela.gd"
+Estado="*res://scripts/estado.gd"
 
 [display]
 
