@@ -24,7 +24,7 @@ const COR_AGUA := Color("#6ec3ff")
 @export var plantas: Texture2D
 
 var pizzaria: Pizzaria
-var forno: Forno
+var fornos: Array[Forno] = []
 var bunker: Bunker
 
 
@@ -45,9 +45,9 @@ func _do_bunker() -> void:
 	var canteiros := bunker.canteiros()
 	var prontas := bunker.prontas()
 	_caixa("Bunker", "%d no ponto" % prontas if prontas else "%d com sede" % bunker.com_sede() if bunker.com_sede() else "tudo certo",
-		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, 2, 20.0)
+		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, ceili(canteiros.size() / float(COLUNAS)), 20.0)
 	var maquina := bunker.lavadora()
-	var y := _area(4).end.y + 14
+	var y := _area(canteiros.size() - 1).end.y + 14
 	_escrever("Lavadora", Vector2(MARGEM, y + 3), 60, 11, COR_FRACO)
 	if maquina.lavando():
 		var barra := Rect2(66, y - 4, size.x - 66 - MARGEM, 6)
@@ -78,25 +78,20 @@ func _do_bunker() -> void:
 
 func _da_pizzaria() -> void:
 	var clientes := pizzaria.clientes().filter(func(p: Pessoa) -> bool: return p.fase in [Pessoa.Fase.QUER_PEDIR, Pessoa.Fase.ESPERANDO])
-	_caixa("Pizzaria", "%d esperando" % clientes.size() if clientes else "aberta" if pizzaria.aberta else "fechada",
-		COR_PRONTO if clientes else COR_FRACO, 2 if clientes.size() > 3 else 1, 20.0)
+	var ligados := fornos.filter(func(f: Forno) -> bool: return f.ligado)
+	# No máximo três fileiras
+	var esperando := clientes.size()
+	clientes = clientes.slice(0, 12 - ligados.size())
+	var linhas := ceili((ligados.size() + clientes.size()) / float(COLUNAS))
+	_caixa("Pizzaria", "%d esperando" % esperando if clientes else "aberta" if pizzaria.aberta else "fechada",
+		COR_PRONTO if clientes else COR_FRACO, linhas, 20.0)
 
-	var area := _area(0)
-	var borda := COR_RUIM if forno.pronta() and _pisca() else COR_CONTORNO
-	_quadro(area, borda)
-	if forno.sabor:
-		var quadro: int = Pizzaria.QUADRO_QUEIMADA if forno.queimada() else Pizzaria.CARDAPIO[forno.sabor].quadro
-		draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 1), Vector2(28, 28)), Rect2(quadro * 32, 0, 32, 32))
-		if forno.pronta():
-			_barra(area, forno.falta_para_queimar(), COR_RUIM)
-		else:
-			_barra(area, forno.tempo / forno.tempo_para_assar(), COR_MEIO)
-	else:
-		_escrever("forno", area.position + Vector2(0, 23), QUADRO, 10, COR_FRACO, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in ligados.size():
+		_do_forno(ligados[i], _area(i))
 
 	for i in clientes.size():
 		var p: Pessoa = clientes[i]
-		area = _area(i + 1)
+		var area := _area(ligados.size() + i)
 		var resta := p.paciencia / p.paciencia_total
 		_quadro(area, COR_RUIM if resta < 0.25 and _pisca() else COR_CONTORNO)
 		var onde := Rect2(area.position + Vector2(5, 1), Vector2(28, 28))
@@ -108,10 +103,23 @@ func _da_pizzaria() -> void:
 			draw_texture_rect_region(pizzas, onde, Rect2(Pizzaria.CARDAPIO[p.pedido].quadro * 32, 0, 32, 32))
 		_barra(area, resta, COR_BOM if resta > 0.5 else COR_MEIO if resta > 0.25 else COR_RUIM)
 
-	var y := _area(4 if clientes.size() > 3 else 0).end.y + 13
+	var y := _area((linhas - 1) * COLUNAS).end.y + 13
 	_escrever("Regador", Vector2(MARGEM, y + 4), 60, 11, COR_FRACO)
 	for i in maxi(Estado.agua_maxima(), Estado.agua):
 		Canteiro.desenhar_gota(self, Vector2(66 + i * 13, y + 1), 3.6, i < Estado.agua)
+
+
+func _do_forno(forno: Forno, area: Rect2) -> void:
+	_quadro(area, COR_RUIM if forno.pronta() and _pisca() else COR_CONTORNO)
+	if forno.sabor == "":
+		_escrever("forno", area.position + Vector2(0, 23), QUADRO, 10, COR_FRACO, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	var quadro: int = Pizzaria.QUADRO_QUEIMADA if forno.queimada() else Pizzaria.CARDAPIO[forno.sabor].quadro
+	draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 1), Vector2(28, 28)), Rect2(quadro * 32, 0, 32, 32))
+	if forno.pronta():
+		_barra(area, forno.falta_para_queimar(), COR_RUIM)
+	else:
+		_barra(area, forno.tempo / forno.tempo_para_assar(), COR_MEIO)
 
 
 func _pisca() -> bool:

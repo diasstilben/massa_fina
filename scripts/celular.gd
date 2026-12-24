@@ -41,7 +41,7 @@ const TEMAS := {
 const SECOES := {
 	Tela.FEIRAO: [["Comida", "comida"], ["Cozinha", "cozinha"], ["Coisas", "coisa"]],
 	Tela.BECO: [["Sementes", "semente"], ["Esquemas", "ilegal"], ["Armas", "arma"]],
-	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"]],
+	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"], ["Espaço", "espaco"]],
 	Tela.GARAGEM: [["Veículos", ""]],
 }
 ## Dia, hora, quem mandou, o texto e o que dá para responder: resposta, o que a pessoa
@@ -53,7 +53,7 @@ const MENSAGENS := [
 		[["Deixa comigo.", "Boa. Planta com sede não dá lucro.", 0], ["Que bunker?", "Isso. É assim que se fala.", 0]]],
 	[1, 9.5, "Seu Oswaldo", "O aluguel da pizzaria vence no fim do mês, hein.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Brincadeira, quero em dinheiro.", 0]]],
-	[1, 10.5, "Zé do Beco", "Pacote pronto se vende aí no balcão. Quem pedir a especial da casa é freguês meu. Leva na mochila até a mesa.",
+	[1, 10.5, "Zé do Beco", "Pacote pronto se vende aí no balcão. Vou mandar uns fregueses de capuz. Conversa, negocia e passa por baixo do balcão.",
 		[["Entendi.", "E olho no salão: com guarda sentado, não entrega.", 0], ["Isso não vai dar ruim?", "Só se você for lerdo.", 0]]],
 	[1, 12.0, "Zé do Beco", "Tenho três tipos de semente. A cara demora mais, mas o pacote vale muito mais. Só aceito daquele dinheiro."],
 	[1, 14.0, "Zé do Beco", "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda.",
@@ -228,7 +228,7 @@ func _produtos() -> Array[String]:
 func _ofertas() -> Array:
 	match _tela:
 		Tela.OBRAS:
-			return Obras.LISTA.keys().filter(func(o: String) -> bool: return Obras.LISTA[o].has("sujo") == (_secao == 1)).map(_oferta_de_obra)
+			return Obras.LISTA.keys().filter(func(o: String) -> bool: return Obras.secao(o) == _secao).map(_oferta_de_obra)
 		Tela.GARAGEM:
 			return Veiculo.TIPOS.keys().map(_oferta_de_veiculo)
 	return _produtos().map(_oferta_de_item)
@@ -249,7 +249,7 @@ func _oferta_de_item(item: String) -> Dictionary:
 func _oferta_de_obra(obra: String) -> Dictionary:
 	var dados: Dictionary = Obras.LISTA[obra]
 	return {"id": obra, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Obras.no_maximo(obra) else Obras.preco(obra), "sujo": dados.has("sujo"),
-		"nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra), "fim": "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
+		"nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra), "fim": "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
 
 
 func _oferta_de_veiculo(tipo: String) -> Dictionary:
@@ -329,6 +329,8 @@ func _investir(oferta: Dictionary) -> void:
 	_deu_certo = false
 	if oferta.preco < 0:
 		recado = oferta.fim + "!"
+	elif _tela == Tela.OBRAS and Obras.falta_antes(oferta.id):
+		recado = "Antes, faça: %s" % Obras.falta_antes(oferta.id)
 	elif oferta.preco > (Estado.dinheiro_sujo if oferta.sujo else Estado.dinheiro_limpo):
 		recado = "Falta dinheiro " + ("sujo!" if oferta.sujo else "limpo!")
 	elif _tela == Tela.OBRAS:

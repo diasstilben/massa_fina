@@ -15,6 +15,8 @@ const FOTOS := [
 	["conversa", Vector2(18.5, 35), 20.0], ["banco", Vector2(18.5, 35), 15.0],
 	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5], ["garagem", Vector2(18.5, 35), 12.5],
 	["carro", Vector2(14, 26.2), 16.0], ["suborno", Vector2(28.6, 21.2), 16.5], ["varanda", Vector2(32, 15.5), 19.5],
+	["balcao", Vector2(18.5, 13.9), 15.0], ["suspeito", Vector2(18.5, 13.9), 20.0], ["ampliada", Vector2(11.6, 13.6), 15.0], ["cozinha", Vector2(20.9, 9.3), 15.2],
+	["bunker_maior", Vector2(24.5, 85.4), 11.0], ["espaco", Vector2(18.5, 35), 12.5],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -44,6 +46,9 @@ func _rodar() -> void:
 			cena.get_node("Tela/Avisos")._cartoes.clear()
 		j.position = f[1] * 32
 		_preparar(f[0], estado)
+		if f[0] in ["balcao", "suspeito", "ampliada", "cozinha", "bunker_maior", "espaco"]:
+			cena.get_node("Tela/Avisos")._cartoes.clear()
+			cena.get_node("Tela/Avisos").queue_redraw()
 		j.get_node("Camera2D").reset_smoothing()
 		await create_timer(0.3).timeout
 		var inicio := Time.get_ticks_usec()
@@ -60,7 +65,7 @@ func _rodar() -> void:
 
 
 func _preparar(foto: String, estado: Node) -> void:
-	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno"]:
+	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno", "TelaConversa"]:
 		cena.get_node("Tela/" + tela).fechar()
 	if j.veiculo:
 		j.descer(j.position + Vector2(300, 0))
@@ -144,7 +149,7 @@ func _preparar(foto: String, estado: Node) -> void:
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
 		"atendimento":
 			_encher_a_pizzaria(estado)
-			estado.meta = 4
+			estado.meta = 5
 		"bunker":
 			_encher_o_bunker(estado)
 			cena.get_node("Bunker/Lavadora").valor = 100_00
@@ -173,7 +178,86 @@ func _preparar(foto: String, estado: Node) -> void:
 				p._esperar(4, 90.0)
 				if p.cadeira == 0:
 					p.interagir.call_deferred()
+		"balcao", "suspeito":
+			var piz: Node2D = cena.get_node("Pizzaria")
+			piz.esvaziar()
+			var p: Node2D
+			if foto == "suspeito":
+				p = cena.get_node("Gente").criar_suspeito()
+				estado.guardar("pacote")
+				estado.guardar("pacote")
+				p.vontade = "pacote"
+				p.quantos = 2
+			else:
+				p = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return not q.policial and q.aparencia() in [1, 3, 5, 7])[0]
+			p.virar_cliente(0, 0)
+			p.position = (Vector2(piz.BALCAO[0]) + Vector2(0.5, 0.7)) * 32
+			p._caminho.clear()
+			p.fase = 2
+			p.paciencia = 50.0
+			var tela: Control = cena.get_node("Tela/TelaConversa")
+			tela.abrir(p)
+			if foto == "suspeito":
+				tela._propor()
+			else:
+				var c: Array = load("res://scripts/falas.gd").CLIENTES[0]
+				tela._dizer(c[0], [[c[1][0], tela._anotar], [c[2][0], tela._anotar]])
+			tela._idade_da_fala = 1000.0
+		"ampliada":
+			cena.get_node("Pizzaria").esvaziar()
+			for p in cena.get_node("Gente").pessoas():
+				if p.suspeito:
+					p.queue_free()
+			while estado.gastar("pacote"):
+				pass
+			estado.dinheiro_limpo = 90000_00
+			var obras: GDScript = load("res://scripts/obras.gd")
+			for o: String in ["salao", "salao", "salao", "cozinha", "forno2", "geladeira2"]:
+				obras.melhorar(o)
+			estado.dinheiro_limpo = 860_00
+			estado.meta = 5
+			estado.contadores.pizza = 1
+			j.position = Vector2(11.6, 15.6) * 32
+			var piz: Node2D = cena.get_node("Pizzaria")
+			piz.aberta = true
+			piz._proximo_cliente = 9999.0
+			var gente: Array = cena.get_node("Gente").pessoas().filter(func(p: Node) -> bool: return not p.policial and not p.suspeito)
+			var cadeiras := [0, 3, 10, 13, 14, 17, 19, 21, 12]
+			for i in mini(cadeiras.size(), gente.size()):
+				var p: Node2D = gente[i]
+				p.cadeira = cadeiras[i]
+				p.pedido = ["calabresa", "frango", "mucarela", "portuguesa"][i % 4]
+				p._caminho.clear()
+				p._sentar()
+				p._esperar(4 if i % 3 else 5, 80.0)
+			for f: Array in [["Forno", "calabresa", 6.0], ["Forno2", "frango", 10.5]]:
+				cena.get_node(f[0]).sabor = f[1]
+				cena.get_node(f[0]).tempo = f[2]
+		"bunker_maior":
+			var onde := j.position
+			cena.trocar_de_andar(true)
+			j.position = onde
+			estado.dinheiro_sujo = 5000_00
+			for i in 2:
+				load("res://scripts/obras.gd").melhorar("bunker_maior")
+			estado.dinheiro_sujo = 340_00
+			var cs: Array = cena.get_node("Bunker").canteiros()
+			for i in range(7, 15):
+				cs[i].fase = [3, 2, 2, 3, 2, 1, 2, 3][i - 7]
+				cs[i].semente = ["semente_dourada", "semente", "semente_braba"][i % 3]
+				cs[i].crescimento = [360, 130, 200, 300, 60, 0, 170, 240][i - 7]
+				cs[i].agua = 60.0
+		"espaco":
+			cena.trocar_de_andar(false)
+			j.position = Vector2(18.5, 35) * 32
+			estado.obras.salao = 1
+			estado.obras.erase("forno2")
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em(8)
+			cena.get_node("Tela/Celular")._abrir_secao(2)
+			cena.get_node("Tela/Celular")._escolher(1)
 		"batida":
+			cena.get_node("Pizzaria").esvaziar()
 			cena.trocar_de_andar(false)
 			j.position = Vector2(20.4, 13.0) * 32
 			estado.suspeita = 100.0
@@ -183,7 +267,7 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.get_node("Forno").queue_redraw()
 			var policia: Node = cena.get_node("Policia")
 			policia.comecar_batida()
-			estado.meta = 5
+			estado.meta = 0
 			var onde := [Vector2(19.3, 13.3), Vector2(22, 14.8)]
 			for p in cena.get_node("Gente").policiais():
 				p.position = onde.pop_back() * 32
@@ -230,7 +314,7 @@ func _encher_a_pizzaria(estado: Node) -> void:
 		p._proximo = 9999
 		if i < 3:
 			p.fase = 2
-			p.interagir()
+			p.atender()
 			p._proximo = 9999
 	piz.pedidos.clear()
 	var forno: Node2D = cena.get_node("Forno")

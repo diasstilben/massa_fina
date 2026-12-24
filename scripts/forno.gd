@@ -1,6 +1,7 @@
 class_name Forno
 extends Node2D
-## Assa uma pizza por vez. Passou do ponto, queima e chama atenção.
+## Assa uma pizza por vez, com os ingredientes que ele traz da geladeira. Passou do
+## ponto, queima e chama atenção.
 
 const TEMPO_PARA_ASSAR := 10.0
 ## Depois de pronta, quanto aguenta antes de queimar.
@@ -9,6 +10,8 @@ const SUSPEITA_DA_FUMACA := 3.0
 
 @export var pizzaria: Pizzaria
 @export var pizzas: Texture2D
+## O segundo forno só existe depois da obra.
+@export var ligado := true
 
 ## Sabor que está no forno, ou vazio.
 var sabor := ""
@@ -55,28 +58,25 @@ func _e_sobra() -> bool:
 	return na_mao != "" and not pizzaria.alguem_espera(na_mao)
 
 
-## O primeiro pedido que os ingredientes permitem, ou -1.
-func _qual() -> int:
-	return pizzaria.pedidos.find_custom(func(s: String) -> bool: return pizzaria.falta_para(s) == "")
-
-
 func disponivel() -> bool:
-	return dica() != ""
+	return ligado and dica() != ""
 
 
 func dica() -> String:
 	if _e_sobra():
 		return "E: guardar a sobra"
 	if sabor == "":
-		if pizzaria.pedidos.is_empty():
+		if pizzaria.jogador.ingredientes:
+			return "E: assar " + Pizzaria.CARDAPIO[pizzaria.jogador.ingredientes].nome
+		if pizzaria.pedidos.is_empty() or not pizzaria.jogador.maos_livres():
 			return ""
-		if _qual() < 0:
+		if pizzaria.qual_da_para_fazer() < 0:
 			return "Falta " + Itens.LISTA[pizzaria.falta_para(pizzaria.pedidos[0])].nome.to_lower()
-		return "E: assar " + Pizzaria.CARDAPIO[pizzaria.pedidos[_qual()]].nome
+		return "Pegue os ingredientes na geladeira"
 	if queimada():
 		return "E: jogar a queimada fora"
 	if pronta():
-		return "E: tirar do forno" if pizzaria.jogador.carregando == "" else "Mãos ocupadas"
+		return "E: tirar do forno" if pizzaria.jogador.maos_livres() else "Mãos ocupadas"
 	return "Assando..."
 
 
@@ -85,11 +85,11 @@ func interagir() -> void:
 		pizzaria.jogador.carregando = ""
 		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0, "pizza")
 	elif sabor == "":
-		if _qual() >= 0:
-			sabor = pizzaria.pedidos.pop_at(_qual())
-			pizzaria.gastar_ingredientes(sabor)
+		if pizzaria.jogador.ingredientes:
+			sabor = pizzaria.jogador.ingredientes
+			pizzaria.jogador.ingredientes = ""
 			_limpar_tempo()
-		elif pizzaria.pedidos:
+		elif pizzaria.pedidos and pizzaria.qual_da_para_fazer() < 0:
 			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
 	elif queimada():
 		# Quem pediu continua esperando: assa outra
@@ -97,7 +97,7 @@ func interagir() -> void:
 			pizzaria.pedidos.push_front(sabor)
 		sabor = ""
 		_limpar_tempo()
-	elif pronta() and pizzaria.jogador.carregando == "":
+	elif pronta() and pizzaria.jogador.maos_livres():
 		pizzaria.jogador.carregando = sabor
 		Estado.contar("tirar")
 		sabor = ""

@@ -5,6 +5,7 @@ extends Node2D
 
 const CIVIS := 9 # aparências diferentes em arte/gente.png; depois vêm os policiais
 const POLICIAIS := 2
+const SUSPEITO := CIVIS + POLICIAIS
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [
@@ -28,19 +29,39 @@ func preparar(chao: TileMapLayer, moveis: TileMapLayer, pizzaria: Pizzaria) -> v
 	_mapa.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_mapa.update()
 	for celula in chao.get_used_cells():
-		# O peso fica no TileSet: calçada é 1, e o resto custa mais para atravessar
-		var peso: float = chao.get_cell_tile_data(celula).get_custom_data("peso")
-		_mapa.set_point_weight_scale(celula, peso)
-		var movel := moveis.get_cell_tile_data(celula)
-		if movel and movel.get_collision_polygons_count(0) > 0:
-			_mapa.set_point_solid(celula)
-		elif peso == 1.0:
+		_ler(celula, chao, moveis)
+		if _mapa.get_point_weight_scale(celula) == 1.0 and not _mapa.is_point_solid(celula):
 			_calcadas.append(celula)
 	# A rua já começa com movimento
 	for i in quantos_civis(Relogio.hora()):
 		_criar(calcada_qualquer(), false)
 	for i in POLICIAIS:
 		_criar(calcada_qualquer(), true)
+
+
+## O que tem neste quadro: quanto custa passar e se dá para passar.
+func _ler(celula: Vector2i, chao: TileMapLayer, moveis: TileMapLayer) -> void:
+	# O peso fica no TileSet: calçada é 1, e o resto custa mais para atravessar
+	_mapa.set_point_weight_scale(celula, chao.get_cell_tile_data(celula).get_custom_data("peso"))
+	var movel := moveis.get_cell_tile_data(celula)
+	_mapa.set_point_solid(celula, movel != null and movel.get_collision_polygons_count(0) > 0)
+
+
+## Uma obra mudou esta parte do mapa. Quem ficou dentro da parede vai para a calçada.
+func atualizar(chao: TileMapLayer, moveis: TileMapLayer, recorte: Rect2i) -> void:
+	for y in range(recorte.position.y, recorte.end.y):
+		for x in range(recorte.position.x, recorte.end.x):
+			_ler(Vector2i(x, y), chao, moveis)
+	for p in pessoas():
+		if p.fase != Pessoa.Fase.PASSEANDO:
+			continue
+		if bloqueada(p.position):
+			p.position = (Vector2(calcada_qualquer()) + Vector2(0.5, 0.5)) * LADO
+		p.ir_para(calcada_qualquer())
+
+
+func bloqueada(posicao: Vector2) -> bool:
+	return _mapa.is_point_solid(Vector2i((posicao / LADO).floor()))
 
 
 static func quantos_civis(hora: float) -> int:
@@ -52,7 +73,7 @@ static func quantos_civis(hora: float) -> int:
 ## A fama da pizzaria traz mais gente para a rua, menos de madrugada.
 func _quantos_agora() -> int:
 	var hora := Relogio.hora()
-	return quantos_civis(hora) + (mini(Obras.nivel("fama") + Obras.nivel("varanda"), 9) if hora >= 8.0 and hora < 23.0 else 0)
+	return quantos_civis(hora) + (mini(Obras.nivel("fama") + Obras.nivel("varanda") + Obras.nivel("salao"), 9) if hora >= 8.0 and hora < 23.0 else 0)
 
 
 ## Puseram um móvel aqui: ninguém passa mais.
@@ -95,7 +116,7 @@ func _physics_process(delta: float) -> void:
 	if _pizzaria == null or _espera > 0.0:
 		return
 	_espera = 2.0
-	var civis := pessoas().filter(func(p: Pessoa) -> bool: return not p.policial and p.fase != Pessoa.Fase.INDO_EMBORA)
+	var civis := pessoas().filter(func(p: Pessoa) -> bool: return not p.policial and not p.suspeito and p.fase != Pessoa.Fase.INDO_EMBORA)
 	var certo := _quantos_agora()
 	if civis.size() < certo:
 		_criar(PONTAS.pick_random(), false)
@@ -106,9 +127,22 @@ func _physics_process(delta: float) -> void:
 				break
 
 
-func _criar(onde: Vector2i, policial: bool) -> Pessoa:
+## Ele chega pela ponta da rua, e some por lá depois.
+func criar_suspeito() -> Pessoa:
+	var p := _criar(por_onde_some(), false, SUSPEITO)
+	p.suspeito = true
+	return p
+
+
+func por_onde_some() -> Vector2i:
+	return [PONTAS[0], PONTAS[2]].pick_random()
+
+
+func _criar(onde: Vector2i, policial: bool, aparencia := -1) -> Pessoa:
 	var p: Pessoa = cena_da_pessoa.instantiate()
-	p.preparar(self, _pizzaria, CIVIS + randi() % 2 if policial else randi() % CIVIS, policial)
+	if aparencia < 0:
+		aparencia = CIVIS + randi() % POLICIAIS if policial else randi() % CIVIS
+	p.preparar(self, _pizzaria, aparencia, policial)
 	p.position = (Vector2(onde) + Vector2(0.5, 0.5)) * LADO
 	add_child(p)
 	return p

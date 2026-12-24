@@ -2,7 +2,8 @@
 Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
-mesma ordem do jogador: baixo, cima, esquerda, direita. As ultimas sao policiais."""
+mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
+vem dois policiais e o sujeito suspeito, de capuz."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -25,6 +26,7 @@ PESSOAS = [
     (P1, "#3a2620", "#5fb0a0", "#438579", "#8a6a48", "#6b5035", "curto"),
     (P2, "#2a1d1a", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P4, "#1d1614", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
+    (P1, "#3a2620", "#565b68", "#3e424d", "#2f3440", "#21252e", "capuz"),
 ]
 
 
@@ -38,6 +40,31 @@ def contornar(im):
             ):
                 fora.putpixel((x, y), E)
     return fora
+
+
+def capuz(d, lado, b, cam, cam_s, pele):
+    """Capuz fechado e oculos escuros."""
+    d.rounded_rectangle((4, 5 - b, 27, 26 - b), 8, fill=cam)
+    d.line((10, 6 - b, 19, 6 - b), fill="#747a89")
+    if lado == "cima":
+        d.line((15, 8 - b, 15, 22 - b), fill=cam_s)
+        d.rectangle((9, 25 - b, 22, 26 - b), fill=cam_s)
+    elif lado == "baixo":
+        d.rounded_rectangle((8, 10 - b, 23, 24 - b), 4, fill=cam_s)
+        d.rounded_rectangle((9, 12 - b, 22, 23 - b), 4, fill=pele)
+        d.rectangle((9, 14 - b, 22, 15 - b), fill="#15151a")
+        d.rectangle((10, 15 - b, 14, 17 - b), fill="#15151a")
+        d.rectangle((17, 15 - b, 21, 17 - b), fill="#15151a")
+        d.point([(11, 15 - b), (18, 15 - b)], fill="#8fa0b8")
+        d.line((14, 21 - b, 18, 20 - b), fill="#8a5a44")
+        d.line((13, 26 - b, 12, 31 - b), fill="#d5d9e0")
+        d.line((18, 26 - b, 19, 31 - b), fill="#d5d9e0")
+    else:
+        d.rounded_rectangle((16, 10 - b, 26, 24 - b), 3, fill=cam_s)
+        d.rounded_rectangle((18, 12 - b, 26, 23 - b), 2, fill=pele)
+        d.rectangle((18, 14 - b, 26, 17 - b), fill="#15151a")
+        d.point((22, 15 - b), fill="#8fa0b8")
+        d.line((22, 21 - b, 25, 21 - b), fill="#8a5a44")
 
 
 def pessoa(cores, lado, passo):
@@ -91,7 +118,9 @@ def pessoa(cores, lado, passo):
         d.rectangle((25, 17 - b, 26, 19 - b), fill=pele)
         d.line((21, 22 - b, 24, 22 - b), fill=pele_s)
     # cabelo por cima
-    if estilo == "careca":
+    if estilo == "capuz":
+        capuz(d, lado, b, cam, cam_s, pele)
+    elif estilo == "careca":
         if lado == "cima":
             d.rectangle((6, 17 - b, 25, 21 - b), fill=cab)
         elif lado == "lado":
@@ -175,6 +204,7 @@ pizzas = [
     pizza("#c98a3f", "#efbe4e", portuguesa),
     pizza("#c98a3f", "#f0d48a", pontos("#fffaf0", "#e8c890", ((8, 12), (13, 10), (19, 12), (11, 17), (17, 17)), 4)),
     pizza("#2a1d1a", "#3a2a24", queimada),
+    pizza("#f3e2bd", "#c9402f", pontos("#f7efd8", "#ffffff", ((9, 11), (17, 10), (13, 16), (20, 15), (13, 11)))),  # crua
 ]
 folha_p = Image.new("RGBA", (32 * len(pizzas), 32), (0, 0, 0, 0))
 for n, q in enumerate(pizzas):

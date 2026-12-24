@@ -67,6 +67,8 @@ func _rodar() -> void:
 	metas = cena.get_node("Metas")
 	est = root.get_node("Estado")
 	await _quadros(5)
+	# Ao meio-dia a pizzaria pode abrir
+	root.get_node("Relogio").minutos = 12 * 60.0
 	await _testar_casa_e_roupas()
 	await _testar_metas()
 	_testar_perigos()
@@ -180,12 +182,14 @@ func _testar_lavagem() -> void:
 
 func _testar_metas() -> void:
 	var barra: Control = cena.get_node("Tela/BarraDicas")
-	_conferir("comeca ensinando a abrir a pizzaria", metas.atual().conta == "abrir" and metas.feito() == 0 and barra.visible)
+	_conferir("comeca ensinando a regar", metas.atual().conta == "regar" and metas.feito() == 0 and barra.visible)
+	est.contar("regar", 2)
+	await _quadros(100)
 	await _ir(19.5, 13.4)
 	await _apertar(KEY_E)
-	_conferir("abrir cumpre a primeira meta", piz.aberta and metas.feito() == 1)
+	_conferir("abrir cumpre a segunda meta", piz.aberta and metas.feito() == 1)
 	await _quadros(100)
-	_conferir("passa para a proxima", est.meta == 1 and metas.atual().conta == "anotar", metas.atual().texto)
+	_conferir("passa para a proxima", est.meta == 2 and metas.atual().conta == "anotar", metas.atual().texto)
 	piz.alternar()
 	piz.esvaziar()
 	# Quem ja tinha feito um passo antes da hora nao precisa repetir
@@ -235,6 +239,7 @@ func _testar_perigos() -> void:
 	cena.get_node("Bunker").canteiros()[0].sede = 0.0
 	est.barriga = 80.0
 	var p: Node2D = piz.chamar_cliente()
+	p.fase = 2
 	if not fundos.aberta:
 		fundos.interagir()
 	_conferir("fundos abertos com cliente", "fundos" in metas.perigo().texto, metas.perigo())
@@ -303,13 +308,13 @@ func _testar_varanda() -> void:
 		chega = chega and caminho.size() > 0
 	_conferir("da para chegar em toda cadeira nova", chega)
 	# Um cliente completo do lado de fora
-	var p: Node2D = gente.pessoas().filter(func(q: Node) -> bool: return not q.policial)[0]
+	var p: Node2D = gente.pessoas().filter(func(q: Node) -> bool: return not q.policial and q.fase == 0)[0]
 	p.descanso = 0.0
 	p.virar_cliente(0, 9)
 	p.position = (Vector2(piz.BALCAO[0]) + Vector2(0.5, 0.5)) * T
 	p._proximo = 9999
 	await _quadros(3)
-	p.interagir()
+	p.atender()
 	for i in 60 * 25:
 		if p.fase == 4:
 			break

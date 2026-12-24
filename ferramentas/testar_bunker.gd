@@ -84,6 +84,7 @@ func _especial() -> Node2D:
 	c.position = Vector2(19, 18) * T
 	c.ir_para(piz.BALCAO[c.balcao])
 	await _ate(func() -> bool: return c.fase == 2, 20)
+	c.quantos = 1
 	return c
 
 
@@ -218,7 +219,7 @@ func _rodar() -> void:
 	_conferir("subiu", not bunker.fica_em(j.position) and cena.lugar_em(j.position) == "Pizzaria" and cam.limit_bottom == limite, j.position / T)
 
 	# --- fregues especial ---
-	f.interagir()
+	f.atender()
 	_conferir("pede a especial", f.pedido == "pacote" and piz.pedidos.is_empty())
 	await _ate(func() -> bool: return f.fase == 4, 20)
 	await _ir(f.position.x / T, 16.7)
@@ -227,9 +228,9 @@ func _rodar() -> void:
 	var suspeita: float = est.suspeita
 	await _apertar_e()
 	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 3 and est.suspeita <= suspeita)
-	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 0, 12) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
+	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 6, 12) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
 	f = await _especial()
-	f.interagir()
+	f.atender()
 	await _ate(func() -> bool: return f.fase == 4, 20)
 	gente.policiais()[0].position = Vector2(22.5, 18.5) * T
 	suspeita = est.suspeita
@@ -239,7 +240,7 @@ func _rodar() -> void:
 	est.gastar("pacote")
 	est.gastar("pacote")
 	f = await _especial()
-	f.interagir()
+	f.atender()
 	_conferir("sem pacote ninguem pede", f.pedido in piz.CARDAPIO, f.pedido)
 	est.recomecar()
 	_conferir("recomecar zera o bunker", not est.tem("pacote") and est.agua == 0)

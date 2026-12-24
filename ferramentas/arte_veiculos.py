@@ -362,6 +362,48 @@ def i_lavadora(d):
     d.line((12, 15, 14, 13), fill="#d6f0ff")
 
 
+def i_salao(d):
+    d.rectangle((2, 5, 29, 27), fill="#a85a40")
+    d.rectangle((5, 8, 26, 24), fill="#f0d9a8")
+    for x in (7, 18):
+        d.ellipse((x, 12, x + 7, 19), fill="#c9402f")
+        d.rectangle((x + 3, 19, x + 4, 23), fill="#6b4226")
+    d.polygon([(30, 16), (24, 11), (24, 21)], fill="#6fe06a")
+
+
+def i_cozinha(d):
+    d.rectangle((3, 4, 28, 28), fill="#8fb0bf")
+    d.rectangle((3, 4, 28, 9), fill="#c9d8de")
+    d.rectangle((6, 14, 14, 26), fill="#59616e")
+    d.rectangle((8, 18, 12, 22), fill="#ff9a4d")
+    d.rectangle((18, 12, 25, 26), fill="#dfe5ea")
+    d.line((18, 18, 25, 18), fill="#8f9ca8")
+
+
+def i_forno2(d):
+    for x, y in ((2, 3), (12, 13)):
+        d.rounded_rectangle((x, y, x + 17, y + 14), 3, fill="#b8553c")
+        d.rectangle((x + 3, y + 5, x + 14, y + 12), fill="#2b1a16")
+        d.polygon([(x + 5, y + 12), (x + 9, y + 6), (x + 13, y + 12)], fill="#ffb04a")
+
+
+def i_geladeira2(d):
+    for x, y, cor in ((3, 2, "#c9d8de"), (15, 6, "#eef3f6")):
+        d.rounded_rectangle((x, y, x + 13, y + 22), 2, fill=cor)
+        d.line((x, y + 8, x + 13, y + 8), fill="#7d8c98")
+        d.rectangle((x + 10, y + 3, x + 11, y + 6), fill="#59616e")
+        d.rectangle((x + 10, y + 11, x + 11, y + 16), fill="#59616e")
+
+
+def i_bunker_maior(d):
+    d.rectangle((2, 4, 29, 28), fill="#5a4a52")
+    d.rectangle((5, 9, 19, 26), fill="#8a7a80")
+    d.rectangle((7, 20, 13, 25), fill="#7a4a2a")
+    d.polygon([(10, 11), (15, 20), (5, 20)], fill="#5cba5a")
+    d.line((18, 26, 28, 9), fill="#c99a5a", width=3)
+    d.arc((16, 3, 31, 17), 190, 330, fill="#d5dbe2", width=3)
+
+
 icones = []
 for desenhar in (i_forno, i_receita, i_fama, i_varanda, i_irrigacao, i_estufa):
     im, d = novo(32, 32)
@@ -374,7 +416,7 @@ for im in (bicicleta, parada, *(tudo[t].crop((288, 192, 384, 256)) for t in CARR
     q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     q.paste(im, (0, (32 - im.height) // 2))
     icones.append(q)
-for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lavadora):
+for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lavadora, i_salao, i_cozinha, i_forno2, i_geladeira2, i_bunker_maior):
     im, d = novo(32, 32)
     desenhar(d)
     icones.append(contornar(im))

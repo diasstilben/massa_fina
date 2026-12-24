@@ -26,9 +26,12 @@ var veiculo: Veiculo = null
 var carregando := "":
 	set(sabor):
 		carregando = sabor
-		_na_mao.visible = sabor != ""
-		if sabor:
-			_na_mao.frame = Pizzaria.CARDAPIO[sabor].quadro
+		_mostrar_na_mao()
+## Sabor da pizza crua que ele pegou na geladeira para assar, ou vazio.
+var ingredientes := "":
+	set(sabor):
+		ingredientes = sabor
+		_mostrar_na_mao()
 
 var _lado := Lado.BAIXO
 var _tempo_andando := 0.0
@@ -80,6 +83,18 @@ func vestir(qual: String) -> void:
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.35)
 
 
+func maos_livres() -> bool:
+	return carregando == "" and ingredientes == ""
+
+
+func _mostrar_na_mao() -> void:
+	_na_mao.visible = not maos_livres() and (veiculo == null or not veiculo.e_carro)
+	if carregando:
+		_na_mao.frame = Pizzaria.CARDAPIO[carregando].quadro
+	elif ingredientes:
+		_na_mao.frame = Pizzaria.QUADRO_CRUA
+
+
 func montar(qual: Veiculo) -> void:
 	veiculo = qual
 	veiculo.guardar()
@@ -105,7 +120,7 @@ func descer(onde: Vector2) -> void:
 func _trocar_desenho() -> void:
 	_sprite.visible = veiculo == null
 	_no_veiculo.visible = veiculo != null
-	_na_mao.visible = carregando != "" and (veiculo == null or not veiculo.e_carro)
+	_mostrar_na_mao()
 
 
 ## Acende com esse alcance, ou apaga se já estava acesa assim.
@@ -147,6 +162,9 @@ func _alvo_mais_perto() -> Node2D:
 		# Atender uma pessoa vem antes de mexer nas coisas em volta. Subornar, não
 		if alvo is Pessoa and not alvo.da_para_subornar():
 			distancia *= 0.1
+		# A geladeira fica colada na porta dos fundos
+		elif alvo is Geladeira and alvo.tem_pizza_para_montar():
+			distancia *= 0.5
 		if distancia < menor:
 			menor = distancia
 			escolhido = alvo

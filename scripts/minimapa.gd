@@ -49,8 +49,10 @@ static func gerar_imagem(chao: TileMapLayer, moveis: TileMapLayer) -> Image:
 
 static func nome_do_lugar(lugares: Dictionary, celula: Vector2i) -> String:
 	for nome: String in lugares:
-		if lugares[nome][0].has_point(celula):
-			return nome
+		# Primeiro a área, depois a cor, e no fim o que as obras aumentaram
+		for parte: Variant in lugares[nome]:
+			if parte is Rect2i and parte.has_point(celula):
+				return nome
 	return "Rua"
 
 

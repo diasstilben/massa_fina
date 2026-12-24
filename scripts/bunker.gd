@@ -15,6 +15,9 @@ const POSICAO := Vector2(12 * 32.0, 9 * 32.0 + DESCIDA)
 const CHEGADA := Vector2(1.5, 3.4) * 32.0
 const COR_DO_AMBIENTE := Color("#8f8aa0")
 
+## O que muda no mapa em cada nível da obra. Vem de ferramentas/montar_cidade.gd.
+@export var etapas: Array[Dictionary] = []
+
 var jogador: Jogador
 
 
@@ -28,8 +31,18 @@ static func fica_em(posicao: Vector2) -> bool:
 
 func canteiros() -> Array[Canteiro]:
 	var lista: Array[Canteiro] = []
-	lista.assign($Canteiros.get_children())
+	lista.assign($Canteiros.get_children().filter(func(c: Canteiro) -> bool: return c.visible))
 	return lista
+
+
+## Cava para o lado: mais chão, mais canteiros e outro tanque.
+func ampliar(nivel: int) -> void:
+	Ampliacao.aplicar(etapas[nivel - 1], self)
+	for c: Canteiro in $Canteiros.get_children():
+		c.visible = c.nivel <= nivel
+	$Tanque2.show()
+	$LuzPlantasC.show()
+	$LuzPlantasD.visible = nivel > 1
 
 
 func lavadora() -> Lavadora:

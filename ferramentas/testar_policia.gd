@@ -103,14 +103,16 @@ func _rodar() -> void:
 	await _quadros(5)
 
 	# --- ingredientes ---
+	# Ao meio-dia a pizzaria pode abrir
+	root.get_node("Relogio").minutos = 12 * 60.0
 	piz.pedidos.append("calabresa")
-	await _ir(19.5, 12.7)
+	await _ir(17.5, 12.7)
 	await _apertar(KEY_E)
-	_conferir("assar gasta ingredientes", forno.sabor == "calabresa" and est.quantos_tem("farinha", est.despensa) == 9 and est.quantos_tem("calabresa", est.despensa) == 4 and est.quantos_tem("frango", est.despensa) == 5, est.despensa)
-	forno.sabor = ""
+	_conferir("montar a pizza gasta ingredientes", j.ingredientes == "calabresa" and est.quantos_tem("farinha", est.despensa) == 9 and est.quantos_tem("calabresa", est.despensa) == 4 and est.quantos_tem("frango", est.despensa) == 5, est.despensa)
+	j.ingredientes = ""
 	_zerar("queijo")
 	piz.pedidos.append("frango")
-	await _quadros(3)
+	await _ir(20.2, 12.7)
 	_conferir("sem queijo, avisa", _dica() == "Falta queijo muçarela", _dica())
 	await _apertar(KEY_E)
 	_conferir("sem queijo, nao assa", forno.sabor == "" and piz.pedidos.size() == 1)
@@ -122,7 +124,7 @@ func _rodar() -> void:
 	_zerar("frango")
 	piz.pedidos.append("calabresa")
 	await _quadros(3)
-	_conferir("o que da para fazer passa na frente", _dica() == "E: assar calabresa", _dica())
+	_conferir("o que da para fazer passa na frente", piz.pedidos[piz.qual_da_para_fazer()] == "calabresa" and "geladeira" in _dica(), _dica())
 	piz.pedidos.clear()
 	await _ir(22.5, 12.6)
 	_conferir("bancada e a despensa", _dica() == "E: abrir a despensa", _dica())

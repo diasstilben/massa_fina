@@ -2,6 +2,10 @@ extends Node2D
 ## O tanque de água do bunker.
 
 
+func disponivel() -> bool:
+	return visible
+
+
 func interagir() -> void:
 	Estado.agua = Estado.agua_maxima()
 

@@ -14,6 +14,15 @@ const LUGARES := {
 ## O que ele veste ao entrar. Na rua, continua com a última roupa.
 const ROUPA_DO_LUGAR := {"Casa": "casa", "Pizzaria": "pizzaria", "Bunker": "bunker"}
 
+const COZINHA_NOVA := Rect2i(16, 5, 9, 4)
+const AVISO_DA_OBRA := {
+	"varanda": "Mesa nova na varanda!", "salao": "A parede caiu: o salão cresceu!", "cozinha": "A cozinha ganhou uma sala nova!",
+	"forno2": "O segundo forno chegou!", "geladeira2": "A segunda geladeira chegou!", "bunker_maior": "O bunker cresceu!",
+}
+
+## O que cada obra muda no mapa. Vem pronto de ferramentas/montar_cidade.gd.
+@export var etapas: Dictionary = {}
+
 @onready var _jogador: Jogador = $Jogador
 @onready var _porta_dos_fundos: Porta = $Portas/PortaDosFundos
 @onready var _area_fundos: Area2D = $AreaDosFundos
@@ -27,6 +36,8 @@ const ROUPA_DO_LUGAR := {"Casa": "casa", "Pizzaria": "pizzaria", "Bunker": "bunk
 @onready var _camera: Camera2D = $Jogador/Camera2D
 @onready var _limites_da_camera := [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom]
 
+## Igual a LUGARES, com o que as obras aumentaram.
+var _lugares := LUGARES.duplicate(true)
 var _jogador_nos_fundos := false
 var _ultimo_lugar_fora := Vector2.ZERO
 
@@ -35,8 +46,8 @@ func _ready() -> void:
 	_porta_dos_fundos.mudou.connect(func(_aberta: bool) -> void: _atualizar_cobertura())
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
-	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaFlagrante]:
+	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -53,36 +64,86 @@ func _ready() -> void:
 	$Alcapao.usada.connect(trocar_de_andar)
 	$Bunker/Escada.usada.connect(trocar_de_andar)
 	$Tela/PainelAndar.bunker = _bunker
-	$Tela/PainelAndar.forno = $Forno
+	$Tela/PainelAndar.fornos.assign([$Forno, $Forno2])
 	$Tela/PainelAndar.pizzaria = $Pizzaria
 	$Policia.preparar($Gente, $Pizzaria, _porta_dos_fundos)
 	$Pizzaria.policia = $Policia
 	$Tela/TelaSuborno.policia = $Policia
+	$Tela/TelaConversa.pizzaria = $Pizzaria
+	$Tela/TelaConversa.na_frente = $Tela/Hud
+	$Pizzaria.quer_conversar.connect($Tela/TelaConversa.abrir)
 	$Policia.quer_subornar.connect($Tela/TelaSuborno.abrir)
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
 	$Pizzaria.avisou.connect($Tela/Avisos.avisar)
 	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
 	_metas.pizzaria = $Pizzaria
-	_metas.forno = $Forno
+	_metas.fornos.assign([$Forno, $Forno2])
 	_metas.bunker = _bunker
 	_metas.fundos = _porta_dos_fundos
 	_metas.avisou.connect($Tela/Avisos.avisar)
 	$Tela/BarraDicas.metas = _metas
 	_celular.metas = _metas
 	Estado.melhorou.connect(_ao_melhorar)
-	_ao_melhorar("varanda")
+	for obra: String in AVISO_DA_OBRA:
+		_erguer(obra)
 	_atualizar_cobertura()
 
 
-## A obra da varanda muda o mapa na hora.
+## As obras que aumentam a loja mudam o mapa na hora.
 func _ao_melhorar(obra: String) -> void:
-	if obra != "varanda" or Obras.nivel(obra) == 0:
+	_erguer(obra)
+	if AVISO_DA_OBRA.has(obra):
+		$Tela/Avisos.avisar(AVISO_DA_OBRA[obra], 5.0, "chave_de_fenda", "bom")
+
+
+func _erguer(obra: String) -> void:
+	var nivel := Obras.nivel(obra)
+	if nivel == 0:
 		return
-	$Varanda.montar(Obras.nivel(obra), $Chao, $ParedesEMoveis, [$Bordas, $Marcas, $Sombras] as Array[TileMapLayer], $Gente)
-	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	if $Varanda.area().has_point(_jogador.position):
-		_jogador.position = Vector2(28.5, 20.8) * 32.0
+	match obra:
+		"varanda":
+			$Varanda.montar(nivel, $Chao, $ParedesEMoveis, [$Bordas, $Marcas, $Sombras] as Array[TileMapLayer], $Gente)
+			if $Varanda.area().has_point(_jogador.position):
+				_jogador.position = Vector2(28.5, 20.8) * 32.0
+		"salao":
+			_mudar_o_mapa(etapas.salao[nivel - 1])
+			$Pizzaria.salao_novo = Pizzaria.SALOES[nivel - 1]
+			for i in nivel:
+				get_node("Luzes/Salao%d" % (i + 1)).show()
+		"cozinha":
+			_mudar_o_mapa(etapas.cozinha)
+			$Luzes/CozinhaNova.show()
+		"forno2":
+			_mudar_o_mapa(etapas.forno2)
+			$Forno2.ligado = true
+		"geladeira2":
+			_mudar_o_mapa(etapas.geladeira2)
+			$Geladeiras/DaCozinhaNova.ligada = true
+		"bunker_maior":
+			_bunker.ampliar(nivel)
+			return
+		_:
+			return
+	_lugares = LUGARES.duplicate(true)
+	if Obras.nivel("salao"):
+		_lugares["Pizzaria"].append(Pizzaria.SALOES[Obras.nivel("salao") - 1])
+	if Obras.nivel("cozinha"):
+		_lugares["Pizzaria"].append(COZINHA_NOVA)
+	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
+
+
+## Quem estava onde agora é parede vai para a calçada.
+func _mudar_o_mapa(etapa: Dictionary) -> void:
+	Ampliacao.aplicar(etapa, self)
+	$Gente.atualizar($Chao, $ParedesEMoveis, etapa.recorte)
+	if not Bunker.fica_em(_jogador.position) and $Gente.bloqueada(_jogador.position):
+		_jogador.position = Vector2(18.5, 20.8) * 32.0
+	var vaga := 0
+	for v: Veiculo in $Veiculos.get_children():
+		if etapa.recorte.has_point(Vector2i(v.position / 32.0)):
+			v.position = Vector2(8.0 + vaga * 3.0, 26.2) * 32.0 if v.e_carro else Vector2(14.0 + vaga * 1.5, 20.9) * 32.0
+			vaga += 1
 
 
 ## Cuida da roupa de cada lugar. E veículo não entra: ele desce na porta e o veículo
@@ -117,7 +178,7 @@ func trocar_de_andar(desce: bool) -> void:
 
 
 func _ao_ser_pego() -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa]:
 		menu.fechar()
 	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
 
@@ -133,7 +194,7 @@ func _recomecar() -> void:
 func lugar_em(posicao: Vector2) -> String:
 	if Bunker.fica_em(posicao):
 		return "Bunker"
-	return Minimapa.nome_do_lugar(LUGARES, $Chao.local_to_map(posicao))
+	return Minimapa.nome_do_lugar(_lugares, $Chao.local_to_map(posicao))
 
 
 func _ao_mudar_de_sala(corpo: Node2D, entrou: bool) -> void:

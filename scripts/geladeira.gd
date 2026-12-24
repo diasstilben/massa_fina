@@ -1,6 +1,7 @@
 class_name Geladeira
 extends Node2D
-## Geladeira que abre na tela para o personagem escolher o que comer.
+## Geladeira que abre na tela para o personagem escolher o que comer. Nas da pizzaria,
+## com pedido esperando, ela dá os ingredientes da próxima pizza.
 
 signal abriu(geladeira: Geladeira)
 
@@ -11,6 +12,11 @@ const TEMPO_DE_REPOSICAO := 90.0
 @export var titulo := "Geladeira"
 ## Quantidade de cada comida. Os nomes são os de Itens.LISTA.
 @export var estoque: Dictionary[String, int] = {}
+
+## Só nas da pizzaria.
+@export var pizzaria: Pizzaria
+## A segunda só existe depois da obra.
+@export var ligada := true
 
 var _cheia: Dictionary[String, int] = {}
 var _tempo := 0.0
@@ -29,11 +35,24 @@ func _process(delta: float) -> void:
 		repor_um()
 
 
+func disponivel() -> bool:
+	return ligada
+
+
+func tem_pizza_para_montar() -> bool:
+	return pizzaria != null and pizzaria.jogador.maos_livres() and pizzaria.qual_da_para_fazer() >= 0
+
+
 func interagir() -> void:
-	abriu.emit(self)
+	if tem_pizza_para_montar():
+		pizzaria.jogador.ingredientes = pizzaria.separar_ingredientes()
+	else:
+		abriu.emit(self)
 
 
 func dica() -> String:
+	if tem_pizza_para_montar():
+		return "E: pegar a massa e o recheio (%s)" % Pizzaria.CARDAPIO[pizzaria.pedidos[pizzaria.qual_da_para_fazer()]].nome
 	return "E: abrir geladeira"
 
 

@@ -4,7 +4,7 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 ![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
 
-O jogo está no começo: já dá para atender clientes, cuidar da plantação, andar pelo bairro, comer, guardar itens, comprar pelo celular, fazer obras e dirigir. O jogo ainda não salva: ao fechar, começa de novo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, andar pelo bairro, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## A casa e as roupas
 
@@ -24,10 +24,19 @@ Quando algo está dando errado, aparece um aviso vermelho com o que acontece se 
 
 ![Pizzaria com clientes sentados, um policial na mesa e a barra de suspeita](prints/atendimento.webp)
 
+A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha quando quiser.
+
 1. Abra a pizzaria no caixa.
-2. Anote o pedido de quem chega ao balcão.
-3. Asse no forno e tire antes de queimar. Cada pizza gasta ingredientes, que você compra no celular.
-4. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
+2. Converse com quem chega ao balcão e anote o pedido.
+3. Pegue a massa e o recheio na geladeira. Cada pizza gasta ingredientes, que você compra no celular.
+4. Asse no forno e tire antes de queimar.
+5. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
+
+### Cara a cara no balcão
+
+![Conversa cara a cara no balcão, com duas respostas para escolher](prints/balcao.webp)
+
+Cada cliente puxa um assunto antes de pedir. Quem é bem tratado espera mais e dá gorjeta maior. Quem é maltratado não deixa nada. Com policial, a sua resposta muda a suspeita.
 
 ![Seta verde em cima do cliente que pediu a pizza](prints/entrega.webp)
 
@@ -46,8 +55,12 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 1. Encha o regador no tanque.
 2. Escolha uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
 3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
-4. Pegue o pacote na estante e abra a pizzaria. Alguns clientes pedem "a especial da casa" no balcão.
-5. Leve o pacote na mochila até a mesa de quem pediu. Ele paga na hora, em dinheiro sujo.
+4. Pegue o pacote na estante, ponha na mochila e abra a pizzaria.
+5. Espere o sujeito de capuz aparecer no balcão e fale com ele.
+
+![Conversa com o sujeito de capuz, que oferece dinheiro por dois pacotes](prints/suspeito.webp)
+
+Ele diz quantos pacotes quer e quanto paga. Dá para fechar, pedir mais caro ou mandar embora. Com o pacote na mochila, a entrega é ali mesmo. Sem ele, o sujeito espera na mesa enquanto você busca. O pagamento é em dinheiro sujo.
 
 O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro.
 
@@ -97,18 +110,36 @@ Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a
 
 ## Crescer
 
-No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa mais que o anterior, e só a varanda tem limite.
+No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa mais que o anterior.
 
 | Obra | O que faz | Paga com |
 | --- | --- | --- |
 | Forno turbo | Assa mais rápido e demora mais para queimar | Dinheiro limpo |
 | Receita da casa | Aumenta o preço da pizza | Dinheiro limpo |
 | Propaganda | Traz mais clientes | Dinheiro limpo |
-| Mesa na varanda | Põe mais uma mesa no gramado, até 3 | Dinheiro limpo |
 | Contador amigo | Cada pizza explica mais dinheiro na lavagem | Dinheiro limpo |
 | Irrigação | A terra fica molhada por mais tempo | Dinheiro sujo |
 | Luz de cultivo | As plantas crescem mais rápido | Dinheiro sujo |
 | Lavadora maior | Lava mais dinheiro de cada vez | Dinheiro sujo |
+
+### Aumentar o espaço
+
+Estas obras mudam o mapa de verdade e têm limite:
+
+| Obra | O que faz | Paga com |
+| --- | --- | --- |
+| Mesa na varanda | Põe mais uma mesa no gramado, até 3 | Dinheiro limpo |
+| Salão maior | Compra a casa do vizinho e derruba a parede, em 3 etapas de 2 mesas | Dinheiro limpo |
+| Cozinha maior | Abre uma sala nova atrás da cozinha | Dinheiro limpo |
+| Segundo forno | Assa duas pizzas ao mesmo tempo. Precisa da cozinha maior | Dinheiro limpo |
+| Segunda geladeira | Cada pizza sai com uma bebida, por mais R$ 8. Precisa da cozinha maior | Dinheiro limpo |
+| Bunker maior | Cava para o lado, em 2 etapas de 4 canteiros | Dinheiro sujo |
+
+![O salão no tamanho máximo, com oito mesas](prints/ampliada.webp)
+
+| Cozinha com dois fornos | Bunker maior | Obras de espaço |
+| --- | --- | --- |
+| ![Cozinha nova com o segundo forno e a segunda geladeira](prints/cozinha.webp) | ![Bunker com dezesseis lugares e dois tanques](prints/bunker_maior.webp) | ![Celular com a lista de obras de espaço](prints/espaco.webp) |
 
 ![A varanda pronta à noite, com três mesas e varal de luzes](prints/varanda.webp)
 

@@ -30,10 +30,14 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Dá para andar de bicicleta, que fica do lado de fora dos lugares.
 - A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
-- O que sai do bunker é vendido no balcão, para clientes que pedem "a especial da casa". É assim que entra dinheiro sujo.
+- O que sai do bunker é vendido no balcão, para um sujeito de capuz que só aparece quando há pacote. É assim que entra dinheiro sujo.
+- A pizzaria funciona das 10h às 23h.
+- Quem chega ao balcão conversa cara a cara com o personagem. São poucos clientes, para ter mais conversa. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
+- A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno.
+- A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
 - O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro.
 - O bunker tem um baú de sementes e uma estante para os pacotes.
-- São 8 lugares para canteiro. O jogo começa com 2 montados, e os outros custam dinheiro sujo.
+- São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados, e os outros custam dinheiro sujo.
 - Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - Dá para tentar subornar qualquer policial na rua. Se ele aceita, a suspeita desce e o dinheiro vai embora. Se recusa, a suspeita sobe.
@@ -95,7 +99,7 @@ A punição depende da gravidade:
 O mapa em volta da pizzaria, onde ficam os compradores, os fornecedores e a polícia. Vender na rua obriga a deixar a pizzaria sozinha e a andar com mercadoria. Caminhos mais curtos passam por mais policiais.
 
 ### Crescimento
-O mapa já tem espaço para isso: o salão pode crescer para o lado da esquina, e os fundos, escondidos no beco.
+O salão cresce para o lado da casa do vizinho, e a cozinha, para trás.
 
 Primeiro o jogador faz tudo. Depois contrata gente para o balcão, a plantação e as vendas, e passa a administrar. Também pode melhorar a loja, ampliar os fundos e comprar outras lojas. Cada loja nova dá mais lucro e mais um lugar para vigiar.
 

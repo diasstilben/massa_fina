@@ -76,6 +76,14 @@ func _cliente(policial: bool) -> Node2D:
 	return c
 
 
+## Do pedido anotado ate a pizza no forno: geladeira e depois forno.
+func _montar_e_assar() -> void:
+	await _ir(17.5, 12.7)
+	await _apertar_e()
+	await _ir(20.2, 12.7)
+	await _apertar_e()
+
+
 func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
@@ -88,6 +96,8 @@ func _rodar() -> void:
 	var frente: Node2D = cena.get_node("Portas/PortaDaPizzaria")
 	var fundos: Node2D = cena.get_node("Portas/PortaDosFundos")
 	await _quadros(5)
+	# Ao meio-dia a pizzaria pode abrir
+	root.get_node("Relogio").minutos = 12 * 60.0
 
 	# --- gente na rua ---
 	var policiais: int = gente.pessoas().filter(func(p: Node) -> bool: return p.policial).size()
@@ -118,12 +128,16 @@ func _rodar() -> void:
 	var c := _cliente(false)
 	_conferir("cliente chega ao balcao", await _ate(func() -> bool: return c.fase == 2, 30), c.position / T)
 	await _ir(c.position.x / T, 13.9)
-	_conferir("da para anotar por cima do balcao", _dica() == "E: anotar pedido", _dica())
-	await _apertar_e()
+	_conferir("da para anotar por cima do balcao", _dica() == "E: atender", _dica())
+	c.atender()
 	_conferir("pedido anotado", piz.pedidos.size() == 1 and c.pedido != "" and c.fase == 3, piz.pedidos)
 	_conferir("cliente senta", await _ate(func() -> bool: return c.fase == 4, 20))
 	_conferir("porta fecha depois que ele passa", not frente.aberta)
-	await _ir(19.5, 12.7)
+	await _ir(20.2, 12.7)
+	_conferir("forno manda buscar os ingredientes", "geladeira" in _dica(), _dica())
+	await _ir(17.5, 12.7)
+	await _apertar_e()
+	await _ir(20.2, 12.7)
 	_conferir("forno oferece o pedido", _dica().begins_with("E: assar"), _dica())
 	await _apertar_e()
 	_conferir("pizza no forno", forno.sabor == c.pedido and piz.pedidos.is_empty())
@@ -148,15 +162,14 @@ func _rodar() -> void:
 	est.suspeita = 0.0
 	c = _cliente(false)
 	await _ate(func() -> bool: return c.fase == 2, 30)
-	c.interagir()
+	c.atender()
 	await _ate(func() -> bool: return c.fase == 4, 20)
-	await _ir(19.5, 12.7)
-	await _apertar_e()
+	await _montar_e_assar()
 	_conferir("esquecida, queima e levanta suspeita", await _ate(func() -> bool: return forno.queimada(), 24) and est.suspeita > 2.0, est.suspeita)
 	await _quadros(3)
 	await _apertar_e()
 	_conferir("queimada vai fora e o pedido volta", forno.sabor == "" and piz.pedidos.size() == 1 and piz.pedidos[0] == c.pedido)
-	await _apertar_e()
+	await _montar_e_assar()
 	await _ate(func() -> bool: return forno.pronta(), 11)
 	await _quadros(3)
 	await _apertar_e()
@@ -187,7 +200,7 @@ func _rodar() -> void:
 	await _quadros(60)
 	_conferir("ilegal na mochila perto dele: sobe", est.suspeita > suspeita + 2.5, est.suspeita - suspeita)
 	est.mochila[1].clear()
-	c.interagir()
+	c.atender()
 	await _ate(func() -> bool: return c.fase == 4, 20)
 	piz.pedidos.clear()
 	j.carregando = c.pedido

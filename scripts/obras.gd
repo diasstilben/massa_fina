@@ -1,14 +1,20 @@
 class_name Obras
-## As melhorias do negócio. Quase todas têm sempre um próximo nível, cada vez mais
-## caro: o jogo não tem teto. O nível de cada uma fica em Estado.obras.
+## As melhorias do negócio. As que não mudam o mapa têm sempre um próximo nível, cada
+## vez mais caro: o jogo não tem teto. O nível de cada uma fica em Estado.obras.
 
 ## preco do primeiro nível, em centavos, e quanto ele sobe a cada um. sujo: é no
-## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite.
+## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite. espaco:
+## aumenta o mapa. precisa: a obra que vem antes.
 const LISTA := {
 	"forno": {"preco": 120_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
 	"receita": {"preco": 150_00, "sobe": 1.5, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
 	"fama": {"preco": 100_00, "sobe": 1.55, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
-	"varanda": {"preco": 300_00, "sobe": 2.5, "maximo": 3, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"varanda": {"preco": 300_00, "sobe": 2.5, "maximo": 3, "espaco": true, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"salao": {"preco": 400_00, "sobe": 2.0, "maximo": 3, "espaco": true, "nome": "Salão maior", "texto": "Compra a casa do vizinho e derruba a parede."},
+	"cozinha": {"preco": 350_00, "sobe": 1.0, "maximo": 1, "espaco": true, "nome": "Cozinha maior", "texto": "Uma sala nova atrás da cozinha, para mais aparelhos."},
+	"forno2": {"preco": 300_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
+	"geladeira2": {"preco": 250_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
+	"bunker_maior": {"preco": 400_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
 	"contador": {"preco": 200_00, "sobe": 1.55, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
 	"irrigacao": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
 	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "As plantas crescem mais rápido."},
@@ -16,7 +22,8 @@ const LISTA := {
 }
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
-	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora"]
+	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora",
+	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior"]
 ## Quantas obras para o negócio ganhar cada nome.
 const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],
 	[25, "Rainha do quarteirão"], [40, "Império da massa"]]
@@ -41,13 +48,24 @@ static func no_maximo(obra: String) -> bool:
 	return LISTA[obra].has("maximo") and nivel(obra) >= LISTA[obra].maximo
 
 
+## A aba do celular em que ela fica: pizzaria, bunker ou espaço.
+static func secao(obra: String) -> int:
+	return 2 if LISTA[obra].has("espaco") else 1 if LISTA[obra].has("sujo") else 0
+
+
+## O nome da obra que precisa vir antes, ou vazio se já dá para fazer.
+static func falta_antes(obra: String) -> String:
+	var antes: String = LISTA[obra].get("precisa", "")
+	return LISTA[antes].nome if antes and nivel(antes) == 0 else ""
+
+
 ## Preço do próximo nível, arredondado em 10 reais.
 static func preco(obra: String) -> int:
 	return roundi(LISTA[obra].preco * pow(LISTA[obra].sobe, nivel(obra)) / 10_00) * 10_00
 
 
 static func melhorar(obra: String) -> bool:
-	if no_maximo(obra) or not Estado.pagar(preco(obra), LISTA[obra].has("sujo"), LISTA[obra].nome):
+	if no_maximo(obra) or falta_antes(obra) or not Estado.pagar(preco(obra), LISTA[obra].has("sujo"), LISTA[obra].nome):
 		return false
 	Estado.obras[obra] = nivel(obra) + 1
 	Estado.contar("obra")
@@ -74,7 +92,11 @@ static func efeito(obra: String) -> String:
 		"estufa": return "+%d%% de pressa (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
 		"contador": return "+%d%% de espaço (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
 		"lavadora": return "Lava %s (hoje %s)" % [Estado.em_reais(roundi(Lavadora.CAPACIDADE * depois / 10_00) * 10_00).trim_suffix(",00"), Estado.em_reais(Lavadora.capacidade()).trim_suffix(",00")]
-	return "%d de %d mesas" % [n, LISTA[obra].maximo]
+		"varanda": return "%d de %d mesas" % [n, LISTA[obra].maximo]
+		"salao": return "%d mesas no salão (hoje %d)" % [4 + n * 2 if n < 3 else 8, 2 + n * 2]
+		"geladeira2": return "+%s por pizza" % Estado.em_reais(Pizzaria.BEBIDA) if falta_antes(obra) == "" else "Antes: " + falta_antes(obra)
+		"bunker_maior": return "%d canteiros (hoje %d)" % [mini(12 + n * 4, 16), 8 + n * 4]
+	return "Antes: " + falta_antes(obra) if falta_antes(obra) else "Obra única"
 
 
 static func titulo() -> String:

@@ -235,7 +235,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 44
+	s.hframes = 48
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -318,7 +318,7 @@ func _ajustar_camera() -> void:
 	_filho(j, luz, "Lanterna")
 	var na_mao := Sprite2D.new()
 	na_mao.texture = load("res://arte/pizzas.png")
-	na_mao.hframes = 5
+	na_mao.hframes = 6
 	na_mao.position = Vector2(0, -8)
 	na_mao.scale = Vector2(0.8, 0.8)
 	na_mao.visible = false
@@ -392,7 +392,7 @@ func _cidade(ts: TileSet) -> Node:
 	var pizzaria := Node2D.new()
 	pizzaria.set_script(load("res://scripts/pizzaria.gd"))
 	_filho(raiz, pizzaria, "Pizzaria")
-	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)]]:
+	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)], ["Forno2", "forno", Vector2(19.5, 8), Vector2(92, 36)]]:
 		var no := Node2D.new()
 		no.set_script(load("res://scripts/%s.gd" % u[1]))
 		no.position = u[2] * T
@@ -405,10 +405,12 @@ func _cidade(ts: TileSet) -> Node:
 	despensa.lugar = "despensa"
 	despensa.titulo = "Despensa"
 	despensa.texto_da_dica = "E: abrir a despensa"
-	var forno: Node2D = raiz.get_node("Forno")
-	forno.pizzas = load("res://arte/pizzas.png")
-	forno.material = _sem_luz()
-	forno.z_index = 5
+	for nome: String in ["Forno", "Forno2"]:
+		var forno: Node2D = raiz.get_node(nome)
+		forno.pizzas = load("res://arte/pizzas.png")
+		forno.material = _sem_luz()
+		forno.z_index = 5
+		forno.ligado = nome == "Forno"
 	var bunker: Node2D = load("res://cenas/bunker.tscn").instantiate()
 	bunker.position = bunker.POSICAO
 	_filho(raiz, bunker, "Bunker")
@@ -538,21 +540,13 @@ func _cidade(ts: TileSet) -> Node:
 			camadas[e[4]].set_cell(Vector2i(e[1] + i, e[2]), 0, _pos(e[0] if e[3] == 1 else "%s_%d_0" % [e[0], i]))
 
 	# --- sombras, a partir do que ja foi colocado ---
-	for y in ALTURA:
-		for x in LARGURA:
-			var aqui := _nome_em(moveis, x, y)
-			if _parede(aqui):
-				continue
-			var cima := _nome_em(moveis, x, y - 1)
-			var c := cima != "" and not _sem_sombra(cima)
-			var l := _parede(_nome_em(moveis, x - 1, y))
-			if c or l:
-				sombras.set_cell(Vector2i(x, y), 0, _pos("sombra_" + ("c" if c else "") + ("l" if l else "")))
+	_sombrear(moveis, sombras, Rect2i(0, 0, LARGURA, ALTURA))
 
 	_fundos(raiz)
 	var geladeiras := _filho(raiz, Node2D.new(), "Geladeiras")
 	for g: Array in [
 		["DaPizzaria", 17.5, 11.5, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
+		["DaCozinhaNova", 17.5, 7.5, "Geladeira de bebidas", {"guarana": 8, "cerveja": 6, "agua_de_coco": 4, "acai": 2, "pastel": 3}],
 		["DaCasa", 22.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
 	]:
 		var gel := Node2D.new()
@@ -560,6 +554,9 @@ func _cidade(ts: TileSet) -> Node:
 		gel.position = Vector2(g[1], g[2]) * T
 		gel.titulo = g[3]
 		gel.estoque.assign(g[4])
+		if g[0] != "DaCasa":
+			gel.pizzaria = pizzaria
+		gel.ligada = g[0] != "DaCozinhaNova"
 		_filho(geladeiras, gel, g[0])
 		var uso := Area2D.new()
 		_filho(gel, uso, "AreaDeUso")
@@ -589,7 +586,7 @@ func _cidade(ts: TileSet) -> Node:
 	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
-	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"], ["TelaSuborno", "tela_suborno"]]:
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"], ["TelaSuborno", "tela_suborno"], ["TelaConversa", "tela_conversa"]]:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")
@@ -598,8 +595,10 @@ func _cidade(ts: TileSet) -> Node:
 		menu.visible = false
 		if m[0] in ["TelaLavar", "TelaSuborno"]:
 			menu.dinheiro = load("res://arte/hud.png")
-		if m[0] == "TelaSuborno":
+		if m[0] in ["TelaSuborno", "TelaConversa"]:
 			menu.gente = load("res://arte/gente.png")
+		if m[0] == "TelaConversa":
+			menu.pizzas = load("res://arte/pizzas.png")
 		if m[0] == "Celular":
 			menu.apps = load("res://arte/apps.png")
 			menu.contatos = load("res://arte/contatos.png")
@@ -679,7 +678,161 @@ func _cidade(ts: TileSet) -> Node:
 	fim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fim.visible = false
 	_filho(tela, fim, "TelaFlagrante")
+	raiz.etapas = _etapas_da_pizzaria(ts)
 	return raiz
+
+
+# --- as obras que mudam o mapa ---
+
+## Mesas e vasos que cada nivel do salao acrescenta.
+const SALAO_NOVO := [
+	{"mesas": [[8, 17], [8, 14]], "vasos": [[7, 13], [7, 18]]},
+	{"mesas": [[8, 17], [8, 14], [3, 17], [3, 14]], "vasos": [[2, 13], [2, 18]]},
+	{"mesas": [[8, 17], [8, 14], [3, 17], [3, 14], [3, 11], [8, 11]], "vasos": [[2, 10], [2, 18], [11, 10]]},
+]
+
+
+## Cada obra vira uma etapa pronta, que scripts/ampliacao.gd so copia para o mapa.
+func _etapas_da_pizzaria(ts: TileSet) -> Dictionary:
+	var salao: Array[Dictionary] = []
+	for nivel in [1, 2, 3]:
+		salao.append(_etapa(ts, _pizzaria_maior(nivel, false, false), Rect2i(1, 8, 13, 13)))
+	return {
+		"salao": salao,
+		"cozinha": _etapa(ts, _pizzaria_maior(0, true, false), Rect2i(16, 5, 9, 6)),
+		"forno2": _etapa(ts, _pizzaria_maior(0, true, true), Rect2i(18, 6, 3, 3)),
+		"geladeira2": _etapa(ts, _pizzaria_maior(0, true, true), Rect2i(17, 6, 1, 3)),
+	}
+
+
+## A planta da pizzaria com as obras: uma letra por quadro do mapa, como em PREDIOS.
+func _pizzaria_maior(salao: int, cozinha: bool, aparelhos: bool) -> Dictionary:
+	var pr: Dictionary = PREDIOS.pizzaria
+	var mapa := {}
+	for y in pr.planta.size():
+		for x: int in pr.planta[0].length():
+			mapa[pr.em + Vector2i(x, y)] = pr.planta[y][x]
+	if salao:
+		var fora: Rect2i = load("res://scripts/pizzaria.gd").SALOES[salao - 1]
+		for y in range(fora.position.y, fora.end.y):
+			for x in range(fora.position.x, fora.end.x):
+				# A parede da coluna 12 so cai na altura do salao; em cima dela ficam os fundos
+				var parede := x == fora.position.x or y < fora.position.y + 2 or y == 19 or x == 12 and y < 16
+				mapa[Vector2i(x, y)] = "#" if parede else "."
+		for m: Array in SALAO_NOVO[salao - 1].mesas:
+			for i in 3:
+				mapa[Vector2i(m[0] + i, m[1])] = "cMC"[i]
+		for v: Array in SALAO_NOVO[salao - 1].vasos:
+			mapa[Vector2i(v[0], v[1])] = "v"
+	if cozinha:
+		for y in range(5, 9):
+			for x in range(16, 25):
+				mapa[Vector2i(x, y)] = "#" if y < 7 or x in [16, 24] else "."
+		for y in [9, 10]:
+			mapa[Vector2i(21, y)] = "."
+		mapa[Vector2i(23, 7)] = "v"
+	if aparelhos:
+		mapa[Vector2i(17, 7)] = "G"
+		mapa[Vector2i(18, 7)] = "F"
+	return mapa
+
+
+func _piso_da_pizzaria(c: Vector2i) -> String:
+	var pr: Dictionary = PREDIOS.pizzaria
+	if c.y < 9 and c.x >= 16:
+		return "cozinha"
+	if c.x >= 12 and c.y >= 9 and not (c.x == 12 and c.y > 14):
+		for s: Array in pr.salas:
+			if Rect2i(s[0], s[1], s[2], s[3]).has_point(c - pr.em):
+				return s[4]
+	return pr.piso
+
+
+## Desenha esse pedaco do bairro em camadas de rascunho e guarda o resultado.
+func _etapa(ts: TileSet, mapa: Dictionary, recorte: Rect2i) -> Dictionary:
+	var rascunho := {}
+	for nome: String in ["Chao", "Bordas", "Marcas", "Sombras", "ParedesEMoveis", "Detalhes"]:
+		rascunho[nome] = TileMapLayer.new()
+		rascunho[nome].tile_set = ts
+	var planta: Array[String] = []
+	for y in range(5, 20):
+		var linha := ""
+		for x in range(1, 25):
+			linha += mapa.get(Vector2i(x, y), " ")
+		planta.append(linha)
+	var moveis: TileMapLayer = rascunho.ParedesEMoveis
+	_predio({"em": Vector2i(1, 5), "planta": planta}, moveis, {"Detalhes": rascunho.Detalhes, "solido": moveis, "": moveis})
+	for c: Vector2i in AVULSOS:
+		if not mapa.has(c):
+			moveis.set_cell(c, 0, _pos(AVULSOS[c]))
+	for e: Array in ENFEITES:
+		if e[4] == "Detalhes":
+			for i: int in e[3]:
+				rascunho.Detalhes.set_cell(Vector2i(e[1] + i, e[2]), 0, _pos(e[0] if e[3] == 1 else "%s_%d_0" % [e[0], i]))
+	_sombrear(moveis, rascunho.Sombras, recorte)
+	for y in range(recorte.position.y, recorte.end.y):
+		for x in range(recorte.position.x, recorte.end.x):
+			var c := Vector2i(x, y)
+			var tipo := _piso_da_pizzaria(c) if mapa.has(c) else _chao_da_rua(x, y)
+			rascunho.Chao.set_cell(c, 0, _pos(_variar(tipo)))
+			if mapa.has(c) or tipo not in ["calcada", "terra"]:
+				continue
+			var m := 0
+			var vizinhos := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+			for i in 4:
+				var v: Vector2i = c + vizinhos[i]
+				if not mapa.has(v) and _chao_da_rua(v.x, v.y) == "grama":
+					m |= 1 << i
+			if m:
+				rascunho.Bordas.set_cell(c, 0, _pos("franja%d" % m))
+	return _guardar_etapa(rascunho, recorte)
+
+
+func _guardar_etapa(rascunho: Dictionary, recorte: Rect2i) -> Dictionary:
+	var camadas := {}
+	for nome: String in rascunho:
+		var celulas := {}
+		for c: Vector2i in rascunho[nome].get_used_cells():
+			if recorte.has_point(c):
+				celulas[c] = rascunho[nome].get_cell_atlas_coords(c)
+		camadas[nome] = celulas
+		rascunho[nome].free()
+	return {"recorte": recorte, "camadas": camadas}
+
+
+## O bunker com mais seis colunas em cada nivel.
+func _etapas_do_bunker(ts: TileSet) -> Array[Dictionary]:
+	var etapas: Array[Dictionary] = []
+	for nivel in [1, 2]:
+		var largura: int = 13 + nivel * 6
+		var planta: Array[String] = []
+		for linha: String in BUNKER.planta:
+			planta.append("#" + ("#" if linha[1] == "#" else ".").repeat(largura - 2) + "#")
+		var rascunho := {}
+		for nome: String in ["Chao", "Sombras", "ParedesEMoveis"]:
+			rascunho[nome] = TileMapLayer.new()
+			rascunho[nome].tile_set = ts
+		_predio({"em": Vector2i.ZERO, "planta": planta}, rascunho.ParedesEMoveis, {"": rascunho.ParedesEMoveis})
+		for y in planta.size():
+			for x in range(12, largura):
+				rascunho.Chao.set_cell(Vector2i(x, y), 0, _pos(_variar("fundos")))
+		for x in range(12, largura - 1):
+			rascunho.Sombras.set_cell(Vector2i(x, 2), 0, _pos("sombra_c"))
+		etapas.append(_guardar_etapa(rascunho, Rect2i(12, 0, largura - 12, 10)))
+	return etapas
+
+
+func _sombrear(moveis: TileMapLayer, sombras: TileMapLayer, area: Rect2i) -> void:
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var aqui := _nome_em(moveis, x, y)
+			if _parede(aqui):
+				continue
+			var cima := _nome_em(moveis, x, y - 1)
+			var c := cima != "" and not _sem_sombra(cima)
+			var l := _parede(_nome_em(moveis, x - 1, y))
+			if c or l:
+				sombras.set_cell(Vector2i(x, y), 0, _pos("sombra_" + ("c" if c else "") + ("l" if l else "")))
 
 
 func _nome_em(camada: TileMapLayer, x: int, y: int) -> String:
@@ -784,6 +937,8 @@ func _bunker(ts: TileSet) -> Node:
 		sombras.set_cell(Vector2i(1, y), 0, _pos("sombra_l"))
 	_coisa(raiz, "Escada", "escada", "escada", Vector2(1.5, 2.4) * T, Vector2(36, 50))
 	_coisa(raiz, "Tanque", "tanque", "tanque", Vector2(4.5, 2.5) * T, Vector2(40, 48), Vector2(30, 24))
+	_coisa(raiz, "Tanque2", "tanque", "tanque", Vector2(14.5, 2.5) * T, Vector2(40, 48), Vector2(30, 24)).visible = false
+	raiz.etapas.assign(_etapas_do_bunker(ts))
 	var lavadora := _coisa(raiz, "Lavadora", "lavadora", "lavadora", Vector2(3, 2.5) * T, Vector2(36, 48), Vector2(30, 24))
 	lavadora.bunker = raiz
 	# As notas girando passam na frente do desenho
@@ -795,20 +950,25 @@ func _bunker(ts: TileSet) -> Node:
 		bau.titulo = b[4]
 		bau.texto_da_dica = b[5]
 	var canteiros := _filho(raiz, Node2D.new(), "Canteiros")
-	for i in 8:
-		var c := _coisa(canteiros, "Canteiro%d" % (i + 1), "canteiro", "", Vector2(2.5 + i % 4 * 2.67, 5.3 + i / 4 * 2.2) * T, Vector2(44, 62), Vector2(28, 22))
+	for i in 16:
+		# Os oito do comeco, e depois quatro em cada nivel da obra
+		var onde := Vector2(2.5 + i % 4 * 2.67, 5.3 + i / 4 * 2.2) if i < 8 else Vector2(13.2 + (i - 8) / 4 * 5.4 + i % 2 * 2.7, 5.3 + i % 4 / 2 * 2.2)
+		var c := _coisa(canteiros, "Canteiro%d" % (i + 1), "canteiro", "", onde * T, Vector2(44, 62), Vector2(28, 22))
+		c.nivel = maxi(i / 4 - 1, 0)
+		c.visible = c.nivel == 0
 		c.bunker = raiz
 		c.desenhos = load("res://arte/plantas.png")
 		if i < 2:
 			c.fase = 2
 			c.crescimento = [150.0, 40.0][i]
-	for l: Array in [["Escada", 1.5, 2.6, "#ffe2a0", 0.7, 1.3], ["Mesa", 8, 2.8, "#ffd9a0", 0.55, 2.0], ["PlantasA", 3.8, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasB", 9.2, 6.3, "#f0b8e8", 0.55, 2.4]]:
+	for l: Array in [["Escada", 1.5, 2.6, "#ffe2a0", 0.7, 1.3], ["Mesa", 8, 2.8, "#ffd9a0", 0.55, 2.0], ["PlantasA", 3.8, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasB", 9.2, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasC", 14.8, 6.0, "#f0b8e8", 0.55, 2.6], ["PlantasD", 20.2, 6.0, "#f0b8e8", 0.55, 2.6]]:
 		var luz := PointLight2D.new()
 		luz.texture = _textura_de_luz()
 		luz.position = Vector2(l[1], l[2]) * T
 		luz.color = Color(l[3])
 		luz.energy = l[4]
 		luz.texture_scale = l[5]
+		luz.visible = l[0] not in ["PlantasC", "PlantasD"]
 		_filho(raiz, luz, "Luz" + l[0])
 	return raiz
 
@@ -862,6 +1022,9 @@ func _luzes(raiz: Node) -> void:
 		["Deposito", 14.2, 12.8, "#ffd9a0", 0.35, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],
 		["Delegado", 61.5, 11.5, "#ffd9a0", 0.3, 1.6], ["Quarto", 17.5, 40.5, "#ffd9a0", 0.3, 1.8],
 		["Sala", 17, 35, "#ffc98a", 0.35, 2.0], ["CozinhaDaCasa", 23, 35, "#ffe6c0", 0.3, 1.6],
+		# Estas acendem com as obras
+		["Salao1", 9.5, 15.5, "#ffd9a0", 0.35, 2.4], ["Salao2", 4, 15.5, "#ffd9a0", 0.35, 2.4], ["Salao3", 6.5, 11.5, "#ffd9a0", 0.35, 2.4],
+		["CozinhaNova", 19.5, 8, "#ff9a4d", 0.45, 1.7],
 	]
 	for o: Array in OBJETOS:
 		if o[0] == "poste":
@@ -873,6 +1036,7 @@ func _luzes(raiz: Node) -> void:
 		luz.color = Color(l[3])
 		luz.energy = l[4]
 		luz.texture_scale = l[5]
+		luz.visible = not (l[0].begins_with("Salao") and l[0] != "Salao" or l[0] == "CozinhaNova")
 		_filho(luzes, luz, l[0])
 	ambiente.luzes = luzes
 

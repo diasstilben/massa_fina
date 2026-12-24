@@ -20,12 +20,22 @@ const PASSOS_POR_SEGUNDO := 7.0
 @export var itens: Texture2D
 
 var policial := false
+## O sujeito de capuz, que vem pelo que sai do bunker.
+var suspeito := false
 var fase := Fase.PASSEANDO
 var pedido := ""
 var paciencia := 1.0
 var paciencia_total := 1.0
 var descanso := 0.0
-## Policial parado, falando com o jogador, e quanto falta para ele topar outra conversa.
+## O que quer pedir, decidido na conversa, e quantos pacotes no caso do suspeito.
+var vontade := ""
+var quantos := 1
+## Preço acertado com o suspeito, em centavos, ou 0 para o de tabela.
+var preco_combinado := 0
+## 1 se foi bem tratado na conversa, -1 se foi maltratado.
+var humor := 0
+var conversou := false
+## Parado, falando com o jogador, e quanto falta para o policial topar outra conversa.
 var conversando := false
 var sem_conversa := 0.0
 ## Posições reservadas na pizzaria, ou -1.
@@ -50,6 +60,7 @@ var _lado := Jogador.Lado.BAIXO
 ## Quanto ele acabou de pagar, que sobe em cima da cabeça.
 var _pago := ""
 var _cor_do_pago := Color.WHITE
+var _desde_o_pago := INF
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _balao: Node2D = $Balao
@@ -72,6 +83,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	descanso -= delta
 	sem_conversa -= delta
+	_desde_o_pago += delta
 	if conversando:
 		_olhar_para(_pizzaria.jogador.position)
 		_desenhar_corpo(false, delta)
@@ -92,7 +104,8 @@ func _physics_process(delta: float) -> void:
 		Fase.INDO_SENTAR:
 			if not andando:
 				_sentar()
-				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA)
+				# Quem foi bem tratado espera mais
+				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA * (1.0 + 0.25 * humor))
 		Fase.QUER_PEDIR, Fase.ESPERANDO:
 			paciencia -= delta
 			if paciencia <= 0.0:
@@ -116,6 +129,10 @@ func _olhar_para(onde: Vector2) -> void:
 		_lado = Jogador.Lado.DIREITA if falta.x > 0 else Jogador.Lado.ESQUERDA
 	else:
 		_lado = Jogador.Lado.BAIXO if falta.y > 0 else Jogador.Lado.CIMA
+
+
+func aparencia() -> int:
+	return _aparencia
 
 
 ## Onde fica o rosto desta pessoa em arte/gente.png.
@@ -214,7 +231,15 @@ func sair() -> void:
 	balcao = -1
 	cadeira = -1
 	pedido = ""
+	vontade = ""
+	quantos = 1
+	preco_combinado = 0
+	humor = 0
+	conversou = false
 	_pressa = 1.0
+	if suspeito:
+		ir_embora(_gente.por_onde_some())
+		return
 	fase = Fase.PASSEANDO
 	descanso = DESCANSO
 	_pausa = 1.0
@@ -233,7 +258,7 @@ func disponivel() -> bool:
 
 
 func _da_para_entregar() -> bool:
-	return Estado.tem(pedido) if Pizzaria.e_especial(pedido) else _pizzaria.jogador.carregando == pedido
+	return Estado.quantos_tem(pedido) >= quantos if Pizzaria.e_especial(pedido) else _pizzaria.jogador.carregando == pedido
 
 
 func dica() -> String:
@@ -242,8 +267,8 @@ func dica() -> String:
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
 	if fase == Fase.QUER_PEDIR:
-		return "E: anotar pedido"
-	return "E: entregar o pacote" if Pizzaria.e_especial(pedido) else "E: entregar"
+		return "E: falar com ele" if suspeito else "E: atender"
+	return ("E: entregar o pacote" if quantos == 1 else "E: entregar %d pacotes" % quantos) if Pizzaria.e_especial(pedido) else "E: entregar"
 
 
 func interagir() -> void:
@@ -252,18 +277,36 @@ func interagir() -> void:
 	elif fase == Fase.BATIDA:
 		_pizzaria.policia.subornar()
 	elif fase == Fase.QUER_PEDIR:
-		_pizzaria.anotar(self)
-		balcao = -1
-		fase = Fase.INDO_SENTAR
-		ir_para(Pizzaria.CADEIRAS[cadeira][1])
+		_pizzaria.quer_conversar.emit(self)
 	elif disponivel():
 		if Pizzaria.e_especial(pedido):
 			_pizzaria.entregar_especial(self)
 		else:
 			_pizzaria.jogador.carregando = ""
-		_pago = "+" + Estado.em_reais(_pizzaria.cobrar(self, paciencia / paciencia_total))
-		_cor_do_pago = Color("#d9a2f2") if Pizzaria.e_especial(pedido) else Color("#8fe08a")
+		_pagar()
 		_esperar(Fase.COMENDO, TEMPO_COMENDO)
+
+
+## Depois da conversa: anota o pedido e a pessoa vai para a mesa.
+func atender() -> void:
+	_pizzaria.anotar(self)
+	balcao = -1
+	fase = Fase.INDO_SENTAR
+	ir_para(Pizzaria.CADEIRAS[cadeira][1])
+
+
+## O suspeito paga e leva os pacotes ali mesmo.
+func receber_no_balcao() -> void:
+	pedido = vontade
+	_pizzaria.entregar_especial(self)
+	_pagar()
+	sair()
+
+
+func _pagar() -> void:
+	_pago = "+" + Estado.em_reais(_pizzaria.cobrar(self, paciencia / paciencia_total))
+	_cor_do_pago = Color("#d9a2f2") if Pizzaria.e_especial(pedido) else Color("#8fe08a")
+	_desde_o_pago = 0.0
 
 
 # --- desenho ---
@@ -279,6 +322,11 @@ func _desenhar_corpo(andando: bool, delta: float) -> void:
 
 
 func _desenhar_balao() -> void:
+	if _desde_o_pago < TEMPO_DO_PAGO:
+		var onde := Vector2(-60, -82 - _desde_o_pago * 14.0)
+		var forca := clampf((TEMPO_DO_PAGO - _desde_o_pago) * 2.0, 0.0, 1.0)
+		_balao.draw_string_outline(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(Color("#14151b"), forca))
+		_balao.draw_string(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(_cor_do_pago, forca))
 	if fase in [Fase.INVESTIGANDO, Fase.BATIDA]:
 		var sinal := "!" if fase == Fase.BATIDA else "?"
 		_balao.draw_string_outline(ThemeDB.fallback_font, Vector2(-15, -44), sinal, HORIZONTAL_ALIGNMENT_CENTER, 30, 24, 6, Color("#14151b"))
@@ -291,7 +339,7 @@ func _desenhar_balao() -> void:
 	_balao.draw_rect(caixa.grow(1.5), Color("#14151b"))
 	_balao.draw_rect(caixa, Color("#f4f1e6"))
 	if fase == Fase.QUER_PEDIR:
-		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -52), "!", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Color("#c9372c"))
+		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -52), "$" if suspeito else "!", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Color("#7a3fa0") if suspeito else Color("#c9372c"))
 	elif Pizzaria.e_especial(pedido):
 		_balao.draw_texture_rect_region(itens, Rect2(-11, -72, 22, 22), Itens.regiao(pedido))
 	else:
@@ -308,9 +356,3 @@ func _desenhar_balao() -> void:
 			var g: float = s[0]
 			_balao.draw_rect(Rect2(-4 - g, y - 15 - g, 8 + g * 2, 10 + g), s[1])
 			_balao.draw_colored_polygon(PackedVector2Array([Vector2(-10 - g * 1.6, y - 6 - g * 0.6), Vector2(10 + g * 1.6, y - 6 - g * 0.6), Vector2(0, y + 4 + g * 1.5)]), s[1])
-	var subiu := paciencia_total - paciencia
-	if fase == Fase.COMENDO and subiu < TEMPO_DO_PAGO:
-		var onde := Vector2(-60, -82 - subiu * 14.0)
-		var forca := clampf((TEMPO_DO_PAGO - subiu) * 2.0, 0.0, 1.0)
-		_balao.draw_string_outline(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(Color("#14151b"), forca))
-		_balao.draw_string(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(_cor_do_pago, forca))

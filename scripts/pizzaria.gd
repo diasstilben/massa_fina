@@ -5,6 +5,14 @@ extends Node2D
 
 ## Mesmos dados de Avisos.avisar().
 signal avisou(texto: String, tempo: float, icone: String, tom: String, fileira: Array)
+## O jogador foi falar com quem está no balcão.
+signal quer_conversar(cliente: Pessoa)
+
+## Horário de funcionamento.
+const ABRE := 10
+const FECHA := 23
+## O que a segunda geladeira acrescenta em cada pizza.
+const BEBIDA := 8_00
 
 const CARDAPIO := {
 	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 35_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
@@ -13,6 +21,7 @@ const CARDAPIO := {
 	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00, "leva": ["farinha", "molho", "queijo", "frango"]},
 }
 const QUADRO_QUEIMADA := 4
+const QUADRO_CRUA := 5
 
 ## Onde o cliente para na frente do balcão, em quadros do mapa.
 const BALCAO: Array[Vector2i] = [Vector2i(18, 15), Vector2i(17, 15), Vector2i(20, 15)]
@@ -24,9 +33,18 @@ const CADEIRAS := [
 	[Vector2i(27, 17), Vector2i(27, 18), Jogador.Lado.DIREITA], [Vector2i(29, 17), Vector2i(29, 18), Jogador.Lado.ESQUERDA],
 	[Vector2i(27, 15), Vector2i(27, 16), Jogador.Lado.DIREITA], [Vector2i(29, 15), Vector2i(29, 16), Jogador.Lado.ESQUERDA],
 	[Vector2i(27, 13), Vector2i(27, 14), Jogador.Lado.DIREITA], [Vector2i(29, 13), Vector2i(29, 14), Jogador.Lado.ESQUERDA],
+	# As do salão novo, quatro em cada nível
+	[Vector2i(8, 17), Vector2i(8, 16), Jogador.Lado.DIREITA], [Vector2i(10, 17), Vector2i(10, 16), Jogador.Lado.ESQUERDA],
+	[Vector2i(8, 14), Vector2i(8, 15), Jogador.Lado.DIREITA], [Vector2i(10, 14), Vector2i(10, 15), Jogador.Lado.ESQUERDA],
+	[Vector2i(3, 17), Vector2i(3, 16), Jogador.Lado.DIREITA], [Vector2i(5, 17), Vector2i(5, 16), Jogador.Lado.ESQUERDA],
+	[Vector2i(3, 14), Vector2i(3, 15), Jogador.Lado.DIREITA], [Vector2i(5, 14), Vector2i(5, 15), Jogador.Lado.ESQUERDA],
+	[Vector2i(3, 11), Vector2i(3, 12), Jogador.Lado.DIREITA], [Vector2i(5, 11), Vector2i(5, 12), Jogador.Lado.ESQUERDA],
+	[Vector2i(8, 11), Vector2i(8, 12), Jogador.Lado.DIREITA], [Vector2i(10, 11), Vector2i(10, 12), Jogador.Lado.ESQUERDA],
 ]
 const CADEIRAS_DO_SALAO := 4
 const SALAO := Rect2i(13, 15, 11, 4)
+## O que o salão ganha para o lado, com as paredes, em cada nível da obra.
+const SALOES: Array[Rect2i] = [Rect2i(6, 11, 7, 9), Rect2i(1, 11, 12, 9), Rect2i(1, 8, 12, 12)]
 const COZINHA := Rect2i(17, 11, 7, 4)
 const ALCANCE_DO_CADEADO := 70.0
 const ALCANCE_DO_POLICIAL := 100.0
@@ -48,8 +66,9 @@ var jogador: Jogador
 var policia: Policia
 var porta_da_frente: Porta
 var atendidos := 0
-## De cada cliente, quando há pacote para vender.
-var chance_especial := 0.3
+## De o próximo cliente ser o suspeito, quando há pacote para vender.
+var chance_especial := 0.4
+var salao_novo := Rect2i()
 ## Lacrada pela polícia até este minuto do Relogio.
 var interditada_ate := 0.0
 
@@ -66,6 +85,7 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	porta_da_frente = frente
 	_porta_dos_fundos = fundos
 	Estado.usou.connect(_por_cadeado)
+	Relogio.mudou_hora.connect(_ao_mudar_hora)
 
 
 ## O pedido é um pacote do bunker? Esse se paga em dinheiro sujo.
@@ -73,8 +93,21 @@ static func e_especial(pedido: String) -> bool:
 	return Itens.LISTA.has(pedido) and Itens.LISTA[pedido].has("venda")
 
 
+## As cadeiras que já existem: as do começo, as da varanda e as do salão novo.
+static func cadeiras_prontas() -> Array:
+	return range(CADEIRAS_DO_SALAO) + range(4, 4 + Obras.nivel("varanda") * 2) + range(10, 10 + Obras.nivel("salao") * 4)
+
+
 static func quantas_cadeiras() -> int:
-	return CADEIRAS_DO_SALAO + Obras.nivel("varanda") * 2
+	return cadeiras_prontas().size()
+
+
+func no_salao(celula: Vector2i) -> bool:
+	return SALAO.has_point(celula) or salao_novo.has_point(celula)
+
+
+func policial_no_salao() -> bool:
+	return policiais().any(func(p: Pessoa) -> bool: return no_salao(Vector2i(p.position / 32.0)))
 
 
 ## Com a receita melhor, a pizza vale mais. Arredonda em 50 centavos.
@@ -82,9 +115,10 @@ static func preco_de(sabor: String) -> int:
 	return roundi(CARDAPIO[sabor].preco * Obras.fator("receita") / 50.0) * 50
 
 
-## Segundos até o próximo cliente. De noite o movimento é maior.
+## Segundos até o próximo cliente: poucos, para dar tempo de conversar. De noite o
+## movimento é maior.
 func espera_do_cliente() -> float:
-	var espera := randf_range(8.0, 14.0) if Relogio.hora() >= 18.0 else randf_range(14.0, 24.0)
+	var espera := randf_range(16.0, 26.0) if Relogio.hora() >= 18.0 else randf_range(24.0, 40.0)
 	return maxf(espera * Obras.fator("fama"), 1.5)
 
 
@@ -98,23 +132,51 @@ func _pacotes_a_venda() -> Array:
 		return e_especial(item) and (Estado.tem(item, Estado.estante) or Estado.tem(item)))
 
 
+func quantos_pacotes(item: String) -> int:
+	return Estado.quantos_tem(item, Estado.estante) + Estado.quantos_tem(item)
+
+
 func tem_pacote() -> bool:
 	return not _pacotes_a_venda().is_empty()
+
+
+static func no_horario() -> bool:
+	return Relogio.hora() >= ABRE and Relogio.hora() < FECHA
 
 
 func alternar() -> void:
 	if policia.em_batida:
 		avisou.emit("Agora não, a polícia está aqui!", 3.0, "policia", "ruim")
-		return
-	if interditada():
+	elif interditada():
 		avisou.emit("Lacrada pela polícia. Espere liberarem.", 3.0, "policia", "ruim")
-		return
-	aberta = not aberta
-	if aberta:
+	elif aberta:
+		fechar("Pizzaria fechada.")
+	elif not no_horario():
+		avisou.emit("A pizzaria funciona das %dh às %dh." % [ABRE, FECHA], 4.0, "pizza:mucarela", "ruim")
+	else:
+		aberta = true
 		Estado.contar("abrir")
-	_proximo_cliente = 2.0
-	avisou.emit("Pizzaria aberta!" if aberta else "Pizzaria fechada. Falta servir quem já entrou." if clientes() else "Pizzaria fechada.", 3.0, "pizza:mucarela", "bom" if aberta else "")
+		_proximo_cliente = 2.0
+		avisou.emit("Pizzaria aberta!", 3.0, "pizza:mucarela", "bom")
+		queue_redraw()
+
+
+## Ninguém novo entra. Quem já entrou ainda é servido, e quem vinha pela rua desiste.
+func fechar(motivo: String) -> void:
+	aberta = false
+	for p in clientes():
+		if p.fase == Pessoa.Fase.INDO_PEDIR:
+			p.sair()
+	avisou.emit(motivo + (" Falta servir quem já entrou." if clientes() else ""), 4.0, "pizza:mucarela")
 	queue_redraw()
+
+
+func _ao_mudar_hora(hora: int) -> void:
+	queue_redraw()
+	if hora == ABRE and not aberta and not interditada():
+		avisou.emit("São %dh: já dá para abrir a pizzaria!" % ABRE, 5.0, "pizza:mucarela", "bom")
+	elif hora == FECHA - 1 and aberta:
+		avisou.emit("Falta uma hora para fechar.", 4.0, "pizza:mucarela")
 
 
 func interditada() -> bool:
@@ -168,6 +230,8 @@ func _physics_process(delta: float) -> void:
 		interditada_ate = 0.0
 		queue_redraw()
 		avisou.emit("A polícia liberou a pizzaria.", 4.0, "policia", "bom")
+	if aberta and not no_horario():
+		fechar("Deu %dh: fim de expediente." % FECHA)
 	_proximo_cliente -= delta
 	if aberta and _proximo_cliente <= 0.0:
 		_proximo_cliente = espera_do_cliente()
@@ -180,39 +244,66 @@ func _physics_process(delta: float) -> void:
 func chamar_cliente() -> Pessoa:
 	var atuais := clientes()
 	var no_balcao := range(BALCAO.size()).filter(func(i: int) -> bool: return not atuais.any(func(p: Pessoa) -> bool: return p.balcao == i))
-	var cadeiras := range(quantas_cadeiras()).filter(func(i: int) -> bool: return not atuais.any(func(p: Pessoa) -> bool: return p.cadeira == i))
-	var quem := _gente.quem_quer_pizza()
-	if quem == null or no_balcao.is_empty() or cadeiras.is_empty():
+	var cadeiras := cadeiras_prontas().filter(func(i: int) -> bool: return not atuais.any(func(p: Pessoa) -> bool: return p.cadeira == i))
+	if no_balcao.is_empty() or cadeiras.is_empty():
 		return null
-	quem.virar_cliente(no_balcao[0], cadeiras.pick_random())
+	var quem: Pessoa
+	if tem_pacote() and not atuais.any(func(p: Pessoa) -> bool: return p.suspeito) and randf() < chance_especial:
+		quem = _gente.criar_suspeito()
+	else:
+		quem = _gente.quem_quer_pizza()
+	if quem:
+		quem.virar_cliente(no_balcao[0], cadeiras.pick_random())
 	return quem
+
+
+## O que esse cliente vai pedir: um sabor ou, para o suspeito, um tipo de pacote. Vazio
+## quando o suspeito chegou tarde e não sobrou nada.
+func sortear_vontade(cliente: Pessoa) -> String:
+	if cliente.suspeito:
+		return _pacotes_a_venda().pick_random() if tem_pacote() else ""
+	# De preferência, algo que ainda dá para fazer
+	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
+	return (da if da else CARDAPIO.keys()).pick_random()
 
 
 func anotar(cliente: Pessoa) -> void:
 	Estado.contar("anotar")
-	var pacotes := _pacotes_a_venda()
-	if not cliente.policial and pacotes and randf() < chance_especial:
-		cliente.pedido = pacotes.pick_random()
-		avisou.emit("\"Me vê a especial da casa...\"\n%s" % Itens.LISTA[cliente.pedido].nome, 5.0, cliente.pedido, "sujo")
+	if cliente.vontade == "":
+		cliente.vontade = sortear_vontade(cliente)
+	cliente.pedido = cliente.vontade
+	if e_especial(cliente.pedido):
+		avisou.emit("Ele espera na mesa:\n%d × %s" % [cliente.quantos, Itens.LISTA[cliente.pedido].nome], 5.0, cliente.pedido, "sujo")
 		return
-	# De preferência, algo que ainda dá para fazer
-	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
-	cliente.pedido = (da if da else CARDAPIO.keys()).pick_random()
 	pedidos.append(cliente.pedido)
 	avisou.emit("Uma de %s!" % CARDAPIO[cliente.pedido].nome, 5.0, "pizza:" + cliente.pedido, "", CARDAPIO[cliente.pedido].leva)
 
 
-## O cliente recebeu o pedido e paga na hora. Rapidez vai de 0 a 1, e quem foi
-## atendido rápido dá gorjeta. Devolve quanto entrou.
+## O primeiro pedido que os ingredientes permitem, ou -1.
+func qual_da_para_fazer() -> int:
+	return pedidos.find_custom(func(s: String) -> bool: return falta_para(s) == "")
+
+
+## Tira da geladeira o que o próximo pedido leva. Devolve o sabor.
+func separar_ingredientes() -> String:
+	var sabor: String = pedidos.pop_at(qual_da_para_fazer())
+	gastar_ingredientes(sabor)
+	return sabor
+
+
+## O cliente recebeu o pedido e paga na hora. Rapidez vai de 0 a 1: ser rápido dá
+## gorjeta, ser simpático dá mais, e quem foi maltratado não deixa nada. Devolve quanto
+## entrou.
 func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	if e_especial(cliente.pedido):
-		var venda: int = Itens.LISTA[cliente.pedido].venda
+		var venda: int = cliente.preco_combinado if cliente.preco_combinado else Itens.LISTA[cliente.pedido].venda * cliente.quantos
 		Estado.ganhar(venda, true)
-		Estado.contar("especial")
+		Estado.contar("especial", cliente.quantos)
 		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
 		return venda
-	var preco := preco_de(cliente.pedido)
-	var gorjeta := roundi(preco * 0.1) if rapidez > 0.5 else 0
+	var preco := preco_de(cliente.pedido) + (BEBIDA if Obras.nivel("geladeira2") else 0)
+	var parte := (0.1 if rapidez > 0.5 else 0.0) + (0.1 if cliente.humor > 0 else 0.0)
+	var gorjeta := roundi(preco * parte) if cliente.humor >= 0 else 0
 	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
 	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
 	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
@@ -225,14 +316,13 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	return preco + gorjeta
 
 
-## Entrega o pacote na mesa. Se tiver policial no salão, ele repara.
+## Entrega os pacotes, no balcão ou na mesa. Se tiver policial no salão, ele repara.
 func entregar_especial(cliente: Pessoa) -> void:
-	Estado.gastar(cliente.pedido)
-	for p in _gente.policiais():
-		if SALAO.has_point(Vector2i(p.position / 32.0)):
-			Estado.suspeitar(POLICIAL_VE_A_ENTREGA)
-			avisou.emit("O policial viu a entrega!", 4.0, "policia", "ruim")
-			return
+	for i in cliente.quantos:
+		Estado.gastar(cliente.pedido)
+	if policial_no_salao():
+		Estado.suspeitar(POLICIAL_VE_A_ENTREGA)
+		avisou.emit("O policial viu a entrega!", 4.0, "policia", "ruim")
 
 
 ## Do bunker, dá para ouvir que chegou alguém.
@@ -275,7 +365,7 @@ func _vigiar(delta: float) -> void:
 	var com_ilegal := Estado.carrega_ilegal()
 	for p in _gente.pessoas():
 		var onde := Vector2i(p.position / 32.0)
-		if _porta_dos_fundos.aberta and (SALAO.has_point(onde) or COZINHA.has_point(onde)):
+		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
 			motivo = "O policial está vendo os fundos!" if p.policial else motivo if motivo else "Tem cliente olhando para os fundos!"
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
@@ -293,4 +383,4 @@ func _draw() -> void:
 	var placa := Rect2(21 * 32 + 6, 19 * 32 + 8, 52, 15)
 	draw_rect(placa.grow(1.5), Color("#14151b"))
 	draw_rect(placa, Color("#2f8f4a") if aberta else Color("#a8322a"))
-	draw_string(ThemeDB.fallback_font, placa.position + Vector2(0, 11), "ABERTO" if aberta else "LACRADO" if interditada() else "FECHADO", HORIZONTAL_ALIGNMENT_CENTER, placa.size.x, 10, Color("#f4f1e6"))
+	draw_string(ThemeDB.fallback_font, placa.position + Vector2(0, 11), "ABERTO" if aberta else "LACRADO" if interditada() else "FECHADO" if no_horario() else "ABRE %dH" % ABRE, HORIZONTAL_ALIGNMENT_CENTER, placa.size.x, 10, Color("#f4f1e6"))

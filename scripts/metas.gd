@@ -8,15 +8,15 @@ signal avisou(texto: String, tempo: float, icone: String, tom: String)
 
 ## conta: o que Estado.contar() soma. quanto: até onde. premio em centavos.
 const PASSOS := [
-	{"texto": "Abra a pizzaria", "dica": "Saia de casa e atravesse a rua. Na pizzaria, aperte E na caixa registradora.", "icone": "caixa", "conta": "abrir", "quanto": 1, "premio": 0},
-	{"texto": "Anote um pedido", "dica": "Chegue perto do cliente que parou no balcão e aperte E.", "icone": "pedido", "conta": "anotar", "quanto": 1, "premio": 0},
-	{"texto": "Asse a pizza", "dica": "Aperte E no forno. Quando a barra ficar verde, aperte E de novo para tirar.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
+	{"texto": "Regue as plantas", "dica": "Atravesse a rua. Nos fundos da pizzaria, desça pelo alçapão, encha o regador e regue.", "icone": "regador", "conta": "regar", "quanto": 2, "premio": 20_00},
+	{"texto": "Abra a pizzaria", "dica": "Ela funciona das 10h às 23h. Aperte E na caixa registradora, no balcão.", "icone": "caixa", "conta": "abrir", "quanto": 1, "premio": 0},
+	{"texto": "Anote um pedido", "dica": "Aperte E perto de quem parou no balcão e converse. Ser simpático dá mais gorjeta.", "icone": "pedido", "conta": "anotar", "quanto": 1, "premio": 0},
+	{"texto": "Asse a pizza", "dica": "Pegue a massa e o recheio na geladeira e leve ao forno. Tire com a barra verde.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
 	{"texto": "Entregue na mesa", "dica": "Leve até o cliente com a seta verde e aperte E. Ele paga na hora.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
 	{"texto": "Venda 3 pizzas", "dica": "Anote, asse e entregue. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
-	{"texto": "Regue as plantas", "dica": "Nos fundos, desça pelo alçapão. Encha o regador no tanque e regue os canteiros.", "icone": "regador", "conta": "regar", "quanto": 2, "premio": 20_00},
 	{"texto": "Colha uma planta", "dica": "Ela só cresce com a terra molhada. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
 	{"texto": "Embale as folhas", "dica": "Na mesa do bunker, 2 folhas iguais viram 1 pacote, que vai para a estante.", "icone": "pacote", "conta": "embalar", "quanto": 1, "premio": 20_00},
-	{"texto": "Venda uma especial", "dica": "Pegue um pacote na estante e abra a pizzaria. Quem pedir \"a especial\" quer isso: leve até a mesa.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
+	{"texto": "Venda uma especial", "dica": "Leve um pacote na mochila e abra a pizzaria. Um sujeito de capuz vem comprar no balcão.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
 	{"texto": "Lave o dinheiro sujo", "dica": "Use a máquina de lavar do bunker. Cada pizza vendida deixa lavar mais.", "icone": "lavadora", "conta": "lavar", "quanto": 1, "premio": 30_00},
 	{"texto": "Plante outra semente", "dica": "O Zé do Beco vende pelo celular (C). Depois, aperte E em um canteiro vazio.", "icone": "semente", "conta": "plantar", "quanto": 1, "premio": 30_00},
 	{"texto": "Faça a primeira obra", "dica": "No celular (C), abra Obras. O forno turbo é um bom começo.", "icone": "receita", "conta": "obra", "quanto": 1, "premio": 50_00},
@@ -45,7 +45,10 @@ const DICAS: Array[String] = [
 	"Responda à Dona Cida com jeito no Zipzop: a suspeita baixa.",
 	"Dinheiro sujo não paga obra na pizzaria nem veículo. Lave na máquina do bunker.",
 	"Não lave mais do que o caixa explica: a suspeita sobe. Venda pizza para abrir espaço.",
-	"Quem pede \"a especial da casa\" quer um pacote do bunker, e paga em dinheiro sujo.",
+	"O sujeito de capuz compra o que sai do bunker. Pechinche: às vezes ele paga mais.",
+	"A pizzaria funciona das 10h às 23h. Fora disso, cuide do bunker e das compras.",
+	"Cliente bem tratado na conversa espera mais e dá gorjeta maior.",
+	"Pense bem no que responder ao policial no balcão: a suspeita muda.",
 	"Dá para subornar um policial na rua. Se ele recusar, a suspeita sobe.",
 	"Policial bem atendido na pizzaria baixa a suspeita.",
 ]
@@ -56,7 +59,7 @@ const FESTA := 1.4
 const PERTO := 200.0
 
 var pizzaria: Pizzaria
-var forno: Forno
+var fornos: Array[Forno] = []
 var bunker: Bunker
 var fundos: Porta
 
@@ -115,13 +118,20 @@ func agora() -> Dictionary:
 	var na_mao := pizzaria.jogador.carregando
 	if na_mao and pizzaria.alguem_espera(na_mao):
 		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
+	if pizzaria.jogador.ingredientes:
+		return _aviso("Ponha a pizza no forno", "Aperte E no forno e fique de olho para não queimar.", "forno")
 	for p in pizzaria.clientes():
 		if p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO] and Pizzaria.e_especial(p.pedido):
-			if Estado.tem(p.pedido):
+			if Estado.quantos_tem(p.pedido) >= p.quantos:
 				return _aviso("Entregue a especial", "Siga a seta verde e aperte E. Só não entregue com policial no salão.", p.pedido)
-			return _aviso("Busque a especial no bunker", "Pegue um pacote de %s na estante e leve até a mesa." % Itens.LISTA[p.pedido].nome, p.pedido)
-	if not pizzaria.aberta and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
-		return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: alguns clientes pedem \"a especial da casa\" no balcão.", "pacote")
+			return _aviso("Busque a especial no bunker", "Pegue na estante: %d × %s. Depois, leve até a mesa." % [p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
+		if p.suspeito and p.fase == Pessoa.Fase.QUER_PEDIR:
+			return _aviso("Tem um sujeito de capuz no balcão", "Ele não veio pela pizza. Fale com ele antes que vá embora.", "pacote")
+	# Só enquanto ele está aprendendo
+	if Estado.contadores.get("pizza", 0) < 5 and pizzaria.jogador.maos_livres() and pizzaria.qual_da_para_fazer() >= 0:
+		return _aviso("Monte a pizza", "Na geladeira da cozinha, aperte E para pegar a massa e o recheio.", "queijo")
+	if not pizzaria.aberta and Pizzaria.no_horario() and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
+		return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: um sujeito de capuz vai aparecer no balcão.", "pacote")
 	return {}
 
 
@@ -133,8 +143,9 @@ func perigo() -> Dictionary:
 		if fundos.trancada:
 			return _aviso("Batida! O cadeado está segurando.", "Vão lacrar a pizzaria e levar o que for ilegal na mochila.", "cadeado")
 		return _aviso("Batida! Tranque os fundos!", "Ou pague o suborno. Se acharem a plantação, você perde tudo.", "perigo")
-	if forno.pronta() and not forno.queimada() and forno.falta_para_queimar() < 0.6:
-		return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
+	for forno in fornos:
+		if forno.pronta() and not forno.queimada() and forno.falta_para_queimar() < 0.6:
+			return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
 	if fundos.aberta and pizzaria.clientes():
 		return _aviso("Feche a porta dos fundos!", "Tem cliente. Quem vê lá dentro levanta suspeita.", "perigo")
 	if Estado.carrega_ilegal() and _policial_perto(jogador.position):

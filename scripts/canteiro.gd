@@ -14,6 +14,8 @@ const FOLHAS_DO_ADUBO := 2
 
 @export var bunker: Bunker
 @export var fase := Fase.SEM_CANTEIRO
+## Em que nível da obra do bunker ele aparece.
+@export var nivel := 0
 ## Que semente está plantada. O tempo e a folha de cada uma estão em Itens.LISTA.
 @export var semente := "semente"
 @export var crescimento := 0.0
@@ -70,6 +72,10 @@ func _crescer(delta: float) -> void:
 	if sede >= SECA_MATA:
 		_esvaziar()
 		bunker.avisou.emit("Uma planta secou e morreu.", 4.0, _folha(), "ruim")
+
+
+func disponivel() -> bool:
+	return visible
 
 
 func com_sede() -> bool:
