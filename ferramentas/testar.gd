@@ -185,6 +185,29 @@ func _rodar() -> void:
 	for c: String in Comidas.LISTA:
 		if Comidas.LISTA[c].quadro * 32 >= aberta.icones.get_width():
 			_conferir("desenho de " + c, false)
+	var rel: Node = root.get_node("Relogio")
+	var luzes: Node = cena.get_node("Luzes")
+	var poste: PointLight2D = luzes.find_child("Poste*", false, false)
+	var forno: PointLight2D = luzes.get_node("Forno")
+	var antes_dele: float = rel.minutos
+	await _quadros(120)
+	_conferir("um segundo e um minuto", absf(rel.minutos - antes_dele - 2) < 0.1, rel.minutos - antes_dele)
+	rel.minutos = 12 * 60.0
+	await _quadros(2)
+	var claro: float = cena.get_node("Ambiente").color.get_luminance()
+	var forno_de_dia := forno.energy
+	_conferir("meio-dia: claro e postes apagados", rel.texto() == "12:00" and rel.periodo() == "Tarde" and not poste.visible, rel.texto())
+	var horas := []
+	var dias := []
+	rel.mudou_hora.connect(func(h: int) -> void: horas.append(h))
+	rel.novo_dia.connect(func(d: int) -> void: dias.append(d))
+	rel.minutos = 22 * 60.0 + 30
+	await _quadros(2)
+	_conferir("noite: escuro e postes acesos", cena.get_node("Ambiente").color.get_luminance() < claro * 0.5 and poste.visible and poste.energy > 0.5 and forno.energy > forno_de_dia, [claro, poste.energy])
+	rel.avancar(150)
+	_conferir("avisa as horas e o dia novo", horas == [23, 0, 1] and dias == [2] and rel.dia() == 2 and rel.dia_da_semana() == "Ter", [horas, dias, rel.texto()])
+	rel.avancar(1440 * 6)
+	_conferir("a semana da a volta", rel.dia() == 8 and rel.dia_da_semana() == "Seg")
 	_conferir("hud na tela", cena.get_node("Tela/Hud").icones != null)
 	_alcance(cena.get_node("ParedesEMoveis"))
 	print("FALHAS: %d" % falhas)
@@ -245,7 +268,7 @@ func _gravar(cena: Node2D) -> void:
 		elif no.has_node("Sprite2D"):
 			sprites.call(no)
 	tela.save_png(SAIDA + "cidade.png")
-	Minimapa.gerar_imagem(cena.get_node("Chao"), cena.get_node("ParedesEMoveis")).save_png(SAIDA + "minimapa.png")
+	load("res://scripts/minimapa.gd").gerar_imagem(cena.get_node("Chao"), cena.get_node("ParedesEMoveis")).save_png(SAIDA + "minimapa.png")
 	var luzes := []
 	for l: PointLight2D in cena.find_children("*", "PointLight2D", true, false):
 		luzes.append([l.position.x, l.position.y, 64.0 * l.texture_scale, l.color.r * l.energy, l.color.g * l.energy, l.color.b * l.energy])

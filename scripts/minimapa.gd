@@ -1,6 +1,6 @@
 class_name Minimapa
 extends Control
-## Mapa pequeno no canto da tela, que acompanha o jogador. É montado sozinho a
+## Relógio e mapa pequeno no canto da tela, que acompanha o jogador. É montado sozinho a
 ## partir das camadas do cenário: a cor de cada quadro fica no TileSet, no dado
 ## "cor_mapa". Lugares fora da área visível aparecem na borda, para guiar.
 
@@ -8,6 +8,7 @@ const CELULA := 4
 const VISIVEL := Vector2(40, 26) # em quadros do cenário
 const BORDA := 6
 const RODAPE := 18
+const CABECALHO := 20
 const COR_FUNDO := Color("#23262f")
 const COR_MOLDURA := Color("#59667c")
 const COR_CONTORNO := Color("#14151b")
@@ -18,6 +19,7 @@ var _tamanho_quadro := 32.0
 var _jogador: Node2D
 var _lugares := {}
 var _posicao_desenhada := Vector2.INF
+var _hora_desenhada := ""
 
 
 func preparar(chao: TileMapLayer, moveis: TileMapLayer, jogador: Node2D, lugares: Dictionary) -> void:
@@ -26,7 +28,7 @@ func preparar(chao: TileMapLayer, moveis: TileMapLayer, jogador: Node2D, lugares
 	_origem = Vector2(chao.get_used_rect().position)
 	_tamanho_quadro = float(chao.tile_set.tile_size.x)
 	_textura = ImageTexture.create_from_image(gerar_imagem(chao, moveis))
-	custom_minimum_size = VISIVEL * CELULA + Vector2(BORDA * 2, BORDA * 2 + RODAPE)
+	custom_minimum_size = VISIVEL * CELULA + Vector2(BORDA * 2, BORDA * 2 + RODAPE + CABECALHO)
 	# Gruda no canto de cima, à direita
 	offset_left = offset_right - custom_minimum_size.x
 	offset_bottom = offset_top + custom_minimum_size.y
@@ -53,7 +55,7 @@ static func nome_do_lugar(lugares: Dictionary, celula: Vector2i) -> String:
 
 
 func _process(_delta: float) -> void:
-	if _jogador and _jogador.global_position != _posicao_desenhada:
+	if _jogador and (_jogador.global_position != _posicao_desenhada or Relogio.texto() != _hora_desenhada):
 		queue_redraw()
 
 
@@ -68,7 +70,7 @@ func _draw() -> void:
 	_posicao_desenhada = _jogador.global_position
 	var celula := _posicao_desenhada / _tamanho_quadro - _origem
 	var canto := (celula - VISIVEL / 2.0).clamp(Vector2.ZERO, (_textura.get_size() - VISIVEL).max(Vector2.ZERO))
-	var tela := Rect2(Vector2(BORDA, BORDA), VISIVEL * CELULA)
+	var tela := Rect2(Vector2(BORDA, BORDA + CABECALHO), VISIVEL * CELULA)
 	draw_texture_rect_region(_textura, tela, Rect2(canto, VISIVEL))
 
 	for nome: String in _lugares:
@@ -81,6 +83,13 @@ func _draw() -> void:
 	var eu := tela.position + (celula - canto) * CELULA
 	draw_circle(eu, 4.5, COR_CONTORNO)
 	draw_circle(eu, 3.2, Color.WHITE)
+
+	_hora_desenhada = Relogio.texto()
+	var largura := tudo.size.x - BORDA * 2 - 4
+	draw_string(ThemeDB.fallback_font, Vector2(BORDA + 2, 20), "%s, dia %d" % [Relogio.dia_da_semana(), Relogio.dia()],
+		HORIZONTAL_ALIGNMENT_LEFT, largura, 12, Color("#ece6d6"))
+	draw_string(ThemeDB.fallback_font, Vector2(BORDA + 2, 21), _hora_desenhada,
+		HORIZONTAL_ALIGNMENT_RIGHT, largura, 15, Color("#ffd35a"))
 
 	draw_string(ThemeDB.fallback_font, Vector2(BORDA, tudo.size.y - 9),
 		nome_do_lugar(_lugares, Vector2i(_posicao_desenhada / _tamanho_quadro)),

@@ -14,6 +14,12 @@ O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares e co
 | **Casa do personagem** | **Praça** |
 | ![Casa do personagem](prints/casa.webp) | ![Praça com fonte](prints/praca.webp) |
 
+## Dia e noite
+
+![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp)
+
+Um dia no jogo dura 24 minutos.
+
 ## A geladeira
 
 ![Geladeira aberta, com açaí, brigadeiro, cerveja, coxinha, guaraná, marmita, pão de queijo e X-Tudo](prints/geladeira.webp)

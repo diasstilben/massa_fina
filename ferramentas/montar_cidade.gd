@@ -136,6 +136,7 @@ func _initialize() -> void:
 				return
 	ProjectSettings.set_setting("application/run/main_scene", "res://cenas/cidade.tscn")
 	ProjectSettings.set_setting("autoload/Estado", "*res://scripts/estado.gd")
+	ProjectSettings.set_setting("autoload/Relogio", "*res://scripts/relogio.gd")
 	for i in 6:
 		_acao("item_%d" % (i + 1), KEY_1 + i)
 	_acao("pegar", KEY_Q)
@@ -429,7 +430,7 @@ func _cidade(ts: TileSet) -> Node:
 	minimapa.offset_left = -188
 	minimapa.offset_right = -14
 	minimapa.offset_top = 14
-	minimapa.offset_bottom = 150
+	minimapa.offset_bottom = 170
 	minimapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, minimapa, "Minimapa")
 	var hud := Control.new()
@@ -526,7 +527,8 @@ func _limites(raiz: Node) -> void:
 
 func _luzes(raiz: Node) -> void:
 	var ambiente := CanvasModulate.new()
-	ambiente.color = Color("#c9c2c4")
+	ambiente.color = Color("#d6d0cc")
+	ambiente.set_script(load("res://scripts/luz_do_dia.gd"))
 	_filho(raiz, ambiente, "Ambiente")
 	var luzes := _filho(raiz, Node2D.new(), "Luzes")
 	var g := Gradient.new()
@@ -556,6 +558,7 @@ func _luzes(raiz: Node) -> void:
 		luz.energy = l[4]
 		luz.texture_scale = l[5]
 		_filho(luzes, luz, l[0])
+	ambiente.luzes = luzes
 
 
 func _donos(no: Node, raiz: Node) -> void:

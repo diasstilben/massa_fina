@@ -22,6 +22,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O jogo todo se passa em um quarteirão, para continuar leve.
 - O personagem tem vida, fome e dinheiro em reais.
 - A geladeira abre e mostra o que tem para comer, sempre com comida e bebida bem brasileiras. As marcas são paródias, como a Cerveja Redonda.
+- O jogo tem horário, dia da semana, dia e noite. Um segundo de verdade é um minuto no jogo.
 - A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
 - Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
 

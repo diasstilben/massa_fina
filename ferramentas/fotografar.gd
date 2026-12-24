@@ -22,8 +22,13 @@ func _rodar() -> void:
 		["delegacia", Vector2(54.5, 15.5), "CelaB"], ["casa", Vector2(9.5, 40), ""], ["praca", Vector2(50.7, 38), ""],
 		["geladeira", Vector2(13.5, 34.4), ""],
 	]
+	fotos.append(["noite", Vector2(23.5, 21.6), "PortaDaPizzaria"])
+	var rel: Node = root.get_node("Relogio")
 	var somado := 0.0
 	for f: Array in fotos:
+		rel.minutos = (21.0 if f[0] == "noite" else 17.8 if f[0] == "praca" else 10.0) * 60
+		if f[0] == "noite":
+			cena.get_node("Tela/TelaGeladeira").fechar()
 		j.position = f[1] * 32
 		j.get_node("Camera2D").reset_smoothing()
 		if f[2]:
