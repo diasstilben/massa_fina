@@ -71,6 +71,20 @@ O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 
 
 Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Dá para lavar mais do que isso, mas a suspeita sobe.
 
+## Subornar um policial
+
+![Conversa com um policial, com três valores e a chance de cada um](prints/suborno.webp)
+
+Chegue perto de qualquer policial que estiver andando e aperte E para oferecer dinheiro sujo.
+
+| Oferta | Chance de aceitar | Se aceitar |
+| --- | --- | --- |
+| R$ 50 | 45% | A suspeita desce 10 |
+| R$ 100 | 65% | A suspeita desce 20 |
+| R$ 200 | 85% | A suspeita desce 35 |
+
+Se ele recusar, você fica com o dinheiro, mas a suspeita sobe 12. Quanto maior a suspeita, menor a chance de ele aceitar.
+
 ## A batida
 
 Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há três finais:

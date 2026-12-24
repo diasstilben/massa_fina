@@ -172,6 +172,65 @@ func _rodar() -> void:
 	_conferir("suborno corta a suspeita pela metade", not policia.em_batida and est.dinheiro_sujo == 50_00 and absf(est.suspeita - 50.0) < 1.0, est.suspeita)
 	_conferir("e eles vao embora", gente.policiais().all(func(p: Node) -> bool: return p.fase == 0))
 
+	# --- suborno na rua ---
+	var tela_s: Control = cena.get_node("Tela/TelaSuborno")
+	est.suspeita = 30.0
+	est.dinheiro_sujo = 60_00
+	var guarda: Node2D = gente.policiais()[0]
+	gente.policiais()[1].position = Vector2(70, 50) * T
+	guarda._caminho.clear()
+	guarda._pausa = 9999.0
+	guarda.position = Vector2(28, 20.6) * T
+	await _ir(28.8, 20.8)
+	_conferir("da para falar com policial na rua", _dica() == "E: subornar o policial", _dica())
+	await _apertar(KEY_E)
+	_conferir("abre as ofertas e ele para", tela_s.visible and j.ocupado and guarda.conversando)
+	guarda._pausa = 0.0
+	var parado: Vector2 = guarda.position
+	await _quadros(60)
+	_conferir("ele nao anda durante a conversa", guarda.position == parado)
+	await _apertar(KEY_S)
+	await _apertar(KEY_E)
+	_conferir("sem dinheiro sujo nao oferece", tela_s.visible and est.dinheiro_sujo == 60_00, tela_s.recado)
+	await _apertar(KEY_ESCAPE)
+	_conferir("Esc deixa para la, sem custo", not tela_s.visible and not guarda.conversando and est.dinheiro_sujo == 60_00 and est.suspeita < 30.1)
+	_conferir("mais dinheiro, mais chance", policia.chance(0) < policia.chance(1) and policia.chance(1) < policia.chance(2))
+	est.suspeita = 90.0
+	var com_medo: float = policia.chance(1)
+	est.suspeita = 30.0
+	_conferir("suspeita alta deixa mais dificil", com_medo < policia.chance(1) and com_medo > 0.3, [com_medo, policia.chance(1)])
+	est.dinheiro_sujo = 300_00
+	_conferir("aceitou: suspeita desce e o dinheiro vai", policia.tentar_suborno(guarda, 1, 0.0) and est.suspeita == 10.0 and est.dinheiro_sujo == 200_00, [est.suspeita, est.dinheiro_sujo])
+	_conferir("o mesmo policial nao conversa logo de novo", not guarda.disponivel())
+	guarda.sem_conversa = 0.0
+	est.suspeita = 30.0
+	_conferir("recusou: suspeita sobe e o dinheiro fica", not policia.tentar_suborno(guarda, 1, 0.99) and est.suspeita == 42.0 and est.dinheiro_sujo == 200_00, [est.suspeita, est.dinheiro_sujo])
+	# Pela tela, do comeco ao fim
+	guarda.sem_conversa = 0.0
+	guarda._caminho.clear()
+	guarda._pausa = 9999.0
+	await _ir(guarda.position.x / T + 0.8, guarda.position.y / T)
+	await _apertar(KEY_E)
+	await _apertar(KEY_E)
+	_conferir("oferta pela tela", not tela_s.visible and not j.ocupado and guarda.sem_conversa > 80.0 and (est.dinheiro_sujo == 150_00 or est.suspeita > 50.0), [est.dinheiro_sujo, est.suspeita])
+	# Quem esta olhando a pizzaria tambem pode aceitar, e vai embora
+	policia._folga = 0.0
+	est.dinheiro_sujo = 200_00
+	est.suspeita = 60.0
+	await _quadros(3)
+	var visita: Node2D = policia._visitante
+	visita.sem_conversa = 0.0
+	_conferir("suborno acaba com a visita", policia.tentar_suborno(visita, 2, 0.0) and policia._visitante == null and visita.fase == 0 and est.dinheiro_sujo == 0)
+	guarda.sem_conversa = 0.0
+	guarda.fase = 0
+	policia.quer_subornar.emit(guarda)
+	est.suspeita = 100.0
+	await _quadros(4)
+	_conferir("batida interrompe a conversa", policia.em_batida and not tela_s.visible and not j.ocupado and not guarda.conversando)
+	est.dinheiro_sujo = 200_00
+	policia.subornar()
+	est.dinheiro_sujo = 50_00
+
 	# --- cadeado ---
 	est.mochila[0] = {"item": "cadeado", "quantos": 1}
 	est.mochila[1] = {"item": "folha", "quantos": 3}

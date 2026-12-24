@@ -14,7 +14,7 @@ const FOTOS := [
 	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(18.5, 35), 12.5],
 	["conversa", Vector2(18.5, 35), 20.0], ["banco", Vector2(18.5, 35), 15.0],
 	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5], ["garagem", Vector2(18.5, 35), 12.5],
-	["carro", Vector2(14, 26.2), 16.0], ["varanda", Vector2(32, 15.5), 19.5],
+	["carro", Vector2(14, 26.2), 16.0], ["suborno", Vector2(28.6, 21.2), 16.5], ["varanda", Vector2(32, 15.5), 19.5],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -60,7 +60,7 @@ func _rodar() -> void:
 
 
 func _preparar(foto: String, estado: Node) -> void:
-	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar"]:
+	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno"]:
 		cena.get_node("Tela/" + tela).fechar()
 	if j.veiculo:
 		j.descer(j.position + Vector2(300, 0))
@@ -114,6 +114,14 @@ func _preparar(foto: String, estado: Node) -> void:
 			var onde := j.position
 			cena.get_node("Veiculos/besouro").interagir()
 			j.position = onde + Vector2(150, 0)
+		"suborno":
+			estado.suspeita = 35.0
+			var guarda: Node2D = cena.get_node("Gente").policiais()[0]
+			guarda.fase = 0
+			guarda._caminho.clear()
+			guarda.position = Vector2(27.6, 21.0) * 32
+			cena.get_node("Tela/TelaSuborno").abrir(guarda)
+			cena.get_node("Tela/TelaSuborno")._escolher(1)
 		"varanda":
 			estado.dinheiro_limpo = 5000_00
 			for i in 3:

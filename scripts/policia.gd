@@ -5,6 +5,8 @@ extends Node
 
 ## Acharam a plantação: fim de jogo.
 signal flagrante
+## O jogador puxou conversa com um policial.
+signal quer_subornar(policial: Pessoa)
 
 const SUSPEITA_DA_VISITA := 50.0
 ## Um pouco abaixo de 100, porque a barra desce sozinha a cada instante.
@@ -18,6 +20,19 @@ const NA_PORTA: Array[Vector2i] = [Vector2i(17, 12)]
 const LA_DENTRO: Array[Vector2i] = [Vector2i(14, 13)]
 const SUBORNO := 200_00
 const SUSPEITA_DEPOIS_DA_BATIDA := 40.0
+## Para subornar um policial na rua: valor em dinheiro sujo, chance de aceitar e quanto
+## a suspeita desce.
+const OFERTAS: Array[Dictionary] = [
+	{"valor": 50_00, "chance": 0.45, "alivio": 10.0},
+	{"valor": 100_00, "chance": 0.65, "alivio": 20.0},
+	{"valor": 200_00, "chance": 0.85, "alivio": 35.0},
+]
+## Quanto a suspeita sobe se ele recusar.
+const OFENSA := 12.0
+## O que a chance perde com a suspeita em 100: ninguém quer se queimar.
+const MEDO := 0.25
+## Segundos até o mesmo policial aceitar conversar de novo.
+const SEM_CONVERSA := 90.0
 ## Minutos do jogo com a pizzaria lacrada.
 const INTERDICAO := 180.0
 const PRESSA := 2.2
@@ -66,6 +81,33 @@ func _fim_da_visita(policial: Pessoa) -> void:
 	Estado.suspeitar(ALIVIO_DA_VISITA)
 	_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"", 4.0, "policia", "bom")
 	policial.sair()
+
+
+# --- suborno na rua ---
+
+static func chance(oferta: int) -> float:
+	return OFERTAS[oferta].chance - MEDO * Estado.suspeita / Estado.MAXIMO
+
+
+## Oferece o dinheiro. Sorte vai de 0 a 1. Só perde o dinheiro se ele aceitar.
+func tentar_suborno(policial: Pessoa, oferta: int, sorte: float) -> bool:
+	var dados := OFERTAS[oferta]
+	if em_batida or Estado.dinheiro_sujo < dados.valor:
+		return false
+	policial.sem_conversa = SEM_CONVERSA
+	if sorte >= chance(oferta):
+		Estado.suspeitar(OFENSA)
+		_pizzaria.avisou.emit("\"Está me achando com cara de quê?\"\nEle recusou. A suspeita subiu.", 5.0, "policia", "ruim")
+		return false
+	Estado.pagar(dados.valor, true)
+	Estado.suspeitar(-dados.alivio)
+	_pizzaria.avisou.emit("\"Não vi nada, não ouvi nada.\"\nEle aceitou. A suspeita desceu.", 5.0, "policia", "bom")
+	if policial == _visitante:
+		# Estava olhando a pizzaria: vai embora
+		_visitante = null
+		_folga = FOLGA
+		policial.sair()
+	return true
 
 
 # --- batida ---

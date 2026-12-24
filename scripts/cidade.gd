@@ -36,7 +36,7 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaFlagrante]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -57,6 +57,8 @@ func _ready() -> void:
 	$Tela/PainelAndar.pizzaria = $Pizzaria
 	$Policia.preparar($Gente, $Pizzaria, _porta_dos_fundos)
 	$Pizzaria.policia = $Policia
+	$Tela/TelaSuborno.policia = $Policia
+	$Policia.quer_subornar.connect($Tela/TelaSuborno.abrir)
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
 	$Pizzaria.avisou.connect($Tela/Avisos.avisar)
@@ -115,7 +117,7 @@ func trocar_de_andar(desce: bool) -> void:
 
 
 func _ao_ser_pego() -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno]:
 		menu.fechar()
 	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
 

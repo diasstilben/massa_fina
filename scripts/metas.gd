@@ -46,6 +46,7 @@ const DICAS: Array[String] = [
 	"Dinheiro sujo não paga obra na pizzaria nem veículo. Lave na máquina do bunker.",
 	"Não lave mais do que o caixa explica: a suspeita sobe. Venda pizza para abrir espaço.",
 	"Quem pede \"a especial da casa\" quer um pacote do bunker, e paga em dinheiro sujo.",
+	"Dá para subornar um policial na rua. Se ele recusar, a suspeita sobe.",
 	"Policial bem atendido na pizzaria baixa a suspeita.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.

@@ -25,6 +25,9 @@ var pedido := ""
 var paciencia := 1.0
 var paciencia_total := 1.0
 var descanso := 0.0
+## Policial parado, falando com o jogador, e quanto falta para ele topar outra conversa.
+var conversando := false
+var sem_conversa := 0.0
 ## Posições reservadas na pizzaria, ou -1.
 var balcao := -1
 var cadeira := -1
@@ -68,6 +71,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	descanso -= delta
+	sem_conversa -= delta
+	if conversando:
+		_olhar_para(_pizzaria.jogador.position)
+		_desenhar_corpo(false, delta)
+		return
 	var andando := _andar(delta)
 	match fase:
 		Fase.PASSEANDO:
@@ -100,6 +108,19 @@ func _physics_process(delta: float) -> void:
 			if not andando:
 				_cumprir(delta)
 	_desenhar_corpo(andando, delta)
+
+
+func _olhar_para(onde: Vector2) -> void:
+	var falta := onde - position
+	if absf(falta.x) > absf(falta.y):
+		_lado = Jogador.Lado.DIREITA if falta.x > 0 else Jogador.Lado.ESQUERDA
+	else:
+		_lado = Jogador.Lado.BAIXO if falta.y > 0 else Jogador.Lado.CIMA
+
+
+## Onde fica o rosto desta pessoa em arte/gente.png.
+func rosto() -> Rect2:
+	return Rect2(_aparencia * 128 + 2, 2, 28, 28)
 
 
 # --- andar ---
@@ -202,8 +223,13 @@ func sair() -> void:
 
 # --- o que o jogador pode fazer com a pessoa ---
 
+## Policial que dá para tentar subornar agora.
+func da_para_subornar() -> bool:
+	return policial and sem_conversa <= 0.0 and fase in [Fase.PASSEANDO, Fase.INVESTIGANDO]
+
+
 func disponivel() -> bool:
-	return fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
+	return da_para_subornar() or fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
 
 
 func _da_para_entregar() -> bool:
@@ -211,6 +237,8 @@ func _da_para_entregar() -> bool:
 
 
 func dica() -> String:
+	if da_para_subornar():
+		return "E: subornar o policial"
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
 	if fase == Fase.QUER_PEDIR:
@@ -219,7 +247,9 @@ func dica() -> String:
 
 
 func interagir() -> void:
-	if fase == Fase.BATIDA:
+	if da_para_subornar():
+		_pizzaria.policia.quer_subornar.emit(self)
+	elif fase == Fase.BATIDA:
 		_pizzaria.policia.subornar()
 	elif fase == Fase.QUER_PEDIR:
 		_pizzaria.anotar(self)

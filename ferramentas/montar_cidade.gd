@@ -589,15 +589,17 @@ func _cidade(ts: TileSet) -> Node:
 	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
-	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"]]:
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"], ["TelaSuborno", "tela_suborno"]]:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")
 		menu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 		menu.visible = false
-		if m[0] == "TelaLavar":
+		if m[0] in ["TelaLavar", "TelaSuborno"]:
 			menu.dinheiro = load("res://arte/hud.png")
+		if m[0] == "TelaSuborno":
+			menu.gente = load("res://arte/gente.png")
 		if m[0] == "Celular":
 			menu.apps = load("res://arte/apps.png")
 			menu.contatos = load("res://arte/contatos.png")
