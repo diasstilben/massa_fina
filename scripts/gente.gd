@@ -57,6 +57,10 @@ func pessoas() -> Array[Pessoa]:
 	return lista
 
 
+func policiais() -> Array[Pessoa]:
+	return pessoas().filter(func(p: Pessoa) -> bool: return p.policial)
+
+
 func calcada_qualquer() -> Vector2i:
 	return _calcadas.pick_random()
 

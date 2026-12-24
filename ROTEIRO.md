@@ -28,6 +28,8 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A casa tem um baú, que aumenta com dinheiro limpo.
 - O personagem tem celular, com mensagens, loja, banco e lanterna. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
 - Dá para andar de bicicleta, que fica do lado de fora dos lugares.
+- Cada pizza gasta ingredientes, comprados no celular e entregues na pizzaria.
+- Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
 
@@ -72,7 +74,7 @@ A punição depende da gravidade:
 | Situação | O que acontece |
 | --- | --- |
 | Pego com mercadoria, com dinheiro para o suborno | Paga com dinheiro sujo, e a suspeita cai pela metade |
-| Pego com mercadoria, sem dinheiro | Perde o estoque, e a pizzaria fecha por alguns dias |
+| Pego sem dinheiro, com os fundos trancados | Perde o que é ilegal na mochila, e a pizzaria fecha por 3 horas do jogo |
 | Flagrante na plantação | Perde tudo e recomeça do zero |
 
 ### Bairro
@@ -95,7 +97,7 @@ Só o mínimo para descobrir se a ideia é divertida:
 - [x] Os dois saldos de dinheiro
 - [x] A barra de suspeita
 - [x] Um policial que entra e olha em volta
-- [ ] Recomeçar do zero quando ele vê a plantação
+- [x] Recomeçar do zero quando ele vê a plantação
 
 **Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
 
@@ -126,4 +128,3 @@ Na rua e na praça: feira aos domingos, compradores à noite, um cachorro carame
 3. O tom é de humor ou mais sério?
 4. Dá para vencer, ou o jogo segue até você ser pego?
 5. O que acontece quando a vida acaba?
-6. O que a polícia faz quando a suspeita chega a 100? Hoje a barra enche e nada acontece.

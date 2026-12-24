@@ -193,6 +193,7 @@ func _rodar() -> void:
 	_conferir("policial satisfeito: suspeita desce", await _ate(func() -> bool: return c.fase == 0, 12) and est.suspeita < suspeita - 4.5, est.suspeita - suspeita)
 	est.suspeitar(500)
 	_conferir("suspeita para em 100", est.suspeita == 100.0)
+	est.suspeita = 0.0 # sem isso comeca uma batida, que tem teste proprio
 
 	# --- lotacao e madrugada ---
 	for i in 8:

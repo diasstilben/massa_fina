@@ -3,7 +3,7 @@ extends Node2D
 ## Alguém do bairro: passeia pelas calçadas e às vezes vira cliente da pizzaria.
 ## Policial é igual, só que fica de olho em coisa errada (ver pizzaria.gd).
 
-enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, INDO_EMBORA }
+enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, INDO_EMBORA, INVESTIGANDO, BATIDA }
 
 const PACIENCIA_NO_BALCAO := 50.0
 const PACIENCIA_NA_MESA := 90.0
@@ -33,6 +33,11 @@ var _faixa := Vector2.ZERO
 var _caminho := PackedVector2Array()
 var _proximo := 0
 var _pausa := 0.0
+## Lugares aonde a polícia mandou ir, quanto parar em cada um e quem avisar no fim.
+var _paradas: Array[Vector2i] = []
+var _pausa_em_cada := 0.0
+var _ao_terminar := Callable()
+var _pressa := 1.0
 var _tempo := 0.0
 var _lado := Jogador.Lado.BAIXO
 
@@ -83,6 +88,9 @@ func _physics_process(delta: float) -> void:
 		Fase.INDO_EMBORA:
 			if not andando:
 				queue_free()
+		Fase.INVESTIGANDO, Fase.BATIDA:
+			if not andando:
+				_cumprir(delta)
 	_desenhar_corpo(andando, delta)
 
 
@@ -102,7 +110,7 @@ func _andar(delta: float) -> bool:
 		_lado = Jogador.Lado.DIREITA if falta.x > 0 else Jogador.Lado.ESQUERDA
 	elif falta != Vector2.ZERO:
 		_lado = Jogador.Lado.BAIXO if falta.y > 0 else Jogador.Lado.CIMA
-	position = position.move_toward(alvo, _velocidade * delta)
+	position = position.move_toward(alvo, _velocidade * _pressa * delta)
 	if position == alvo:
 		_proximo += 1
 	return true
@@ -111,6 +119,39 @@ func _andar(delta: float) -> bool:
 func ir_embora(saida: Vector2i) -> void:
 	fase = Fase.INDO_EMBORA
 	ir_para(saida)
+
+
+# --- ordens da polícia ---
+
+## Passa por cada parada e, no fim, chama ao_terminar(esta pessoa).
+func mandar(nova: Fase, paradas: Array[Vector2i], pausa: float, ao_terminar: Callable, pressa := 1.0) -> void:
+	if cadeira >= 0:
+		sair()
+	fase = nova
+	_paradas = paradas.duplicate()
+	_pausa_em_cada = pausa
+	_ao_terminar = ao_terminar
+	_pressa = pressa
+	_pausa = 0.0
+	_caminho.clear()
+
+
+## Fica onde está, sem mais ordens.
+func parar() -> void:
+	_paradas.clear()
+	_caminho.clear()
+	_ao_terminar = Callable()
+
+
+func _cumprir(delta: float) -> void:
+	_pausa -= delta
+	if _pausa > 0.0:
+		return
+	if _paradas:
+		ir_para(_paradas.pop_front())
+		_pausa = _pausa_em_cada
+	elif _ao_terminar.is_valid():
+		_ao_terminar.call(self)
 
 
 # --- cliente ---
@@ -144,6 +185,7 @@ func sair() -> void:
 	balcao = -1
 	cadeira = -1
 	pedido = ""
+	_pressa = 1.0
 	fase = Fase.PASSEANDO
 	descanso = DESCANSO
 	_pausa = 1.0
@@ -153,15 +195,19 @@ func sair() -> void:
 # --- o que o jogador pode fazer com a pessoa ---
 
 func disponivel() -> bool:
-	return fase == Fase.QUER_PEDIR or fase == Fase.ESPERANDO and _pizzaria.jogador.carregando == pedido
+	return fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _pizzaria.jogador.carregando == pedido
 
 
 func dica() -> String:
+	if fase == Fase.BATIDA:
+		return _pizzaria.policia.dica_do_suborno()
 	return "E: anotar pedido" if fase == Fase.QUER_PEDIR else "E: entregar"
 
 
 func interagir() -> void:
-	if fase == Fase.QUER_PEDIR:
+	if fase == Fase.BATIDA:
+		_pizzaria.policia.subornar()
+	elif fase == Fase.QUER_PEDIR:
 		_pizzaria.anotar(self)
 		balcao = -1
 		fase = Fase.INDO_SENTAR
@@ -186,6 +232,11 @@ func _desenhar_corpo(andando: bool, delta: float) -> void:
 
 
 func _desenhar_balao() -> void:
+	if fase in [Fase.INVESTIGANDO, Fase.BATIDA]:
+		var sinal := "!" if fase == Fase.BATIDA else "?"
+		_balao.draw_string_outline(ThemeDB.fallback_font, Vector2(-15, -44), sinal, HORIZONTAL_ALIGNMENT_CENTER, 30, 24, 6, Color("#14151b"))
+		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -44), sinal, HORIZONTAL_ALIGNMENT_CENTER, 30, 24, Color("#ff6a55") if fase == Fase.BATIDA else Color("#ffd35a"))
+		return
 	if fase not in [Fase.QUER_PEDIR, Fase.ESPERANDO, Fase.COMENDO]:
 		return
 	var caixa := Rect2(-15, -72, 30, 28)

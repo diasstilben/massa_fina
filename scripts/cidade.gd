@@ -30,7 +30,7 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
 	$Bau.abriu.connect(_tela_bau.abrir)
 	_celular.chegou_mensagem.connect(func(de: String) -> void: $Tela/Hud.avisar("Mensagem de %s (C)" % de, 5.0))
@@ -39,6 +39,10 @@ func _ready() -> void:
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
+	$Policia.preparar($Gente, $Pizzaria, _porta_dos_fundos)
+	$Pizzaria.policia = $Policia
+	$Policia.flagrante.connect(_ao_ser_pego)
+	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
 	$Pizzaria.avisou.connect($Tela/Hud.avisar)
 	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
 	_atualizar_cobertura()
@@ -52,6 +56,19 @@ func _physics_process(_delta: float) -> void:
 		_ultimo_lugar_fora = _jogador.position
 	else:
 		_jogador.descer(_ultimo_lugar_fora)
+
+
+func _ao_ser_pego() -> void:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular]:
+		menu.fechar()
+	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
+
+
+func _recomecar() -> void:
+	Estado.recomecar()
+	Relogio.minutos = Relogio.INICIO
+	# Só depois que a tecla apertada terminar de ser tratada
+	get_tree().reload_current_scene.call_deferred()
 
 
 ## Nome do lugar em uma posição do mapa.

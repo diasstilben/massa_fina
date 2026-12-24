@@ -1,7 +1,7 @@
 class_name Celular
 extends Menu
 ## O celular (tecla C): mensagens, compras, banco, lanterna e ajuda.
-## O que se compra chega no baú de casa.
+## O que se compra chega no baú de casa; ingrediente vai direto para a pizzaria.
 
 signal chegou_mensagem(de: String)
 
@@ -28,6 +28,7 @@ const MENSAGENS := [
 	[1, 8.2, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira."],
 	[1, 9.5, "Seu Oswaldo", "O aluguel da pizzaria vence no fim do mês, hein."],
 	[1, 12.0, "Zé do Beco", "Se precisar de uma parada diferente, me acha no celular. Só aceito daquele dinheiro."],
+	[1, 14.0, "Zé do Beco", "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda."],
 	[1, 18.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?"],
 	[2, 7.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter."],
 	[2, 19.0, "Dona Cida", "Passou uma viatura bem devagar aqui na rua. Só avisando."],
@@ -139,6 +140,10 @@ func _comprar(item: String) -> void:
 	var preco: int = Itens.LISTA[item].preco
 	if preco > (Estado.dinheiro_sujo if sujo else Estado.dinheiro_limpo):
 		recado = "Falta dinheiro " + ("sujo!" if sujo else "limpo!")
+	elif Itens.LISTA[item].has("porcoes"):
+		Estado.pagar(preco, sujo)
+		Estado.despensa[item] += Itens.LISTA[item].porcoes
+		recado = "Entregue na pizzaria!"
 	elif not Estado.guardar(item, Estado.bau):
 		recado = "O baú está cheio!"
 	else:
@@ -274,7 +279,8 @@ func _desenhar_loja() -> void:
 		_item(produtos[i], Rect2(linha.position + Vector2(5, 4), Vector2(32, 32)))
 		_escrever(dados.nome, linha.position + Vector2(43, 17), linha.size.x - 48, 11, COR_ESCOLHIDO if i == escolhido else COR_TEXTO)
 		_escrever(Estado.em_reais(dados.preco), linha.position + Vector2(43, 33), linha.size.x - 48, 11, Color("#d9a6e8") if sujo else COR_BOM)
-		_escrever(Itens.efeito(produtos[i]), linha.position + Vector2(43, 33), linha.size.x - 50, 9, COR_FRACO, HORIZONTAL_ALIGNMENT_RIGHT)
+		var nota := "tem %d, vem %d" % [Estado.despensa[produtos[i]], dados.porcoes] if dados.has("porcoes") else Itens.efeito(produtos[i])
+		_escrever(nota, linha.position + Vector2(43, 33), linha.size.x - 50, 9, COR_FRACO, HORIZONTAL_ALIGNMENT_RIGHT)
 	_escrever(Itens.LISTA[produtos[escolhido]].texto, Vector2(area.position.x + 6, area.end.y - 30), area.size.x - 12, 10, COR_TEXTO)
 	var ajuda := "%d de %d    E: comprar    Esc: voltar" % [escolhido + 1, produtos.size()]
 	_escrever(recado if recado else ajuda, Vector2(area.position.x + 6, area.end.y - 12), area.size.x - 12, 13 if recado else 10, COR_ESCOLHIDO if recado else COR_FRACO)

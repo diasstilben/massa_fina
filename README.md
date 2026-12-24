@@ -12,10 +12,22 @@ O jogo está no começo: já dá para atender clientes, andar pelo bairro, comer
 
 1. Abra a pizzaria no caixa.
 2. Anote o pedido de quem chega ao balcão.
-3. Asse no forno e tire antes de queimar.
+3. Asse no forno e tire antes de queimar. Cada pizza gasta ingredientes, que você compra no celular.
 4. Entregue na mesa certa e receba. Quem é atendido rápido dá gorjeta.
 
 Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
+
+## A batida
+
+![Dois policiais na cozinha durante a batida, com a barra de suspeita cheia](prints/batida.webp)
+
+Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há três finais:
+
+| O que você fez | O que acontece |
+| --- | --- |
+| Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
+| Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 3 horas do jogo |
+| Nada | Acham a plantação, e o jogo recomeça do zero |
 
 ## O quarteirão
 
@@ -39,7 +51,7 @@ Dá para comer na hora ou levar na mochila e usar depois.
 
 ## Itens, baú e celular
 
-São 55 itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
+São 57 itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
 
 | Baú | Loja do celular |
 | --- | --- |

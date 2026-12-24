@@ -41,6 +41,11 @@ func _e_sobra() -> bool:
 	return na_mao != "" and not pizzaria.alguem_espera(na_mao)
 
 
+## O primeiro pedido que os ingredientes permitem, ou -1.
+func _qual() -> int:
+	return pizzaria.pedidos.find_custom(func(s: String) -> bool: return pizzaria.falta_para(s) == "")
+
+
 func disponivel() -> bool:
 	return dica() != ""
 
@@ -49,7 +54,11 @@ func dica() -> String:
 	if _e_sobra():
 		return "E: guardar a sobra"
 	if sabor == "":
-		return "E: assar " + Pizzaria.CARDAPIO[pizzaria.pedidos[0]].nome if pizzaria.pedidos else ""
+		if pizzaria.pedidos.is_empty():
+			return ""
+		if _qual() < 0:
+			return "Falta " + Itens.LISTA[pizzaria.falta_para(pizzaria.pedidos[0])].nome.to_lower()
+		return "E: assar " + Pizzaria.CARDAPIO[pizzaria.pedidos[_qual()]].nome
 	if queimada():
 		return "E: jogar a queimada fora"
 	if pronta():
@@ -62,9 +71,12 @@ func interagir() -> void:
 		pizzaria.jogador.carregando = ""
 		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0)
 	elif sabor == "":
-		if pizzaria.pedidos:
-			sabor = pizzaria.pedidos.pop_front()
+		if _qual() >= 0:
+			sabor = pizzaria.pedidos.pop_at(_qual())
+			pizzaria.gastar_ingredientes(sabor)
 			_limpar_tempo()
+		elif pizzaria.pedidos:
+			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0)
 	elif queimada():
 		# Quem pediu continua esperando: assa outra
 		if pizzaria.alguem_espera(sabor):

@@ -60,7 +60,7 @@ func _draw() -> void:
 	_numero(3, Estado.em_reais(_ultimo[3]), COR_SUJO)
 	for i in Estado.ESPACOS:
 		_espaco(i)
-	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), 320, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
+	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), 600, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _numero(linha: int, texto: String, cor: Color) -> void:

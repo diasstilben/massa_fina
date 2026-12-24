@@ -9,4 +9,6 @@ func interagir() -> void:
 
 
 func dica() -> String:
+	if pizzaria.interditada():
+		return "Lacrada pela polícia"
 	return "E: fechar a pizzaria" if pizzaria.aberta else "E: abrir a pizzaria"

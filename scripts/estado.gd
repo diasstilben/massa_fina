@@ -19,26 +19,45 @@ const MAXIMO_POR_ESPACO := 5
 ## Espaços do baú em cada tamanho, e quanto custa passar para o próximo.
 const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
 const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
+## O que tem na cozinha da pizzaria ao começar, em porções.
+const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 10, "molho": 10, "queijo": 10, "manjericao": 5, "calabresa": 5, "presunto": 5, "frango": 5}
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
-var vida := MAXIMO
+var vida: float
 ## 100 é barriga cheia, 0 é passando fome.
-var barriga := 80.0
+var barriga: float
 
 # Dinheiro sempre em centavos, para nunca errar conta por arredondamento
-var dinheiro_limpo := 150_00
-var dinheiro_sujo := 0
+var dinheiro_limpo: int
+var dinheiro_sujo: int
 
 ## De 0 a 100. No alto, a polícia desconfia da pizzaria.
-var suspeita := 0.0
+var suspeita: float
 
 ## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
+## Porções de cada ingrediente na cozinha da pizzaria.
+var despensa: Dictionary[String, int] = {}
+## Recado de quem atendeu o sinal usou, para aparecer na tela.
+var resposta := ""
 
 
 func _init() -> void:
+	recomecar()
+
+
+## Volta tudo ao primeiro dia.
+func recomecar() -> void:
+	vida = MAXIMO
+	barriga = 80.0
+	dinheiro_limpo = 150_00
+	dinheiro_sujo = 0
+	suspeita = 0.0
+	despensa = DESPENSA_INICIAL.duplicate()
+	mochila.clear()
+	bau.clear()
 	for i in ESPACOS:
 		mochila.append({})
 	for i in TAMANHOS_DO_BAU[0]:
@@ -142,6 +161,10 @@ func usar(i: int) -> String:
 		"lanterna":
 			usou.emit(item)
 			return "Clique!"
+		"cadeado":
+			resposta = "Use perto da porta dos fundos, com ela fechada."
+			usou.emit(item)
+			return resposta
 	return "Ainda não dá para usar isso."
 
 
@@ -159,6 +182,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_F9:
 		ganhar(500_00)
 		ganhar(500_00, true)
+
+
+## Gasta uma unidade da mochila. Devolve se tinha.
+func gastar(item: String) -> bool:
+	for espaco in mochila:
+		if espaco.get("item") == item:
+			_gastar(espaco)
+			return true
+	return false
+
+
+## A polícia leva da mochila o que não podia estar lá.
+func perder_ilegais() -> void:
+	for espaco in mochila:
+		if not espaco.is_empty() and Itens.LISTA[espaco.item].has("ilegal"):
+			espaco.clear()
+
 
 func suspeitar(quanto: float) -> void:
 	suspeita = clampf(suspeita + quanto, 0.0, MAXIMO)

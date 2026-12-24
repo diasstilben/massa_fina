@@ -5,7 +5,8 @@ class_name Itens
 ## criar um item: escreva a linha aqui, desenhe em ferramentas/arte_itens.py e rode.
 ##
 ## tipo: comida, cozinha, coisa, ilegal ou arma. preco em centavos; sem preco, não
-## está à venda. ilegal: a polícia não pode ver.
+## está à venda. ilegal: a polícia não pode ver. porcoes: é ingrediente, vai direto
+## para a cozinha da pizzaria e dá para tantas pizzas.
 
 const LISTA := {
 	"cerveja": {"tipo": "comida", "preco": 6_00, "barriga": 5, "nome": "Cerveja Redonda", "texto": "Latão trincando. Mata a sede, não a fome."},
@@ -31,11 +32,13 @@ const LISTA := {
 	"polvilho": {"tipo": "comida", "preco": 6_00, "barriga": 9, "nome": "Biscoito de polvilho", "texto": "Sabor praia e trânsito parado."},
 	"miojo": {"tipo": "comida", "preco": 3_00, "barriga": 28, "nome": "Miojo", "texto": "Três minutos. Janta de fim de mês."},
 
-	"farinha": {"tipo": "cozinha", "preco": 6_00, "nome": "Farinha de trigo", "texto": "A base de toda massa fina."},
-	"queijo": {"tipo": "cozinha", "preco": 25_00, "nome": "Queijo muçarela", "texto": "Peça inteira. Com ç, sim."},
-	"molho": {"tipo": "cozinha", "preco": 5_00, "nome": "Molho de tomate", "texto": "Finge que é caseiro."},
-	"calabresa": {"tipo": "cozinha", "preco": 14_00, "nome": "Calabresa", "texto": "O sabor mais pedido do bairro."},
-	"manjericao": {"tipo": "cozinha", "preco": 3_00, "nome": "Manjericão", "texto": "Uma planta que dá para mostrar."},
+	"farinha": {"tipo": "cozinha", "preco": 6_00, "porcoes": 5, "nome": "Farinha de trigo", "texto": "A base de toda massa fina."},
+	"queijo": {"tipo": "cozinha", "preco": 25_00, "porcoes": 5, "nome": "Queijo muçarela", "texto": "Peça inteira. Com ç, sim."},
+	"molho": {"tipo": "cozinha", "preco": 5_00, "porcoes": 5, "nome": "Molho de tomate", "texto": "Finge que é caseiro."},
+	"calabresa": {"tipo": "cozinha", "preco": 14_00, "porcoes": 5, "nome": "Calabresa", "texto": "O sabor mais pedido do bairro."},
+	"manjericao": {"tipo": "cozinha", "preco": 3_00, "porcoes": 5, "nome": "Manjericão", "texto": "Uma planta que dá para mostrar."},
+	"presunto": {"tipo": "cozinha", "preco": 12_00, "porcoes": 5, "nome": "Presunto e ovos", "texto": "Metade da portuguesa está aqui."},
+	"frango": {"tipo": "cozinha", "preco": 16_00, "porcoes": 5, "nome": "Frango com catupiry", "texto": "Já vem desfiado. Alguém sofreu por você."},
 	"caixa_pizza": {"tipo": "cozinha", "preco": 2_00, "nome": "Caixa de pizza", "texto": "Cabe uma pizza. Ou outra coisa."},
 
 	"lanterna": {"tipo": "coisa", "preco": 35_00, "nome": "Lanterna", "texto": "Use para acender e apagar."},

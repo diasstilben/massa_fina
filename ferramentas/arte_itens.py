@@ -300,6 +300,23 @@ def manjericao(d):
         d.line((x + 2, y + 3, x + 6, y + 3), fill="#7cc46a")
 
 
+def presunto(d):
+    d.ellipse((2, 4, 23, 20), fill="#e58f94")
+    d.ellipse((5, 6, 20, 17), fill="#f3b3b4")
+    d.ellipse((10, 9, 14, 13), fill="#f7efe2", outline="#c46c74")
+    for x in (10, 19):
+        d.ellipse((x, 17, x + 10, 29), fill="#f4e6cf")
+        d.line((x + 3, 20, x + 4, 19), fill="#ffffff")
+
+
+def frango(d):
+    d.polygon([(4, 16), (28, 16), (25, 29), (7, 29)], fill="#d5dadb")
+    d.rectangle((6, 21, 26, 25), fill="#d8402f")
+    for x, y in ((4, 11), (10, 8), (16, 9), (21, 11), (12, 12)):
+        d.ellipse((x, y, x + 8, y + 6), fill="#f0d9ae")
+        d.line((x + 2, y + 2, x + 6, y + 4), fill="#cda56a")
+
+
 def caixa_pizza(d):
     d.polygon([(2, 20), (16, 26), (30, 20), (30, 23), (16, 30), (2, 23)], fill="#a9743c")
     d.polygon([(16, 7), (30, 19), (16, 26), (2, 19)], fill="#e6d3ab")

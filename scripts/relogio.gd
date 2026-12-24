@@ -9,8 +9,11 @@ const MINUTOS_POR_SEGUNDO := 1.0
 const MINUTOS_DO_DIA := 1440
 const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
-## Minutos desde a meia-noite do primeiro dia. O jogo começa às 8h de uma segunda.
-var minutos := 8 * 60.0
+## O jogo começa às 8h de uma segunda.
+const INICIO := 8 * 60.0
+
+## Minutos desde a meia-noite do primeiro dia.
+var minutos := INICIO
 
 
 func _process(delta: float) -> void:

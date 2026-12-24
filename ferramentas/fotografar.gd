@@ -10,6 +10,7 @@ const FOTOS := [
 	["bau", Vector2(11.5, 35.8), 10.0], ["celular", Vector2(9.5, 40), 12.5], ["loja", Vector2(9.5, 40), 12.5],
 	["bicicleta", Vector2(24, 44.4), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
 	["atendimento", Vector2(22.6, 16.4), 19.2],
+	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
 var cena: Node2D
@@ -77,6 +78,18 @@ func _preparar(foto: String, estado: Node) -> void:
 		"bicicleta": cena.get_node("Bicicleta").interagir()
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
 		"atendimento": _encher_a_pizzaria(estado)
+		"batida":
+			estado.suspeita = 100.0
+			estado.dinheiro_sujo = 340_00
+			j.carregando = ""
+			cena.get_node("Forno").sabor = ""
+			cena.get_node("Forno").queue_redraw()
+			var policia: Node = cena.get_node("Policia")
+			policia.comecar_batida()
+			var onde := [Vector2(19.3, 13.3), Vector2(22, 14.8)]
+			for p in cena.get_node("Gente").policiais():
+				p.position = onde.pop_back() * 32
+				p._pausa = 9999.0
 
 
 ## Tres sentados (um policial), um no balcao, pizza no forno e outra na mao.

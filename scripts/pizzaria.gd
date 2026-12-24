@@ -6,10 +6,10 @@ extends Node2D
 signal avisou(texto: String, tempo: float)
 
 const CARDAPIO := {
-	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 35_00},
-	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 38_00},
-	"portuguesa": {"quadro": 2, "nome": "portuguesa", "preco": 42_00},
-	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00},
+	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 35_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
+	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 38_00, "leva": ["farinha", "molho", "queijo", "calabresa"]},
+	"portuguesa": {"quadro": 2, "nome": "portuguesa", "preco": 42_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
+	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00, "leva": ["farinha", "molho", "queijo", "frango"]},
 }
 const QUADRO_QUEIMADA := 4
 
@@ -21,6 +21,8 @@ const CADEIRAS := [
 	[Vector2i(19, 17), Vector2i(19, 16), Jogador.Lado.DIREITA], [Vector2i(21, 17), Vector2i(21, 16), Jogador.Lado.ESQUERDA],
 ]
 const SALAO := Rect2i(13, 15, 11, 4)
+const COZINHA := Rect2i(17, 11, 7, 4)
+const ALCANCE_DO_CADEADO := 70.0
 const ALCANCE_DO_POLICIAL := 100.0
 
 # Suspeita, por segundo
@@ -36,8 +38,11 @@ var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
 var pedidos: Array[String] = []
 var jogador: Jogador
+var policia: Policia
 var porta_da_frente: Porta
 var atendidos := 0
+## Lacrada pela polícia até este minuto do Relogio.
+var interditada_ate := 0.0
 
 var _gente: Gente
 var _porta_dos_fundos: Porta
@@ -52,13 +57,60 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	_gente = gente
 	porta_da_frente = frente
 	_porta_dos_fundos = fundos
+	Estado.usou.connect(_por_cadeado)
 
 
 func alternar() -> void:
+	if policia.em_batida:
+		avisou.emit("Agora não, a polícia está aqui!", 3.0)
+		return
+	if interditada():
+		avisou.emit("Lacrada pela polícia. Espere liberarem.", 3.0)
+		return
 	aberta = not aberta
 	_proximo_cliente = 2.0
 	avisou.emit("Pizzaria aberta!" if aberta else "Pizzaria fechada. Falta servir quem já entrou." if clientes() else "Pizzaria fechada.", 3.0)
 	queue_redraw()
+
+
+func interditada() -> bool:
+	return interditada_ate > 0.0
+
+
+func interditar(minutos: float) -> void:
+	interditada_ate = Relogio.minutos + minutos
+	queue_redraw()
+
+
+## Todo mundo para fora, e a pizzaria fecha.
+func esvaziar() -> void:
+	aberta = false
+	for p in clientes():
+		p.sair()
+	pedidos.clear()
+	queue_redraw()
+
+
+func _por_cadeado(item: String) -> void:
+	if item != "cadeado" or _porta_dos_fundos.aberta or _porta_dos_fundos.trancada:
+		return
+	if jogador.position.distance_to(_porta_dos_fundos.position) < ALCANCE_DO_CADEADO:
+		Estado.gastar(item)
+		_porta_dos_fundos.trancada = true
+		Estado.resposta = "Fundos trancados!"
+
+
+## O primeiro ingrediente que falta para esse sabor, ou vazio.
+func falta_para(sabor: String) -> String:
+	for item: String in CARDAPIO[sabor].leva:
+		if Estado.despensa[item] <= 0:
+			return item
+	return ""
+
+
+func gastar_ingredientes(sabor: String) -> void:
+	for item: String in CARDAPIO[sabor].leva:
+		Estado.despensa[item] -= 1
 
 
 func clientes() -> Array[Pessoa]:
@@ -68,6 +120,10 @@ func clientes() -> Array[Pessoa]:
 func _physics_process(delta: float) -> void:
 	if _gente == null:
 		return
+	if interditada() and Relogio.minutos >= interditada_ate:
+		interditada_ate = 0.0
+		queue_redraw()
+		avisou.emit("A polícia liberou a pizzaria.", 4.0)
 	_proximo_cliente -= delta
 	if aberta and _proximo_cliente <= 0.0:
 		# De noite o movimento é maior
@@ -91,7 +147,9 @@ func chamar_cliente() -> Pessoa:
 
 
 func anotar(cliente: Pessoa) -> void:
-	cliente.pedido = CARDAPIO.keys().pick_random()
+	# De preferência, algo que ainda dá para fazer
+	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
+	cliente.pedido = (da if da else CARDAPIO.keys()).pick_random()
 	pedidos.append(cliente.pedido)
 	avisou.emit("Uma de %s!" % CARDAPIO[cliente.pedido].nome, 3.0)
 
@@ -129,7 +187,7 @@ func alguem_espera(sabor: String) -> bool:
 ## Cliente abre a porta para passar e fecha depois. Se foi o jogador que abriu, fica.
 func _cuidar_da_porta() -> void:
 	var perto := _gente.pessoas().any(func(p: Pessoa) -> bool:
-		return (p.cadeira >= 0 or p.descanso > 0.0) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
+		return (p.cadeira >= 0 or p.descanso > 0.0 or p.fase in [Pessoa.Fase.INVESTIGANDO, Pessoa.Fase.BATIDA]) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
 	if perto and not porta_da_frente.aberta:
 		porta_da_frente.interagir()
 		_abri_sozinha = true
@@ -140,11 +198,14 @@ func _cuidar_da_porta() -> void:
 
 
 func _vigiar(delta: float) -> void:
+	if policia.em_batida:
+		return
 	var sobe := 0.0
 	var motivo := ""
 	var com_ilegal := Estado.carrega_ilegal()
 	for p in _gente.pessoas():
-		if _porta_dos_fundos.aberta and SALAO.has_point(Vector2i(p.position / 32.0)):
+		var onde := Vector2i(p.position / 32.0)
+		if _porta_dos_fundos.aberta and (SALAO.has_point(onde) or COZINHA.has_point(onde)):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
 			motivo = "O policial está vendo os fundos!" if p.policial else motivo if motivo else "Tem cliente olhando para os fundos!"
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
@@ -162,4 +223,4 @@ func _draw() -> void:
 	var placa := Rect2(21 * 32 + 6, 19 * 32 + 8, 52, 15)
 	draw_rect(placa.grow(1.5), Color("#14151b"))
 	draw_rect(placa, Color("#2f8f4a") if aberta else Color("#a8322a"))
-	draw_string(ThemeDB.fallback_font, placa.position + Vector2(0, 11), "ABERTO" if aberta else "FECHADO", HORIZONTAL_ALIGNMENT_CENTER, placa.size.x, 10, Color("#f4f1e6"))
+	draw_string(ThemeDB.fallback_font, placa.position + Vector2(0, 11), "ABERTO" if aberta else "LACRADO" if interditada() else "FECHADO", HORIZONTAL_ALIGNMENT_CENTER, placa.size.x, 10, Color("#f4f1e6"))

@@ -370,7 +370,7 @@ func _cidade(ts: TileSet) -> Node:
 	var pizzaria := Node2D.new()
 	pizzaria.set_script(load("res://scripts/pizzaria.gd"))
 	_filho(raiz, pizzaria, "Pizzaria")
-	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)]]:
+	for u: Array in [["Caixa", "caixa", Vector2(19.5, 14.5), Vector2(36, 60)], ["Forno", "forno", Vector2(19.5, 12), Vector2(92, 36)], ["Bancada", "bancada", Vector2(22.5, 12), Vector2(36, 36)]]:
 		var no := Node2D.new()
 		no.set_script(load("res://scripts/%s.gd" % u[1]))
 		no.position = u[2] * T
@@ -383,6 +383,9 @@ func _cidade(ts: TileSet) -> Node:
 	forno.pizzas = load("res://arte/pizzas.png")
 	forno.material = _sem_luz()
 	forno.z_index = 5
+	var policia := Node.new()
+	policia.set_script(load("res://scripts/policia.gd"))
+	_filho(raiz, policia, "Policia")
 	var gente := Node2D.new()
 	gente.set_script(load("res://scripts/gente.gd"))
 	gente.cena_da_pessoa = load("res://cenas/pessoa.tscn")
@@ -561,6 +564,12 @@ func _cidade(ts: TileSet) -> Node:
 	hud.offset_bottom = -12
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, hud, "Hud")
+	# Por cima de tudo
+	var fim := Control.new()
+	fim.set_script(load("res://scripts/tela_flagrante.gd"))
+	fim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fim.visible = false
+	_filho(tela, fim, "TelaFlagrante")
 	return raiz
 
 
