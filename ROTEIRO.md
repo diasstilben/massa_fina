@@ -26,7 +26,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
 - São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
 - A casa tem um baú, que aumenta com dinheiro limpo.
-- O personagem tem celular, com mensagens, loja, banco e lanterna. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
+- O personagem tem celular, com conversas, lojas, banco e lanterna. Dá para responder às mensagens, e algumas respostas mudam a suspeita. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
 - Dá para andar de bicicleta, que fica do lado de fora dos lugares.
 - A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.

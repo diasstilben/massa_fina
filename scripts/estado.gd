@@ -20,6 +20,7 @@ const MAXIMO_NA_DESPENSA := 20
 const ESPACOS_DA_DESPENSA := 12
 const ESPACOS_DA_ESTANTE := 12
 const ESPACOS_DAS_SEMENTES := 6
+const LINHAS_DO_EXTRATO := 30
 ## Espaços do baú em cada tamanho, e quanto custa passar para o próximo.
 const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
 const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
@@ -35,6 +36,8 @@ var barriga: float
 # Dinheiro sempre em centavos, para nunca errar conta por arredondamento
 var dinheiro_limpo: int
 var dinheiro_sujo: int
+## O que entrou e saiu da conta, o mais novo primeiro: motivo, valor, dia e hora.
+var extrato: Array[Dictionary] = []
 
 ## De 0 a 100. No alto, a polícia desconfia da pizzaria.
 var suspeita: float
@@ -63,6 +66,7 @@ func recomecar() -> void:
 	barriga = 80.0
 	dinheiro_limpo = 150_00
 	dinheiro_sujo = 0
+	extrato.clear()
 	suspeita = 0.0
 	agua = 0
 	_esvaziar(mochila, ESPACOS)
@@ -157,7 +161,7 @@ func preco_do_bau() -> int:
 
 func aumentar_bau() -> bool:
 	var preco := preco_do_bau()
-	if preco < 0 or not pagar(preco):
+	if preco < 0 or not pagar(preco, false, "Baú maior"):
 		return false
 	var novo: int = TAMANHOS_DO_BAU[TAMANHOS_DO_BAU.find(bau.size()) + 1]
 	while bau.size() < novo:
@@ -192,7 +196,7 @@ func usar(i: int) -> String:
 func _raspar(sorte: float) -> String:
 	for premio: Array in PREMIOS:
 		if sorte < premio[1]:
-			ganhar(premio[0])
+			ganhar(premio[0], false, "Raspadinha")
 			return "Ganhou %s!" % em_reais(premio[0])
 		sorte -= premio[1]
 	return "Não foi dessa vez."
@@ -201,7 +205,7 @@ func _raspar(sorte: float) -> String:
 ## Só para testar, com o jogo aberto pela Godot: F9 dá dinheiro. No jogo exportado não existe.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_F9:
-		ganhar(500_00)
+		ganhar(500_00, false, "Teste")
 		ganhar(500_00, true)
 
 
@@ -288,19 +292,23 @@ func carrega_ilegal() -> bool:
 	return mochila.any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("ilegal"))
 
 
-func ganhar(centavos: int, sujo := false) -> void:
+## O motivo aparece no extrato; dinheiro sujo não deixa rastro.
+func ganhar(centavos: int, sujo := false, motivo := "Outros") -> void:
 	if sujo:
 		dinheiro_sujo += centavos
 	else:
 		dinheiro_limpo += centavos
+		extrato.push_front({"motivo": motivo, "valor": centavos, "dia": Relogio.dia(), "hora": Relogio.hora()})
+		if extrato.size() > LINHAS_DO_EXTRATO:
+			extrato.pop_back()
 	mudou.emit()
 
 
 ## Paga só se tiver o valor inteiro. Devolve se conseguiu pagar.
-func pagar(centavos: int, sujo := false) -> bool:
+func pagar(centavos: int, sujo := false, motivo := "Outros") -> bool:
 	if centavos > (dinheiro_sujo if sujo else dinheiro_limpo):
 		return false
-	ganhar(-centavos, sujo)
+	ganhar(-centavos, sujo, motivo)
 	return true
 
 

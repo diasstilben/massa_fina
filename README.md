@@ -78,15 +78,21 @@ Um dia no jogo dura 24 minutos.
 
 Dá para comer na hora ou levar na mochila e usar depois.
 
-## Itens, baú e celular
+## Celular
+
+Pelo celular você conversa, compra e vê o dinheiro. No Zipzop dá para responder, e o que você diz para a vizinha muda a suspeita. O banco mostra o extrato, mas o dinheiro sujo não aparece nele.
+
+| Início | Zipzop | Banco |
+| --- | --- | --- |
+| ![Tela inicial do celular, com seis aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
+
+## Itens e baú
 
 São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
 
-| Baú | Loja do celular |
-| --- | --- |
-| ![Baú aberto com vários itens](prints/bau.webp) | ![Aplicativo Feirão, com comidas à venda](prints/loja.webp) |
-| **Celular** | **Bicicleta** |
-| ![Tela inicial do celular, com seis aplicativos](prints/celular.webp) | ![Personagem pedalando na calçada](prints/bicicleta.webp) |
+| Baú | Loja do celular | Bicicleta |
+| --- | --- | --- |
+| ![Baú aberto com vários itens](prints/bau.webp) | ![Aplicativo Feirão, com comidas à venda](prints/loja.webp) | ![Personagem pedalando na calçada](prints/bicicleta.webp) |
 
 ## Como jogar
 

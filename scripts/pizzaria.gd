@@ -206,7 +206,7 @@ func receber(cliente: Pessoa) -> void:
 	var preco: int = CARDAPIO[cliente.pedido].preco
 	var gorjeta := roundi(preco * _gorjetas.get(cliente, 0.0))
 	_gorjetas.erase(cliente)
-	Estado.ganhar(preco + gorjeta)
+	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
 	atendidos += 1
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)

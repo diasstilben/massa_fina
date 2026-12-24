@@ -12,6 +12,7 @@ const FOTOS := [
 	["atendimento", Vector2(22.6, 16.4), 19.2],
 	["bunker", Vector2(14.5, 85.3), 11.0],
 	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(9.5, 40), 12.5],
+	["conversa", Vector2(9.5, 40), 20.0], ["banco", Vector2(9.5, 40), 15.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -86,6 +87,15 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.trocar_de_andar(false)
 			j.position = onde
 			cena.get_node("Bancada").interagir()
+		"conversa":
+			var celular: Control = cena.get_node("Tela/Celular")
+			celular.mostrar()
+			celular._abrir_conversa("Zé do Beco")
+		"banco":
+			for p: Array in [[-24_00, "Farinha de trigo"], [38_00, "Pizza de muçarela"], [45_00, "Pizza de calabresa"], [-7_00, "Coxinha"], [52_00, "Pizza de portuguesa"]]:
+				estado.ganhar(p[0], false, p[1])
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em(4)
 		"celular", "loja", "sementes":
 			var celular: Control = cena.get_node("Tela/Celular")
 			celular.mostrar()

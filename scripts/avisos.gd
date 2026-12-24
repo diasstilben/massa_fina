@@ -16,12 +16,12 @@ const COR_CONTORNO := Color("#14151b")
 const COR_TEXTO := Color("#f4f1e6")
 const COR_FRACO := Color("#9aa6ba")
 const TONS := {"": Color("#ffd35a"), "bom": Color("#6fcf6a"), "ruim": Color("#ff5f4c"), "sujo": Color("#b57be0"), "celular": Color("#35a95a")}
-const FOTOS: Array[Color] = [Color("#d8574a"), Color("#3f8fc4"), Color("#6b3f8c"), Color("#e0802c"), Color("#2f8f6a"), Color("#c65a9a")]
 
 @export var itens: Texture2D
 @export var pizzas: Texture2D
 @export var dinheiro: Texture2D
 @export var gente: Texture2D
+@export var contatos: Texture2D
 
 ## Cada um: texto, icone, tom, fileira, de, tempo (quanto falta), idade e altura.
 var _cartoes: Array[Dictionary] = []
@@ -92,9 +92,7 @@ func _cartao(c: Dictionary, forca: float) -> void:
 	var x := 44.0
 	var y := 7.0
 	if c.de:
-		var foto := Vector2(24, 21)
-		draw_circle(foto, 13.0, Color(FOTOS[c.de.length() % FOTOS.size()], forca))
-		_escrever(c.de.left(1), Vector2(9, 26), 30, 15, branco, HORIZONTAL_ALIGNMENT_CENTER)
+		draw_texture_rect_region(contatos, Rect2(9, 7, 30, 30), Rect2(Celular.CONTATOS.find(c.de) * 32, 0, 32, 32), branco)
 		_escrever(c.de, Vector2(x, 17), LARGURA - 96, 12, Color(tom.lightened(0.35), forca))
 		_tecla("C", "ler", forca)
 		y = 21.0

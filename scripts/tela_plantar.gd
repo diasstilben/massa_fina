@@ -5,7 +5,7 @@ extends Menu
 const LARGURA := 340.0
 const TOPO := 40.0
 const LINHA := 58.0
-const RODAPE := 32.0
+const RODAPE := 36.0
 
 var _canteiro: Canteiro
 var _sementes := Itens.a_venda("semente")
@@ -57,14 +57,14 @@ func _draw() -> void:
 		return
 	_escurecer()
 	var painel := _painel()
-	draw_rect(painel.grow(3), COR_ESCURO)
-	draw_rect(painel, COR_FUNDO)
-	draw_rect(Rect2(painel.position, Vector2(LARGURA, 4)), Color("#4f9a45"))
-	_escrever("O que plantar?", painel.position + Vector2(0, 27), LARGURA, 16, COR_TEXTO, HORIZONTAL_ALIGNMENT_CENTER)
+	_moldura(painel, Color("#3f7a42"), "O que plantar?")
+	_redondo(Rect2(painel.position + Vector2(5, TOPO - 5), Vector2(LARGURA - 10, _sementes.size() * LINHA + 4)), Color("#1d3020"), 9)
 	for i in _sementes.size():
 		_desenhar_linha(i)
-	var ajuda := "E: plantar%s    Esc: voltar" % (" com adubo" if Estado.tem("adubo") else "")
-	_escrever(recado if recado else ajuda, Vector2(painel.position.x, painel.end.y - 12), LARGURA, 12, COR_ESCOLHIDO if recado else COR_FRACO, HORIZONTAL_ALIGNMENT_CENTER)
+	if recado:
+		_escrever(recado, Vector2(painel.position.x, painel.end.y - 12), LARGURA, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		_teclas([["E", "plantar com adubo" if Estado.tem("adubo") else "plantar"], ["Esc", "voltar"]], Vector2(painel.get_center().x, painel.end.y - 25), COR_TEXTO)
 
 
 func _desenhar_linha(i: int) -> void:
@@ -73,11 +73,19 @@ func _desenhar_linha(i: int) -> void:
 	var area := _linha(i)
 	var tem := _quantas(i)
 	var forca := 1.0 if tem else 0.45
-	draw_rect(area, COR_ESCOLHIDO if i == escolhido else COR_ESCURO)
-	draw_rect(area.grow(-2), Color("#2c3a30") if tem else Color("#2a2d36"))
-	_item(_sementes[i], Rect2(area.position + Vector2(8, 10), Vector2(32, 32)), Color(1, 1, 1, forca))
-	_escrever("x%d" % tem, area.position + Vector2(8, 46), 34, 11, COR_TEXTO if tem else COR_ILEGAL, HORIZONTAL_ALIGNMENT_RIGHT)
-	_escrever(dados.nome, area.position + Vector2(52, 21), 180, 14, Color(COR_TEXTO, forca))
-	_escrever("Cresce em %d min" % roundi(dados.crescer / 60.0), area.position + Vector2(52, 39), 180, 11, Color(COR_FRACO, forca))
-	_item(pacote, Rect2(area.end.x - 104, area.position.y + 13, 26, 26), Color(1, 1, 1, forca))
-	_escrever(Estado.em_reais(Itens.LISTA[pacote].venda), Vector2(area.end.x - 76, area.position.y + 31), 70, 12, Color(Color("#d9a6e8"), forca), HORIZONTAL_ALIGNMENT_RIGHT)
+	if i == escolhido:
+		_redondo(area.grow(2), Color(COR_ESCOLHIDO, 0.75 + 0.25 * sin(_idade * 6.0)), 10)
+	_redondo(area, Color("#34533a") if tem else Color("#2a332c"), 8)
+	_redondo(Rect2(area.position + Vector2(6, 6), Vector2(40, 40)), Color(0, 0, 0, 0.28), 7)
+	_item(_sementes[i], Rect2(area.position + Vector2(10, 10), Vector2(32, 32)), Color(1, 1, 1, forca))
+	_quantos(tem, Rect2(area.position + Vector2(6, 6), Vector2(41, 41)))
+	_escrever(dados.nome, area.position + Vector2(56, 22), 180, 14, Color(COR_TEXTO, forca), HORIZONTAL_ALIGNMENT_LEFT, false)
+	# Reloginho com o tempo
+	var relogio := area.position + Vector2(62, 36)
+	draw_circle(relogio, 5.5, Color(COR_TEXTO, forca))
+	draw_polyline(PackedVector2Array([relogio + Vector2(0, -3.5), relogio, relogio + Vector2(2.5, 1)]), Color("#34533a"), 1.5)
+	_escrever("%d min com água" % roundi(dados.crescer / 60.0), area.position + Vector2(72, 40), 150, 11, Color(COR_TEXTO, forca * 0.8), HORIZONTAL_ALIGNMENT_LEFT, false)
+	var valor := Rect2(area.end.x - 108, area.position.y + 9, 100, 34)
+	_redondo(valor, Color(0, 0, 0, 0.28), 8)
+	_item(pacote, Rect2(valor.position + Vector2(5, 5), Vector2(24, 24)), Color(1, 1, 1, forca))
+	_escrever(Estado.em_reais(Itens.LISTA[pacote].venda), valor.position + Vector2(30, 21), 64, 12, Color(Color("#e2b4f0"), forca), HORIZONTAL_ALIGNMENT_RIGHT, false)

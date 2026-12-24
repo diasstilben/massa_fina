@@ -561,6 +561,11 @@ func _cidade(ts: TileSet) -> Node:
 		menu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 		menu.visible = false
+		if m[0] == "Celular":
+			menu.apps = load("res://arte/apps.png")
+			menu.contatos = load("res://arte/contatos.png")
+			menu.papel = load("res://arte/papel_de_parede.png")
+			menu.cartao = load("res://arte/cartao.png")
 		_filho(tela, menu, m[0])
 	var minimapa := Control.new()
 	minimapa.set_script(load("res://scripts/minimapa.gd"))
@@ -600,6 +605,7 @@ func _cidade(ts: TileSet) -> Node:
 	avisos.pizzas = load("res://arte/pizzas.png")
 	avisos.dinheiro = load("res://arte/hud.png")
 	avisos.gente = load("res://arte/gente.png")
+	avisos.contatos = load("res://arte/contatos.png")
 	avisos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	avisos.position = Vector2(14, 14)
 	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
