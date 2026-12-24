@@ -28,6 +28,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A casa tem um baú, que aumenta com dinheiro limpo.
 - O personagem tem celular, com mensagens, loja, banco e lanterna. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
 - Dá para andar de bicicleta, que fica do lado de fora dos lugares.
+- A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
+- Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
+- O que sai do bunker é vendido no balcão, para clientes que pedem "a especial da casa". É assim que entra dinheiro sujo.
+- São 8 lugares para canteiro. O jogo começa com 2 montados, e os outros custam dinheiro sujo.
 - Cada pizza gasta ingredientes, comprados no celular e entregues na pizzaria.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
@@ -54,7 +58,7 @@ Rende pouco, mas é dinheiro limpo. O pedido passa por três etapas: anotar, ass
 As vendas escondidas saem dentro das caixas de pizza, junto com os pedidos normais. Trocar as caixas e mandar a errada para um cliente comum aumenta muito a suspeita.
 
 ### Plantação
-Rende muito, mas é dinheiro sujo. As plantas crescem com o passar dos dias e precisam de cuidado. Quanto maior a plantação, mais difícil de esconder.
+Rende muito, mas é dinheiro sujo. As plantas crescem em alguns minutos e precisam de água. Quanto maior a plantação, mais difícil de esconder.
 
 ### Dinheiro limpo e dinheiro sujo
 São dois saldos separados. Aluguel, reformas e lojas novas só podem ser pagos com dinheiro limpo. O caixa da loja transforma um pouco de sujo em limpo por dia. Passar do limite aumenta a suspeita.
@@ -93,7 +97,7 @@ Só o mínimo para descobrir se a ideia é divertida:
 - [x] Jogador andando e batendo nas paredes
 - [x] Um cliente que entra, pede uma pizza, recebe e vai embora
 - [x] Um forno em que a pizza fica pronta e depois queima
-- [ ] Um canteiro que cresce e pode ser colhido
+- [x] Um canteiro que cresce e pode ser colhido
 - [x] Os dois saldos de dinheiro
 - [x] A barra de suspeita
 - [x] Um policial que entra e olha em volta

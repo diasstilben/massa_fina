@@ -13,6 +13,9 @@ const REFORCO_POSTE := 2.4
 
 @export var luzes: Node2D
 
+## No bunker não chega a luz do sol.
+var no_bunker := false
+
 var _ceu := Gradient.new()
 var _energia := {}
 
@@ -32,7 +35,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var hora: float = Relogio.hora()
-	color = _ceu.sample(hora / 24.0)
+	color = Bunker.COR_DO_AMBIENTE if no_bunker else _ceu.sample(hora / 24.0)
 	var noite := quanto_e_noite(hora)
 	for luz: PointLight2D in _energia:
 		if luz.name.begins_with("Poste"):

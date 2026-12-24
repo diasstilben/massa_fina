@@ -10,6 +10,7 @@ const FOTOS := [
 	["bau", Vector2(11.5, 35.8), 10.0], ["celular", Vector2(9.5, 40), 12.5], ["loja", Vector2(9.5, 40), 12.5],
 	["bicicleta", Vector2(24, 44.4), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
 	["atendimento", Vector2(22.6, 16.4), 19.2],
+	["bunker", Vector2(14.5, 85.3), 11.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -78,7 +79,10 @@ func _preparar(foto: String, estado: Node) -> void:
 		"bicicleta": cena.get_node("Bicicleta").interagir()
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
 		"atendimento": _encher_a_pizzaria(estado)
+		"bunker": _encher_o_bunker(estado)
 		"batida":
+			cena.trocar_de_andar(false)
+			j.position = Vector2(20.4, 13.0) * 32
 			estado.suspeita = 100.0
 			estado.dinheiro_sujo = 340_00
 			j.carregando = ""
@@ -90,6 +94,25 @@ func _preparar(foto: String, estado: Node) -> void:
 			for p in cena.get_node("Gente").policiais():
 				p.position = onde.pop_back() * 32
 				p._pausa = 9999.0
+
+
+## Plantas de todas as idades, pacotes na estante e gente esperando la em cima.
+func _encher_o_bunker(estado: Node) -> void:
+	var onde := j.position
+	cena.trocar_de_andar(true)
+	j.position = onde
+	estado.suspeita = 20.0
+	estado.dinheiro_sujo = 340_00
+	estado.pacotes = 3
+	estado.agua = 3
+	j.carregando = ""
+	estado.guardar("folha")
+	estado.guardar("folha")
+	var cs: Array = cena.get_node("Bunker").canteiros()
+	for i in 7:
+		cs[i].fase = [3, 2, 2, 2, 2, 1, 2][i]
+		cs[i].crescimento = [240, 200, 130, 60, 10, 0, 170][i]
+		cs[i].agua = [40, 60, 0, 70, 50, 0, 30][i]
 
 
 ## Tres sentados (um policial), um no balcao, pizza no forno e outra na mao.

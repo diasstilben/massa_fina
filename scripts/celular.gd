@@ -26,6 +26,7 @@ const SECOES := {
 ## Dia, hora, quem mandou e o texto. Em ordem de chegada.
 const MENSAGENS := [
 	[1, 8.2, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira."],
+	[1, 8.6, "Zé do Beco", "Deixei duas mudas no seu bunker. Desce pelo alçapão dos fundos, enche o regador e cuida delas."],
 	[1, 9.5, "Seu Oswaldo", "O aluguel da pizzaria vence no fim do mês, hein."],
 	[1, 12.0, "Zé do Beco", "Se precisar de uma parada diferente, me acha no celular. Só aceito daquele dinheiro."],
 	[1, 14.0, "Zé do Beco", "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda."],

@@ -1,10 +1,10 @@
 # Massa Fina
 
-Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fundos, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
+Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
 ![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
 
-O jogo está no começo: já dá para atender clientes, andar pelo bairro, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para atender clientes, cuidar da plantação, andar pelo bairro, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## A pizzaria funcionando
 
@@ -16,6 +16,19 @@ O jogo está no começo: já dá para atender clientes, andar pelo bairro, comer
 4. Entregue na mesa certa e receba. Quem é atendido rápido dá gorjeta.
 
 Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
+
+## O bunker
+
+![O bunker, com escada, tanque, mesa de embalar, estante e canteiros](prints/bunker.webp)
+
+O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizzaria continua: o canto da tela mostra quem espera no balcão e se a pizza está pronta.
+
+1. Encha o regador no tanque.
+2. Plante uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
+3. Colha e embale: 2 folhas fazem 1 pacote.
+4. Leve o pacote na mochila. Alguns clientes pedem "a especial da casa" e pagam em dinheiro sujo.
+
+Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 
 ## A batida
 
@@ -82,7 +95,7 @@ Os números do canto mostram a vida, a fome, o dinheiro limpo (verde) e o dinhei
 
 | Pasta | O que tem nela |
 | --- | --- |
-| `cenas/` | Bairro, jogador e portas |
+| `cenas/` | Bairro, bunker, pessoas, jogador e portas |
 | `scripts/` | Código em GDScript |
 | `arte/` | Sprites e tileset |
 | `audio/` | Músicas e efeitos sonoros |

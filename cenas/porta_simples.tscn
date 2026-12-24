@@ -12,23 +12,23 @@ size = Vector2(36, 72)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l42jg"]
 size = Vector2(32, 32)
 
-[node name="PortaSimples" type="StaticBody2D" unique_id=498608416]
+[node name="PortaSimples" type="StaticBody2D" unique_id=1141917521]
 script = ExtResource("1_r375e")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=424460487]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=912186321]
 texture = ExtResource("2_fl8oy")
 vframes = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1957838845]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2032517588]
 shape = SubResource("RectangleShape2D_a7drw")
 
-[node name="AreaDeUso" type="Area2D" parent="." unique_id=1107254344]
+[node name="AreaDeUso" type="Area2D" parent="." unique_id=1673721441]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=1165302548]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=2000700183]
 shape = SubResource("RectangleShape2D_d8mhe")
 
-[node name="Vao" type="Area2D" parent="." unique_id=1449438293]
+[node name="Vao" type="Area2D" parent="." unique_id=1595950818]
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Vao" unique_id=424058135]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vao" unique_id=1297648876]
 shape = SubResource("RectangleShape2D_l42jg")

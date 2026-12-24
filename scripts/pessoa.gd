@@ -14,6 +14,8 @@ const PASSOS_POR_SEGUNDO := 7.0
 
 ## Folha com as pizzas prontas, para o balão do pedido.
 @export var pizzas: Texture2D
+## arte/itens.png, para o pedido especial.
+@export var itens: Texture2D
 
 var policial := false
 var fase := Fase.PASSEANDO
@@ -73,6 +75,7 @@ func _physics_process(delta: float) -> void:
 			if not andando:
 				_lado = Jogador.Lado.CIMA
 				_esperar(Fase.QUER_PEDIR, PACIENCIA_NO_BALCAO)
+				_pizzaria.tocar_campainha()
 		Fase.INDO_SENTAR:
 			if not andando:
 				_sentar()
@@ -195,13 +198,19 @@ func sair() -> void:
 # --- o que o jogador pode fazer com a pessoa ---
 
 func disponivel() -> bool:
-	return fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _pizzaria.jogador.carregando == pedido
+	return fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
+
+
+func _da_para_entregar() -> bool:
+	return Estado.tem("pacote") if pedido == Pizzaria.ESPECIAL else _pizzaria.jogador.carregando == pedido
 
 
 func dica() -> String:
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
-	return "E: anotar pedido" if fase == Fase.QUER_PEDIR else "E: entregar"
+	if fase == Fase.QUER_PEDIR:
+		return "E: anotar pedido"
+	return "E: entregar o pacote" if pedido == Pizzaria.ESPECIAL else "E: entregar"
 
 
 func interagir() -> void:
@@ -213,7 +222,10 @@ func interagir() -> void:
 		fase = Fase.INDO_SENTAR
 		ir_para(Pizzaria.CADEIRAS[cadeira][1])
 	elif disponivel():
-		_pizzaria.jogador.carregando = ""
+		if pedido == Pizzaria.ESPECIAL:
+			_pizzaria.entregar_especial()
+		else:
+			_pizzaria.jogador.carregando = ""
 		# Quem foi atendido rápido dá gorjeta
 		_pizzaria.anotar_gorjeta(self, paciencia / paciencia_total)
 		_esperar(Fase.COMENDO, TEMPO_COMENDO)
@@ -245,6 +257,8 @@ func _desenhar_balao() -> void:
 	_balao.draw_rect(caixa, Color("#f4f1e6"))
 	if fase == Fase.QUER_PEDIR:
 		_balao.draw_string(ThemeDB.fallback_font, Vector2(-15, -52), "!", HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Color("#c9372c"))
+	elif pedido == Pizzaria.ESPECIAL:
+		_balao.draw_texture_rect_region(itens, Rect2(-11, -72, 22, 22), Itens.regiao("pacote"))
 	else:
 		var quadro: int = Pizzaria.CARDAPIO[pedido].quadro
 		_balao.draw_texture_rect_region(pizzas, Rect2(-12, -73, 24, 24), Rect2(quadro * 32, 0, 32, 32))

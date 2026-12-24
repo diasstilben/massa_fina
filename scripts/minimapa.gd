@@ -68,7 +68,10 @@ func _draw() -> void:
 	draw_rect(tudo.grow(-4), COR_FUNDO)
 
 	_posicao_desenhada = _jogador.global_position
-	var celula := _posicao_desenhada / _tamanho_quadro - _origem
+	var no_bunker := Bunker.fica_em(_posicao_desenhada)
+	# O bunker aparece no lugar da pizzaria, que está logo em cima
+	var no_mapa := _posicao_desenhada - Vector2(0, Bunker.DESCIDA if no_bunker else 0.0)
+	var celula := no_mapa / _tamanho_quadro - _origem
 	var canto := (celula - VISIVEL / 2.0).clamp(Vector2.ZERO, (_textura.get_size() - VISIVEL).max(Vector2.ZERO))
 	var tela := Rect2(Vector2(BORDA, BORDA + CABECALHO), VISIVEL * CELULA)
 	draw_texture_rect_region(_textura, tela, Rect2(canto, VISIVEL))
@@ -92,5 +95,5 @@ func _draw() -> void:
 		HORIZONTAL_ALIGNMENT_RIGHT, largura, 15, Color("#ffd35a"))
 
 	draw_string(ThemeDB.fallback_font, Vector2(BORDA, tudo.size.y - 9),
-		nome_do_lugar(_lugares, Vector2i(_posicao_desenhada / _tamanho_quadro)),
+		"Bunker" if no_bunker else nome_do_lugar(_lugares, Vector2i(_posicao_desenhada / _tamanho_quadro)),
 		HORIZONTAL_ALIGNMENT_CENTER, tudo.size.x - BORDA * 2, 12, Color("#ece6d6"))

@@ -1,31 +1,33 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/pessoa.gd" id="1_qorhg"]
-[ext_resource type="Texture2D" path="res://arte/pizzas.png" id="2_tia86"]
-[ext_resource type="Texture2D" path="res://arte/gente.png" id="3_k6xjv"]
+[ext_resource type="Script" path="res://scripts/pessoa.gd" id="1_tia86"]
+[ext_resource type="Texture2D" path="res://arte/pizzas.png" id="2_k6xjv"]
+[ext_resource type="Texture2D" path="res://arte/itens.png" id="3_q4tsi"]
+[ext_resource type="Texture2D" path="res://arte/gente.png" id="4_kfhms"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_q4tsi"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xyqvu"]
 size = Vector2(44, 84)
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kfhms"]
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2cx40"]
 light_mode = 1
 
-[node name="Pessoa" type="Node2D" unique_id=882340735]
-script = ExtResource("1_qorhg")
-pizzas = ExtResource("2_tia86")
+[node name="Pessoa" type="Node2D" unique_id=2050185912]
+script = ExtResource("1_tia86")
+pizzas = ExtResource("2_k6xjv")
+itens = ExtResource("3_q4tsi")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=455752138]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=661064353]
 position = Vector2(0, -18)
-texture = ExtResource("3_k6xjv")
+texture = ExtResource("4_kfhms")
 hframes = 44
 vframes = 4
 
-[node name="AreaDeUso" type="Area2D" parent="." unique_id=1931013559]
+[node name="AreaDeUso" type="Area2D" parent="." unique_id=1464810661]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=423399459]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=1259962738]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_q4tsi")
+shape = SubResource("RectangleShape2D_xyqvu")
 
-[node name="Balao" type="Node2D" parent="." unique_id=405851720]
+[node name="Balao" type="Node2D" parent="." unique_id=827217851]
 z_index = 5
-material = SubResource("CanvasItemMaterial_kfhms")
+material = SubResource("CanvasItemMaterial_2cx40")

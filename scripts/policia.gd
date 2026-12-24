@@ -15,7 +15,7 @@ const ALIVIO_DA_VISITA := -15.0
 ## Por onde o policial passa olhando: salão, balcão, cozinha e porta dos fundos.
 const RONDA: Array[Vector2i] = [Vector2i(18, 16), Vector2i(22, 15), Vector2i(22, 13), Vector2i(18, 13)]
 const NA_PORTA: Array[Vector2i] = [Vector2i(17, 12)]
-const LA_DENTRO: Array[Vector2i] = [Vector2i(15, 12)]
+const LA_DENTRO: Array[Vector2i] = [Vector2i(14, 13)]
 const SUBORNO := 200_00
 const SUSPEITA_DEPOIS_DA_BATIDA := 40.0
 ## Minutos do jogo com a pizzaria lacrada.

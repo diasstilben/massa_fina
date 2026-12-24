@@ -40,6 +40,9 @@ var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
 ## Porções de cada ingrediente na cozinha da pizzaria.
 var despensa: Dictionary[String, int] = {}
+## Doses de água no regador e pacotes prontos na estante do bunker.
+var agua: int
+var pacotes: int
 ## Recado de quem atendeu o sinal usou, para aparecer na tela.
 var resposta := ""
 
@@ -56,6 +59,8 @@ func recomecar() -> void:
 	dinheiro_sujo = 0
 	suspeita = 0.0
 	despensa = DESPENSA_INICIAL.duplicate()
+	agua = 0
+	pacotes = 0
 	mochila.clear()
 	bau.clear()
 	for i in ESPACOS:
@@ -182,6 +187,33 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_F9:
 		ganhar(500_00)
 		ganhar(500_00, true)
+
+
+func quantos_tem(item: String) -> int:
+	var total := 0
+	for espaco in mochila:
+		if espaco.get("item") == item:
+			total += espaco.quantos
+	return total
+
+
+func tem(item: String) -> bool:
+	return quantos_tem(item) > 0
+
+
+func quantos_cabem(item: String) -> int:
+	var total := 0
+	for espaco in mochila:
+		if espaco.is_empty():
+			total += MAXIMO_POR_ESPACO
+		elif espaco.item == item:
+			total += MAXIMO_POR_ESPACO - espaco.quantos
+	return total
+
+
+## Com o regador do Feirão na mochila cabe o dobro.
+func agua_maxima() -> int:
+	return 8 if tem("regador") else 4
 
 
 ## Gasta uma unidade da mochila. Devolve se tinha.

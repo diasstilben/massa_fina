@@ -12,6 +12,9 @@ const CARDAPIO := {
 	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00, "leva": ["farinha", "molho", "queijo", "frango"]},
 }
 const QUADRO_QUEIMADA := 4
+## O pedido de quem veio atrás do que tem no bunker. Paga em dinheiro sujo.
+const ESPECIAL := "especial"
+const PRECO_DO_ESPECIAL := 90_00
 
 ## Onde o cliente para na frente do balcão, em quadros do mapa.
 const BALCAO: Array[Vector2i] = [Vector2i(18, 15), Vector2i(17, 15), Vector2i(20, 15)]
@@ -33,6 +36,7 @@ const ESQUECIMENTO := 0.1
 # Suspeita, de uma vez
 const CLIENTE_IRRITADO := 2.0
 const POLICIAL_SATISFEITO := -5.0
+const POLICIAL_VE_A_ENTREGA := 25.0
 
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
@@ -41,6 +45,8 @@ var jogador: Jogador
 var policia: Policia
 var porta_da_frente: Porta
 var atendidos := 0
+## De cada cliente, quando há pacote para vender.
+var chance_especial := 0.3
 ## Lacrada pela polícia até este minuto do Relogio.
 var interditada_ate := 0.0
 
@@ -147,6 +153,10 @@ func chamar_cliente() -> Pessoa:
 
 
 func anotar(cliente: Pessoa) -> void:
+	if not cliente.policial and (Estado.pacotes > 0 or Estado.tem("pacote")) and randf() < chance_especial:
+		cliente.pedido = ESPECIAL
+		avisou.emit("Esse quer a especial da casa... (1 pacote)", 4.0)
+		return
 	# De preferência, algo que ainda dá para fazer
 	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
 	cliente.pedido = (da if da else CARDAPIO.keys()).pick_random()
@@ -158,8 +168,30 @@ func anotar_gorjeta(cliente: Pessoa, rapidez: float) -> void:
 	_gorjetas[cliente] = 0.1 if rapidez > 0.5 else 0.0
 
 
+## Entrega o pacote na mesa. Se tiver policial no salão, ele repara.
+func entregar_especial() -> void:
+	Estado.gastar("pacote")
+	for p in _gente.policiais():
+		if SALAO.has_point(Vector2i(p.position / 32.0)):
+			Estado.suspeitar(POLICIAL_VE_A_ENTREGA)
+			avisou.emit("O policial viu a entrega!", 4.0)
+			return
+
+
+## Do bunker, dá para ouvir que chegou alguém.
+func tocar_campainha() -> void:
+	if Bunker.fica_em(jogador.position):
+		avisou.emit("Ding! Cliente no balcão.", 3.0)
+
+
 ## O cliente terminou de comer: paga e vai embora.
 func receber(cliente: Pessoa) -> void:
+	if cliente.pedido == ESPECIAL:
+		_gorjetas.erase(cliente)
+		Estado.ganhar(PRECO_DO_ESPECIAL, true)
+		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(PRECO_DO_ESPECIAL), 3.0)
+		cliente.sair()
+		return
 	var preco: int = CARDAPIO[cliente.pedido].preco
 	var gorjeta := roundi(preco * _gorjetas.get(cliente, 0.0))
 	_gorjetas.erase(cliente)

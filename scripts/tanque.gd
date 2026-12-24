@@ -1,0 +1,10 @@
+extends Node2D
+## O tanque de água do bunker.
+
+
+func interagir() -> void:
+	Estado.agua = Estado.agua_maxima()
+
+
+func dica() -> String:
+	return "E: encher o regador (%d de %d)" % [Estado.agua, Estado.agua_maxima()]

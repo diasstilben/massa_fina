@@ -20,6 +20,9 @@ const LUGARES := {
 @onready var _tela_bau: TelaBau = $Tela/TelaBau
 @onready var _celular: Celular = $Tela/Celular
 @onready var _bicicleta: Bicicleta = $Bicicleta
+@onready var _bunker: Bunker = $Bunker
+@onready var _camera: Camera2D = $Jogador/Camera2D
+@onready var _limites_da_camera := [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom]
 
 var _jogador_nos_fundos := false
 var _ultimo_lugar_fora := Vector2.ZERO
@@ -39,6 +42,13 @@ func _ready() -> void:
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
+	_bunker.jogador = _jogador
+	_bunker.avisou.connect($Tela/Hud.avisar)
+	$Alcapao.usada.connect(trocar_de_andar)
+	$Bunker/Escada.usada.connect(trocar_de_andar)
+	$Tela/PainelAndar.bunker = _bunker
+	$Tela/PainelAndar.forno = $Forno
+	$Tela/PainelAndar.pizzaria = $Pizzaria
 	$Policia.preparar($Gente, $Pizzaria, _porta_dos_fundos)
 	$Pizzaria.policia = $Policia
 	$Policia.flagrante.connect(_ao_ser_pego)
@@ -58,6 +68,23 @@ func _physics_process(_delta: float) -> void:
 		_jogador.descer(_ultimo_lugar_fora)
 
 
+## Desce para o bunker ou sobe para a sala dos fundos.
+func trocar_de_andar(desce: bool) -> void:
+	_jogador.position = _bunker.position + Bunker.CHEGADA if desce else $Alcapao.position
+	$Ambiente.no_bunker = desce
+	# Lá embaixo a câmera não pode ficar presa na beira do bairro
+	const LONGE := 10000000
+	var limites: Array = [-LONGE, -LONGE, LONGE, LONGE] if desce else _limites_da_camera
+	_camera.limit_left = limites[0]
+	_camera.limit_top = limites[1]
+	_camera.limit_right = limites[2]
+	_camera.limit_bottom = limites[3]
+	_camera.reset_smoothing()
+	var escuro: ColorRect = $Tela/Escuro
+	escuro.color.a = 1.0
+	create_tween().tween_property(escuro, "color:a", 0.0, 0.35)
+
+
 func _ao_ser_pego() -> void:
 	for menu: Menu in [_tela_geladeira, _tela_bau, _celular]:
 		menu.fechar()
@@ -73,6 +100,8 @@ func _recomecar() -> void:
 
 ## Nome do lugar em uma posição do mapa.
 func lugar_em(posicao: Vector2) -> String:
+	if Bunker.fica_em(posicao):
+		return "Bunker"
 	return Minimapa.nome_do_lugar(LUGARES, $Chao.local_to_map(posicao))
 
 

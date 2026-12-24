@@ -13,7 +13,7 @@ const PREDIOS := {
 		"#############",
 		"#A..#GF...P.#",
 		"#...d.......#",
-		"#V..#.......#",
+		"#...#.......#",
 		"#####BBKB...#",
 		"#####.......#",
 		"#...........#",
@@ -54,7 +54,7 @@ const PREDIOS := {
 # letra: nome, largura, altura, camada das linhas de cima ("solido" = tudo bloqueia)
 const MOVEIS := {
 	"A": ["caixote", 1, 1, ""], "G": ["geladeira", 1, 2, "Detalhes"], "F": ["forno", 3, 2, "Detalhes"],
-	"P": ["bancada", 1, 1, ""], "V": ["canteiro", 2, 2, "NaFrente"], "B": ["balcao", 1, 1, ""],
+	"P": ["bancada", 1, 1, ""], "B": ["balcao", 1, 1, ""],
 	"K": ["caixa", 1, 1, ""], "c": ["cadeira_e", 1, 1, ""], "M": ["mesa", 1, 1, ""], "C": ["cadeira_d", 1, 1, ""],
 	"v": ["vaso", 1, 1, ""], "t": ["privada", 1, 1, ""], "q": ["pia_b", 1, 1, ""], "u": ["chuveiro", 1, 1, ""],
 	"n": ["cama", 1, 2, "solido"], "w": ["guarda_roupa", 1, 2, "Detalhes"], "k": ["estante", 1, 2, "Detalhes"],
@@ -63,6 +63,19 @@ const MOVEIS := {
 	"a": ["arquivo", 1, 2, "Detalhes"], "z": ["bebedouro", 1, 2, "Detalhes"], "h": ["bandeira", 1, 2, "Detalhes"],
 	"b": ["bau", 1, 1, ""], "D": ["mesa_chefe", 2, 1, ""], "m": ["banco", 2, 1, ""], "=": ["grade", 1, 1, ""],
 }
+# fica embaixo da pizzaria e tem a mesma largura
+const BUNKER := {"em": Vector2i.ZERO, "planta": [
+	"#############",
+	"#############",
+	"#..........A#",
+	"#...........#",
+	"#...........#",
+	"#...........#",
+	"#...........#",
+	"#...........#",
+	"#...........#",
+	"#############",
+]}
 # cena, x e y do centro em quadros
 const PORTAS := {
 	"PortaDosFundos": ["porta", 16.5, 12.5], "PortaDaPizzaria": ["porta_dupla", 19.0, 19.5],
@@ -148,6 +161,7 @@ func _initialize() -> void:
 	_salvar_cena(_porta("PortaSimples", "porta_simples", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_simples.tscn")
 	_salvar_cena(_porta("PortaGrade", "porta_grade", Vector2i(1, 2), Vector2(32, 32), Vector2(36, 72)), "res://cenas/porta_grade.tscn")
 	_salvar_cena(_pessoa(), "res://cenas/pessoa.tscn")
+	_salvar_cena(_bunker(ts), "res://cenas/bunker.tscn")
 	_ajustar_camera()
 	_salvar_cena(_cidade(ts), "res://cenas/cidade.tscn")
 	print("MONTAGEM OK")
@@ -216,6 +230,7 @@ func _pessoa() -> Node:
 	p.name = "Pessoa"
 	p.set_script(load("res://scripts/pessoa.gd"))
 	p.pizzas = load("res://arte/pizzas.png")
+	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
 	s.hframes = 44
@@ -383,6 +398,10 @@ func _cidade(ts: TileSet) -> Node:
 	forno.pizzas = load("res://arte/pizzas.png")
 	forno.material = _sem_luz()
 	forno.z_index = 5
+	var bunker: Node2D = load("res://cenas/bunker.tscn").instantiate()
+	bunker.position = bunker.POSICAO
+	_filho(raiz, bunker, "Bunker")
+	_coisa(raiz, "Alcapao", "escada", "alcapao", Vector2(13.5, 13.5) * T, Vector2(36, 36)).desce = true
 	var policia := Node.new()
 	policia.set_script(load("res://scripts/policia.gd"))
 	_filho(raiz, policia, "Policia")
@@ -525,6 +544,11 @@ func _cidade(ts: TileSet) -> Node:
 
 	var tela := CanvasLayer.new()
 	_filho(raiz, tela, "Tela")
+	var escuro := ColorRect.new()
+	escuro.color = Color(0, 0, 0, 0)
+	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
 	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"]]:
 		var menu := Control.new()
@@ -553,6 +577,15 @@ func _cidade(ts: TileSet) -> Node:
 	suspeita.offset_bottom = 194
 	suspeita.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, suspeita, "Suspeita")
+	var andar := Control.new()
+	andar.set_script(load("res://scripts/painel_andar.gd"))
+	andar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	andar.offset_left = -240
+	andar.offset_right = -16
+	andar.offset_top = 198
+	andar.offset_bottom = 280
+	andar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, andar, "PainelAndar")
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")
@@ -628,6 +661,74 @@ func _objeto(o: Array, moveis: TileMapLayer, camadas: Dictionary) -> void:
 			destino.set_cell(Vector2i(o[1] + i, o[2] + j), 0, _pos(quadro))
 
 
+## Um desenho com que da para interagir. Com corpo, tambem bloqueia a passagem.
+func _coisa(pai: Node, nome: String, script: String, imagem: String, pos: Vector2, uso: Vector2, corpo := Vector2.ZERO) -> Node2D:
+	var no := Node2D.new()
+	no.set_script(load("res://scripts/%s.gd" % script))
+	no.position = pos
+	_filho(pai, no, nome)
+	if imagem:
+		var s := Sprite2D.new()
+		s.texture = load("res://arte/%s.png" % imagem)
+		# Os desenhos altos sobem pela parede: a base fica no quadro do objeto
+		s.position.y = 16 - s.texture.get_height() / 2.0
+		_filho(no, s, "Sprite2D")
+	var area := Area2D.new()
+	_filho(no, area, "AreaDeUso")
+	_forma(area, uso, Vector2(0, 8) if corpo else Vector2.ZERO)
+	if corpo:
+		var bloco := StaticBody2D.new()
+		_filho(no, bloco, "Corpo")
+		_forma(bloco, corpo, Vector2(0, 2))
+	return no
+
+
+func _bunker(ts: TileSet) -> Node:
+	var raiz := Node2D.new()
+	raiz.name = "Bunker"
+	raiz.set_script(load("res://scripts/bunker.gd"))
+	var terra := ColorRect.new()
+	terra.color = Color("#1a1216")
+	terra.position = Vector2(-30, -12) * T
+	terra.size = Vector2(73, 40) * T
+	terra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(raiz, terra, "Terra")
+	var chao := _camada(raiz, ts, "Chao")
+	var sombras := _camada(raiz, ts, "Sombras")
+	var moveis := _camada(raiz, ts, "ParedesEMoveis", true)
+	# Mais cinza que o tijolo la de cima
+	moveis.modulate = Color("#a3a9b8")
+	for y in BUNKER.planta.size():
+		for x: int in BUNKER.planta[0].length():
+			chao.set_cell(Vector2i(x, y), 0, _pos(_variar("fundos")))
+	_predio(BUNKER, moveis, {"": moveis})
+	for x in range(1, 12):
+		sombras.set_cell(Vector2i(x, 2), 0, _pos("sombra_cl" if x == 1 else "sombra_c"))
+	for y in range(3, 9):
+		sombras.set_cell(Vector2i(1, y), 0, _pos("sombra_l"))
+	_coisa(raiz, "Escada", "escada", "escada", Vector2(1.5, 2.4) * T, Vector2(36, 50))
+	_coisa(raiz, "Tanque", "tanque", "tanque", Vector2(4.5, 2.5) * T, Vector2(40, 48), Vector2(30, 24))
+	_coisa(raiz, "Mesa", "mesa_embalar", "mesa_embalar", Vector2(7.5, 2.5) * T, Vector2(70, 48), Vector2(62, 24)).bunker = raiz
+	_coisa(raiz, "Estante", "estante", "estante_bunker", Vector2(10, 2.5) * T, Vector2(36, 48), Vector2(30, 24)).bunker = raiz
+	var canteiros := _filho(raiz, Node2D.new(), "Canteiros")
+	for i in 8:
+		var c := _coisa(canteiros, "Canteiro%d" % (i + 1), "canteiro", "", Vector2(2.5 + i % 4 * 2.67, 5.3 + i / 4 * 2.2) * T, Vector2(44, 62), Vector2(28, 22))
+		c.bunker = raiz
+		c.desenhos = load("res://arte/plantas.png")
+		if i < 2:
+			c.fase = 2
+			c.crescimento = [150.0, 40.0][i]
+	for l: Array in [["Escada", 1.5, 2.6, "#ffe2a0", 0.7, 1.3], ["Mesa", 8, 2.8, "#ffd9a0", 0.55, 2.0], ["PlantasA", 3.8, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasB", 9.2, 6.3, "#f0b8e8", 0.55, 2.4]]:
+		var luz := PointLight2D.new()
+		luz.texture = _textura_de_luz()
+		luz.position = Vector2(l[1], l[2]) * T
+		luz.color = Color(l[3])
+		luz.energy = l[4]
+		luz.texture_scale = l[5]
+		_filho(raiz, luz, "Luz" + l[0])
+	return raiz
+
+
 func _fundos(raiz: Node) -> void:
 	var fundos := Area2D.new()
 	fundos.position = Vector2(14.5, 12.5) * T
@@ -674,7 +775,7 @@ func _luzes(raiz: Node) -> void:
 	var tex := _textura_de_luz()
 	var lista := [
 		["Forno", 19.5, 12, "#ff9a4d", 0.45, 1.7], ["Salao", 18.5, 17, "#ffd9a0", 0.35, 2.6],
-		["Plantas", 14.2, 12.8, "#c58bff", 0.5, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],
+		["Deposito", 14.2, 12.8, "#ffd9a0", 0.35, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],
 		["Delegado", 61.5, 11.5, "#ffd9a0", 0.3, 1.6], ["Quarto", 9.5, 35, "#ffd9a0", 0.3, 1.8],
 		["Sala", 9, 40.5, "#ffc98a", 0.35, 2.0], ["CozinhaDaCasa", 14.5, 35, "#ffe6c0", 0.3, 1.6],
 	]
