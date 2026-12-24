@@ -136,6 +136,9 @@ func _initialize() -> void:
 				return
 	ProjectSettings.set_setting("application/run/main_scene", "res://cenas/cidade.tscn")
 	ProjectSettings.set_setting("autoload/Estado", "*res://scripts/estado.gd")
+	for i in 6:
+		_acao("item_%d" % (i + 1), KEY_1 + i)
+	_acao("pegar", KEY_Q)
 	_ok(ProjectSettings.save(), "project.godot")
 	var ts := _tileset()
 	_salvar_cena(_porta("Porta", "porta", Vector2i(2, 1), Vector2(32, 32), Vector2(68, 40)), "res://cenas/porta.tscn")
@@ -146,6 +149,13 @@ func _initialize() -> void:
 	_salvar_cena(_cidade(ts), "res://cenas/cidade.tscn")
 	print("MONTAGEM OK")
 	quit()
+
+
+func _acao(nome: String, tecla: int) -> void:
+	if not ProjectSettings.has_setting("input/" + nome):
+		var ev := InputEventKey.new()
+		ev.physical_keycode = tecla
+		ProjectSettings.set_setting("input/" + nome, {"deadzone": 0.5, "events": [ev]})
 
 
 func _ok(erro: int, o_que: String) -> void:
@@ -379,10 +389,15 @@ func _cidade(ts: TileSet) -> Node:
 
 	_fundos(raiz)
 	var geladeiras := _filho(raiz, Node2D.new(), "Geladeiras")
-	for g: Array in [["DaPizzaria", 17.5, 11.5], ["DaCasa", 13.5, 33.5]]:
+	for g: Array in [
+		["DaPizzaria", 17.5, 11.5, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
+		["DaCasa", 13.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
+	]:
 		var gel := Node2D.new()
 		gel.set_script(load("res://scripts/geladeira.gd"))
 		gel.position = Vector2(g[1], g[2]) * T
+		gel.titulo = g[3]
+		gel.estoque.assign(g[4])
 		_filho(geladeiras, gel, g[0])
 		var uso := Area2D.new()
 		_filho(gel, uso, "AreaDeUso")
@@ -399,6 +414,14 @@ func _cidade(ts: TileSet) -> Node:
 
 	var tela := CanvasLayer.new()
 	_filho(raiz, tela, "Tela")
+	# Primeiro na lista, para a HUD e o minimapa ficarem por cima dela
+	var aberta := Control.new()
+	aberta.set_script(load("res://scripts/tela_geladeira.gd"))
+	aberta.icones = load("res://arte/comidas.png")
+	aberta.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	aberta.set_anchors_preset(Control.PRESET_FULL_RECT)
+	aberta.visible = false
+	_filho(tela, aberta, "TelaGeladeira")
 	var minimapa := Control.new()
 	minimapa.set_script(load("res://scripts/minimapa.gd"))
 	minimapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -412,8 +435,12 @@ func _cidade(ts: TileSet) -> Node:
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")
-	hud.position = Vector2(14, 14)
-	hud.size = Vector2(172, 112)
+	hud.comidas = load("res://arte/comidas.png")
+	hud.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hud.offset_left = 12
+	hud.offset_right = 12 + hud.TAMANHO.x
+	hud.offset_top = -12 - hud.TAMANHO.y
+	hud.offset_bottom = -12
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, hud, "Hud")
 	return raiz

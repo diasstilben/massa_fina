@@ -16,6 +16,7 @@ const LUGARES := {
 @onready var _area_fundos: Area2D = $AreaDosFundos
 @onready var _cobertura: ColorRect = $Cobertura
 @onready var _minimapa: Minimapa = $Tela/Minimapa
+@onready var _tela_geladeira: TelaGeladeira = $Tela/TelaGeladeira
 
 var _jogador_nos_fundos := false
 
@@ -25,6 +26,9 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
+	_tela_geladeira.preparar(_jogador)
+	for geladeira: Geladeira in $Geladeiras.get_children():
+		geladeira.abriu.connect(_tela_geladeira.abrir)
 	_atualizar_cobertura()
 
 

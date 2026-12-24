@@ -14,6 +14,12 @@ O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares e co
 | **Casa do personagem** | **Praça** |
 | ![Casa do personagem](prints/casa.webp) | ![Praça com fonte](prints/praca.webp) |
 
+## A geladeira
+
+![Geladeira aberta, com açaí, brigadeiro, cerveja, coxinha, guaraná, marmita, pão de queijo e X-Tudo](prints/geladeira.webp)
+
+Dá para comer na hora ou levar na mochila e usar depois.
+
 ## Como jogar
 
 1. Baixe a [Godot 4.8](https://godotengine.org/download), versão padrão (não a .NET).
@@ -23,11 +29,13 @@ O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares e co
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Abrir e fechar portas, comer na geladeira |
+| E | Abrir portas e a geladeira, comer o item escolhido |
+| Q | Levar o item da geladeira na mochila |
+| 1 a 6 | Usar o item da mochila |
 | F11 | Ligar e desligar a tela cheia |
-| Esc | Sair da tela cheia |
+| Esc | Fechar a geladeira, sair da tela cheia |
 
-O painel do canto mostra a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
+Os números do canto mostram a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
 
 ## Pastas
 

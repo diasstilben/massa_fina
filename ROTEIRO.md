@@ -21,6 +21,9 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O mapa tem a pizzaria, a delegacia e a casa do personagem, onde dá para entrar. As outras casas são só cenário.
 - O jogo todo se passa em um quarteirão, para continuar leve.
 - O personagem tem vida, fome e dinheiro em reais.
+- A geladeira abre e mostra o que tem para comer, sempre com comida e bebida bem brasileiras. As marcas são paródias, como a Cerveja Redonda.
+- A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
+- Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
 
@@ -70,6 +73,8 @@ A punição depende da gravidade:
 O mapa em volta da pizzaria, onde ficam os compradores, os fornecedores e a polícia. Vender na rua obriga a deixar a pizzaria sozinha e a andar com mercadoria. Caminhos mais curtos passam por mais policiais.
 
 ### Crescimento
+O mapa já tem espaço para isso: o salão pode crescer para o lado da esquina, e os fundos, escondidos no beco.
+
 Primeiro o jogador faz tudo. Depois contrata gente para o balcão, a plantação e as vendas, e passa a administrar. Também pode melhorar a loja, ampliar os fundos e comprar outras lojas. Cada loja nova dá mais lucro e mais um lugar para vigiar.
 
 ## Primeira versão jogável

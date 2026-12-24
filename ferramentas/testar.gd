@@ -11,6 +11,14 @@ func _initialize() -> void:
 	_rodar()
 
 
+## Se algo travar, encerra em vez de esperar para sempre.
+func _process(_delta: float) -> bool:
+	if Time.get_ticks_msec() > 50000:
+		print("FALHA tempo esgotado")
+		quit(99)
+	return false
+
+
 func _conferir(nome: String, certo: bool, info: Variant = "") -> void:
 	print("%s %s %s" % ["OK   " if certo else "FALHA", nome, info])
 	if not certo:
@@ -19,6 +27,7 @@ func _conferir(nome: String, certo: bool, info: Variant = "") -> void:
 
 func _tecla(codigo: int, apertada: bool) -> void:
 	var ev := InputEventKey.new()
+	ev.keycode = codigo
 	ev.physical_keycode = codigo
 	ev.pressed = apertada
 	Input.parse_input_event(ev)
@@ -107,17 +116,86 @@ func _rodar() -> void:
 	_conferir("barriga vazia tira vida", est.barriga == 0.0 and est.vida < 60 and est.com_fome(), est.vida)
 	est.passar_tempo(100000)
 	_conferir("vida nao passa do minimo", est.vida == 5.0, est.vida)
+	var aberta: Control = cena.get_node("Tela/TelaGeladeira")
 	for g: Array in [["DaPizzaria", Vector2(17.5, 12.5)], ["DaCasa", Vector2(13.5, 34.5)]]:
+		var gel: Node2D = cena.get_node("Geladeiras/" + g[0])
+		var itens: Array = gel.estoque.keys()
 		est.barriga = 20.0
 		await _ir(g[1].x, g[1].y)
 		await _segurar(KEY_W, 10)
 		var dica: String = j.get_node("Dica").text
 		await _segurar(KEY_E, 2)
-		_conferir("comer na geladeira " + g[0], dica == "E: comer" and est.barriga > 59, [dica, est.barriga])
+		_conferir("abre sem comer: " + g[0], dica == "E: abrir geladeira" and aberta.visible and est.barriga < 20.1 and itens.size() >= 5, [dica, itens.size()])
+		var parado := j.position
+		await _segurar(KEY_D, 2)
+		var tinha: int = gel.estoque[itens[1]]
+		await _segurar(KEY_E, 2)
+		var ganhou: float = Comidas.LISTA[itens[1]].barriga
+		_conferir("come o item escolhido: " + itens[1], gel.estoque[itens[1]] == tinha - 1 and absf(est.barriga - 20 - ganhou) < 0.5, est.barriga)
+		_conferir("personagem parado com ela aberta", j.position == parado)
+		await _segurar(KEY_S, 2)
+		await _segurar(KEY_A, 2)
+		var embaixo: String = itens[4]
+		tinha = gel.estoque[embaixo]
+		est.barriga = 99.0
+		await _segurar(KEY_E, 2)
+		_conferir("de barriga cheia nao come", gel.estoque[embaixo] == tinha)
+		for i in 10:
+			if gel.estoque[embaixo] == 0:
+				break
+			est.barriga = 10.0
+			await _segurar(KEY_E, 2)
+		est.barriga = 10.0
+		await _segurar(KEY_E, 2)
+		_conferir("o que acabou nao alimenta: " + embaixo, gel.estoque[embaixo] == 0 and est.barriga < 10.1)
+		gel.repor_um()
+		_conferir("geladeira se repoe", gel.estoque[embaixo] == 1)
+		for i in 7:
+			await _segurar(KEY_Q, 2)
+		await _segurar(KEY_W, 2)
+		tinha = gel.estoque[itens[0]]
+		await _segurar(KEY_Q, 2)
+		await _segurar(KEY_Q, 2)
+		_conferir("Q leva para a mochila: " + itens[0], gel.estoque[itens[0]] == maxi(tinha - 2, 0) and _na_mochila(itens[0]) == mini(tinha, 2) and _na_mochila(embaixo) >= 1 and gel.estoque[embaixo] == 0)
+		await _segurar(KEY_ESCAPE, 2)
+		await _segurar(KEY_S, 10)
+		_conferir("esc fecha e ele volta a andar", not aberta.visible and j.position.y > parado.y + 5)
+	print("mochila: ", est.mochila)
+	var primeiro: String = est.mochila[0].item
+	var tinha_na_mochila: int = est.mochila[0].quantos
+	est.barriga = 99.0
+	await _segurar(KEY_1, 2)
+	_conferir("tecla 1 de barriga cheia nao gasta", _na_mochila(primeiro) == tinha_na_mochila)
+	est.barriga = 10.0
+	await _segurar(KEY_1, 2)
+	_conferir("tecla 1 usa o item " + primeiro, _na_mochila(primeiro) == tinha_na_mochila - 1 and absf(est.barriga - 10 - Comidas.LISTA[primeiro].barriga) < 0.5, est.barriga)
+	var segundo: String = est.mochila[1].item
+	est.barriga = 10.0
+	await _segurar(KEY_2, 2)
+	_conferir("tecla 2 usa o item " + segundo, absf(est.barriga - 10 - Comidas.LISTA[segundo].barriga) < 0.5, est.barriga)
+	for i in 6:
+		est.mochila[i].clear()
+	est.barriga = 10.0
+	await _segurar(KEY_3, 2)
+	_conferir("espaco vazio nao faz nada", est.barriga < 10.1)
+	var couberam := 0
+	for i in 40:
+		couberam += 1 if est.guardar("cerveja") else 0
+	_conferir("mochila tem limite", couberam == 30, couberam)
+	for c: String in Comidas.LISTA:
+		if Comidas.LISTA[c].quadro * 32 >= aberta.icones.get_width():
+			_conferir("desenho de " + c, false)
 	_conferir("hud na tela", cena.get_node("Tela/Hud").icones != null)
 	_alcance(cena.get_node("ParedesEMoveis"))
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
+
+
+func _na_mochila(item: String) -> int:
+	var total := 0
+	for e: Dictionary in root.get_node("Estado").mochila:
+		total += e.quantos if e.get("item") == item else 0
+	return total
 
 
 ## Espalha a partir do inicio pelos quadros livres (portas contam como livres).

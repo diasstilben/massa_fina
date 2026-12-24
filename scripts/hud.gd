@@ -1,69 +1,87 @@
 extends Control
-## Painel do canto de cima, à esquerda: vida, fome, dinheiro limpo e dinheiro sujo.
+## Canto de baixo, à esquerda: vida, fome e dinheiro em números pequenos e, embaixo
+## deles, os espaços da mochila. As teclas de 1 a 6 usam o item de cada espaço.
 
-const TAMANHO := Vector2(172, 112)
-const ICONE := 20.0
-const LINHA := 24.0
-const COR_FUNDO := Color("#23262f")
-const COR_MOLDURA := Color("#59667c")
+const ESPACO := 42.0
+const VAO := 4.0
+const LINHA := 18.0
+const ICONE := 16.0
+const TAMANHO := Vector2((ESPACO + VAO) * 6 - VAO, LINHA * 4 + 6 + ESPACO)
+const TEMPO_DO_RECADO := 2.0
+
+const COR_FUNDO := Color(0.09, 0.11, 0.16, 0.6)
+const COR_BORDA := Color(0.82, 0.88, 0.96, 0.75)
 const COR_CONTORNO := Color("#14151b")
-const COR_VAZIO := Color("#3a3f4c")
-const COR_VIDA := Color("#d8453c")
-const COR_BARRIGA := Color("#e39a35")
+const COR_TEXTO := Color("#f4f1e6")
+const COR_ALERTA := Color("#ff6a55")
 const COR_LIMPO := Color("#a5e39a")
 const COR_SUJO := Color("#d9a6e8")
 
 ## Ícones de 24x24 lado a lado: coração, pizza, nota limpa e nota suja.
 @export var icones: Texture2D
+## Folha de 32x32 com todas as comidas (arte/comidas.png).
+@export var comidas: Texture2D
 
 var _ultimo := []
+var _recado := ""
+var _tempo_do_recado := 0.0
 
 
-func _ready() -> void:
-	custom_minimum_size = TAMANHO
-
-
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tempo_do_recado -= delta
 	# Só redesenha quando algo visível muda
 	var pisca := Estado.com_fome() and Time.get_ticks_msec() / 400 % 2 == 0
-	var agora := [roundi(Estado.vida), roundi(Estado.barriga), Estado.dinheiro_limpo, Estado.dinheiro_sujo, pisca]
+	var agora := [roundi(Estado.vida), roundi(Estado.barriga), Estado.dinheiro_limpo, Estado.dinheiro_sujo,
+		pisca, _recado if _tempo_do_recado > 0 else "", Estado.mochila.hash()]
 	if agora != _ultimo:
 		_ultimo = agora
 		queue_redraw()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	for i in Estado.ESPACOS:
+		if event.is_action_pressed("item_%d" % (i + 1)):
+			_recado = Estado.usar(i)
+			_tempo_do_recado = TEMPO_DO_RECADO
+			get_viewport().set_input_as_handled()
+
+
 func _draw() -> void:
 	if _ultimo.is_empty():
 		return
-	var tudo := Rect2(Vector2.ZERO, TAMANHO)
-	draw_rect(tudo, COR_CONTORNO)
-	draw_rect(tudo.grow(-1), COR_MOLDURA)
-	draw_rect(tudo.grow(-4), COR_FUNDO)
-	_barra(0, _ultimo[0], COR_VIDA, str(_ultimo[0]))
-	_barra(1, _ultimo[1], Color.WHITE if _ultimo[4] else COR_BARRIGA, "Com fome!" if Estado.com_fome() else str(_ultimo[1]))
-	_dinheiro(2, _ultimo[2], COR_LIMPO)
-	_dinheiro(3, _ultimo[3], COR_SUJO)
+	_numero(0, str(_ultimo[0]), COR_ALERTA if _ultimo[0] <= 25 else COR_TEXTO)
+	_numero(1, str(_ultimo[1]), COR_ALERTA if _ultimo[4] else COR_TEXTO)
+	_numero(2, Estado.em_reais(_ultimo[2]), COR_LIMPO)
+	_numero(3, Estado.em_reais(_ultimo[3]), COR_SUJO)
+	for i in Estado.ESPACOS:
+		_espaco(i)
+	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), size.x - 110, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
-func _icone(linha: int) -> void:
-	draw_texture_rect_region(icones, Rect2(9, 8 + linha * LINHA, ICONE, ICONE), Rect2(linha * 24, 0, 24, 24))
+func _numero(linha: int, texto: String, cor: Color) -> void:
+	var y := linha * LINHA
+	var largura := ThemeDB.fallback_font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_rect(Rect2(8, y + 1, maxf(largura + 18, 44), LINHA - 2), COR_FUNDO)
+	draw_texture_rect_region(icones, Rect2(0, y + 1, ICONE, ICONE), Rect2(linha * 24, 0, 24, 24))
+	_escrever(texto, Vector2(21, y + 13), -1, 12, cor, HORIZONTAL_ALIGNMENT_LEFT)
 
 
-func _barra(linha: int, valor: float, cor: Color, texto: String) -> void:
-	_icone(linha)
-	var area := Rect2(35, 11 + linha * LINHA, 126, 14)
-	draw_rect(area, COR_CONTORNO)
-	var dentro := area.grow(-2)
-	draw_rect(dentro, COR_VAZIO)
-	dentro.size.x *= valor / Estado.MAXIMO
-	draw_rect(dentro, cor)
-	draw_rect(Rect2(dentro.position, Vector2(dentro.size.x, 3)), cor.lightened(0.3))
-	_escrever(texto, Vector2(area.position.x, area.end.y - 3), area.size.x, 10, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-func _dinheiro(linha: int, centavos: int, cor: Color) -> void:
-	_icone(linha)
-	_escrever(Estado.em_reais(centavos), Vector2(36, 23 + linha * LINHA), 126, 14, cor, HORIZONTAL_ALIGNMENT_LEFT)
+func _espaco(i: int) -> void:
+	var area := Rect2(i * (ESPACO + VAO), size.y - ESPACO, ESPACO, ESPACO)
+	draw_rect(area, COR_FUNDO)
+	var a := area.position
+	var b := Vector2(area.end.x, a.y)
+	var c := area.end
+	var d := Vector2(a.x, c.y)
+	for lado: Array in [[a, b], [b, c], [c, d], [d, a]]:
+		draw_dashed_line(lado[0], lado[1], COR_BORDA, 1.5, 6.0)
+	var guardado: Dictionary = Estado.mochila[i]
+	if not guardado.is_empty():
+		var quadro: int = Comidas.LISTA[guardado.item].quadro
+		draw_texture_rect_region(comidas, Rect2(a + Vector2(5, 6), Vector2(32, 32)), Rect2(quadro * 32, 0, 32, 32))
+		if guardado.quantos > 1:
+			_escrever("x%d" % guardado.quantos, Vector2(a.x, c.y - 3), ESPACO - 3, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_RIGHT)
+	_escrever(str(i + 1), a + Vector2(4, 11), -1, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado: HorizontalAlignment) -> void:

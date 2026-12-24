@@ -15,9 +15,12 @@ func _rodar() -> void:
 	var j: Node2D = cena.get_node("Jogador")
 	var portas: Node = cena.get_node("Portas")
 	await create_timer(0.5).timeout
+	for item: String in ["coxinha", "coxinha", "guarana", "marmita"]:
+		root.get_node("Estado").guardar(item)
 	var fotos := [
 		["pizzaria", Vector2(20.5, 13), "PortaDosFundos"], ["rua", Vector2(30.5, 21.6), ""],
 		["delegacia", Vector2(54.5, 15.5), "CelaB"], ["casa", Vector2(9.5, 40), ""], ["praca", Vector2(50.7, 38), ""],
+		["geladeira", Vector2(13.5, 34.4), ""],
 	]
 	var somado := 0.0
 	for f: Array in fotos:
@@ -25,6 +28,8 @@ func _rodar() -> void:
 		j.get_node("Camera2D").reset_smoothing()
 		if f[2]:
 			portas.get_node(f[2]).interagir()
+		if f[0] == "geladeira":
+			cena.get_node("Geladeiras/DaCasa").interagir()
 		await create_timer(0.3).timeout
 		var inicio := Time.get_ticks_usec()
 		for i in 120:

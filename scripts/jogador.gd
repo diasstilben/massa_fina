@@ -8,6 +8,9 @@ extends CharacterBody2D
 # Linhas da folha de sprites (arte/jogador.png)
 enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 
+## Verdadeiro com um menu aberto: ele fica parado e não usa mais nada.
+var ocupado := false
+
 var _lado := Lado.BAIXO
 var _tempo_andando := 0.0
 
@@ -19,6 +22,8 @@ var _tempo_andando := 0.0
 func _physics_process(delta: float) -> void:
 	# get_vector já corrige a velocidade na diagonal
 	var direcao := Input.get_vector("andar_esquerda", "andar_direita", "andar_cima", "andar_baixo")
+	if ocupado:
+		direcao = Vector2.ZERO
 	velocity = direcao * velocidade
 	move_and_slide()
 	_animar(direcao, delta)
@@ -26,7 +31,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interagir"):
+	if not ocupado and event.is_action_pressed("interagir"):
 		var alvo := _alvo_mais_perto()
 		if alvo:
 			alvo.interagir()
@@ -62,7 +67,7 @@ func _alvo_mais_perto() -> Node2D:
 
 func _atualizar_dica() -> void:
 	var alvo := _alvo_mais_perto()
-	_dica.visible = alvo != null
+	_dica.visible = alvo != null and not ocupado
 	if alvo and _dica.text != alvo.dica():
 		_dica.text = alvo.dica()
 		# Encolhe a etiqueta para o texto novo e a centraliza em cima da cabeça
