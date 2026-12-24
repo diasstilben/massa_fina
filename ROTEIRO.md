@@ -18,6 +18,9 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
 - Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
 - A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
+- O mapa tem a pizzaria, a delegacia e a casa do personagem, onde dá para entrar. As outras casas são só cenário.
+- O jogo todo se passa em um quarteirão, para continuar leve.
+- O personagem tem vida, fome e dinheiro em reais.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
 
@@ -78,14 +81,32 @@ Só o mínimo para descobrir se a ideia é divertida:
 - [ ] Um cliente que entra, pede uma pizza, recebe e vai embora
 - [ ] Um forno em que a pizza fica pronta e depois queima
 - [ ] Um canteiro que cresce e pode ser colhido
-- [ ] Os dois saldos de dinheiro
+- [x] Os dois saldos de dinheiro
 - [ ] A barra de suspeita
 - [ ] Um policial que entra e olha em volta
 - [ ] Recomeçar do zero quando ele vê a plantação
 
-**Segunda fase:** um quarteirão em volta da pizzaria, com vendas na rua, revista e suborno.
+**Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
 
-**Mais para frente:** o bairro inteiro, entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
+**Segunda fase:** vida no bairro, com vendas na rua, revista e suborno.
+
+**Mais para frente:** entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
+
+## Ideias para o quarteirão
+
+As casas que hoje são só cenário podem virar um destes lugares:
+
+| Lugar | Para que serviria |
+| --- | --- |
+| Mercadinho | Comprar farinha, queijo e molho. Comprar demais chama atenção |
+| Boteco | Ouvir fofoca: quem anda desconfiado e quando vai ter batida |
+| Lava-rápido | Segundo negócio de fachada, para lavar mais dinheiro (e carros) |
+| Barbearia | Mudar o visual e baixar um pouco a suspeita |
+| Casa lotérica | Jogo de azar e pagamento das contas do mês |
+| Casa da vizinha fofoqueira | Ela vigia a rua pela janela e conta tudo para a polícia |
+| Pizzaria rival | Disputa clientes e pode denunciar você |
+
+Na rua e na praça: feira aos domingos, compradores à noite, um cachorro caramelo que late quando a polícia chega e um policial fazendo ronda.
 
 ## Perguntas em aberto
 
@@ -93,3 +114,4 @@ Só o mínimo para descobrir se a ideia é divertida:
 2. Em que lugar do Brasil se passa? Cidade real ou inventada?
 3. O tom é de humor ou mais sério?
 4. Dá para vencer, ou o jogo segue até você ser pego?
+5. O que acontece quando a vida acaba?

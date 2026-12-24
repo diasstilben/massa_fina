@@ -2,10 +2,7 @@ class_name Jogador
 extends CharacterBody2D
 ## O dono da pizzaria: anda, vira para o lado certo e interage com o que está perto.
 
-## Avisa a tela qual dica mostrar. Texto vazio quer dizer "nada por perto".
-signal dica_mudou(texto: String)
-
-@export var velocidade := 90.0
+@export var velocidade := 180.0
 @export var passos_por_segundo := 8.0
 
 # Linhas da folha de sprites (arte/jogador.png)
@@ -13,10 +10,10 @@ enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 
 var _lado := Lado.BAIXO
 var _tempo_andando := 0.0
-var _dica_atual := ""
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _alcance: Area2D = $Alcance
+@onready var _dica: Label = $Dica
 
 
 func _physics_process(delta: float) -> void:
@@ -65,7 +62,9 @@ func _alvo_mais_perto() -> Node2D:
 
 func _atualizar_dica() -> void:
 	var alvo := _alvo_mais_perto()
-	var dica: String = alvo.dica() if alvo else ""
-	if dica != _dica_atual:
-		_dica_atual = dica
-		dica_mudou.emit(dica)
+	_dica.visible = alvo != null
+	if alvo and _dica.text != alvo.dica():
+		_dica.text = alvo.dica()
+		# Encolhe a etiqueta para o texto novo e a centraliza em cima da cabeça
+		_dica.reset_size()
+		_dica.position.x = roundf(-_dica.size.x / 2.0)
