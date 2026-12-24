@@ -10,13 +10,11 @@ altura = 480
 x = 0
 y = 0 
 
-velocidade = 3
-
-bloco_largura = 30
-bloco_altura = 40
+bloco_largura = 40
+bloco_altura = 50
 
 contador = 0
-
+velocidade = 3
 fonte = pygame.font.SysFont("Arial", 36)
 
 alvo = pygame.Rect(300, 200, 30, 30)
@@ -24,6 +22,7 @@ alvo = pygame.Rect(300, 200, 30, 30)
 img_jogador = pygame.image.load("imagens/jogador.png")
 img_alvo = pygame.image.load("imagens/alvo.png")
 img_fundo = pygame.image.load("imagens/fundo.png")
+img_turbo = pygame.image.load("imagens/jogador_turbo.png")
 
 tela = pygame.display.set_mode((largura,altura))
 
@@ -31,8 +30,26 @@ pygame.display.set_caption('Jogo')
 
 relogio = pygame.time.Clock()
 
-while True: #Loop principal do jogo
 
+def ler_direcao(teclas):
+    dx = 0
+    dy = 0
+    if teclas[K_a]:
+        dx -= 1 
+    if teclas[K_w]:
+        dy -= 1
+    if teclas[K_d]:
+        dx += 1
+    if teclas[K_s]:
+        dy += 1
+    if dy != 0 and dx != 0:
+        dx = dx * 0.7 
+        dy = dy * 0.7
+    return dx,dy
+
+while True:
+
+    
     img_rotacionada = img_jogador
 
     for event in pygame.event.get():
@@ -41,18 +58,12 @@ while True: #Loop principal do jogo
             exit()
     
     teclas = pygame.key.get_pressed()
-    if teclas[K_a]:
-        x -= velocidade 
-        img_rotacionada = pygame.transform.rotate(img_jogador, 90)   
-    if teclas[K_d]:
-        x += velocidade
-        img_rotacionada = pygame.transform.rotate(img_jogador, -90)   
-    if teclas[K_w]:  
-        y -= velocidade 
-        img_rotacionada = pygame.transform.rotate(img_jogador, 0)   
-    if teclas[K_s]:
-        y += velocidade
-        img_rotacionada = pygame.transform.rotate(img_jogador, 180)   
+
+    dx,dy = ler_direcao(teclas)
+    x += dx * velocidade
+    y += dy * velocidade
+
+    
 
     if x < 0: 
         x = 0
