@@ -9,31 +9,31 @@ size = Vector2(10, 6)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ufweb"]
 size = Vector2(26, 26)
 
-[node name="Jogador" type="CharacterBody2D" unique_id=52981813]
+[node name="Jogador" type="CharacterBody2D" unique_id=1751532854]
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_06a7y")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=802911048]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1424019253]
 position = Vector2(0, -11)
 texture = ExtResource("2_w41yl")
 hframes = 4
 vframes = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1900593781]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=838062896]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_tyx0c")
 
-[node name="Alcance" type="Area2D" parent="." unique_id=1930285296]
+[node name="Alcance" type="Area2D" parent="." unique_id=1791286633]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Alcance" unique_id=708710091]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Alcance" unique_id=1522122899]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_ufweb")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1368699585]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=854954263]
 position = Vector2(0, -8)
 zoom = Vector2(2, 2)
 limit_left = 0
 limit_top = 0
 limit_right = 384
-limit_bottom = 304
+limit_bottom = 272

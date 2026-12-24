@@ -14,6 +14,8 @@ O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROT
 | --- | --- |
 | WASD ou setas | Andar |
 | E | Abrir e fechar a porta |
+| F11 | Ligar e desligar a tela cheia |
+| Esc | Sair da tela cheia |
 
 ## Pastas
 

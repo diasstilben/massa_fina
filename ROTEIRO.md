@@ -10,7 +10,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 
 - 2D, visto de cima, em pixel art, no estilo de The Escapists. Leve para PC fraco.
 - A loja de fachada é uma **pizzaria**.
-- Começa com uma loja pequena. Depois dá para expandir e comprar outras.
+- Começa do zero, com uma pizzaria bem pequena: duas mesas e um canteiro só. Depois dá para expandir e comprar outras.
 - A plantação fica escondida nos fundos da loja.
 - O dinheiro escondido precisa ser lavado antes de ser usado.
 - A polícia investiga, e ser descoberto é o grande risco.

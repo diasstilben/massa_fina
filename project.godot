@@ -14,13 +14,19 @@ config/name="Massa Fina"
 run/main_scene="res://cenas/pizzaria.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
+[autoload]
+
+Janela="*res://scripts/janela.gd"
+
 [display]
 
 window/size/viewport_width=640
 window/size/viewport_height=360
+window/size/mode=3
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
+window/stretch/aspect="expand"
 
 [input]
 
