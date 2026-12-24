@@ -1,33 +1,32 @@
 class_name Minimapa
 extends Control
-## Mapa pequeno no canto da tela. É montado sozinho a partir das camadas do
-## cenário: a cor de cada quadro fica no TileSet, no dado "cor_mapa".
+## Mapa pequeno no canto da tela, que acompanha o jogador. É montado sozinho a
+## partir das camadas do cenário: a cor de cada quadro fica no TileSet, no dado
+## "cor_mapa". Lugares fora da área visível aparecem na borda, para guiar.
 
 const CELULA := 4
+const VISIVEL := Vector2(40, 26) # em quadros do cenário
 const BORDA := 6
 const RODAPE := 18
 const COR_FUNDO := Color("#23262f")
 const COR_MOLDURA := Color("#59667c")
 const COR_CONTORNO := Color("#14151b")
-const COR_JOGADOR := Color("#ff5a48")
-
-@export var nome_do_lugar := "Massa Fina"
 
 var _textura: ImageTexture
 var _origem := Vector2.ZERO
 var _tamanho_quadro := 32.0
 var _jogador: Node2D
+var _lugares := {}
 var _posicao_desenhada := Vector2.INF
 
 
-func preparar(chao: TileMapLayer, moveis: TileMapLayer, jogador: Node2D) -> void:
+func preparar(chao: TileMapLayer, moveis: TileMapLayer, jogador: Node2D, lugares: Dictionary) -> void:
 	_jogador = jogador
+	_lugares = lugares
 	_origem = Vector2(chao.get_used_rect().position)
 	_tamanho_quadro = float(chao.tile_set.tile_size.x)
-	var imagem := gerar_imagem(chao, moveis)
-	_textura = ImageTexture.create_from_image(imagem)
-	var mapa := Vector2(imagem.get_size()) * CELULA
-	custom_minimum_size = mapa + Vector2(BORDA * 2, BORDA * 2 + RODAPE)
+	_textura = ImageTexture.create_from_image(gerar_imagem(chao, moveis))
+	custom_minimum_size = VISIVEL * CELULA + Vector2(BORDA * 2, BORDA * 2 + RODAPE)
 	# Gruda no canto de cima, à direita
 	offset_left = offset_right - custom_minimum_size.x
 	offset_bottom = offset_top + custom_minimum_size.y
@@ -46,6 +45,13 @@ static func gerar_imagem(chao: TileMapLayer, moveis: TileMapLayer) -> Image:
 	return imagem
 
 
+static func nome_do_lugar(lugares: Dictionary, celula: Vector2i) -> String:
+	for nome: String in lugares:
+		if lugares[nome][0].has_point(celula):
+			return nome
+	return "Rua"
+
+
 func _process(_delta: float) -> void:
 	if _jogador and _jogador.global_position != _posicao_desenhada:
 		queue_redraw()
@@ -58,13 +64,24 @@ func _draw() -> void:
 	draw_rect(tudo, COR_CONTORNO)
 	draw_rect(tudo.grow(-1), COR_MOLDURA)
 	draw_rect(tudo.grow(-4), COR_FUNDO)
-	var canto := Vector2(BORDA, BORDA)
-	draw_texture_rect(_textura, Rect2(canto, _textura.get_size() * CELULA), false)
 
 	_posicao_desenhada = _jogador.global_position
-	var ponto := canto + (_posicao_desenhada / _tamanho_quadro - _origem) * CELULA
-	draw_circle(ponto, 4.5, COR_CONTORNO)
-	draw_circle(ponto, 3.2, COR_JOGADOR)
+	var celula := _posicao_desenhada / _tamanho_quadro - _origem
+	var canto := (celula - VISIVEL / 2.0).clamp(Vector2.ZERO, (_textura.get_size() - VISIVEL).max(Vector2.ZERO))
+	var tela := Rect2(Vector2(BORDA, BORDA), VISIVEL * CELULA)
+	draw_texture_rect_region(_textura, tela, Rect2(canto, VISIVEL))
 
-	draw_string(ThemeDB.fallback_font, Vector2(BORDA, tudo.size.y - 9), nome_do_lugar,
+	for nome: String in _lugares:
+		var centro := Vector2(_lugares[nome][0].get_center()) - _origem
+		var ponto := tela.position + (centro - canto) * CELULA
+		ponto = ponto.clamp(tela.position + Vector2(4, 4), tela.end - Vector2(4, 4))
+		draw_rect(Rect2(ponto - Vector2(3.5, 3.5), Vector2(7, 7)), COR_CONTORNO)
+		draw_rect(Rect2(ponto - Vector2(2.5, 2.5), Vector2(5, 5)), _lugares[nome][1])
+
+	var eu := tela.position + (celula - canto) * CELULA
+	draw_circle(eu, 4.5, COR_CONTORNO)
+	draw_circle(eu, 3.2, Color.WHITE)
+
+	draw_string(ThemeDB.fallback_font, Vector2(BORDA, tudo.size.y - 9),
+		nome_do_lugar(_lugares, Vector2i(_posicao_desenhada / _tamanho_quadro)),
 		HORIZONTAL_ALIGNMENT_CENTER, tudo.size.x - BORDA * 2, 12, Color("#ece6d6"))

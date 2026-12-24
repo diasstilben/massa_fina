@@ -13,7 +13,7 @@ O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROT
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Abrir e fechar a porta |
+| E | Abrir e fechar portas |
 | F11 | Ligar e desligar a tela cheia |
 | Esc | Sair da tela cheia |
 
@@ -21,7 +21,7 @@ O jogo está no começo. As ideias e os próximos passos estão no [roteiro](ROT
 
 | Pasta | O que tem nela |
 | --- | --- |
-| `cenas/` | Pizzaria, jogador e porta |
+| `cenas/` | Bairro, jogador e portas |
 | `scripts/` | Código em GDScript |
 | `arte/` | Sprites e tileset |
 | `audio/` | Músicas e efeitos sonoros |

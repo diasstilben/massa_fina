@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/porta.gd" id="1_r375e"]
+[ext_resource type="Texture2D" path="res://arte/porta_simples.png" id="2_fl8oy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a7drw"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d8mhe"]
+size = Vector2(36, 72)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l42jg"]
+size = Vector2(32, 32)
+
+[node name="PortaSimples" type="StaticBody2D" unique_id=174516675]
+script = ExtResource("1_r375e")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=470318624]
+texture = ExtResource("2_fl8oy")
+vframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=969844283]
+shape = SubResource("RectangleShape2D_a7drw")
+
+[node name="AreaDeUso" type="Area2D" parent="." unique_id=1668463983]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=1886592195]
+shape = SubResource("RectangleShape2D_d8mhe")
+
+[node name="Vao" type="Area2D" parent="." unique_id=867739103]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vao" unique_id=84511253]
+shape = SubResource("RectangleShape2D_l42jg")

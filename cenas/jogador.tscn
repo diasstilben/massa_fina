@@ -49,8 +49,8 @@ shape = SubResource("RectangleShape2D_ufweb")
 position = Vector2(0, -16)
 limit_left = 0
 limit_top = 0
-limit_right = 1280
-limit_bottom = 832
+limit_right = 2432
+limit_bottom = 1760
 
 [node name="Dica" type="Label" parent="." unique_id=614668097]
 visible = false

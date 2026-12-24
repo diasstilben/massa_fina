@@ -19,6 +19,8 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
 - A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
 
+- O mapa tem a pizzaria, a delegacia e a casa do personagem, onde dá para entrar. As outras casas são só cenário.
+
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
 
 ## Como funciona um dia
@@ -83,9 +85,11 @@ Só o mínimo para descobrir se a ideia é divertida:
 - [ ] Um policial que entra e olha em volta
 - [ ] Recomeçar do zero quando ele vê a plantação
 
-**Segunda fase:** um quarteirão em volta da pizzaria, com vendas na rua, revista e suborno.
+**Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
 
-**Mais para frente:** o bairro inteiro, entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
+**Segunda fase:** vida no bairro, com vendas na rua, revista e suborno.
+
+**Mais para frente:** entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
 
 ## Perguntas em aberto
 
