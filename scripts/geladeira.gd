@@ -9,7 +9,7 @@ signal abriu(geladeira: Geladeira)
 const TEMPO_DE_REPOSICAO := 90.0
 
 @export var titulo := "Geladeira"
-## Quantidade de cada comida. Os nomes são os de Comidas.LISTA.
+## Quantidade de cada comida. Os nomes são os de Itens.LISTA.
 @export var estoque: Dictionary[String, int] = {}
 
 var _cheia: Dictionary[String, int] = {}

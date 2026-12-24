@@ -657,6 +657,9 @@ texture_region_size = Vector2i(32, 32)
 8:15/0/custom_data_0 = Color(0.627451, 0.56078434, 0.47058824, 1)
 9:15/0 = 0
 9:15/0/custom_data_0 = Color(0.627451, 0.56078434, 0.47058824, 1)
+10:15/0 = 0
+10:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+10:15/0/custom_data_0 = Color(0.627451, 0.56078434, 0.47058824, 1)
 
 [resource]
 tile_size = Vector2i(32, 32)

@@ -3,6 +3,8 @@ extends Node
 ## inteiro com o nome Estado.
 
 signal mudou
+## Um item que não é de comer foi usado, como a lanterna.
+signal usou(item: String)
 
 const MAXIMO := 100.0
 ## Tempo, em segundos, para a barriga ir de cheia a vazia.
@@ -14,6 +16,11 @@ const VIDA_MINIMA := 5.0
 const BARRIGA_CHEIA := 95.0
 const ESPACOS := 6
 const MAXIMO_POR_ESPACO := 5
+## Espaços do baú em cada tamanho, e quanto custa passar para o próximo.
+const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
+const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
+## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
+const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
 var vida := MAXIMO
 ## 100 é barriga cheia, 0 é passando fome.
@@ -23,13 +30,18 @@ var barriga := 80.0
 var dinheiro_limpo := 150_00
 var dinheiro_sujo := 0
 
-## Um dicionário por espaço: vazio ou {"item": nome em Comidas.LISTA, "quantos": 1}.
+## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
+var bau: Array[Dictionary] = []
 
 
 func _init() -> void:
 	for i in ESPACOS:
 		mochila.append({})
+	for i in TAMANHOS_DO_BAU[0]:
+		bau.append({})
+	for item: String in ["chinelo", "raspadinha", "raspadinha", "camisa"]:
+		guardar(item, bau)
 
 
 func _process(delta: float) -> void:
@@ -57,21 +69,21 @@ func cheio() -> bool:
 	return barriga >= BARRIGA_CHEIA
 
 
-## Come algo de Comidas.LISTA e devolve o recado que aparece na tela.
+## Come algo de Itens.LISTA e devolve o recado que aparece na tela.
 func comer_item(item: String) -> String:
 	if cheio():
 		return "Não cabe mais nada!"
-	comer(Comidas.LISTA[item].barriga, Comidas.LISTA[item].vida)
+	comer(Itens.LISTA[item].barriga, Itens.LISTA[item].get("vida", 0))
 	return "Desceu redondo!" if item == "cerveja" else "Que delícia!"
 
 
-## Põe uma unidade na mochila, juntando com as iguais. Devolve se coube.
-func guardar(item: String) -> bool:
-	for espaco in mochila:
+## Põe uma unidade na mochila (ou no baú), juntando com as iguais. Devolve se coube.
+func guardar(item: String, onde: Array[Dictionary] = mochila) -> bool:
+	for espaco in onde:
 		if espaco.get("item") == item and espaco.quantos < MAXIMO_POR_ESPACO:
 			espaco.quantos += 1
 			return true
-	for espaco in mochila:
+	for espaco in onde:
 		if espaco.is_empty():
 			espaco.item = item
 			espaco.quantos = 1
@@ -79,19 +91,71 @@ func guardar(item: String) -> bool:
 	return false
 
 
-## Usa uma unidade do espaço. Devolve o recado, ou vazio se não havia nada ali.
+## Passa o que couber de um espaço para outra lista. Devolve se passou algo.
+func mover(de: Array[Dictionary], i: int, para: Array[Dictionary]) -> bool:
+	var passou := false
+	while not de[i].is_empty() and guardar(de[i].item, para):
+		_gastar(de[i])
+		passou = true
+	return passou
+
+
+func _gastar(espaco: Dictionary) -> void:
+	espaco.quantos -= 1
+	if espaco.quantos == 0:
+		espaco.clear()
+
+
+## Quanto custa o próximo tamanho do baú, ou -1 se já é o maior.
+func preco_do_bau() -> int:
+	var nivel := TAMANHOS_DO_BAU.find(bau.size())
+	return PRECOS_DO_BAU[nivel] if nivel < PRECOS_DO_BAU.size() else -1
+
+
+func aumentar_bau() -> bool:
+	var preco := preco_do_bau()
+	if preco < 0 or not pagar(preco):
+		return false
+	var novo: int = TAMANHOS_DO_BAU[TAMANHOS_DO_BAU.find(bau.size()) + 1]
+	while bau.size() < novo:
+		bau.append({})
+	return true
+
+
+## Usa o item de um espaço da mochila. Devolve o recado, ou vazio se não havia nada.
 func usar(i: int) -> String:
 	var espaco := mochila[i]
 	if espaco.is_empty():
 		return ""
-	var antes := cheio()
-	var recado := comer_item(espaco.item)
-	if not antes:
-		espaco.quantos -= 1
-		if espaco.quantos == 0:
-			espaco.clear()
-	return recado
+	var item: String = espaco.item
+	if Itens.LISTA[item].tipo == "comida":
+		if not cheio():
+			_gastar(espaco)
+		return comer_item(item)
+	match item:
+		"raspadinha":
+			_gastar(espaco)
+			return _raspar(randf())
+		"lanterna":
+			usou.emit(item)
+			return "Clique!"
+	return "Ainda não dá para usar isso."
 
+
+func _raspar(sorte: float) -> String:
+	for premio: Array in PREMIOS:
+		if sorte < premio[1]:
+			ganhar(premio[0])
+			return "Ganhou %s!" % em_reais(premio[0])
+		sorte -= premio[1]
+	return "Não foi dessa vez."
+
+
+## Só para testar, com o jogo aberto pela Godot: F9 dá dinheiro. No jogo exportado não existe.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_F9:
+		ganhar(500_00)
+		ganhar(500_00, true)
 
 func ganhar(centavos: int, sujo := false) -> void:
 	if sujo:

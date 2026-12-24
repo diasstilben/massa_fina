@@ -19,8 +19,8 @@ const COR_SUJO := Color("#d9a6e8")
 
 ## Ícones de 24x24 lado a lado: coração, pizza, nota limpa e nota suja.
 @export var icones: Texture2D
-## Folha de 32x32 com todas as comidas (arte/comidas.png).
-@export var comidas: Texture2D
+## Folha de 32x32 com todos os itens (arte/itens.png).
+@export var itens: Texture2D
 
 var _ultimo := []
 var _recado := ""
@@ -38,11 +38,16 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Mostra um recado curto em cima dos itens.
+func avisar(texto: String, tempo := TEMPO_DO_RECADO) -> void:
+	_recado = texto
+	_tempo_do_recado = tempo
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	for i in Estado.ESPACOS:
 		if event.is_action_pressed("item_%d" % (i + 1)):
-			_recado = Estado.usar(i)
-			_tempo_do_recado = TEMPO_DO_RECADO
+			avisar(Estado.usar(i))
 			get_viewport().set_input_as_handled()
 
 
@@ -55,7 +60,7 @@ func _draw() -> void:
 	_numero(3, Estado.em_reais(_ultimo[3]), COR_SUJO)
 	for i in Estado.ESPACOS:
 		_espaco(i)
-	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), size.x - 110, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
+	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), 320, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _numero(linha: int, texto: String, cor: Color) -> void:
@@ -77,8 +82,9 @@ func _espaco(i: int) -> void:
 		draw_dashed_line(lado[0], lado[1], COR_BORDA, 1.5, 6.0)
 	var guardado: Dictionary = Estado.mochila[i]
 	if not guardado.is_empty():
-		var quadro: int = Comidas.LISTA[guardado.item].quadro
-		draw_texture_rect_region(comidas, Rect2(a + Vector2(5, 6), Vector2(32, 32)), Rect2(quadro * 32, 0, 32, 32))
+		draw_texture_rect_region(itens, Rect2(a + Vector2(5, 6), Vector2(32, 32)), Itens.regiao(guardado.item))
+		if Itens.LISTA[guardado.item].has("ilegal"):
+			draw_circle(Vector2(b.x - 7, b.y + 7), 3.5, COR_ALERTA)
 		if guardado.quantos > 1:
 			_escrever("x%d" % guardado.quantos, Vector2(a.x, c.y - 3), ESPACO - 3, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_RIGHT)
 	_escrever(str(i + 1), a + Vector2(4, 11), -1, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)

@@ -3,6 +3,17 @@ extends SceneTree
 
 const PRINTS := "res://prints/"
 
+# nome, posicao do jogador, hora
+const FOTOS := [
+	["pizzaria", Vector2(20.5, 13), 10.0], ["rua", Vector2(30.5, 21.6), 10.0], ["delegacia", Vector2(54.5, 15.5), 10.0],
+	["casa", Vector2(9.5, 40), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(13.5, 34.4), 10.0],
+	["bau", Vector2(11.5, 35.8), 10.0], ["celular", Vector2(9.5, 40), 12.5], ["loja", Vector2(9.5, 40), 12.5],
+	["bicicleta", Vector2(24, 44.4), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
+]
+
+var cena: Node2D
+var j: Node2D
+
 
 func _initialize() -> void:
 	_rodar()
@@ -10,40 +21,57 @@ func _initialize() -> void:
 
 func _rodar() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	var cena: Node2D = load("res://cenas/cidade.tscn").instantiate()
+	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
-	var j: Node2D = cena.get_node("Jogador")
-	var portas: Node = cena.get_node("Portas")
+	j = cena.get_node("Jogador")
+	var estado: Node = root.get_node("Estado")
 	await create_timer(0.5).timeout
-	for item: String in ["coxinha", "coxinha", "guarana", "marmita"]:
-		root.get_node("Estado").guardar(item)
-	var fotos := [
-		["pizzaria", Vector2(20.5, 13), "PortaDosFundos"], ["rua", Vector2(30.5, 21.6), ""],
-		["delegacia", Vector2(54.5, 15.5), "CelaB"], ["casa", Vector2(9.5, 40), ""], ["praca", Vector2(50.7, 38), ""],
-		["geladeira", Vector2(13.5, 34.4), ""],
-	]
-	fotos.append(["noite", Vector2(23.5, 21.6), "PortaDaPizzaria"])
-	var rel: Node = root.get_node("Relogio")
+	for item: String in ["coxinha", "coxinha", "guarana", "marmita", "lanterna"]:
+		estado.guardar(item)
 	var somado := 0.0
-	for f: Array in fotos:
-		rel.minutos = (21.0 if f[0] == "noite" else 17.8 if f[0] == "praca" else 10.0) * 60
-		if f[0] == "noite":
-			cena.get_node("Tela/TelaGeladeira").fechar()
+	for f: Array in FOTOS:
+		root.get_node("Relogio").minutos = f[2] * 60
 		j.position = f[1] * 32
+		_preparar(f[0], estado)
 		j.get_node("Camera2D").reset_smoothing()
-		if f[2]:
-			portas.get_node(f[2]).interagir()
-		if f[0] == "geladeira":
-			cena.get_node("Geladeiras/DaCasa").interagir()
 		await create_timer(0.3).timeout
 		var inicio := Time.get_ticks_usec()
-		for i in 120:
+		for i in 100:
 			await process_frame
-		var fps := 120.0 / ((Time.get_ticks_usec() - inicio) / 1000000.0)
+		var fps := 100.0 / ((Time.get_ticks_usec() - inicio) / 1000000.0)
 		somado += fps
 		await RenderingServer.frame_post_draw
 		var im := root.get_texture().get_image()
 		var erro := im.save_webp(ProjectSettings.globalize_path(PRINTS + f[0] + ".webp"), true, 0.9)
 		print("%s: %s, erro %d, %.0f quadros por segundo" % [f[0], im.get_size(), erro, fps])
-	print("placa: ", RenderingServer.get_video_adapter_name(), " media: %.0f" % (somado / fotos.size()))
+	print("placa: ", RenderingServer.get_video_adapter_name(), " media: %.0f" % (somado / FOTOS.size()))
 	quit()
+
+
+func _preparar(foto: String, estado: Node) -> void:
+	for tela: String in ["TelaGeladeira", "TelaBau", "Celular"]:
+		cena.get_node("Tela/" + tela).fechar()
+	if j.bicicleta:
+		j.descer(j.position + Vector2(300, 0))
+	j._lado = 3 if foto == "bicicleta" else 0
+	var portas: Node = cena.get_node("Portas")
+	match foto:
+		"pizzaria": portas.get_node("PortaDosFundos").interagir()
+		"delegacia":
+			portas.get_node("PortaDosFundos").interagir()
+			portas.get_node("CelaB").interagir()
+		"geladeira": cena.get_node("Geladeiras/DaCasa").interagir()
+		"bau":
+			estado.dinheiro_limpo += 1000_00
+			while estado.preco_do_bau() >= 0:
+				estado.aumentar_bau()
+			for item: String in ["folha", "folha", "pacote", "semente", "semente", "gatonet", "rg_falso", "relogio_falso", "estilingue", "taco", "peixeira", "tres_oitao", "bola", "radinho", "queijo", "farinha", "calabresa", "feijoada"]:
+				estado.guardar(item, estado.bau)
+			estado.dinheiro_limpo = 150_00
+			cena.get_node("Bau").interagir()
+		"celular", "loja":
+			var celular: Control = cena.get_node("Tela/Celular")
+			celular.mostrar()
+			celular.abrir_em(2 if foto == "loja" else 0)
+		"bicicleta": cena.get_node("Bicicleta").interagir()
+		"noite": portas.get_node("PortaDaPizzaria").interagir()

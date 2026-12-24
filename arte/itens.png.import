@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnp7ydidwpysc"
-path="res://.godot/imported/comidas.png-6c22fc22a263614d759639390c8c166d.ctex"
+uid="uid://bbcj6lqa05ldu"
+path="res://.godot/imported/itens.png-a2001e297bcb56bd91c0d10372db26d6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://arte/comidas.png"
-dest_files=["res://.godot/imported/comidas.png-6c22fc22a263614d759639390c8c166d.ctex"]
+source_file="res://arte/itens.png"
+dest_files=["res://.godot/imported/itens.png-a2001e297bcb56bd91c0d10372db26d6.ctex"]
 
 [params]
 

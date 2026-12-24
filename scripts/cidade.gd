@@ -17,8 +17,12 @@ const LUGARES := {
 @onready var _cobertura: ColorRect = $Cobertura
 @onready var _minimapa: Minimapa = $Tela/Minimapa
 @onready var _tela_geladeira: TelaGeladeira = $Tela/TelaGeladeira
+@onready var _tela_bau: TelaBau = $Tela/TelaBau
+@onready var _celular: Celular = $Tela/Celular
+@onready var _bicicleta: Bicicleta = $Bicicleta
 
 var _jogador_nos_fundos := false
+var _ultimo_lugar_fora := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -26,10 +30,25 @@ func _ready() -> void:
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, LUGARES)
-	_tela_geladeira.preparar(_jogador)
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular]:
+		menu.preparar(_jogador)
+	$Bau.abriu.connect(_tela_bau.abrir)
+	_celular.chegou_mensagem.connect(func(de: String) -> void: $Tela/Hud.avisar("Mensagem de %s (C)" % de, 5.0))
+	_ultimo_lugar_fora = _bicicleta.position
+	_bicicleta.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	_atualizar_cobertura()
+
+
+## Bicicleta não entra: ele desce na porta e ela fica do lado de fora.
+func _physics_process(_delta: float) -> void:
+	if _jogador.bicicleta == null:
+		return
+	if lugar_em(_jogador.position) in ["Rua", "Praça"]:
+		_ultimo_lugar_fora = _jogador.position
+	else:
+		_jogador.descer(_ultimo_lugar_fora)
 
 
 ## Nome do lugar em uma posição do mapa.

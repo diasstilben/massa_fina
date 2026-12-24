@@ -572,3 +572,20 @@ for x, y, w, h, c in ((7, 8, 6, 7, "#ece7d8"), (15, 7, 5, 6, "#e8d25a"), (21, 9,
     d.line((x + 1, y + 3, x + w - 3, y + 3), fill="#7d786c")
     d.point((x + w // 2, y), fill="#b3443a")
 guardar("mural", contornar(im))
+
+def bau(im, d):
+    d.ellipse((2, 24, 30, 31), fill=(18, 11, 14, 100))
+    d.rectangle((2, 13, 29, 28), fill="#8a5a34")
+    d.rounded_rectangle((2, 4, 29, 15), 4, fill="#a8703f")
+    d.line((5, 5, 26, 5), fill="#cf9a62")
+    for y in (18, 23):
+        d.line((3, y, 28, y), fill="#6b4329")
+    for x in (5, 23):
+        d.rectangle((x, 4, x + 3, 28), fill="#5a6068")
+        d.line((x, 4, x, 28), fill="#8b949e")
+    d.line((2, 15, 29, 15), fill="#4a2c1a")
+    d.rectangle((13, 13, 18, 19), fill="#d9a62e")
+    d.rectangle((15, 15, 16, 17), fill="#4a2c1a")
+
+
+movel("bau", 1, 1, bau)

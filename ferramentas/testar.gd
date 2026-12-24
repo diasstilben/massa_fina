@@ -130,7 +130,7 @@ func _rodar() -> void:
 		await _segurar(KEY_D, 2)
 		var tinha: int = gel.estoque[itens[1]]
 		await _segurar(KEY_E, 2)
-		var ganhou: float = Comidas.LISTA[itens[1]].barriga
+		var ganhou: float = Itens.LISTA[itens[1]].barriga
 		_conferir("come o item escolhido: " + itens[1], gel.estoque[itens[1]] == tinha - 1 and absf(est.barriga - 20 - ganhou) < 0.5, est.barriga)
 		_conferir("personagem parado com ela aberta", j.position == parado)
 		await _segurar(KEY_S, 2)
@@ -168,11 +168,11 @@ func _rodar() -> void:
 	_conferir("tecla 1 de barriga cheia nao gasta", _na_mochila(primeiro) == tinha_na_mochila)
 	est.barriga = 10.0
 	await _segurar(KEY_1, 2)
-	_conferir("tecla 1 usa o item " + primeiro, _na_mochila(primeiro) == tinha_na_mochila - 1 and absf(est.barriga - 10 - Comidas.LISTA[primeiro].barriga) < 0.5, est.barriga)
+	_conferir("tecla 1 usa o item " + primeiro, _na_mochila(primeiro) == tinha_na_mochila - 1 and absf(est.barriga - 10 - Itens.LISTA[primeiro].barriga) < 0.5, est.barriga)
 	var segundo: String = est.mochila[1].item
 	est.barriga = 10.0
 	await _segurar(KEY_2, 2)
-	_conferir("tecla 2 usa o item " + segundo, absf(est.barriga - 10 - Comidas.LISTA[segundo].barriga) < 0.5, est.barriga)
+	_conferir("tecla 2 usa o item " + segundo, absf(est.barriga - 10 - Itens.LISTA[segundo].barriga) < 0.5, est.barriga)
 	for i in 6:
 		est.mochila[i].clear()
 	est.barriga = 10.0
@@ -182,8 +182,8 @@ func _rodar() -> void:
 	for i in 40:
 		couberam += 1 if est.guardar("cerveja") else 0
 	_conferir("mochila tem limite", couberam == 30, couberam)
-	for c: String in Comidas.LISTA:
-		if Comidas.LISTA[c].quadro * 32 >= aberta.icones.get_width():
+	for c: String in Itens.LISTA:
+		if Itens.regiao(c).end.x > aberta.icones.get_width():
 			_conferir("desenho de " + c, false)
 	var rel: Node = root.get_node("Relogio")
 	var luzes: Node = cena.get_node("Luzes")
@@ -208,10 +208,119 @@ func _rodar() -> void:
 	_conferir("avisa as horas e o dia novo", horas == [23, 0, 1] and dias == [2] and rel.dia() == 2 and rel.dia_da_semana() == "Ter", [horas, dias, rel.texto()])
 	rel.avancar(1440 * 6)
 	_conferir("a semana da a volta", rel.dia() == 8 and rel.dia_da_semana() == "Seg")
+	await _testar_bau(cena, est)
+	await _testar_celular(cena, est)
+	await _testar_bicicleta(cena)
 	_conferir("hud na tela", cena.get_node("Tela/Hud").icones != null)
 	_alcance(cena.get_node("ParedesEMoveis"))
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
+
+
+func _clicar(tela: Control, onde: Vector2, botao := MOUSE_BUTTON_LEFT) -> void:
+	for apertado in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = botao
+		ev.pressed = apertado
+		ev.position = onde
+		ev.global_position = onde
+		tela.get_viewport().push_input(ev, true)
+	await _quadros(2)
+
+
+func _testar_bau(cena: Node, est: Node) -> void:
+	var tela: Control = cena.get_node("Tela/TelaBau")
+	for i in 6:
+		est.mochila[i].clear()
+	est.dinheiro_limpo = 100_00
+	await _ir(11.5, 35.7)
+	await _segurar(KEY_S, 8)
+	await _segurar(KEY_E, 2)
+	_conferir("bau abre", tela.visible and j.ocupado and est.bau.size() == 6)
+	var item: String = est.bau[0].item
+	await _segurar(KEY_E, 2)
+	_conferir("bau: E leva para a mochila " + item, _na_mochila(item) == 1 and est.bau[0].is_empty())
+	await _segurar(KEY_S, 2)
+	await _segurar(KEY_E, 2)
+	_conferir("bau: E devolve", _na_mochila(item) == 0 and est.bau[0].item == item)
+	await _clicar(tela, tela._celula(1).get_center())
+	_conferir("bau: clique leva a pilha", _na_mochila("raspadinha") == 2 and est.bau[1].is_empty(), est.mochila)
+	await _segurar(KEY_Q, 2)
+	_conferir("bau: um Q nao gasta", est.bau.size() == 6 and est.dinheiro_limpo == 100_00)
+	await _segurar(KEY_Q, 2)
+	_conferir("bau: dois Q aumentam", est.bau.size() == 12 and est.dinheiro_limpo == 20_00)
+	await _segurar(KEY_Q, 2)
+	await _segurar(KEY_Q, 2)
+	_conferir("bau: sem dinheiro nao aumenta", est.bau.size() == 12 and est.dinheiro_limpo == 20_00)
+	await _clicar(tela, Vector2(5, 5))
+	_conferir("bau: clique fora fecha", not tela.visible and not j.ocupado)
+	est.dinheiro_limpo = 5000_00
+	est.aumentar_bau()
+	est.aumentar_bau()
+	_conferir("bau: para no maximo", est.bau.size() == 24 and est.preco_do_bau() == -1 and not est.aumentar_bau())
+	await _segurar(KEY_1, 2)
+	_conferir("raspadinha gasta uma", _na_mochila("raspadinha") == 1)
+	_conferir("raspadinha: premios", est._raspar(0.001) == "Ganhou R$ 200,00!" and est._raspar(0.25) == "Ganhou R$ 5,00!" and est._raspar(0.9) == "Não foi dessa vez.")
+
+
+func _testar_celular(cena: Node, est: Node) -> void:
+	var tela: Control = cena.get_node("Tela/Celular")
+	est.dinheiro_limpo = 10_00
+	est.dinheiro_sujo = 0
+	_conferir("celular recebeu mensagens", tela._recebidas == tela.MENSAGENS.size() and tela.nao_lidas() > 0, tela.nao_lidas())
+	await _segurar(KEY_C, 2)
+	_conferir("celular abre com C", tela.visible and j.ocupado)
+	await _segurar(KEY_E, 2)
+	_conferir("celular: ler zera o aviso", tela._tela == 1 and tela.nao_lidas() == 0)
+	await _segurar(KEY_ESCAPE, 2)
+	await _segurar(KEY_D, 2)
+	await _segurar(KEY_E, 2)
+	var no_bau := _contar(est.bau, "cerveja")
+	await _segurar(KEY_E, 2)
+	_conferir("celular: compra chega no bau", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00)
+	await _segurar(KEY_E, 2)
+	_conferir("celular: sem dinheiro nao compra", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
+	for i in 30:
+		await _segurar(KEY_S, 1)
+	var produtos: Array = tela._produtos()
+	_conferir("celular: rola ate o fim", tela.escolhido == produtos.size() - 1 and tela._linha(tela.escolhido).end.y <= tela._conteudo().end.y - 40)
+	await _segurar(KEY_ESCAPE, 2)
+	await _clicar(tela, tela._app(2).get_center())
+	_conferir("celular: clique abre o Ze do Beco", tela._tela == 3)
+	est.dinheiro_sujo = 25_00
+	await _segurar(KEY_E, 2)
+	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.bau, "semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00)
+	await _segurar(KEY_ESCAPE, 2)
+	await _clicar(tela, tela._app(4).get_center())
+	_conferir("celular: lanterna acende", j.lanterna_acesa())
+	await _segurar(KEY_E, 2)
+	_conferir("celular: lanterna apaga", not j.lanterna_acesa())
+	await _segurar(KEY_C, 2)
+	_conferir("celular fecha com C", not tela.visible and not j.ocupado)
+
+
+func _testar_bicicleta(cena: Node) -> void:
+	var bici: Node2D = cena.get_node("Bicicleta")
+	await _ir(13.5, 44.3)
+	await _segurar(KEY_E, 2)
+	_conferir("sobe na bicicleta", j.bicicleta == bici and not bici.visible and j.get_node("NaBicicleta").visible)
+	_tecla(KEY_D, true)
+	await _quadros(10)
+	_conferir("bicicleta e mais rapida", absf(j.velocity.length() - 320) < 1, j.velocity.length())
+	await _segurar(KEY_D, 1)
+	await _segurar(KEY_E, 2)
+	_conferir("desce e ela fica ali", j.bicicleta == null and bici.visible and bici.position.distance_to(j.position) < 8)
+	await _segurar(KEY_E, 2)
+	await _ir(10.5, 43.4)
+	await _ir(10.5, 41.5)
+	_conferir("bicicleta nao entra em casa", j.bicicleta == null and bici.position.y > 43 * T, bici.position / T)
+
+
+func _contar(lista: Array, item: String) -> int:
+	var total := 0
+	for e: Dictionary in lista:
+		total += e.quantos if e.get("item") == item else 0
+	return total
 
 
 func _na_mochila(item: String) -> int:

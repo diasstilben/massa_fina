@@ -4,7 +4,7 @@ Jogo 2D em pixel art feito na Godot. Na frente, uma pizzaria de bairro. Nos fund
 
 ![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
 
-O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares e comer. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para andar pelo bairro, entrar nos lugares, comer, guardar itens, comprar pelo celular e pedalar. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## O quarteirão
 
@@ -26,6 +26,16 @@ Um dia no jogo dura 24 minutos.
 
 Dá para comer na hora ou levar na mochila e usar depois.
 
+## Itens, baú e celular
+
+São 55 itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
+
+| Baú | Loja do celular |
+| --- | --- |
+| ![Baú aberto com vários itens](prints/bau.webp) | ![Aplicativo Feirão, com comidas à venda](prints/loja.webp) |
+| **Celular** | **Bicicleta** |
+| ![Tela inicial do celular, com seis aplicativos](prints/celular.webp) | ![Personagem pedalando na calçada](prints/bicicleta.webp) |
+
 ## Como jogar
 
 1. Baixe a [Godot 4.8](https://godotengine.org/download), versão padrão (não a .NET).
@@ -35,11 +45,13 @@ Dá para comer na hora ou levar na mochila e usar depois.
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Abrir portas e a geladeira, comer o item escolhido |
-| Q | Levar o item da geladeira na mochila |
+| E | Usar o que está perto, escolher nos menus, subir e descer da bicicleta |
+| Q | Levar o item da geladeira na mochila, aumentar o baú |
+| C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila |
 | F11 | Ligar e desligar a tela cheia |
-| Esc | Fechar a geladeira, sair da tela cheia |
+| Esc | Voltar ou fechar o menu, sair da tela cheia |
+| F9 | Ganhar dinheiro para testar (só ao rodar pela Godot) |
 
 Os números do canto mostram a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
 

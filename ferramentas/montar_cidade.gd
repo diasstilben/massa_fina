@@ -42,7 +42,7 @@ const PREDIOS := {
 		"#t#.w..k#Gfi#",
 		"#q#n....#...#",
 		"#.d.....d...#",
-		"#u#e.O..#..l#",
+		"#u#e.O.b#..l#",
 		"#########...#",
 		"#########...#",
 		"#.r....v....#",
@@ -61,7 +61,7 @@ const MOVEIS := {
 	"e": ["mesa_pc", 2, 1, ""], "O": ["cad_esc", 1, 1, ""], "f": ["fogao", 1, 1, ""], "i": ["pia_coz", 1, 1, ""],
 	"l": ["lixeira", 1, 1, ""], "r": ["tv", 2, 1, ""], "s": ["sofa", 2, 1, ""], "x": ["beliche", 1, 2, "solido"],
 	"a": ["arquivo", 1, 2, "Detalhes"], "z": ["bebedouro", 1, 2, "Detalhes"], "h": ["bandeira", 1, 2, "Detalhes"],
-	"D": ["mesa_chefe", 2, 1, ""], "m": ["banco", 2, 1, ""], "=": ["grade", 1, 1, ""],
+	"b": ["bau", 1, 1, ""], "D": ["mesa_chefe", 2, 1, ""], "m": ["banco", 2, 1, ""], "=": ["grade", 1, 1, ""],
 }
 # cena, x e y do centro em quadros
 const PORTAS := {
@@ -140,6 +140,7 @@ func _initialize() -> void:
 	for i in 6:
 		_acao("item_%d" % (i + 1), KEY_1 + i)
 	_acao("pegar", KEY_Q)
+	_acao("celular", KEY_C)
 	_ok(ProjectSettings.save(), "project.godot")
 	var ts := _tileset()
 	_salvar_cena(_porta("Porta", "porta", Vector2i(2, 1), Vector2(32, 32), Vector2(68, 40)), "res://cenas/porta.tscn")
@@ -237,6 +238,24 @@ func _ajustar_camera() -> void:
 	var cam: Camera2D = j.get_node("Camera2D")
 	cam.limit_right = LARGURA * T
 	cam.limit_bottom = ALTURA * T
+	for nome: String in ["NaBicicleta", "Lanterna"]:
+		if j.has_node(nome):
+			j.get_node(nome).free()
+	var bici := Sprite2D.new()
+	bici.texture = load("res://arte/jogador_bicicleta.png")
+	bici.hframes = 4
+	bici.vframes = 4
+	bici.position = Vector2(0, -20)
+	bici.visible = false
+	_filho(j, bici, "NaBicicleta")
+	j.move_child(bici, 1)
+	var luz := PointLight2D.new()
+	luz.texture = _textura_de_luz()
+	luz.color = Color("#fff0c4")
+	luz.energy = 0.85
+	luz.position = Vector2(0, -14)
+	luz.visible = false
+	_filho(j, luz, "Lanterna")
 	_salvar_cena(j, "res://cenas/jogador.tscn")
 
 
@@ -299,6 +318,17 @@ func _cidade(ts: TileSet) -> Node:
 		var porta: Node2D = load("res://cenas/%s.tscn" % PORTAS[nome][0]).instantiate()
 		porta.position = Vector2(PORTAS[nome][1], PORTAS[nome][2]) * T
 		_filho(portas, porta, nome)
+	var bicicleta := Node2D.new()
+	bicicleta.set_script(load("res://scripts/bicicleta.gd"))
+	bicicleta.position = Vector2(13.5, 44) * T
+	_filho(raiz, bicicleta, "Bicicleta")
+	var desenho := Sprite2D.new()
+	desenho.texture = load("res://arte/bicicleta.png")
+	desenho.position = Vector2(0, -12)
+	_filho(bicicleta, desenho, "Sprite2D")
+	var subir := Area2D.new()
+	_filho(bicicleta, subir, "AreaDeUso")
+	_forma(subir, Vector2(44, 24), Vector2(0, -8))
 	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
 	jogador.position = Vector2(19.5, 12.8) * T
 	_filho(raiz, jogador, "Jogador")
@@ -403,6 +433,13 @@ func _cidade(ts: TileSet) -> Node:
 		var uso := Area2D.new()
 		_filho(gel, uso, "AreaDeUso")
 		_forma(uso, Vector2(28, 20), Vector2(0, 20))
+	var bau := Node2D.new()
+	bau.set_script(load("res://scripts/bau.gd"))
+	bau.position = Vector2(11.5, 36.5) * T
+	_filho(raiz, bau, "Bau")
+	var usar_bau := Area2D.new()
+	_filho(bau, usar_bau, "AreaDeUso")
+	_forma(usar_bau, Vector2(40, 40))
 	_limites(raiz)
 	_luzes(raiz)
 
@@ -415,14 +452,15 @@ func _cidade(ts: TileSet) -> Node:
 
 	var tela := CanvasLayer.new()
 	_filho(raiz, tela, "Tela")
-	# Primeiro na lista, para a HUD e o minimapa ficarem por cima dela
-	var aberta := Control.new()
-	aberta.set_script(load("res://scripts/tela_geladeira.gd"))
-	aberta.icones = load("res://arte/comidas.png")
-	aberta.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	aberta.set_anchors_preset(Control.PRESET_FULL_RECT)
-	aberta.visible = false
-	_filho(tela, aberta, "TelaGeladeira")
+	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"]]:
+		var menu := Control.new()
+		menu.set_script(load("res://scripts/%s.gd" % m[1]))
+		menu.icones = load("res://arte/itens.png")
+		menu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+		menu.visible = false
+		_filho(tela, menu, m[0])
 	var minimapa := Control.new()
 	minimapa.set_script(load("res://scripts/minimapa.gd"))
 	minimapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -436,7 +474,7 @@ func _cidade(ts: TileSet) -> Node:
 	var hud := Control.new()
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.icones = load("res://arte/hud.png")
-	hud.comidas = load("res://arte/comidas.png")
+	hud.itens = load("res://arte/itens.png")
 	hud.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hud.offset_left = 12
 	hud.offset_right = 12 + hud.TAMANHO.x
@@ -525,12 +563,7 @@ func _limites(raiz: Node) -> void:
 		_filho(corpo, c, l[0])
 
 
-func _luzes(raiz: Node) -> void:
-	var ambiente := CanvasModulate.new()
-	ambiente.color = Color("#d6d0cc")
-	ambiente.set_script(load("res://scripts/luz_do_dia.gd"))
-	_filho(raiz, ambiente, "Ambiente")
-	var luzes := _filho(raiz, Node2D.new(), "Luzes")
+func _textura_de_luz() -> GradientTexture2D:
 	var g := Gradient.new()
 	g.set_color(0, Color.WHITE)
 	g.set_color(1, Color.BLACK)
@@ -541,6 +574,16 @@ func _luzes(raiz: Node) -> void:
 	tex.fill = GradientTexture2D.FILL_RADIAL
 	tex.fill_from = Vector2(0.5, 0.5)
 	tex.fill_to = Vector2(1.0, 0.5)
+	return tex
+
+
+func _luzes(raiz: Node) -> void:
+	var ambiente := CanvasModulate.new()
+	ambiente.color = Color("#d6d0cc")
+	ambiente.set_script(load("res://scripts/luz_do_dia.gd"))
+	_filho(raiz, ambiente, "Ambiente")
+	var luzes := _filho(raiz, Node2D.new(), "Luzes")
+	var tex := _textura_de_luz()
 	var lista := [
 		["Forno", 19.5, 12, "#ff9a4d", 0.45, 1.7], ["Salao", 18.5, 17, "#ffd9a0", 0.35, 2.6],
 		["Plantas", 14.2, 12.8, "#c58bff", 0.5, 1.3], ["Delegacia", 52, 14, "#cfe0ff", 0.28, 3.2],

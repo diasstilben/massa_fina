@@ -24,6 +24,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A geladeira abre e mostra o que tem para comer, sempre com comida e bebida bem brasileiras. As marcas são paródias, como a Cerveja Redonda.
 - O jogo tem horário, dia da semana, dia e noite. Um segundo de verdade é um minuto no jogo.
 - A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
+- São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
+- A casa tem um baú, que aumenta com dinheiro limpo.
+- O personagem tem celular, com mensagens, loja, banco e lanterna. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
+- Dá para andar de bicicleta, que fica do lado de fora dos lugares.
 - Tudo cresce: o personagem sai do ponto zero e vai até o 100, quando não há mais nada para conquistar. A casa dele começa bagunçada e melhora junto. Fica para depois.
 
 Daqui para baixo é proposta. Mude, corte ou complete à vontade.
