@@ -124,7 +124,7 @@ Eles ficam na despensa da cozinha. Os que você levar na mochila também servem 
 
 ![Despensa aberta com farinha, molho, queijo e recheios](prints/despensa.webp)
 
-Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
+Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe. Cliente comum que vê os fundos abertos também desconfia. Só quem é do esquema, como o comprador de capuz e o Zé, não estranha.
 
 ### Aluguel
 

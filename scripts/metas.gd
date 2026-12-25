@@ -349,7 +349,7 @@ func perigo() -> Dictionary:
 			return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
 	if dona_cida and dona_cida.espiando():
 		return _aviso("A Dona Cida vem espiar!", "Feche os fundos, use uma vassoura ou leve um doce para ela.", "vassoura")
-	if fundos.aberta and pizzaria.clientes():
+	if fundos.aberta and pizzaria.clientes().any(Pizzaria.estranha_os_fundos):
 		return _aviso("Feche a porta dos fundos!", "Tem cliente. Quem vê lá dentro levanta suspeita.", "perigo")
 	if fundos.aberta and pizzaria.equipe and pizzaria.equipe.quem_pode_ver():
 		return _aviso("Feche a porta dos fundos!", "%s trabalha aí e não sabe do bunker." % pizzaria.equipe.quem_pode_ver(), "perigo")

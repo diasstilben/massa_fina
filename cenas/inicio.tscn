@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://arte/hud.png" id="6_lssxa"]
 [ext_resource type="Texture2D" path="res://arte/itens.png" id="7_xqd2y"]
 
-[node name="Inicio" type="Control" unique_id=402284444]
+[node name="Inicio" type="Control" unique_id=1869036478]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 0

@@ -222,7 +222,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="Bunker" type="Node2D" unique_id=959676797]
+[node name="Bunker" type="Node2D" unique_id=1440419268]
 script = ExtResource("1_nnh55")
 etapas = Array[Dictionary]([{
 "camadas": {
@@ -538,7 +538,7 @@ Vector2i(23, 2): Vector2i(2, 1)
 "recorte": Rect2i(12, 0, 13, 10)
 }])
 
-[node name="Terra" type="ColorRect" parent="." unique_id=1173813320]
+[node name="Terra" type="ColorRect" parent="." unique_id=1986901190]
 offset_left = -960.0
 offset_top = -384.0
 offset_right = 1376.0
@@ -546,328 +546,328 @@ offset_bottom = 896.0
 mouse_filter = 2
 color = Color(0.101960786, 0.07058824, 0.08627451, 1)
 
-[node name="Chao" type="TileMapLayer" parent="." unique_id=423124486]
+[node name="Chao" type="TileMapLayer" parent="." unique_id=319666588]
 tile_map_data = PackedByteArray("AAAAAAAAAAAJAAAAAAABAAAAAAAHAAAAAAACAAAAAAAHAAAAAAADAAAAAAAHAAAAAAAEAAAAAAAHAAAAAAAFAAAAAAAHAAAAAAAGAAAAAAAHAAAAAAAHAAAAAAAJAAAAAAAIAAAAAAAHAAAAAAAJAAAAAAAJAAAAAAAKAAAAAAAKAAAAAAALAAAAAAAHAAAAAAAMAAAAAAAKAAAAAAAAAAEAAAAHAAAAAAABAAEAAAAHAAAAAAACAAEAAAAHAAAAAAADAAEAAAAHAAAAAAAEAAEAAAAHAAAAAAAFAAEAAAAHAAAAAAAGAAEAAAAHAAAAAAAHAAEAAAAHAAAAAAAIAAEAAAAHAAAAAAAJAAEAAAAKAAAAAAAKAAEAAAAHAAAAAAALAAEAAAAIAAAAAAAMAAEAAAAIAAAAAAAAAAIAAAAHAAAAAAABAAIAAAAHAAAAAAACAAIAAAAHAAAAAAADAAIAAAAHAAAAAAAEAAIAAAAHAAAAAAAFAAIAAAAHAAAAAAAGAAIAAAAIAAAAAAAHAAIAAAAKAAAAAAAIAAIAAAAHAAAAAAAJAAIAAAAIAAAAAAAKAAIAAAAIAAAAAAALAAIAAAAHAAAAAAAMAAIAAAAHAAAAAAAAAAMAAAAHAAAAAAABAAMAAAAHAAAAAAACAAMAAAAHAAAAAAADAAMAAAAKAAAAAAAEAAMAAAAHAAAAAAAFAAMAAAAHAAAAAAAGAAMAAAAIAAAAAAAHAAMAAAAHAAAAAAAIAAMAAAAHAAAAAAAJAAMAAAAJAAAAAAAKAAMAAAAIAAAAAAALAAMAAAAHAAAAAAAMAAMAAAAHAAAAAAAAAAQAAAAHAAAAAAABAAQAAAAHAAAAAAACAAQAAAAIAAAAAAADAAQAAAAHAAAAAAAEAAQAAAAKAAAAAAAFAAQAAAAHAAAAAAAGAAQAAAAHAAAAAAAHAAQAAAAHAAAAAAAIAAQAAAAJAAAAAAAJAAQAAAAHAAAAAAAKAAQAAAAHAAAAAAALAAQAAAAJAAAAAAAMAAQAAAAIAAAAAAAAAAUAAAAHAAAAAAABAAUAAAAHAAAAAAACAAUAAAAJAAAAAAADAAUAAAAHAAAAAAAEAAUAAAAHAAAAAAAFAAUAAAAHAAAAAAAGAAUAAAAHAAAAAAAHAAUAAAAHAAAAAAAIAAUAAAAHAAAAAAAJAAUAAAAHAAAAAAAKAAUAAAAHAAAAAAALAAUAAAAHAAAAAAAMAAUAAAAHAAAAAAAAAAYAAAAKAAAAAAABAAYAAAAJAAAAAAACAAYAAAAHAAAAAAADAAYAAAAJAAAAAAAEAAYAAAAHAAAAAAAFAAYAAAAHAAAAAAAGAAYAAAAHAAAAAAAHAAYAAAAHAAAAAAAIAAYAAAAHAAAAAAAJAAYAAAAJAAAAAAAKAAYAAAAHAAAAAAALAAYAAAAKAAAAAAAMAAYAAAAHAAAAAAAAAAcAAAAHAAAAAAABAAcAAAAHAAAAAAACAAcAAAAHAAAAAAADAAcAAAAKAAAAAAAEAAcAAAAIAAAAAAAFAAcAAAAHAAAAAAAGAAcAAAAHAAAAAAAHAAcAAAAHAAAAAAAIAAcAAAAKAAAAAAAJAAcAAAAHAAAAAAAKAAcAAAAHAAAAAAALAAcAAAAIAAAAAAAMAAcAAAAHAAAAAAAAAAgAAAAIAAAAAAABAAgAAAAHAAAAAAACAAgAAAAHAAAAAAADAAgAAAAHAAAAAAAEAAgAAAAHAAAAAAAFAAgAAAAKAAAAAAAGAAgAAAAHAAAAAAAHAAgAAAAHAAAAAAAIAAgAAAAIAAAAAAAJAAgAAAAIAAAAAAAKAAgAAAAKAAAAAAALAAgAAAAHAAAAAAAMAAgAAAAHAAAAAAAAAAkAAAAKAAAAAAABAAkAAAAHAAAAAAACAAkAAAAHAAAAAAADAAkAAAAJAAAAAAAEAAkAAAAHAAAAAAAFAAkAAAAHAAAAAAAGAAkAAAAHAAAAAAAHAAkAAAAHAAAAAAAIAAkAAAAHAAAAAAAJAAkAAAAHAAAAAAAKAAkAAAAHAAAAAAALAAkAAAAHAAAAAAAMAAkAAAAKAAAAAAA=")
 tile_set = ExtResource("2_lbscf")
 collision_enabled = false
 
-[node name="Sombras" type="TileMapLayer" parent="." unique_id=2053614898]
+[node name="Sombras" type="TileMapLayer" parent="." unique_id=81204456]
 tile_map_data = PackedByteArray("AAABAAIAAAAEAAEAAAACAAIAAAACAAEAAAADAAIAAAACAAEAAAAEAAIAAAACAAEAAAAFAAIAAAACAAEAAAAGAAIAAAACAAEAAAAHAAIAAAACAAEAAAAIAAIAAAACAAEAAAAJAAIAAAACAAEAAAAKAAIAAAACAAEAAAALAAIAAAACAAEAAAABAAMAAAADAAEAAAABAAQAAAADAAEAAAABAAUAAAADAAEAAAABAAYAAAADAAEAAAABAAcAAAADAAEAAAABAAgAAAADAAEAAAA=")
 tile_set = ExtResource("2_lbscf")
 collision_enabled = false
 
-[node name="ParedesEMoveis" type="TileMapLayer" parent="." unique_id=1248993562]
+[node name="ParedesEMoveis" type="TileMapLayer" parent="." unique_id=1902278424]
 modulate = Color(0.6392157, 0.6627451, 0.72156864, 1)
 tile_map_data = PackedByteArray("AAAAAAAAAAAPAAEAAAABAAAAAAABAAIAAAACAAAAAAABAAIAAAADAAAAAAABAAIAAAAEAAAAAAABAAIAAAAFAAAAAAABAAIAAAAGAAAAAAABAAIAAAAHAAAAAAABAAIAAAAIAAAAAAABAAIAAAAJAAAAAAABAAIAAAAKAAAAAAABAAIAAAALAAAAAAABAAIAAAAMAAAAAAALAAEAAAAAAAEAAAAIAAEAAAABAAEAAAAFAAIAAAACAAEAAAAFAAIAAAADAAEAAAAFAAIAAAAEAAEAAAAFAAIAAAAFAAEAAAAFAAIAAAAGAAEAAAAFAAIAAAAHAAEAAAAFAAIAAAAIAAEAAAAFAAIAAAAJAAEAAAAFAAIAAAAKAAEAAAAFAAIAAAALAAEAAAAFAAIAAAAMAAEAAAAIAAEAAAAAAAIAAAAIAAEAAAAMAAIAAAAIAAEAAAAAAAMAAAAIAAEAAAAMAAMAAAAIAAEAAAAAAAQAAAAIAAEAAAAMAAQAAAAIAAEAAAAAAAUAAAAIAAEAAAAMAAUAAAAIAAEAAAAAAAYAAAAIAAEAAAAMAAYAAAAIAAEAAAAAAAcAAAAIAAEAAAAMAAcAAAAIAAEAAAAAAAgAAAAGAAEAAAAMAAgAAAAGAAEAAAAAAAkAAAAHAAIAAAABAAkAAAAFAAIAAAACAAkAAAAFAAIAAAADAAkAAAAFAAIAAAAEAAkAAAAFAAIAAAAFAAkAAAAFAAIAAAAGAAkAAAAFAAIAAAAHAAkAAAAFAAIAAAAIAAkAAAAFAAIAAAAJAAkAAAAFAAIAAAAKAAkAAAAFAAIAAAALAAkAAAAFAAIAAAAMAAkAAAAGAAIAAAA=")
 tile_set = ExtResource("2_lbscf")
 
-[node name="Escada" type="Node2D" parent="." unique_id=189521915]
+[node name="Escada" type="Node2D" parent="." unique_id=1973418082]
 position = Vector2(48, 76.8)
 script = ExtResource("3_43kmc")
 
-[node name="Sprite2D" type="Sprite2D" parent="Escada" unique_id=1239061034]
+[node name="Sprite2D" type="Sprite2D" parent="Escada" unique_id=786202639]
 position = Vector2(0, -16)
 texture = ExtResource("4_mm4sy")
 
-[node name="AreaDeUso" type="Area2D" parent="Escada" unique_id=1907705482]
+[node name="AreaDeUso" type="Area2D" parent="Escada" unique_id=476176971]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Escada/AreaDeUso" unique_id=1892640652]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Escada/AreaDeUso" unique_id=1965975099]
 shape = SubResource("RectangleShape2D_8mwv2")
 
-[node name="Tanque" type="Node2D" parent="." unique_id=1880519243]
+[node name="Tanque" type="Node2D" parent="." unique_id=122269398]
 position = Vector2(144, 80)
 script = ExtResource("5_sooru")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tanque" unique_id=1711000953]
+[node name="Sprite2D" type="Sprite2D" parent="Tanque" unique_id=1950157069]
 position = Vector2(0, -8)
 texture = ExtResource("6_gof4i")
 
-[node name="AreaDeUso" type="Area2D" parent="Tanque" unique_id=438315195]
+[node name="AreaDeUso" type="Area2D" parent="Tanque" unique_id=872215606]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque/AreaDeUso" unique_id=1851927419]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque/AreaDeUso" unique_id=1058832381]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_qol64")
 
-[node name="Corpo" type="StaticBody2D" parent="Tanque" unique_id=1068844694]
+[node name="Corpo" type="StaticBody2D" parent="Tanque" unique_id=1239405479]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque/Corpo" unique_id=123348105]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque/Corpo" unique_id=1683706457]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_wseb1")
 
-[node name="Tanque2" type="Node2D" parent="." unique_id=87796700]
+[node name="Tanque2" type="Node2D" parent="." unique_id=1022302844]
 visible = false
 position = Vector2(464, 80)
 script = ExtResource("5_sooru")
 
-[node name="Sprite2D" type="Sprite2D" parent="Tanque2" unique_id=488572524]
+[node name="Sprite2D" type="Sprite2D" parent="Tanque2" unique_id=796025706]
 position = Vector2(0, -8)
 texture = ExtResource("6_gof4i")
 
-[node name="AreaDeUso" type="Area2D" parent="Tanque2" unique_id=694344102]
+[node name="AreaDeUso" type="Area2D" parent="Tanque2" unique_id=1685602482]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque2/AreaDeUso" unique_id=1804960910]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque2/AreaDeUso" unique_id=465035800]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_08f35")
 
-[node name="Corpo" type="StaticBody2D" parent="Tanque2" unique_id=694094926]
+[node name="Corpo" type="StaticBody2D" parent="Tanque2" unique_id=977244634]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque2/Corpo" unique_id=454141145]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tanque2/Corpo" unique_id=1182345909]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_lhq5u")
 
-[node name="Lavadora" type="Node2D" parent="." unique_id=159884188 node_paths=PackedStringArray("bunker")]
+[node name="Lavadora" type="Node2D" parent="." unique_id=1038915445 node_paths=PackedStringArray("bunker")]
 position = Vector2(96, 80)
 script = ExtResource("7_xva2t")
 bunker = NodePath("..")
 
-[node name="Sprite2D" type="Sprite2D" parent="Lavadora" unique_id=1590273161]
+[node name="Sprite2D" type="Sprite2D" parent="Lavadora" unique_id=1263398556]
 show_behind_parent = true
 position = Vector2(0, -8)
 texture = ExtResource("8_pkput")
 
-[node name="AreaDeUso" type="Area2D" parent="Lavadora" unique_id=991889479]
+[node name="AreaDeUso" type="Area2D" parent="Lavadora" unique_id=424768105]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Lavadora/AreaDeUso" unique_id=906038667]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lavadora/AreaDeUso" unique_id=1198998691]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_qqlfj")
 
-[node name="Corpo" type="StaticBody2D" parent="Lavadora" unique_id=681131936]
+[node name="Corpo" type="StaticBody2D" parent="Lavadora" unique_id=1610684677]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Lavadora/Corpo" unique_id=1378640052]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lavadora/Corpo" unique_id=376742560]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_avksd")
 
-[node name="QuadroDeLuz" type="Node2D" parent="." unique_id=1097813739 node_paths=PackedStringArray("bunker")]
+[node name="QuadroDeLuz" type="Node2D" parent="." unique_id=1180374767 node_paths=PackedStringArray("bunker")]
 position = Vector2(184, 80)
 script = ExtResource("9_vlvfj")
 bunker = NodePath("..")
 
-[node name="Sprite2D" type="Sprite2D" parent="QuadroDeLuz" unique_id=1491539852]
+[node name="Sprite2D" type="Sprite2D" parent="QuadroDeLuz" unique_id=491835045]
 show_behind_parent = true
 position = Vector2(0, -8)
 texture = ExtResource("10_xcvgp")
 
-[node name="AreaDeUso" type="Area2D" parent="QuadroDeLuz" unique_id=1172394894]
+[node name="AreaDeUso" type="Area2D" parent="QuadroDeLuz" unique_id=1388746655]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="QuadroDeLuz/AreaDeUso" unique_id=610855026]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="QuadroDeLuz/AreaDeUso" unique_id=1197729655]
 shape = SubResource("RectangleShape2D_tcw5w")
 
-[node name="Mesa" type="Node2D" parent="." unique_id=2075039170 node_paths=PackedStringArray("bunker")]
+[node name="Mesa" type="Node2D" parent="." unique_id=2031938817 node_paths=PackedStringArray("bunker")]
 position = Vector2(240, 80)
 script = ExtResource("11_6osoy")
 bunker = NodePath("..")
 
-[node name="Sprite2D" type="Sprite2D" parent="Mesa" unique_id=863206888]
+[node name="Sprite2D" type="Sprite2D" parent="Mesa" unique_id=829260548]
 position = Vector2(0, -4)
 texture = ExtResource("12_yxv4j")
 
-[node name="AreaDeUso" type="Area2D" parent="Mesa" unique_id=1884147319]
+[node name="AreaDeUso" type="Area2D" parent="Mesa" unique_id=998609670]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Mesa/AreaDeUso" unique_id=516332600]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mesa/AreaDeUso" unique_id=624798659]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_nwqul")
 
-[node name="Corpo" type="StaticBody2D" parent="Mesa" unique_id=1320435413]
+[node name="Corpo" type="StaticBody2D" parent="Mesa" unique_id=1720221830]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Mesa/Corpo" unique_id=1813056536]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mesa/Corpo" unique_id=1450771205]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_1xql7")
 
-[node name="Estante" type="Node2D" parent="." unique_id=916552286]
+[node name="Estante" type="Node2D" parent="." unique_id=1075125516]
 position = Vector2(316.8, 80)
 script = ExtResource("13_s1dmj")
 lugar = "estante"
 titulo = "Estante do bunker"
 texto_da_dica = "E: abrir a estante"
 
-[node name="Sprite2D" type="Sprite2D" parent="Estante" unique_id=1076728517]
+[node name="Sprite2D" type="Sprite2D" parent="Estante" unique_id=1783512395]
 position = Vector2(0, -8)
 texture = ExtResource("14_ougiv")
 
-[node name="AreaDeUso" type="Area2D" parent="Estante" unique_id=362536955]
+[node name="AreaDeUso" type="Area2D" parent="Estante" unique_id=1166408667]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Estante/AreaDeUso" unique_id=1693033294]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Estante/AreaDeUso" unique_id=834254007]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_kabyp")
 
-[node name="Corpo" type="StaticBody2D" parent="Estante" unique_id=1410198125]
+[node name="Corpo" type="StaticBody2D" parent="Estante" unique_id=114336972]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Estante/Corpo" unique_id=1126400109]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Estante/Corpo" unique_id=1533485123]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_cl8sl")
 
-[node name="BauDeSementes" type="Node2D" parent="." unique_id=628368569]
+[node name="BauDeSementes" type="Node2D" parent="." unique_id=360281083]
 position = Vector2(364.8, 80)
 script = ExtResource("13_s1dmj")
 lugar = "sementes"
 titulo = "Baú de sementes"
 texto_da_dica = "E: abrir o baú de sementes"
 
-[node name="Sprite2D" type="Sprite2D" parent="BauDeSementes" unique_id=1367477796]
+[node name="Sprite2D" type="Sprite2D" parent="BauDeSementes" unique_id=139182719]
 position = Vector2(0, -4)
 texture = ExtResource("15_ndnnq")
 
-[node name="AreaDeUso" type="Area2D" parent="BauDeSementes" unique_id=51331664]
+[node name="AreaDeUso" type="Area2D" parent="BauDeSementes" unique_id=271923653]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BauDeSementes/AreaDeUso" unique_id=557787986]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BauDeSementes/AreaDeUso" unique_id=823558174]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_cqeur")
 
-[node name="Corpo" type="StaticBody2D" parent="BauDeSementes" unique_id=2116620435]
+[node name="Corpo" type="StaticBody2D" parent="BauDeSementes" unique_id=1503015957]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BauDeSementes/Corpo" unique_id=937020416]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BauDeSementes/Corpo" unique_id=966931992]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_hegig")
 
-[node name="Canteiros" type="Node2D" parent="." unique_id=1361955801]
+[node name="Canteiros" type="Node2D" parent="." unique_id=871845714]
 
-[node name="Canteiro1" type="Node2D" parent="Canteiros" unique_id=268697918 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro1" type="Node2D" parent="Canteiros" unique_id=67856179 node_paths=PackedStringArray("bunker")]
 position = Vector2(80, 169.6)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 fase = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro1" unique_id=1022437700]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro1" unique_id=199103893]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro1/AreaDeUso" unique_id=1210070526]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro1/AreaDeUso" unique_id=12568637]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_sekfk")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro1" unique_id=1073661928]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro1" unique_id=999912084]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro1/Corpo" unique_id=1936986002]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro1/Corpo" unique_id=1333031867]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_x0k5q")
 
-[node name="Canteiro2" type="Node2D" parent="Canteiros" unique_id=138979849 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro2" type="Node2D" parent="Canteiros" unique_id=1467149248 node_paths=PackedStringArray("bunker")]
 position = Vector2(165.44, 169.6)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 fase = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro2" unique_id=372160475]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro2" unique_id=2042572820]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro2/AreaDeUso" unique_id=44520771]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro2/AreaDeUso" unique_id=1238676370]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_ehd3c")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro2" unique_id=1668021964]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro2" unique_id=307305123]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro2/Corpo" unique_id=735558201]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro2/Corpo" unique_id=740457395]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_antpb")
 
-[node name="Canteiro3" type="Node2D" parent="Canteiros" unique_id=1921904019 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro3" type="Node2D" parent="Canteiros" unique_id=945059187 node_paths=PackedStringArray("bunker")]
 position = Vector2(250.88, 169.6)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro3" unique_id=570067400]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro3" unique_id=1902780613]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro3/AreaDeUso" unique_id=194926874]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro3/AreaDeUso" unique_id=1419905953]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_8ped4")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro3" unique_id=928927169]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro3" unique_id=169897134]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro3/Corpo" unique_id=586700179]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro3/Corpo" unique_id=1804507395]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_wabv7")
 
-[node name="Canteiro4" type="Node2D" parent="Canteiros" unique_id=1726310624 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro4" type="Node2D" parent="Canteiros" unique_id=1788013305 node_paths=PackedStringArray("bunker")]
 position = Vector2(336.32, 169.6)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro4" unique_id=1272479457]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro4" unique_id=1482003540]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro4/AreaDeUso" unique_id=1117076866]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro4/AreaDeUso" unique_id=562329927]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_v2wt4")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro4" unique_id=190030175]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro4" unique_id=1389788704]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro4/Corpo" unique_id=1629223809]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro4/Corpo" unique_id=316297906]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_r2417")
 
-[node name="Canteiro5" type="Node2D" parent="Canteiros" unique_id=608029880 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro5" type="Node2D" parent="Canteiros" unique_id=1302530914 node_paths=PackedStringArray("bunker")]
 position = Vector2(80, 240)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro5" unique_id=1420399012]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro5" unique_id=478128868]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro5/AreaDeUso" unique_id=1393710588]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro5/AreaDeUso" unique_id=1458755709]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_qjy6n")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro5" unique_id=1164252250]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro5" unique_id=376587215]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro5/Corpo" unique_id=1471961081]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro5/Corpo" unique_id=1246610326]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_3d6df")
 
-[node name="Canteiro6" type="Node2D" parent="Canteiros" unique_id=1244377005 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro6" type="Node2D" parent="Canteiros" unique_id=1368748776 node_paths=PackedStringArray("bunker")]
 position = Vector2(165.44, 240)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro6" unique_id=389930050]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro6" unique_id=537734375]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro6/AreaDeUso" unique_id=273856249]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro6/AreaDeUso" unique_id=94044757]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_me5nj")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro6" unique_id=150720148]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro6" unique_id=1546859141]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro6/Corpo" unique_id=949720283]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro6/Corpo" unique_id=966305969]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_c6jb1")
 
-[node name="Canteiro7" type="Node2D" parent="Canteiros" unique_id=1788360927 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro7" type="Node2D" parent="Canteiros" unique_id=96845163 node_paths=PackedStringArray("bunker")]
 position = Vector2(250.88, 240)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro7" unique_id=689397984]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro7" unique_id=2049007520]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro7/AreaDeUso" unique_id=710818319]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro7/AreaDeUso" unique_id=1611577026]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_2f6vx")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro7" unique_id=661204026]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro7" unique_id=1369620825]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro7/Corpo" unique_id=676478567]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro7/Corpo" unique_id=1433758476]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_31pvy")
 
-[node name="Canteiro8" type="Node2D" parent="Canteiros" unique_id=1589749624 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro8" type="Node2D" parent="Canteiros" unique_id=1275035624 node_paths=PackedStringArray("bunker")]
 position = Vector2(336.32, 240)
 script = ExtResource("16_sv7kb")
 bunker = NodePath("../..")
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro8" unique_id=328487495]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro8" unique_id=393314421]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro8/AreaDeUso" unique_id=1719514610]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro8/AreaDeUso" unique_id=1529535993]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_dbhfe")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro8" unique_id=798861253]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro8" unique_id=1119625052]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro8/Corpo" unique_id=695156547]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro8/Corpo" unique_id=1761325496]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_d17xg")
 
-[node name="Canteiro9" type="Node2D" parent="Canteiros" unique_id=2079438067 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro9" type="Node2D" parent="Canteiros" unique_id=1563069964 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(422.4, 169.6)
 script = ExtResource("16_sv7kb")
@@ -875,19 +875,19 @@ bunker = NodePath("../..")
 nivel = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro9" unique_id=1978331343]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro9" unique_id=1735199484]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro9/AreaDeUso" unique_id=181607192]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro9/AreaDeUso" unique_id=394818909]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_l754y")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro9" unique_id=908610294]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro9" unique_id=1588064294]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro9/Corpo" unique_id=1287267810]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro9/Corpo" unique_id=1416604375]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_7npqw")
 
-[node name="Canteiro10" type="Node2D" parent="Canteiros" unique_id=391644081 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro10" type="Node2D" parent="Canteiros" unique_id=1535253426 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(508.8, 169.6)
 script = ExtResource("16_sv7kb")
@@ -895,19 +895,19 @@ bunker = NodePath("../..")
 nivel = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro10" unique_id=342942668]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro10" unique_id=1558246851]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro10/AreaDeUso" unique_id=630947708]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro10/AreaDeUso" unique_id=1262902740]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_fhrho")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro10" unique_id=1640820149]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro10" unique_id=18921376]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro10/Corpo" unique_id=1526352521]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro10/Corpo" unique_id=267852701]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_3bmv7")
 
-[node name="Canteiro11" type="Node2D" parent="Canteiros" unique_id=1009943737 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro11" type="Node2D" parent="Canteiros" unique_id=757276328 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(422.4, 240)
 script = ExtResource("16_sv7kb")
@@ -915,19 +915,19 @@ bunker = NodePath("../..")
 nivel = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro11" unique_id=2056213315]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro11" unique_id=586095781]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro11/AreaDeUso" unique_id=760518171]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro11/AreaDeUso" unique_id=701912761]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_6cjf6")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro11" unique_id=1449294387]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro11" unique_id=1368154639]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro11/Corpo" unique_id=944028193]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro11/Corpo" unique_id=1034842076]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_pcdlu")
 
-[node name="Canteiro12" type="Node2D" parent="Canteiros" unique_id=1226321283 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro12" type="Node2D" parent="Canteiros" unique_id=409214290 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(508.8, 240)
 script = ExtResource("16_sv7kb")
@@ -935,19 +935,19 @@ bunker = NodePath("../..")
 nivel = 1
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro12" unique_id=1293936642]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro12" unique_id=1094152620]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro12/AreaDeUso" unique_id=542481264]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro12/AreaDeUso" unique_id=1670944396]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_2mijf")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro12" unique_id=1075547470]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro12" unique_id=1903180014]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro12/Corpo" unique_id=480553642]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro12/Corpo" unique_id=1170761716]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_t8c5s")
 
-[node name="Canteiro13" type="Node2D" parent="Canteiros" unique_id=1989036630 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro13" type="Node2D" parent="Canteiros" unique_id=618815302 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(595.2, 169.6)
 script = ExtResource("16_sv7kb")
@@ -955,19 +955,19 @@ bunker = NodePath("../..")
 nivel = 2
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro13" unique_id=515305168]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro13" unique_id=527802015]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro13/AreaDeUso" unique_id=240934652]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro13/AreaDeUso" unique_id=756010878]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_ldxsq")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro13" unique_id=505576392]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro13" unique_id=2128507222]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro13/Corpo" unique_id=539835062]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro13/Corpo" unique_id=1064847015]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_l6lkl")
 
-[node name="Canteiro14" type="Node2D" parent="Canteiros" unique_id=2000466685 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro14" type="Node2D" parent="Canteiros" unique_id=1635265681 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(681.6, 169.6)
 script = ExtResource("16_sv7kb")
@@ -975,19 +975,19 @@ bunker = NodePath("../..")
 nivel = 2
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro14" unique_id=1223072602]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro14" unique_id=1591063267]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro14/AreaDeUso" unique_id=45862872]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro14/AreaDeUso" unique_id=593266532]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_x253q")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro14" unique_id=513561537]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro14" unique_id=546030507]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro14/Corpo" unique_id=1587735415]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro14/Corpo" unique_id=1459843419]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_7qg6v")
 
-[node name="Canteiro15" type="Node2D" parent="Canteiros" unique_id=1319342268 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro15" type="Node2D" parent="Canteiros" unique_id=462084287 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(595.2, 240)
 script = ExtResource("16_sv7kb")
@@ -995,19 +995,19 @@ bunker = NodePath("../..")
 nivel = 2
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro15" unique_id=1375816569]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro15" unique_id=632955706]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro15/AreaDeUso" unique_id=447210886]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro15/AreaDeUso" unique_id=987564371]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_63mjy")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro15" unique_id=1198023658]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro15" unique_id=1104993438]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro15/Corpo" unique_id=2100680712]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro15/Corpo" unique_id=1113617754]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_4qw0w")
 
-[node name="Canteiro16" type="Node2D" parent="Canteiros" unique_id=1546204939 node_paths=PackedStringArray("bunker")]
+[node name="Canteiro16" type="Node2D" parent="Canteiros" unique_id=474567707 node_paths=PackedStringArray("bunker")]
 visible = false
 position = Vector2(681.6, 240)
 script = ExtResource("16_sv7kb")
@@ -1015,47 +1015,47 @@ bunker = NodePath("../..")
 nivel = 2
 desenhos = ExtResource("17_i1ysa")
 
-[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro16" unique_id=561443607]
+[node name="AreaDeUso" type="Area2D" parent="Canteiros/Canteiro16" unique_id=913271723]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro16/AreaDeUso" unique_id=1304981779]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro16/AreaDeUso" unique_id=1951389546]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_b30se")
 
-[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro16" unique_id=174115180]
+[node name="Corpo" type="StaticBody2D" parent="Canteiros/Canteiro16" unique_id=1664434]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro16/Corpo" unique_id=285910890]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canteiros/Canteiro16/Corpo" unique_id=282869882]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_1w3e7")
 
-[node name="LuzEscada" type="PointLight2D" parent="." unique_id=1530694161]
+[node name="LuzEscada" type="PointLight2D" parent="." unique_id=1108734940]
 position = Vector2(48, 83.2)
 color = Color(1, 0.8862745, 0.627451, 1)
 energy = 0.7
 texture = SubResource("GradientTexture2D_y731e")
 texture_scale = 1.3
 
-[node name="LuzMesa" type="PointLight2D" parent="." unique_id=12190947]
+[node name="LuzMesa" type="PointLight2D" parent="." unique_id=705924597]
 position = Vector2(256, 89.6)
 color = Color(1, 0.8509804, 0.627451, 1)
 energy = 0.55
 texture = SubResource("GradientTexture2D_aq6ke")
 texture_scale = 2.0
 
-[node name="LuzPlantasA" type="PointLight2D" parent="." unique_id=367984368]
+[node name="LuzPlantasA" type="PointLight2D" parent="." unique_id=757182550]
 position = Vector2(121.6, 201.6)
 color = Color(0.9411765, 0.72156864, 0.9098039, 1)
 energy = 0.55
 texture = SubResource("GradientTexture2D_b4fab")
 texture_scale = 2.4
 
-[node name="LuzPlantasB" type="PointLight2D" parent="." unique_id=880983912]
+[node name="LuzPlantasB" type="PointLight2D" parent="." unique_id=651919619]
 position = Vector2(294.4, 201.6)
 color = Color(0.9411765, 0.72156864, 0.9098039, 1)
 energy = 0.55
 texture = SubResource("GradientTexture2D_7f0se")
 texture_scale = 2.4
 
-[node name="LuzPlantasC" type="PointLight2D" parent="." unique_id=2054473213]
+[node name="LuzPlantasC" type="PointLight2D" parent="." unique_id=1122984605]
 visible = false
 position = Vector2(473.6, 192)
 color = Color(0.9411765, 0.72156864, 0.9098039, 1)
@@ -1063,7 +1063,7 @@ energy = 0.55
 texture = SubResource("GradientTexture2D_1y2oy")
 texture_scale = 2.6
 
-[node name="LuzPlantasD" type="PointLight2D" parent="." unique_id=2017834137]
+[node name="LuzPlantasD" type="PointLight2D" parent="." unique_id=1229192594]
 visible = false
 position = Vector2(646.4, 192)
 color = Color(0.9411765, 0.72156864, 0.9098039, 1)

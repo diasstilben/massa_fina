@@ -223,6 +223,17 @@ func _testar_suspeito() -> void:
 	var outro: Node2D = piz.chamar_cliente(true)
 	_conferir("um suspeito por vez", not outro.suspeito)
 	outro.sair()
+	# Ele ja sabe do esquema: a porta aberta nao levanta suspeita
+	for p in piz.clientes():
+		if p != s:
+			p.free()
+	var fundos: Node2D = cena.get_node("Portas/PortaDosFundos")
+	fundos.interagir()
+	est.suspeita = 20.0
+	await _quadros(60)
+	_conferir("comprador vendo os fundos abertos nao aumenta a suspeita", fundos.aberta and piz.no_salao(Vector2i(s.position / T)) and est.suspeita <= 20.0, est.suspeita)
+	_conferir("nem a barra manda fechar a porta", not "fundos" in cena.get_node("Metas").perigo().get("texto", ""), cena.get_node("Metas").perigo())
+	fundos.interagir()
 	await _ir(s.position.x / T, 13.9)
 	_conferir("da para falar com ele", _dica() == "E: falar com ele", _dica())
 	await _apertar(KEY_E)

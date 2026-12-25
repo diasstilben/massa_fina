@@ -542,6 +542,14 @@ func _cuidar_da_porta() -> void:
 		_abri_sozinha = porta_da_frente.aberta
 
 
+## Ver os fundos abertos levanta suspeita? Quem é do esquema já sabe o que tem lá, e amigo
+## da casa não conta nada.
+static func estranha_os_fundos(p: Pessoa) -> bool:
+	if p.policial:
+		return true
+	return not p.suspeito and p.aparencia() not in [Gente.SUSPEITO, Gente.ZE, Gente.MADRINHA] and Fregues.nivel(p.aparencia()) < Fregues.Nivel.AMIGO
+
+
 func _vigiar(delta: float) -> void:
 	if policia.em_batida:
 		return
@@ -553,7 +561,7 @@ func _vigiar(delta: float) -> void:
 		if p.fase == Pessoa.Fase.TRABALHANDO or p.aparencia() in Equipe.APARENCIA.values():
 			continue
 		var onde := Vector2i(p.position / 32.0)
-		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)) and (p.policial or Fregues.nivel(p.aparencia()) < Fregues.Nivel.AMIGO):
+		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)) and estranha_os_fundos(p):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
 			if p.fase == Pessoa.Fase.INVESTIGANDO:
 				policia.viu_os_fundos = true
