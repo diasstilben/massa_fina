@@ -359,7 +359,7 @@ Depois da faxina, o aplicativo Obras libera três níveis de reforma. Casa arrum
 | Pé de cabra | Abre a gaveta certa em uma das missões do Zé |
 | Camisa amarela | No dia do jogo do Brasil, aumenta a popularidade |
 | Nota de três reais | No mercadinho, uma por dia: ou vem troco em dinheiro limpo, ou a suspeita sobe |
-| Relógio falso | Na rua, perto de alguém: ou a pessoa compra, ou a suspeita sobe |
+| Relógio do Paraguai | Na rua, perto de alguém: ou a pessoa compra, ou a suspeita sobe |
 | Gatonet | Na TV da pizzaria, os clientes esperam mais pela pizza |
 
 ### Sono
