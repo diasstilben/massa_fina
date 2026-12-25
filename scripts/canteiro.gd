@@ -120,8 +120,9 @@ func _crescer(delta: float) -> void:
 func passar_a_noite(segundos: float) -> void:
 	if fase != Fase.CRESCENDO:
 		return
-	var molhada := minf(agua, segundos)
-	agua -= molhada
+	# O jardineiro deixa tudo regado antes de ir embora
+	var molhada := segundos if Equipe.tem("jardineiro") else minf(agua, segundos)
+	agua = agua_dura() / 2.0 if Equipe.tem("jardineiro") else agua - molhada
 	crescimento += molhada * _ritmo()
 	if crescimento >= tempo_para_crescer():
 		fase = Fase.PRONTO
@@ -196,6 +197,13 @@ func interagir() -> void:
 				Som.tocar("regar")
 		Fase.PRONTO:
 			_colher()
+
+
+## O jardineiro passou por aqui: sem praga e com a terra molhada.
+func cuidar() -> void:
+	praga = -1.0
+	agua = agua_dura()
+	Som.tocar_perto("regar", global_position)
 
 
 ## Usa uma semente do baú do bunker ou da mochila. Devolve se tinha.

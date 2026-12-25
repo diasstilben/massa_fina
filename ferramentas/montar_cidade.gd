@@ -252,7 +252,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 68
+	s.hframes = 96
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -428,6 +428,10 @@ func _cidade(ts: TileSet) -> Node:
 		forno.material = _sem_luz()
 		forno.z_index = 5
 		forno.ligado = nome == "Forno"
+	var passa := _coisa(raiz, "PassaPrato", "passa_prato", "", Vector2(17.5, 14.4) * T, Vector2(30, 76))
+	passa.pizzaria = pizzaria
+	passa.pizzas = load("res://arte/pizzas.png")
+	passa.z_index = 1
 	var bunker: Node2D = load("res://cenas/bunker.tscn").instantiate()
 	bunker.position = bunker.POSICAO
 	_filho(raiz, bunker, "Bunker")
@@ -443,11 +447,27 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
-	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes"]:
+	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes", "Equipe"]:
 		var no := Node.new()
 		no.set_script(load("res://scripts/%s.gd" % n.to_snake_case()))
 		_filho(raiz, no, n)
 	_coisa(raiz, "Cama", "cama", "", Vector2(14.5, 40.3) * T, Vector2(56, 64))
+	for m: Array in [["Mercadinho", "mercadinho", Vector2(68.5, 19.8), Vector2(96, 44)], ["Feira", "feira", Vector2(47.8, 32.4), Vector2(250, 44)]]:
+		var mercado := _coisa(raiz, m[0], "mercado", "", m[2] * T, m[3])
+		mercado.loja = m[1]
+		mercado.material = _sem_luz()
+		mercado.z_index = 2
+	var bairro := Node2D.new()
+	bairro.set_script(load("res://scripts/bairro.gd"))
+	_filho(raiz, bairro, "Bairro")
+	var fogueira := PointLight2D.new()
+	fogueira.texture = _textura_de_luz()
+	fogueira.color = Color("#ff9a4d")
+	fogueira.energy = 1.1
+	fogueira.texture_scale = 2.6
+	fogueira.position = Vector2(51.5, 38.4) * T
+	fogueira.visible = false
+	_filho(raiz, fogueira, "LuzDaFogueira")
 	var guia := Node2D.new()
 	guia.set_script(load("res://scripts/guia.gd"))
 	guia.material = _sem_luz()
@@ -611,9 +631,15 @@ func _cidade(ts: TileSet) -> Node:
 	escuro.color = Color(0, 0, 0, 0)
 	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var chuva := Control.new()
+	chuva.set_script(load("res://scripts/chuva.gd"))
+	chuva.set_anchors_preset(Control.PRESET_FULL_RECT)
+	chuva.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chuva.visible = false
+	_filho(tela, chuva, "Chuva")
 	_filho(tela, escuro, "Escuro")
 	# Primeiro na lista, para a HUD e o minimapa ficarem por cima
-	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"], ["TelaSuborno", "tela_suborno"], ["TelaConversa", "tela_conversa"]]:
+	for m: Array in [["TelaGeladeira", "tela_geladeira"], ["TelaBau", "tela_bau"], ["Celular", "celular"], ["TelaPlantar", "tela_plantar"], ["TelaLavar", "tela_lavar"], ["TelaSuborno", "tela_suborno"], ["TelaConversa", "tela_conversa"], ["TelaMercado", "tela_mercado"]]:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")

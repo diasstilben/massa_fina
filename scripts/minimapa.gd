@@ -22,6 +22,8 @@ var _lugares := {}
 var encomenda := Vector2.INF
 ## Outros pontos que se mexem ou aparecem, como o rival e a missão: o lugar e a cor.
 var marcas: Array = []
+## Lugares pequenos: o ponto, em quadros do mapa, e a cor.
+var pontos := {}
 var _posicao_desenhada := Vector2.INF
 var _hora_desenhada := ""
 
@@ -82,12 +84,12 @@ func _draw() -> void:
 	var tela := Rect2(Vector2(BORDA, BORDA + CABECALHO), VISIVEL * CELULA)
 	draw_texture_rect_region(_textura, tela, Rect2(canto, VISIVEL))
 
-	for nome: String in _lugares:
-		var centro := Vector2(_lugares[nome][0].get_center()) - _origem
-		var ponto := tela.position + (centro - canto) * CELULA
+	var todos := pontos.values() + _lugares.values().map(func(l: Array) -> Array: return [Vector2(l[0].get_center()), l[1]])
+	for l: Array in todos:
+		var ponto: Vector2 = tela.position + (l[0] - _origem - canto) * CELULA
 		ponto = ponto.clamp(tela.position + Vector2(4, 4), tela.end - Vector2(4, 4))
 		draw_rect(Rect2(ponto - Vector2(3.5, 3.5), Vector2(7, 7)), COR_CONTORNO)
-		draw_rect(Rect2(ponto - Vector2(2.5, 2.5), Vector2(5, 5)), _lugares[nome][1])
+		draw_rect(Rect2(ponto - Vector2(2.5, 2.5), Vector2(5, 5)), l[1])
 
 	for m: Array in marcas + [[encomenda, Color("#d28cf0")]]:
 		if m[0] == Vector2.INF:

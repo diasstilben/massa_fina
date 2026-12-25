@@ -44,6 +44,22 @@ A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha q
 4. Asse no forno e tire antes de queimar.
 5. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
 
+### A equipe
+
+| | |
+| --- | --- |
+| ![Seu Biu na frente do forno e Jéssica levando uma pizza até a mesa](prints/equipe.webp) | ![Aba Equipe do aplicativo Obras, com cozinheiro, garçonete e jardineiro](prints/contratar.webp) |
+
+No aplicativo Obras, a aba Equipe contrata três pessoas, com salário descontado à meia-noite. Quem não recebe vai embora.
+
+| Quem | Faz o quê | Salário |
+| --- | --- | --- |
+| Seu Biu, cozinheiro | Monta, assa e deixa a pizza no canto do balcão | R$ 70 |
+| Jéssica, garçonete | Leva a pizza do balcão até a mesa | R$ 50 |
+| Tonho, jardineiro | Rega as plantas do bunker e mata praga | R$ 80 em dinheiro sujo |
+
+O Tonho é primo do Zé e fica de boca fechada. Os outros dois não sabem do bunker: se virem os fundos abertos por muito tempo, param de trabalhar e cobram pelo silêncio, em dinheiro sujo ou em aumento.
+
 ### Cara a cara no balcão
 
 ![Conversa cara a cara no balcão, com duas respostas para escolher](prints/balcao.webp)
@@ -268,6 +284,21 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 | ![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp) | ![Praça com fonte](prints/praca.webp) |
 
 Um dia no jogo dura 20 minutos.
+
+### Mercadinho, chuva e festas
+
+| | |
+| --- | --- |
+| ![Prateleira do mercadinho com os preços sem nota](prints/mercadinho.webp) | ![A rua da pizzaria na chuva](prints/chuva.webp) |
+| ![Barracas da feira na praça](prints/feira.webp) | ![Festa junina na praça à noite, com bandeirinhas e fogueira](prints/festa.webp) |
+
+- **Mercadinho:** fica do lado da delegacia, das 7h às 21h, e é 20% mais barato que o Feirão. O seu Manoel também vende sem nota: custa 30% a mais, mas aceita dinheiro sujo.
+- **Chuva:** menos gente e menos ladrão na rua, e a polícia só enxerga metade. É a melhor hora para uma entrega.
+- **Feira:** todo domingo, das 7h às 14h, com tudo pela metade do preço.
+- **Jogo do Brasil:** a pizzaria enche antes, e durante o jogo a polícia não olha para a rua.
+- **Festa junina:** o pacote sai 20% mais caro.
+
+O Grupo da Família avisa na véspera. Quem trata bem os vizinhos na rua também ouve boatos: o que a Dona Cida anda dizendo, quanto da praça é do Marreco e quando vai chover.
 
 ### Sono
 

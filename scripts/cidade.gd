@@ -10,6 +10,8 @@ const LUGARES := {
 	"Casa": [Rect2i(13, 31, 13, 12), Color("#6fdc7a")],
 	"Praça": [Rect2i(41, 29, 15, 14), Color("#ffd35a")],
 }
+## Só o marcador, sem área: quem está na porta continua na rua.
+const NO_MAPA := {"Mercadinho": [Vector2(68.5, 18.5), Color("#5fd08f")]}
 
 ## O que ele veste ao entrar. Na rua, continua com a última roupa.
 const ROUPA_DO_LUGAR := {"Casa": "casa", "Pizzaria": "pizzaria", "Bunker": "bunker"}
@@ -53,8 +55,9 @@ func _ready() -> void:
 	_porta_dos_fundos.mudou.connect(func(_aberta: bool) -> void: _atualizar_cobertura())
 	_area_fundos.body_entered.connect(_ao_mudar_de_sala.bind(true))
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
+	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaFlagrante]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -125,7 +128,7 @@ func _contar_a_historia() -> void:
 	$Assaltantes.quer_assaltar.connect(_conversar)
 	$Tela/TelaConversa.assaltantes = $Assaltantes
 	_metas.assaltantes = $Assaltantes
-	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes]:
+	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes, $Equipe]:
 		quem.gente = $Gente
 		quem.pizzaria = $Pizzaria
 		quem.policia = $Policia
@@ -134,7 +137,15 @@ func _contar_a_historia() -> void:
 		quem.mandou_mensagem.connect(_celular.mandar)
 	$DonaCida.fundos = _porta_dos_fundos
 	$DonaCida.bunker = _bunker
+	$Equipe.bunker = _bunker
+	$Equipe.fundos = _porta_dos_fundos
+	$Equipe.fornos.assign([$Forno, $Forno2])
 	$Missoes.raiz = self
+	$Bairro.luz = $LuzDaFogueira
+	$Bairro.avisou.connect($Tela/Avisos.avisar)
+	$Bairro.mandou_mensagem.connect(_celular.mandar)
+	for mercado: Mercado in [$Mercadinho, $Feira]:
+		mercado.abriu.connect($Tela/TelaMercado.abrir)
 	_metas.missoes = $Missoes
 	_metas.dona_cida = $DonaCida
 	_metas.historia = $Historia
@@ -149,7 +160,7 @@ func _contar_a_historia() -> void:
 
 ## Conversa que começa sozinha: o que estiver aberto sai da frente.
 func _conversar(quem: Pessoa) -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaMercado]:
 		if menu.visible:
 			menu.fechar()
 	if _jogador.veiculo:
@@ -264,6 +275,7 @@ func _physics_process(_delta: float) -> void:
 		_apagar()
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
+	$Tela/Chuva.na_rua = lugar in ["Rua", "Praça"]
 	_minimapa.encomenda = $Encomendas.onde()
 	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")]]
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
@@ -292,7 +304,9 @@ func _ambientar(lugar: String) -> void:
 		Som.musica("dia")
 	if lugar != "Bunker":
 		var forca := 1.0 if lugar in ["Rua", "Praça"] else 0.25
-		if de_noite:
+		if Calendario.chovendo():
+			Som.laco("laco_chuva", maxf(forca, 0.4))
+		elif de_noite:
 			Som.laco("laco_grilos", forca)
 		else:
 			Som.laco("laco_passaros", forca)
@@ -327,7 +341,7 @@ func _escurecer(segundos: float) -> void:
 
 
 func _fechar_tudo() -> void:
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaMercado, $Tela/TelaConversa]:
 		menu.fechar()
 
 

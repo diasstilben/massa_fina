@@ -10,6 +10,7 @@ const CORES := [
 ## De noite as luzes de dentro parecem mais fortes, porque em volta está escuro.
 const REFORCO_DENTRO := 1.2
 const REFORCO_POSTE := 2.4
+const NUBLADO := Color(0.8, 0.86, 0.96)
 
 @export var luzes: Node2D
 
@@ -37,6 +38,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var hora: float = Relogio.hora()
 	color = Bunker.COR_NO_ESCURO if no_bunker and bunker_no_escuro else Bunker.COR_DO_AMBIENTE if no_bunker else _ceu.sample(hora / 24.0)
+	if Calendario.chovendo() and not no_bunker:
+		color *= NUBLADO
 	var noite := quanto_e_noite(hora)
 	for luz: PointLight2D in _energia:
 		if luz.name.begins_with("Poste"):

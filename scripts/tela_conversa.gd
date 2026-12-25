@@ -15,6 +15,7 @@ const SILABA := 0.075 # segundos entre um som e outro da fala
 const A_MAIS := 1.3
 const CHANCE_DE_PAGAR_MAIS := 0.55
 ## Quanto um papo na rua muda a popularidade.
+const CHANCE_DE_BOATO := 0.6
 const PAPO_NA_RUA := 0.8
 
 @export var gente: Texture2D
@@ -49,7 +50,7 @@ func abrir(cliente: Pessoa) -> void:
 	_continuou = false
 	mostrar()
 	na_frente.hide()
-	if _fase == Pessoa.Fase.VISITA and _cliente.conversa.is_valid():
+	if _cliente.conversa.is_valid():
 		_na_rua = not pizzaria.dentro(Vector2i(_cliente.position / 32.0))
 		_cliente.conversa.call(self)
 	elif _fase == Pessoa.Fase.VISITA:
@@ -59,7 +60,7 @@ func abrir(cliente: Pessoa) -> void:
 	elif _fase == Pessoa.Fase.ABORDANDO:
 		_assalto()
 	elif _na_rua:
-		_puxar_assunto(Falas.sortear("rua", Falas.NA_RUA))
+		_puxar_assunto(Falas.na_calcada(Falas.NOMES[_cliente.aparencia()], "chuva" if Calendario.chovendo() else Calendario.agora()))
 	elif _cliente.suspeito:
 		_dizer(Falas.sortear("suspeito", Falas.SUSPEITOS), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
 	elif _cliente.conversou:
@@ -195,6 +196,9 @@ func _responder(reacao: String, humor: int) -> void:
 		_cliente.estrela(humor)
 		Estado.contar("conversa")
 		pizzaria.mudar_popularidade(PAPO_NA_RUA * humor)
+		var boato := Boatos.um() if humor > 0 and randf() < CHANCE_DE_BOATO else ""
+		if boato:
+			reacao += "\n" + boato
 		_dizer(reacao, [["Até mais!" if humor > 0 else "Tchau.", fechar]])
 		return
 	_cliente.humor = clampi(_cliente.humor + humor, -1, 1)

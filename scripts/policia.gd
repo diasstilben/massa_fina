@@ -138,7 +138,7 @@ func _vigiar_a_rua(delta: float) -> void:
 		return
 	var perto: Pessoa = null
 	for p in _gente.policiais():
-		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA:
+		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA * Calendario.olho_da_policia():
 			perto = p
 	if perto == null:
 		_reparou = maxf(_reparou - delta, 0.0)

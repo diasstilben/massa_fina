@@ -173,7 +173,7 @@ func _alvo_mais_perto() -> Node2D:
 		var distancia := global_position.distance_squared_to(alvo.global_position)
 		# Atender uma pessoa vem antes de mexer nas coisas em volta. Subornar, não, e
 		# bater papo com quem passa fica por último
-		if alvo is Pessoa and alvo.da_para_conversar():
+		if alvo is Pessoa and (alvo.da_para_conversar() or alvo.fase == Pessoa.Fase.TRABALHANDO):
 			distancia = distancia * 4.0 + 400.0
 		elif alvo is Pessoa and not alvo.da_para_subornar():
 			distancia *= 0.1

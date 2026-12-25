@@ -55,7 +55,7 @@ const COR_BOTAO_RUIM := Color("#b8372b")
 const SECOES := {
 	Tela.FEIRAO: [["Comida", "comida"], ["Cozinha", "cozinha"], ["Coisas", "coisa"]],
 	Tela.BECO: [["Corres", "corres"], ["Sementes", "semente"], ["Esquemas", "ilegal"], ["Armas", "arma"]],
-	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"], ["Espaço", "espaco"]],
+	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"], ["Espaço", "espaco"], ["Equipe", "equipe"]],
 	Tela.GARAGEM: [["Veículos", ""]],
 }
 const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
@@ -80,6 +80,10 @@ const MENSAGENS := [
 ## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
 ## respostas.
 const MENSAGENS_DO_ZE := [
+	["especial", 5, "Sobrou dinheiro sujo? O seu Manoel do mercadinho, lá do lado da delegacia, vende sem nota. Mais caro, mas não pergunta nada.",
+		[["Do lado da delegacia?!", "O melhor esconderijo, parceiro.", 0], ["Boa dica.", "Eu sou cheio delas.", 0]]],
+	["especial", 11, "Está cansado? No app Obras tem a aba Equipe. O Tonho, meu primo, cuida das plantas para você. Ele recebe em dinheiro sujo.",
+		[["Ele é de confiança?", "É primo. Mais ou menos, então.", 0], ["Vou ver.", "Mas cozinheiro e garçonete não sabem do bunker, hein? Fundos fechados!", 0]]],
 	["colher", 2, "Colheita boa! Só fica de olho em praga: ela para a planta e passa para as outras. Chinelo resolve.",
 		[["Chinelo?!", "Minha mãe resolvia tudo com ele.", 0], ["Anotado.", "Tem um no seu baú, que eu vi.", 0]]],
 	["especial", 6, "A Dona Cida é boazinha, mas vê tudo. Fecha os fundos e leva um doce para ela de vez em quando.",
@@ -335,8 +339,8 @@ func _oferta_de_obra(obra: String) -> Dictionary:
 	var dados: Dictionary = Obras.LISTA[obra]
 	var antes := Obras.falta_antes(obra)
 	return {"id": obra, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Obras.no_maximo(obra) else Obras.preco(obra), "sujo": dados.has("sujo"),
-		"trava": "Antes, faça: %s" % antes if antes else "", "nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra) if Obras.nivel(obra) else "",
-		"fim": "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
+		"trava": "Antes, faça: %s" % antes if antes else "", "nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra) if Obras.nivel(obra) and not dados.has("equipe") else "",
+		"fim": "Contratado" if dados.has("equipe") else "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
 
 
 func _oferta_de_veiculo(tipo: String) -> Dictionary:
@@ -479,7 +483,7 @@ func _investir(oferta: Dictionary) -> void:
 		recado = "Falta dinheiro " + ("sujo!" if oferta.sujo else "limpo!")
 	elif _tela == Tela.OBRAS:
 		_deu_certo = Obras.melhorar(oferta.id)
-		recado = "Obra pronta! Nível %d" % Obras.nivel(oferta.id)
+		recado = "Contratado! Já vem aí." if Obras.LISTA[oferta.id].has("equipe") else "Obra pronta! Nível %d" % Obras.nivel(oferta.id)
 	elif Estado.pagar(oferta.preco, false, oferta.nome):
 		_deu_certo = true
 		Estado.veiculos.append(oferta.id)
@@ -982,7 +986,7 @@ func _desenhar_detalhe(oferta: Dictionary, tema: Dictionary) -> void:
 	if recado:
 		cor = COR_BOTAO_BOM if _deu_certo else COR_BOTAO_RUIM
 	_redondo(botao, cor, 8)
-	var texto: String = "%s por %s" % ["Fazer" if _tela == Tela.OBRAS else "Comprar", _curto(maxi(oferta.preco, 0))]
+	var texto: String = "%s por %s" % ["Contratar" if _tela == Tela.OBRAS and _secao == 3 else "Fazer" if _tela == Tela.OBRAS else "Comprar", _curto(maxi(oferta.preco, 0))]
 	if recado:
 		texto = recado
 	elif oferta.preco < 0:

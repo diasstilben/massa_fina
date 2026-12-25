@@ -16,6 +16,8 @@ const SUSPEITA_DA_FUMACA := 3.0
 ## Sabor que está no forno, ou vazio.
 var sabor := ""
 var tempo := 0.0
+## Foi o cozinheiro que pôs: é ele que tira.
+var do_cozinheiro := false
 var _queimou := false
 
 
@@ -90,29 +92,43 @@ func interagir() -> void:
 		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0, "pizza")
 	elif sabor == "":
 		if pizzaria.jogador.ingredientes:
-			sabor = pizzaria.jogador.ingredientes
+			por(pizzaria.jogador.ingredientes)
 			pizzaria.jogador.ingredientes = ""
-			Som.tocar("forno_poe")
-			_limpar_tempo()
 		elif pizzaria.pedidos and pizzaria.qual_da_para_fazer() < 0:
 			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
 	elif queimada():
-		# Quem pediu continua esperando: assa outra
-		if pizzaria.alguem_espera(sabor):
-			pizzaria.pedidos.push_front(sabor)
-		sabor = ""
-		_limpar_tempo()
+		jogar_fora()
 	elif pronta() and pizzaria.jogador.maos_livres():
-		pizzaria.jogador.carregando = sabor
-		Som.tocar("forno_poe", -4.0, 1.25)
+		pizzaria.jogador.carregando = tirar()
 		Estado.contar("tirar")
-		sabor = ""
-		_limpar_tempo()
+
+
+func por(qual: String) -> void:
+	sabor = qual
+	Som.tocar_perto("forno_poe", global_position)
+	_limpar_tempo()
+
+
+func tirar() -> String:
+	var saiu := sabor
+	sabor = ""
+	Som.tocar_perto("forno_poe", global_position)
+	_limpar_tempo()
+	return saiu
+
+
+## Queimou. Quem pediu continua esperando: assa outra.
+func jogar_fora() -> void:
+	if pizzaria.alguem_espera(sabor):
+		pizzaria.pedidos.push_front(sabor)
+	sabor = ""
+	_limpar_tempo()
 
 
 func _limpar_tempo() -> void:
 	tempo = 0.0
 	_queimou = false
+	do_cozinheiro = false
 	queue_redraw()
 
 

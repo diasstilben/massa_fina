@@ -44,9 +44,9 @@ func _physics_process(delta: float) -> void:
 	_espiando = false
 	if Estado.curiosidade >= Estado.MAXIMO:
 		_ligar_para_a_policia()
-	elif Estado.curiosidade >= VEM_ESPIAR and _folga <= 0.0 and _entre(10.0, 22.0) and Relogio.sossegado() and not policia.em_batida and not _conversando():
+	elif Estado.curiosidade >= VEM_ESPIAR and _folga <= 0.0 and _entre(10.0, 22.0) and not Calendario.chovendo() and Relogio.sossegado() and not policia.em_batida and not _conversando():
 		espiar()
-	elif _entre(DAS, ATE):
+	elif _entre(DAS, ATE) and not Calendario.chovendo():
 		if not _aqui(_ela):
 			var portao := gente.livre_perto(PORTAO)
 			_ela = _receber(Gente.CIDA, portao, [portao] as Array[Vector2i], _no_portao, "E: falar com a Dona Cida")

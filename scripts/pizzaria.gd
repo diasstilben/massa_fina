@@ -82,6 +82,8 @@ const APRENDENDO := 3
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
 var pedidos: Array[String] = []
+## Pizzas no passa-prato, esperando quem leve.
+var prontas: Array[String] = []
 var jogador: Jogador
 var policia: Policia
 var porta_da_frente: Porta
@@ -144,7 +146,7 @@ func espera_do_cliente() -> float:
 	var espera := lerpf(80.0, 30.0, Estado.popularidade / Estado.MAXIMO) * randf_range(0.8, 1.2)
 	if Relogio.hora() >= 18.0:
 		espera *= 0.75
-	return maxf(espera * Obras.fator("fama"), 1.5)
+	return maxf(espera * Obras.fator("fama") * Calendario.espera_do_cliente(), 1.5)
 
 
 ## Quantos clientes para atender ao mesmo tempo. No começo, é um de cada vez.
@@ -230,6 +232,7 @@ func esvaziar() -> void:
 	for p in clientes():
 		p.sair()
 	pedidos.clear()
+	prontas.clear()
 	queue_redraw()
 
 
@@ -436,7 +439,7 @@ func alguem_espera(sabor: String) -> bool:
 ## Cliente abre a porta para passar e fecha depois. Se foi o jogador que abriu, fica.
 func _cuidar_da_porta() -> void:
 	var perto := _gente.pessoas().any(func(p: Pessoa) -> bool:
-		return (p.cadeira >= 0 or p.descanso > 0.0 or p.fase in [Pessoa.Fase.INVESTIGANDO, Pessoa.Fase.BATIDA, Pessoa.Fase.VISITA, Pessoa.Fase.INDO_EMBORA]) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
+		return (p.cadeira >= 0 or p.descanso > 0.0 or p.fase in [Pessoa.Fase.INVESTIGANDO, Pessoa.Fase.BATIDA, Pessoa.Fase.VISITA, Pessoa.Fase.TRABALHANDO, Pessoa.Fase.INDO_EMBORA]) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
 	if perto and not porta_da_frente.aberta:
 		porta_da_frente.interagir()
 		_abri_sozinha = true
@@ -453,6 +456,9 @@ func _vigiar(delta: float) -> void:
 	var motivo := ""
 	var com_ilegal := Estado.carrega_ilegal()
 	for p in _gente.pessoas():
+		# Funcionário também vê, mas cobra de outro jeito (ver equipe.gd)
+		if p.fase == Pessoa.Fase.TRABALHANDO or p.aparencia() in Equipe.APARENCIA.values():
+			continue
 		var onde := Vector2i(p.position / 32.0)
 		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS

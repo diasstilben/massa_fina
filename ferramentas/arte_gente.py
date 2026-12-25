@@ -4,7 +4,8 @@ Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
 vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco, o assaltante, a
-Dona Cida, o Marreco e a Madrinha."""
+Dona Cida, o Marreco, a Madrinha, a equipe (cozinheiro, garconete e jardineiro) e
+os quatro vizinhos novos."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -33,6 +34,13 @@ PESSOAS = [
     (("#c98d62", "#a56d45"), "#d9d4e6", "#3f8fa8", "#2c6a80", "#8a5a94", "#68406f", "bobes"),
     (P2, "#1d1614", "#e8772e", "#b3551a", "#2f3440", "#21252e", "corrente"),
     (P3, "#2a1420", "#b3203a", "#7e1428", "#4a1524", "#34101a", "madame"),
+    (P2, "#6a625c", "#f4f1e6", "#cfc8b8", "#3a3f52", "#2a2e3d", "chef"),
+    (("#8a5a3a", "#6a4329"), "#1d1210", "#c9372c", "#962820", "#22242e", "#16171e", "avental"),
+    (("#c98d62", "#a56d45"), "#3a2418", "#7a9a4a", "#5a7634", "#5a4632", "#413223", "palha"),
+    (P1, "#e87fb0", "#22242e", "#16171e", "#8fd0d8", "#5fa0aa", "longo"),
+    (P4, "#1d1614", "#e8e4da", "#bdb7a8", "#22242e", "#16171e", "gravata"),
+    (P3, "#241a18", "#8fd0c8", "#5fa098", "#f0f4f4", "#c4cfd0", "coque"),
+    (("#f7cdb4", "#dba68c"), "#d9803a", "#4fae5a", "#37803f", "#d8c49a", "#b39e74", "gringo"),
 ]
 
 
@@ -184,6 +192,40 @@ def pessoa(cores, lado, passo):
             d.line((11, 26 - b, 15, 29 - b), fill="#ffd35a")
             d.line((20, 26 - b, 16, 29 - b), fill="#ffd35a")
             d.rectangle((14, 29 - b, 17, 31 - b), fill="#ffd35a")
+    if estilo == "chef":
+        d.rectangle((7, 6 - b, 24, 11 - b), fill="#f4f1e6")
+        for x in (5, 11, 17):
+            d.ellipse((x, 0, x + 9, 8 - b), fill="#ffffff")
+        d.line((7, 11 - b, 24, 11 - b), fill="#cfc8b8")
+        if lado != "cima":
+            x = 12 if lado == "baixo" else 19
+            d.rectangle((x, 20 - b, x + 7 if lado == "baixo" else x + 5, 21 - b), fill="#6a625c")
+    if estilo == "avental":
+        d.ellipse((11, 0, 20, 8 - b) if lado != "lado" else (3, 2 - b, 12, 10 - b), fill=cab)
+        d.line((7, 9 - b, 24, 9 - b), fill="#ffd35a")
+        if lado == "baixo":
+            d.rectangle((11, 28 - b, 20, 36 - b), fill="#f4f1e6")
+            d.line((11, 32 - b, 20, 32 - b), fill="#cfc8b8")
+        elif lado == "lado":
+            d.rectangle((19, 28 - b, 22, 36 - b), fill="#f4f1e6")
+    if estilo == "palha":
+        d.rounded_rectangle((8, 3 - b, 23, 10 - b), 3, fill="#e2bd74")
+        d.rectangle((3, 10 - b, 28, 12 - b), fill="#c99a4a")
+        d.line((8, 9 - b, 23, 9 - b), fill="#8a3a2a")
+        if lado == "baixo":
+            d.rectangle((11, 27 - b, 12, 35 - b), fill="#3a5a8a")
+            d.rectangle((19, 27 - b, 20, 35 - b), fill="#3a5a8a")
+    if estilo == "gravata" and lado == "baixo":
+        d.rectangle((14, 24 - b, 17, 26 - b), fill="#b8302a")
+        d.polygon([(15, 26 - b), (16, 26 - b), (18, 32 - b), (15, 34 - b), (13, 32 - b)], fill="#b8302a")
+    if estilo == "gringo":
+        d.rounded_rectangle((8, 3 - b, 23, 10 - b), 3, fill="#f4f1e6")
+        d.rectangle((4, 10 - b, 27, 11 - b), fill="#cfc8b8")
+        if lado == "baixo":
+            d.rectangle((13, 27 - b, 18, 31 - b), fill="#22242e")
+            d.rectangle((15, 28 - b, 16, 29 - b), fill="#8fb8d8")
+            d.line((9, 24 - b, 13, 27 - b), fill="#22242e")
+            d.line((22, 24 - b, 18, 27 - b), fill="#22242e")
     if estilo == "madame":
         d.ellipse((8, 0, 23, 10 - b), fill=cab)
         d.line((12, 2, 18, 2), fill="#6a3a50")

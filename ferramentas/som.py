@@ -389,6 +389,16 @@ def grilos():
     return espalhar(10, sons)
 
 
+def chuva():
+    chiado = filtrar(ruido(SR * 6), 900, 7000, True) * 0.5 + filtrar(ruido(SR * 6), 120, 600, True) * 0.3
+    pingos = []
+    for _ in range(160):
+        f = acaso.uniform(700, 2600)
+        t = tempo(acaso.uniform(0.01, 0.03))
+        pingos.append((acaso.uniform(0, 6), bordas(seno(f, t) * np.exp(-t * 160), 0.001, 0.004), acaso.uniform(0.1, 0.5)))
+    return chiado + espalhar(6, pingos)
+
+
 # --- efeitos ---
 
 def sino(f, dur, forca=5.0):
@@ -495,7 +505,7 @@ if __name__ == "__main__":
         gravar(audio / f"{nome}.wav", x)
     repetidos = {"musica_tema": tema(), "musica_dia": dia(), "musica_noite": noite(), "musica_bunker": bunker(), "musica_tensa": tensa(),
                  "laco_fogo": fogo(), "laco_moto": motor(62, 0.7), "laco_carro": motor(41, 0.95), "laco_lavadora": lavadora(),
-                 "laco_passaros": passaros(), "laco_grilos": grilos()}
+                 "laco_passaros": passaros(), "laco_grilos": grilos(), "laco_chuva": chuva()}
     for nome, x in repetidos.items():
         gravar(temporaria / f"{nome}.wav", x)
         # Uma emenda ruim aparece como um salto bem maior que os do resto

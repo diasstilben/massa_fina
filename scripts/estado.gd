@@ -107,6 +107,12 @@ var alugueis: int
 var divida: int
 ## Até que minuto do Relogio a polícia não mexe com ele, porque pagou o cafezinho.
 var protegido_ate: float
+## De que minuto a que minuto do Relogio chove.
+var chuva_de: float
+var chuva_ate: float
+## Dos funcionários: por quanto o salário foi multiplicado, e quem já fechou a boca.
+var aumentos: Dictionary
+var calados: Dictionary
 ## Quanto da praça é do rival, de 0 a 100, em que dia ele volta e até que dia vale a trégua.
 var rival: float
 var rival_volta: int
@@ -147,6 +153,10 @@ func recomecar() -> void:
 	alugueis = 0
 	divida = 0
 	protegido_ate = 0.0
+	chuva_de = 0.0
+	chuva_ate = 0.0
+	aumentos = {}
+	calados = {}
 	rival = 0.0
 	rival_volta = 0
 	tregua_ate = 0
@@ -196,7 +206,7 @@ func liberado(item: String) -> bool:
 
 ## Quanto a rua paga por um pacote. O respeito aumenta.
 func preco_do_pacote(item: String) -> int:
-	var fator := (1.0 + PRECO_POR_NIVEL * nivel_de_respeito()) * (1.0 - PRECO_DO_RIVAL * rival / MAXIMO) * (PRECO_DE_SOCIO if contadores.has("socio") else 1.0)
+	var fator := (1.0 + PRECO_POR_NIVEL * nivel_de_respeito()) * (1.0 - PRECO_DO_RIVAL * rival / MAXIMO) * (PRECO_DE_SOCIO if contadores.has("socio") else 1.0) * Calendario.preco_do_pacote()
 	return roundi(Itens.LISTA[item].venda * fator / 5_00) * 5_00
 
 

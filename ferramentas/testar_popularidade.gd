@@ -104,6 +104,8 @@ func _testar_falas() -> void:
 	for nome: String in falas.DE_CADA_UM:
 		_conferir("existe quem se chama " + nome, nome in falas.NOMES)
 		todas += falas.DE_CADA_UM[nome]
+	for momento: String in falas.DO_MOMENTO:
+		todas += falas.DO_MOMENTO[momento]
 	for c: Array in todas:
 		if c.size() != 3 or c[1].size() != 2 or c[2].size() != 2:
 			tortas.append(c)

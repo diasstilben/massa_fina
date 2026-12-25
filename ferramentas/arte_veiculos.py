@@ -420,6 +420,12 @@ for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lava
     im, d = novo(32, 32)
     desenhar(d)
     icones.append(contornar(im))
+# A equipe e o rosto de cada um: rode arte_gente.py antes
+gente = Image.open(pasta / "gente.png").convert("RGBA")
+for quem in (17, 18, 19):
+    q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    q.paste(gente.crop((quem * 128, 0, quem * 128 + 32, 30)), (0, 2))
+    icones.append(q)
 folha = Image.new("RGBA", (32 * len(icones), 32), (0, 0, 0, 0))
 for n, im in enumerate(icones):
     folha.paste(im, (n * 32, 0))

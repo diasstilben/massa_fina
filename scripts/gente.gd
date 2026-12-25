@@ -11,6 +11,12 @@ const LADRAO := ZE + 1
 const CIDA := LADRAO + 1
 const MARRECO := CIDA + 1
 const MADRINHA := MARRECO + 1
+const COZINHEIRO := MADRINHA + 1
+const GARCONETE := COZINHEIRO + 1
+const JARDINEIRO := GARCONETE + 1
+## Os que se mudaram depois vêm no fim da folha.
+const NOVOS := JARDINEIRO + 1
+const QUANTOS_NOVOS := 4
 const CABO := CIVIS
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
@@ -79,7 +85,11 @@ static func quantos_civis(hora: float) -> int:
 ## A fama da pizzaria traz mais gente para a rua, menos de madrugada.
 func _quantos_agora() -> int:
 	var hora := Relogio.hora()
-	return quantos_civis(hora) + (mini(Obras.nivel("fama") + Obras.nivel("varanda") + Obras.nivel("salao"), 9) if hora >= 8.0 and hora < 23.0 else 0)
+	return maxi(roundi(Calendario.na_rua() * (quantos_civis(hora) + _da_fama(hora))), 1)
+
+
+static func _da_fama(hora: float) -> int:
+	return (mini(Obras.nivel("fama") + Obras.nivel("varanda") + Obras.nivel("salao"), 9) if hora >= 8.0 and hora < 23.0 else 0)
 
 
 ## Puseram um móvel aqui: ninguém passa mais.
@@ -169,10 +179,16 @@ func por_onde_some() -> Vector2i:
 	return [PONTAS[0], PONTAS[2]].pick_random()
 
 
+## A aparência de um morador qualquer.
+static func morador() -> int:
+	var qual := randi() % (CIVIS + QUANTOS_NOVOS)
+	return qual if qual < CIVIS else NOVOS + qual - CIVIS
+
+
 func _criar(onde: Vector2i, policial: bool, aparencia := -1) -> Pessoa:
 	var p: Pessoa = cena_da_pessoa.instantiate()
 	if aparencia < 0:
-		aparencia = CIVIS + randi() % POLICIAIS if policial else randi() % CIVIS
+		aparencia = CIVIS + randi() % POLICIAIS if policial else morador()
 	p.preparar(self, _pizzaria, aparencia, policial)
 	p.position = (Vector2(onde) + Vector2(0.5, 0.5)) * LADO
 	add_child(p)

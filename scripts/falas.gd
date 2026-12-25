@@ -8,7 +8,8 @@ class_name Falas
 ## mais aparece na história.
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
 	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante",
-	"Dona Cida", "Marreco", "Madrinha"]
+	"Dona Cida", "Marreco", "Madrinha", "Seu Biu", "Jéssica", "Tonho",
+	"Kelly", "Pastor Élio", "Neide", "Gringo"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [
@@ -31,11 +32,37 @@ const CLIENTES := [
 	["Você viu a novela ontem? O gêmeo era o vilão!", ["Não conta o final, por favor!", "Tá bom, tá bom. Mas foi forte."], ["Eu trabalho, sabia?", "Nossa, só estava conversando."]],
 	["Achei cinquenta reais no bolso da calça velha!", ["Isso é um sinal: pizza!", "Foi o que eu pensei!"], ["Devem ser meus.", "Hahaha... não. São meus mesmo."]],
 	["Fui cortar só as pontinhas do cabelo. Olha isso.", ["Ficou ótimo! Combinou com você.", "Você mente muito bem. Obrigado!"], ["Cortou com o quê? Garfo?", "Vou comer chorando agora."]],
+	["Meu filho pediu um dinossauro de aniversário. Um de verdade.", ["Serve um de calabresa?", "Se rugir, eu levo dois."], ["Compra um e pronto.", "Você não tem filho, né?"]],
+	["Fiz amizade com o cobrador do ônibus. Ele me conta a vida.", ["E a vida dele é boa?", "Melhor que novela. Ontem teve casamento."], ["Que fim de linha.", "É no fim da linha que ele conta."]],
+	["Comprei um tênis pela internet. Veio só o pé esquerdo.", ["Dança só para um lado, ué!", "Hahaha! Vou virar passista."], ["Isso que dá ser pão-duro.", "Foi caro, tá? Metade do preço... opa."]],
+	["Aprendi a fazer pão na quarentena. Nunca deu certo.", ["Massa é paciência. Eu te ensino!", "Sério? Trago o rolo amanhã!"], ["Deu para perceber.", "Minha avó gostou. Ela não tem dente."]],
+	["O síndico proibiu cantar no chuveiro. E eu canto bem!", ["Canta aqui, que a acústica é boa!", "Eeeevidêeencias... tá, parei."], ["O síndico tem razão.", "Você nem me ouviu ainda!"]],
+	["Sonhei que ganhava na loteria e acordei com o despertador.", ["Sonho com pizza se realiza na hora!", "Então hoje eu sou milionário."], ["Acorda para a vida.", "Eu acordei. Foi esse o problema."]],
 	["Está ameaçando chuva, e a roupa está no varal.", ["Vou correr com o seu pedido!", "Corre que eu vi um relâmpago."], ["Vai lavar de novo, então.", "Que boca, hein?"]],
 ]
 
 ## Só essa pessoa diz.
 const DE_CADA_UM := {
+	"Kelly": [
+		["Fiz a unha de quarenta pessoas essa semana. Sei de TUDO.", ["Conta uma, só uma!", "O 32 separou. De novo. Do mesmo."], ["Que linguaruda.", "Linguaruda, não. Bem informada."]],
+		["Quer fazer francesinha? Combina com avental.", ["Se durar até o forno, eu quero!", "Com gel dura até briga de galo."], ["Eu tenho cara disso?", "Tem cara de quem rói. Eu vi."]],
+		["Meu cabelo era castanho ontem. Hoje acordei decidida.", ["Rosa ficou lindo! Muito você.", "Brigada! Minha mãe chorou. De emoção."], ["Que cor é essa?", "Cor de quem não te perguntou."]],
+	],
+	"Pastor Élio": [
+		["A paz! Vim abençoar essa casa e o meu estômago.", ["Amém! Os dois estão precisando.", "Então capricha no milagre do queijo."], ["Benção paga conta?", "Paga em outra moeda, irmão."]],
+		["Sinto um cheiro de pecado nesta cozinha...", ["É a borda recheada, pastor!", "Ah, essa tentação eu conheço."], ["Cheiro de quê?! Não tem nada aqui!", "Calma, irmão. Quem não deve, não sua."]],
+		["O sermão de domingo é sobre a mentira. Vai lá?", ["Vou, se puder levar pizza!", "Deus e eu agradecemos."], ["Está falando de mim?", "Eu falo de todos. Mas agora fiquei curioso."]],
+	],
+	"Neide": [
+		["Plantão de 24 horas no postinho. Me dá qualquer coisa quente.", ["Senta que hoje quem cuida sou eu!", "Vou chorar, e nem é de dor."], ["Está com uma cara, hein?", "É a cara do SUS, meu bem."]],
+		["Tirei um feijão do nariz de um homem de quarenta anos.", ["E ele guardou?", "Guardou. Deu nome."], ["Que nojo, eu vendo comida!", "Eu também acabei de almoçar."]],
+		["Vacinou? Tomou o reforço? Bebeu água hoje?", ["Tomei tudo, menos vergonha na cara!", "Essa não tem no posto."], ["Me deixa em paz.", "Pressão alta. Estou vendo daqui."]],
+	],
+	"Gringo": [
+		["Hello! Eu falar muito bem português. Um pizza de caneta.", ["De calabresa? É pra já, my friend!", "Isso! Calabreza! Muito obrigada!"], ["Fala direito.", "Eu estar falando esquerdo?"]],
+		["Eu veio por cinco dias. Já ter três anos.", ["O Brasil abraça e não solta!", "Sim! E a visto venceu. Shhh."], ["E não vai embora por quê?", "Pão de queijo, amigo. Pão de queijo."]],
+		["Moço de capuz ofereceu orégano a mim. Muito caro orégano!", ["Aqui o orégano é grátis, na pizza!", "Oh! Melhor. Aquele era estranho."], ["Que moço? Cadê?!", "Você ficou vermelho, amigo."]],
+	],
 	"Juninho": [
 		["Bom dia, chefe! Faltei na aula para vir aqui.", ["Come e volta correndo para a escola!", "Você parece a minha mãe falando."], ["Problema da sua mãe.", "Ela disse isso de você também."]],
 		["Estou juntando dinheiro para uma bicicleta igual à sua.", ["Boa! Hoje capricho no seu queijo.", "Valeu! Economia com queijo rende mais."], ["Vai demorar, hein?", "Pô, nem para dar uma força."]],
@@ -177,8 +204,40 @@ const NA_RUA := [
 	["Olha esse céu. Dá até vontade de não trabalhar.", ["Com pizza no fim do dia, eu aguento!", "Boa ideia. Hoje eu passo lá."], ["Vai vadiar, então.", "Eita. Bom dia, flor do dia."]],
 	["Passaram aqui vendendo pamonha. Você ouviu?", ["Ouvi e quase fechei para ir atrás!", "Eu fui! Comi três."], ["Ouvi. Odeio aquele carro.", "Quem odeia pamonha não tem alma."]],
 	["Estão falando que você faz a melhor massa da rua.", ["Quem falou ganhou uma borda!", "Fui eu! Fui eu que falei!"], ["Só da rua?", "Humildade passou longe, hein?"]],
+	["Meu gato entrou nos seus fundos e voltou dormindo até agora.", ["Ele comeu pizza demais!", "Três dias sorrindo, o bichano."], ["Que gato? Que fundos?", "Eita. Era só uma história engraçada."]],
+	["Você viu quem anda de tênis novo? O Marquinhos. De onde vem?", ["Do trabalho dele, ué!", "Trabalho? Agora fiquei mais curiosa ainda."], ["Cuida da sua vida.", "A minha já está cuidada, amor."]],
+	["Sumiu a lixeira da esquina. A LIXEIRA.", ["Vão usar de vaso, aposto!", "Faz sentido, viu? Era bonita."], ["Eu não peguei nada.", "Eu não disse que foi você..."]],
+	["Se eu ganhar na raspadinha, compro essa rua inteira.", ["Me deixa a pizzaria!", "Você vira meu sócio, fechado."], ["Com que sorte?", "Falou o pé-frio."]],
+	["Diz que tem um túnel embaixo dessa rua. Da época do império.", ["Só se for de esgoto!", "Hahaha! Bem mais provável."], ["TÚNEL? Que túnel? Não tem nada embaixo!", "Nossa... tá bom. Não tem túnel."]],
 	["Me empresta cinco reais? Sexta eu devolvo.", ["Melhor: te dou um desconto na pizza!", "Também serve! Até sexta."], ["Sexta de que ano?", "Poxa, assim magoa."]],
 ]
+
+## Quando chove ou tem festa, o assunto é esse.
+const DO_MOMENTO := {
+	"chuva": [
+		["Essa chuva acabou com a minha escova!", ["Ficou ondulado de praia!", "Você salvou o meu dia, sabia?"], ["Quem mandou sair?", "O boleto, meu querido."]],
+		["Guarda-chuva de dez reais: abriu, virou, morreu.", ["Descanse em paz, guerreiro.", "Ele viveu cinco minutos intensos."], ["Barato sai caro.", "Caro sai molhado também."]],
+		["Com essa chuva não tem nem polícia na rua.", ["Também, quem é que quer se molhar?", "Pois é. Hoje a rua é dos sapos."], ["Por que você está reparando nisso?", "Eita. Só comentei!"]],
+	],
+	"jogo": [
+		["Corre que o jogo já começou!", ["Quanto foi? Quem fez?", "Zero a zero, mas eu já estou rouco!"], ["Odeio futebol.", "Você precisa é de um abraço."]],
+		["Eu não vejo jogo: toda vez que eu olho, o time perde.", ["Obrigado pelo sacrifício!", "Faço isso pela pátria."], ["Que besteira.", "Olha aí, tomamos um gol!"]],
+	],
+	"festa": [
+		["Já comeu paçoca hoje? Hoje pode tudo!", ["Já, e canjica também!", "Olha a cobra! ...É mentira!"], ["Estou de dieta.", "Em festa junina? Coitado."]],
+		["Me chamaram para ser a noiva da quadrilha. De novo.", ["Vai ficar linda de véu!", "O noivo é o seu Jorge. Me deseja sorte."], ["Já passou da idade.", "Passou foi da hora de você dormir."]],
+	],
+	"feira": [
+		["Banana boa, bonita e barata! Igual a mim.", ["Três dúzias dessa alegria!", "Leva quatro e ganha uma piada."], ["Está meio passada.", "Eu ou a banana?!"]],
+		["Olha o pastel! Um para você, um para o vento.", ["O vento sempre ganha o maior!", "Entendido em pastel, você, hein?"], ["Só tem vento nisso.", "É o segredo da receita."]],
+	],
+}
+const PASSANDO_NO_MOMENTO := {
+	"chuva": ["Ai, minha chapinha!", "Corre, corre!", "Molhou até a alma.", "Cadê a sombrinha?"],
+	"jogo": ["GOOOL! ...Na trave.", "Vai, Brasil!", "Esse juiz é cego!", "Começou! Começou!"],
+	"festa": ["Olha a cobra!", "É mentira!", "Pula a fogueira!", "Cadê o quentão?"],
+	"feira": ["Olha a banana!", "Moça bonita não paga!", "E também não leva!", "Hoje tem pastel!"],
+}
 
 ## Quem passa perto do personagem na calçada solta uma destas.
 const PASSANDO: Array[String] = ["Eita, que fome!", "Opa, bom dia!", "Olha o pizzaiolo!", "Que calor, meu Deus.", "Cadê meu ônibus?", "Hoje tem jogo!",
@@ -194,6 +253,19 @@ static func sortear(assunto: String, lista: Array) -> Variant:
 		_restam[assunto] = range(lista.size())
 		_restam[assunto].shuffle()
 	return lista[_restam[assunto].pop_back()]
+
+
+## O assunto na rua. momento: chuva, jogo, festa, feira ou vazio.
+static func na_calcada(nome: String, momento: String) -> Array:
+	if DO_MOMENTO.has(momento) and randf() < 0.6:
+		return sortear("rua_" + momento, DO_MOMENTO[momento])
+	if DE_CADA_UM.has(nome) and randf() < 0.3:
+		return sortear(nome, DE_CADA_UM[nome])
+	return sortear("rua", NA_RUA)
+
+
+static func de_passagem(momento: String) -> String:
+	return sortear("passando_" + momento, PASSANDO_NO_MOMENTO[momento]) if PASSANDO_NO_MOMENTO.has(momento) else sortear("passando", PASSANDO)
 
 
 ## O que essa pessoa diz ao chegar no balcão.

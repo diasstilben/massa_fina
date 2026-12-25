@@ -20,6 +20,7 @@ const FOTOS := [
 	["bunker_maior", Vector2(24.5, 85.4), 11.0], ["espaco", Vector2(18.5, 35), 12.5],
 	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["assalto", Vector2(28.6, 21.2), 21.5], ["revista", Vector2(30.5, 21.6), 20.0],
 	["rival", Vector2(50, 33), 17.0], ["dona_cida", Vector2(8, 44), 11.0], ["missao", Vector2(18.5, 35), 17.2], ["praga", Vector2(18.6, 85.3), 11.0],
+	["equipe", Vector2(21.6, 13.6), 12.5], ["contratar", Vector2(18.5, 35), 12.5], ["mercadinho", Vector2(68.5, 20.4), 10.0], ["chuva", Vector2(26.5, 21.2), 15.0], ["feira", Vector2(48, 34), 9.0], ["festa", Vector2(49.6, 38.4), 19.5],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -64,7 +65,7 @@ func _rodar() -> void:
 			cena.get_node("Tela/Avisos")._cartoes.clear()
 			cena.get_node("Tela/Avisos").queue_redraw()
 		j.get_node("Camera2D").reset_smoothing()
-		await create_timer(0.3).timeout
+		await create_timer(0.2).timeout
 		var inicio := Time.get_ticks_usec()
 		for i in 30:
 			await process_frame
@@ -87,7 +88,7 @@ func _guardar(nome: String) -> void:
 func _preparar(foto: String, estado: Node) -> void:
 	estado.no_esquema = true
 	cena.get_node("Tela/TelaConversa")._respondeu = true
-	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno", "TelaConversa"]:
+	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno", "TelaConversa", "TelaMercado"]:
 		cena.get_node("Tela/" + tela).fechar()
 	var metas: Node = cena.get_node("Metas")
 	estado.no_esquema = foto != "proposta"
@@ -387,6 +388,52 @@ func _preparar(foto: String, estado: Node) -> void:
 			cs[1].pegar_praga()
 			cs[2].pegar_praga()
 			metas.process_mode = Node.PROCESS_MODE_INHERIT
+		"equipe":
+			metas.process_mode = Node.PROCESS_MODE_DISABLED
+			var onde := j.position
+			cena.trocar_de_andar(false)
+			j.position = onde
+			var piz: Node2D = cena.get_node("Pizzaria")
+			piz.esvaziar()
+			estado.obras.merge({"cozinheiro": 1, "garconete": 1, "jardineiro": 1})
+			var equipe: Node = cena.get_node("Equipe")
+			equipe._physics_process(0.0)
+			var biu: Node2D = equipe.trabalhando("cozinheiro")
+			biu.position = Vector2(19.5, 12.6) * 32
+			biu._caminho.clear()
+			biu.carregando = "crua"
+			var jessica: Node2D = equipe.trabalhando("garconete")
+			jessica.position = Vector2(18.6, 16.3) * 32
+			jessica._caminho.clear()
+			jessica.carregando = "calabresa"
+			equipe.process_mode = Node.PROCESS_MODE_DISABLED
+			piz.prontas.assign(["frango", "portuguesa"])
+			var p: Node2D = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return q.da_para_conversar())[0]
+			p.cadeira = 1
+			p.pedido = "calabresa"
+			p._caminho.clear()
+			p._sentar()
+			p._esperar(4, 90.0)
+		"contratar":
+			cena.get_node("Pizzaria").esvaziar()
+			estado.obras.erase("garconete")
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em(8)
+			cena.get_node("Tela/Celular")._abrir_secao(3)
+			cena.get_node("Tela/Celular")._escolher(1)
+		"mercadinho":
+			estado.dinheiro_sujo = 340_00
+			cena.get_node("Tela/TelaMercado").abrir(cena.get_node("Mercadinho"))
+			cena.get_node("Tela/TelaMercado")._escolher(2)
+			cena.get_node("Tela/TelaMercado")._segunda()
+		"chuva":
+			estado.chuva_de = root.get_node("Relogio").minutos - 1
+			estado.chuva_ate = estado.chuva_de + 60
+			cena.get_node("Tela/Chuva")._forca = 1.0
+		"feira":
+			root.get_node("Relogio").minutos += 6 * 1440
+		"festa":
+			root.get_node("Relogio").minutos += 12 * 1440
 		"batida":
 			estado.rival = 0.0
 			metas.process_mode = Node.PROCESS_MODE_DISABLED

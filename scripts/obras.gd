@@ -4,7 +4,7 @@ class_name Obras
 
 ## preco do primeiro nível, em centavos, e quanto ele sobe a cada um. sujo: é no
 ## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite. espaco:
-## aumenta o mapa. precisa: a obra que vem antes.
+## aumenta o mapa. precisa: a obra que vem antes. equipe: é gente, com salário por dia.
 const LISTA := {
 	"forno": {"preco": 220_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
 	"receita": {"preco": 280_00, "sobe": 1.6, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
@@ -18,12 +18,15 @@ const LISTA := {
 	"contador": {"preco": 350_00, "sobe": 1.6, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
 	"irrigacao": {"preco": 250_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
 	"estufa": {"preco": 350_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
+	"cozinheiro": {"preco": 250_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 70_00, "nome": "Cozinheiro", "texto": "Seu Biu monta, assa e deixa a pizza no balcão. Ele não sabe do bunker."},
+	"garconete": {"preco": 200_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 50_00, "nome": "Garçonete", "texto": "Jéssica leva a pizza do balcão até a mesa. Ela não sabe do bunker."},
+	"jardineiro": {"preco": 350_00, "sobe": 1.0, "maximo": 1, "equipe": true, "sujo": true, "salario": 80_00, "nome": "Jardineiro", "texto": "Tonho, primo do Zé, rega as plantas e mata praga. Boca fechada."},
 	"lavadora": {"preco": 300_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
 	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora",
-	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior"]
+	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior", "cozinheiro", "garconete", "jardineiro"]
 ## Quantas obras para o negócio ganhar cada nome.
 const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],
 	[25, "Rainha do quarteirão"], [40, "Império da massa"]]
@@ -40,7 +43,8 @@ static func nivel(obra: String) -> int:
 static func total() -> int:
 	var soma := 0
 	for obra in Estado.obras:
-		soma += Estado.obras[obra]
+		if not LISTA[obra].has("equipe"):
+			soma += Estado.obras[obra]
 	return soma
 
 
@@ -48,9 +52,9 @@ static func no_maximo(obra: String) -> bool:
 	return LISTA[obra].has("maximo") and nivel(obra) >= LISTA[obra].maximo
 
 
-## A aba do celular em que ela fica: pizzaria, bunker ou espaço.
+## A aba do celular em que ela fica: pizzaria, bunker, espaço ou equipe.
 static func secao(obra: String) -> int:
-	return 2 if LISTA[obra].has("espaco") else 1 if LISTA[obra].has("sujo") else 0
+	return 3 if LISTA[obra].has("equipe") else 2 if LISTA[obra].has("espaco") else 1 if LISTA[obra].has("sujo") else 0
 
 
 ## O nome da obra que precisa vir antes, ou vazio se já dá para fazer.
@@ -68,7 +72,8 @@ static func melhorar(obra: String) -> bool:
 	if no_maximo(obra) or falta_antes(obra) or not Estado.pagar(preco(obra), LISTA[obra].has("sujo"), LISTA[obra].nome):
 		return false
 	Estado.obras[obra] = nivel(obra) + 1
-	Estado.contar("obra")
+	if not LISTA[obra].has("equipe"):
+		Estado.contar("obra")
 	Estado.melhorou.emit(obra)
 	return true
 
@@ -82,6 +87,8 @@ static func fator(obra: String, n := -1) -> float:
 ## O que muda do nível de agora para o próximo.
 static func efeito(obra: String) -> String:
 	var n := nivel(obra)
+	if LISTA[obra].has("equipe"):
+		return "Salário: %s por dia, à meia-noite" % Estado.em_reais(Equipe.salario(obra)).trim_suffix(",00")
 	var agora := fator(obra, n)
 	var depois := fator(obra, n + 1)
 	match obra:

@@ -137,6 +137,8 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Terceira fase, pronta:** o crime do bairro, com o rival da praça, a propina da semana, a vizinha que espia, a praga nas plantas e as missões do Zé até a sociedade com a Madrinha.
 
+**Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho que vende sem nota, a chuva, a feira, o jogo do Brasil e a festa junina.
+
 **Mais para frente:** save, outras lojas e o final da história.
 
 ## Ideias para o quarteirão
@@ -145,7 +147,6 @@ As casas que hoje são só cenário podem virar um destes lugares:
 
 | Lugar | Para que serviria |
 | --- | --- |
-| Mercadinho | Comprar farinha, queijo e molho. Comprar demais chama atenção |
 | Boteco | Ouvir fofoca: quem anda desconfiado e quando vai ter batida |
 | Lava-rápido | Segundo negócio de fachada, para lavar mais dinheiro (e carros) |
 | Barbearia | Mudar o visual e baixar um pouco a suspeita |

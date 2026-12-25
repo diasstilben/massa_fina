@@ -3,7 +3,7 @@ extends Node2D
 ## Alguém do bairro: passeia pelas calçadas e às vezes vira cliente da pizzaria.
 ## Policial é igual, só que fica de olho em coisa errada (ver pizzaria.gd).
 
-enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, INDO_EMBORA, INVESTIGANDO, BATIDA, VISITA, ABORDANDO }
+enum Fase { PASSEANDO, INDO_PEDIR, QUER_PEDIR, INDO_SENTAR, ESPERANDO, COMENDO, INDO_EMBORA, INVESTIGANDO, BATIDA, VISITA, ABORDANDO, TRABALHANDO }
 
 const PACIENCIA_NO_BALCAO := 90.0
 const PACIENCIA_NA_MESA := 150.0
@@ -49,6 +49,8 @@ var ao_falar := Callable()
 var dica_da_visita := ""
 ## O que ele tem a dizer cara a cara: recebe a TelaConversa.
 var conversa := Callable()
+## O que um funcionário leva na mão: um sabor, "crua" ou nada.
+var carregando := ""
 ## Posições reservadas na pizzaria, ou -1.
 var balcao := -1
 var cadeira := -1
@@ -168,7 +170,7 @@ func _falar_sozinho(delta: float) -> void:
 	if _proxima_frase <= 0.0:
 		_proxima_frase = randf_range(30.0, 70.0)
 		if not policial and not suspeito and position.distance_to(_pizzaria.jogador.position) < PERTO:
-			falar(Falas.sortear("passando", Falas.PASSANDO))
+			falar(Falas.de_passagem("chuva" if Calendario.chovendo() else Calendario.agora()))
 
 
 ## A popularidade subiu ou desceu por causa desta pessoa.
@@ -192,6 +194,17 @@ func rosto() -> Rect2:
 
 func ir_para(celula: Vector2i) -> void:
 	_caminho = _gente.caminho(position, celula)
+	_proximo = 0
+
+
+func chegou() -> bool:
+	return _proximo >= _caminho.size()
+
+
+## Um caminho já pronto, para onde o mapa do bairro não alcança.
+func seguir(pontos: PackedVector2Array) -> void:
+	_caminho = pontos
+	_faixa = Vector2.ZERO
 	_proximo = 0
 
 
@@ -338,7 +351,7 @@ func da_para_conversar() -> bool:
 
 
 func disponivel() -> bool:
-	return da_para_subornar() or da_para_conversar() or fase == Fase.VISITA and ao_falar.is_valid() or fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
+	return da_para_subornar() or da_para_conversar() or fase in [Fase.VISITA, Fase.TRABALHANDO] and ao_falar.is_valid() or fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
 
 
 func _da_para_entregar() -> bool:
@@ -350,7 +363,7 @@ func dica() -> String:
 		return "E: subornar o policial"
 	if da_para_conversar():
 		return "E: conversar"
-	if fase == Fase.VISITA:
+	if fase in [Fase.VISITA, Fase.TRABALHANDO]:
 		return dica_da_visita
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
@@ -362,7 +375,7 @@ func dica() -> String:
 func interagir() -> void:
 	if da_para_subornar():
 		_pizzaria.policia.quer_subornar.emit(self)
-	elif fase == Fase.VISITA:
+	elif fase in [Fase.VISITA, Fase.TRABALHANDO]:
 		ao_falar.call(self)
 	elif fase == Fase.BATIDA:
 		_pizzaria.policia.subornar()
@@ -373,11 +386,16 @@ func interagir() -> void:
 			_pizzaria.entregar_especial(self)
 		else:
 			_pizzaria.jogador.carregando = ""
-		falar((Falas.RECEBEU_MAL if humor < 0 else Falas.RECEBEU_BEM if humor > 0 and paciencia > paciencia_total / 2.0 else Falas.RECEBEU).pick_random())
-		if not Pizzaria.e_especial(pedido):
-			estrela(-1 if humor < 0 else 1)
-		_pagar()
-		_esperar(Fase.COMENDO, TEMPO_COMENDO)
+		receber()
+
+
+## O pedido chegou na mesa, pela mão do dono ou da garçonete: paga e come.
+func receber() -> void:
+	falar((Falas.RECEBEU_MAL if humor < 0 else Falas.RECEBEU_BEM if humor > 0 and paciencia > paciencia_total / 2.0 else Falas.RECEBEU).pick_random())
+	if not Pizzaria.e_especial(pedido):
+		estrela(-1 if humor < 0 else 1)
+	_pagar()
+	_esperar(Fase.COMENDO, TEMPO_COMENDO)
 
 
 ## Depois da conversa: anota o pedido e a pessoa vai para a mesa.
@@ -434,6 +452,9 @@ func _desenhar_frase() -> void:
 
 
 func _desenhar_balao() -> void:
+	if carregando:
+		var qual: int = Pizzaria.QUADRO_CRUA if carregando == "crua" else Pizzaria.CARDAPIO[carregando].quadro
+		_balao.draw_texture_rect_region(pizzas, Rect2(-13, -21, 26, 26), Rect2(qual * 32, 0, 32, 32))
 	if _desde_o_pago < TEMPO_DO_PAGO:
 		var onde := Vector2(-60, -82 - _desde_o_pago * 14.0)
 		var forca := clampf((TEMPO_DO_PAGO - _desde_o_pago) * 2.0, 0.0, 1.0)

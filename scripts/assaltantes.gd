@@ -13,6 +13,7 @@ const ATE := 5.0
 ## Segundos andando na rua com o que roubar até aparecer alguém, e de folga depois.
 const ESPERA := Vector2(20.0, 45.0)
 const FOLGA := 240.0
+const NA_CHUVA := 0.35 # ladrão não gosta de se molhar
 const DINHEIRO_QUE_CHAMA := 200_00
 ## Ele surge fora da tela, e só anuncia o assalto quando chega perto.
 const FORA_DA_TELA := Vector2(490, 300)
@@ -82,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	if _folga > 0.0 or not de_noite() or not Estado.contadores.has("especial") or not chama_atencao() or not na_rua.call() \
 			or jogador.ocupado or policia.em_batida or policia.perseguindo():
 		return
-	_exposto += delta
+	_exposto += delta * (NA_CHUVA if Calendario.chovendo() else 1.0)
 	if _exposto >= _espera and Relogio.sossegado():
 		mandar()
 
