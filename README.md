@@ -16,7 +16,7 @@ O jogo salva sozinho no espaço em uso quando você dorme e quando sai. Para sal
 
 ![Menu do Esc com a lista de espaços para salvar](prints/salvar.webp)
 
-Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clientes que estão na pizzaria não ficam guardados, nem a pizza na mão ou no forno. Se a polícia achar a plantação, você pode voltar ao último save ou começar do zero.
+Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clientes que estão na pizzaria não ficam guardados, nem a pizza na mão ou no forno. Se a polícia achar a plantação pela segunda vez, você pode voltar ao último save ou começar do zero.
 
 ![Fim de jogo com duas saídas: voltar ao save ou começar do zero](prints/flagrante.webp)
 
@@ -189,10 +189,42 @@ Vender e entregar na hora dá respeito. Cada nível libera encomendas maiores, e
 
 Quem anda na rua com coisa ilegal perto de um policial pode ser parado. Dá para correr até em casa ou até a pizzaria. Se ele alcançar, você escolhe:
 
-- **Deixar olhar:** perde tudo o que for ilegal.
-- **Dizer que é orégano:** pode colar ou não. Uma caixa de pizza na mochila ajuda.
-- **Pagar um cafezinho:** R$ 100 de dinheiro sujo, com chance de ele recusar.
+- **Deixar olhar:** perde tudo o que for ilegal. Com mais de três itens, ou com o três-oitão, vai preso.
+- **Dizer que é orégano:** pode colar ou não. Uma caixa de pizza na mochila ajuda. Se não colar, vai preso.
+- **Pagar um cafezinho:** R$ 100 de dinheiro sujo, com chance de ele recusar. Se recusar, vai preso.
 - **Mostrar o RG falso:** funciona sempre, mas ele fica com o documento.
+
+## Preso
+
+![Camburão da polícia à noite, com o personagem atrás da grade e o aviso "Você foi preso!"](prints/preso.webp)
+
+Quem é preso vai de camburão para a delegacia, tira a foto da ficha e acorda na cela. A pizzaria fecha, e a popularidade cai.
+
+| A foto da ficha | A delegada Sônia, do outro lado da grade |
+| --- | --- |
+| ![Foto do personagem com a placa da delegacia na mão](prints/ficha.webp) | ![Conversa pela grade, com a fiança, a ligação e a pena](prints/fianca.webp) |
+
+Há quatro jeitos de sair:
+
+- **Pagar a fiança:** em dinheiro limpo. Começa em R$ 120 e sobe R$ 15 por item apreendido e R$ 60 por passagem na ficha.
+- **Fazer uma ligação:** uma por prisão. O advogado do Zé cobra 30% a mais, mas aceita dinheiro sujo. A sua mãe paga uma vez só, e conta para o bairro inteiro.
+- **Cumprir a pena:** 8 horas do jogo, mais 2 por passagem na ficha, até 16.
+- **Forçar a grade:** com uma chave de fenda na mochila, uma vez por prisão. De noite, a chance é maior. Se der errado, a fiança e a pena aumentam.
+
+![O personagem na cela, com a delegada em frente à grade](prints/cela.webp)
+
+## No balcão da delegacia
+
+![Conversa com a delegada no balcão, com cinco respostas](prints/delegada.webp)
+
+Solto, dá para falar com a delegada Sônia:
+
+- **Ver a ficha:** quantas passagens você tem, o preço da próxima fiança e o quanto a polícia desconfia de você.
+- **Limpar a ficha:** tira uma passagem, a partir de R$ 250 de dinheiro limpo.
+- **Deixar um lanche para o plantão:** uma vez por dia, e a suspeita desce.
+- **Passar um trote:** uma vez por dia, com 60% de chance de mandar os policiais da ronda para longe. Se não colar, a suspeita sobe.
+
+Com coisa ilegal na mochila, ela sente o cheiro, e a suspeita sobe.
 
 ## Assalto e armas
 
@@ -257,13 +289,16 @@ Se ele recusar, você fica com o dinheiro, mas a suspeita sobe 12. Quanto maior 
 
 ## A batida
 
-Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há três finais:
+Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há quatro finais:
 
 | O que você fez | O que acontece |
 | --- | --- |
 | Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
 | Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 4 horas do jogo |
-| Nada | Acham a plantação, e o jogo recomeça do zero |
+| Nada, da primeira vez | Acham a plantação. Levam as plantas, a mercadoria e metade do dinheiro sujo, lacram a pizzaria e você vai preso, com fiança de R$ 400 ou mais |
+| Nada, da segunda vez | É o fim do jogo: volta ao último save ou começa do zero |
+
+Limpar a ficha inteira na delegacia faz a próxima contar como a primeira de novo.
 
 ## Crescer
 

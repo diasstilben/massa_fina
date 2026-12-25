@@ -89,6 +89,15 @@ func ampliar(nivel: int) -> void:
 	$LuzPlantasD.visible = nivel > 1
 
 
+## A polícia levou as plantas e o que estava na máquina.
+func perder_tudo() -> void:
+	for c in canteiros():
+		c._esvaziar()
+		c.queue_redraw()
+	lavadora().valor = 0
+	lavadora().resta = 0.0
+
+
 func quadro_de_luz() -> QuadroDeLuz:
 	return $QuadroDeLuz
 

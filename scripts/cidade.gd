@@ -58,7 +58,7 @@ func _ready() -> void:
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante, $Tela/TelaPausa]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante, $Tela/TelaPausa, $Tela/TelaPrisao]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -87,6 +87,11 @@ func _ready() -> void:
 	$Pizzaria.quer_conversar.connect(_conversar)
 	$Policia.quer_subornar.connect($Tela/TelaSuborno.abrir)
 	$Policia.flagrante.connect(_ao_ser_pego)
+	$Policia.prendeu.connect(_ao_ser_preso)
+	$Tela/TelaPrisao.acabou.connect($Prisao.falar_com_ela)
+	$Prisao.cumpriu.connect(_passar_dormindo)
+	$Prisao.jogador = _jogador
+	$Prisao.porta = $Portas/CelaA
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
 	$Tela/TelaFlagrante.voltar_ao_save.connect(_voltar_ao_save)
 	$Tela/TelaPausa.cidade = self
@@ -122,6 +127,7 @@ func _continuar() -> void:
 		_mudar_de_andar(Bunker.fica_em(_jogador.position))
 		$Encomendas.chamar_o_fregues()
 		$Entregas.retomar()
+		$Prisao.retomar()
 		$Pizzaria.queue_redraw()
 		_escurecer(0.8)
 	elif Saves.vaga:
@@ -170,7 +176,7 @@ func _contar_a_historia() -> void:
 	$Assaltantes.quer_assaltar.connect(_conversar)
 	$Tela/TelaConversa.assaltantes = $Assaltantes
 	_metas.assaltantes = $Assaltantes
-	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes, $Equipe]:
+	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes, $Equipe, $Prisao]:
 		quem.gente = $Gente
 		quem.pizzaria = $Pizzaria
 		quem.policia = $Policia
@@ -332,7 +338,7 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 ## Cuida da roupa de cada lugar. E veículo não entra: ele desce na porta e o veículo
 ## fica do lado de fora.
 func _physics_process(_delta: float) -> void:
-	if Estado.energia <= 0.0 and not $Policia.em_batida and not $Tela/TelaFlagrante.visible and not $Tela/TelaConversa.visible:
+	if Estado.energia <= 0.0 and not Prisao.preso() and not $Policia.em_batida and not $Tela/TelaFlagrante.visible and not $Tela/TelaConversa.visible:
 		_apagar()
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
@@ -410,9 +416,27 @@ func _fechar_tudo() -> void:
 		menu.fechar()
 
 
+## Da primeira vez que acham a plantação, ele vai preso. Da segunda, acabou.
 func _ao_ser_pego() -> void:
 	_fechar_tudo()
+	if not Estado.flagrado:
+		$Policia.levar_a_plantacao(_bunker)
+		return
 	$Tela/TelaFlagrante.mostrar_fim(Estado.contadores.get("pizza", 0))
+
+
+## Direto para a cela, com a cena da viagem por cima.
+func _ao_ser_preso(motivo: String, itens: int) -> void:
+	_fechar_tudo()
+	if _jogador.veiculo:
+		_jogador.descer(_jogador.position)
+	$Assaltantes.encerrar()
+	_jogador.carregando = ""
+	_jogador.ingredientes = ""
+	$Pizzaria.esvaziar()
+	$Prisao.prender(motivo, itens)
+	_mudar_de_andar(false)
+	$Tela/TelaPrisao.passar(motivo, Estado.contadores.prisao)
 
 
 func _recomecar() -> void:

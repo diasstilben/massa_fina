@@ -127,6 +127,12 @@ var protegido_ate: float
 ## De que minuto a que minuto do Relogio chove.
 var chuva_de: float
 var chuva_ate: float
+## A prisão de agora, ou vazio: motivo, fianca, ate, ligou, tentou e ouviu. Ver prisao.gd.
+var preso: Dictionary = {}
+## Quantas passagens pela polícia ainda estão na ficha, e se já acharam a plantação uma vez:
+## na segunda, acaba o jogo.
+var ficha: int
+var flagrado: bool
 ## Dos funcionários: por quanto o salário foi multiplicado, e quem já fechou a boca.
 var aumentos: Dictionary
 var calados: Dictionary
@@ -178,6 +184,9 @@ func recomecar() -> void:
 	protegido_ate = 0.0
 	chuva_de = 0.0
 	chuva_ate = 0.0
+	preso = {}
+	ficha = 0
+	flagrado = false
 	aumentos = {}
 	calados = {}
 	rival = 0.0
@@ -485,10 +494,15 @@ func gastar(item: String, onde: Array[Dictionary] = mochila) -> bool:
 	return false
 
 
-## A polícia leva da mochila o que não podia estar lá. Devolve quantas unidades.
-func perder_ilegais() -> int:
+func quantos_ilegais() -> int:
+	return mochila.reduce(func(soma: int, e: Dictionary) -> int: return soma + (e.quantos if e and Itens.LISTA[e.item].has("ilegal") else 0), 0)
+
+
+## A polícia leva da mochila, ou de outro lugar, o que não podia estar lá. Devolve quantas
+## unidades.
+func perder_ilegais(onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in mochila:
+	for espaco in onde:
 		if not espaco.is_empty() and Itens.LISTA[espaco.item].has("ilegal"):
 			total += espaco.quantos
 			espaco.clear()

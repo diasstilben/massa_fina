@@ -83,6 +83,8 @@ const DICAS_DO_CRIME: Array[String] = [
 	"Assaltante corre de policial. Só que o policial também olha a sua mochila.",
 	"O Marreco derruba o preço do pacote. Quanto mais você vende, menos praça ele tem.",
 	"A Dona Cida sente cheiro de planta. Um pudim por semana e ela esquece tudo.",
+	"Na delegacia, dá para limpar a ficha e deixar um lanche para o plantão. Só não entre com pacote.",
+	"Mais de 3 coisas ilegais na mochila dão cadeia. Leve pouco de cada vez.",
 	"Toda sexta tem o cafezinho do Cabo Nunes. Pagou, ninguém te revista por uma semana.",
 	"Adubo na planta: cresce mais rápido e dá 2 folhas a mais. Tem no Feirão, em Coisas.",
 	"Entregando pizza, a polícia quase não olha a mochila. Pensa nisso.",
@@ -217,6 +219,8 @@ func dica() -> String:
 
 ## Para onde a seta aponta, ou INF. Só no tutorial e nas encomendas.
 func alvo() -> Vector2:
+	if Prisao.preso():
+		return Vector2.INF
 	var passo := atual()
 	if passo.conta == "encomenda" or not passo.has("guia") and Encomendas.na_mochila():
 		if Encomendas.fechada() and not Encomendas.na_mochila():
@@ -332,6 +336,8 @@ func agora() -> Dictionary:
 ## ele não cuidar. Vazio quando está tudo bem.
 func perigo() -> Dictionary:
 	var jogador := pizzaria.jogador
+	if Prisao.preso():
+		return _aviso("Você está preso!", "Fale com a delegada na grade (E): fiança de %s, ou sai %s." % [Estado.em_reais(Estado.preso.fianca).trim_suffix(",00"), Prisao.quando_sai()], "perigo")
 	if pizzaria.policia.em_batida:
 		return _aviso("Batida! O cadeado está segurando." if fundos.trancada else "Batida na pizzaria!", pizzaria.policia.conselho(), "cadeado" if fundos.trancada else "perigo")
 	if pizzaria.policia.perseguindo():

@@ -269,6 +269,7 @@ func _testar_menu() -> void:
 
 func _testar_flagrante() -> void:
 	est.dinheiro_limpo = 5
+	est.flagrado = true
 	cena._ao_ser_pego()
 	await _quadros(2)
 	var fim: Control = cena.get_node("Tela/TelaFlagrante")

@@ -5,7 +5,7 @@ gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
 vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco, o assaltante, a
 Dona Cida, o Marreco, a Madrinha, a equipe (cozinheiro, garconete e jardineiro) e
-os quatro vizinhos novos."""
+os quatro vizinhos novos e a delegada."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -41,6 +41,7 @@ PESSOAS = [
     (P4, "#1d1614", "#e8e4da", "#bdb7a8", "#22242e", "#16171e", "gravata"),
     (P3, "#241a18", "#8fd0c8", "#5fa098", "#f0f4f4", "#c4cfd0", "coque"),
     (("#f7cdb4", "#dba68c"), "#d9803a", "#4fae5a", "#37803f", "#d8c49a", "#b39e74", "gringo"),
+    (P3, "#3a2016", "#2c3950", "#1f293b", "#22242e", "#16171e", "delegada"),
 ]
 
 
@@ -226,6 +227,22 @@ def pessoa(cores, lado, passo):
             d.rectangle((15, 28 - b, 16, 29 - b), fill="#8fb8d8")
             d.line((9, 24 - b, 13, 27 - b), fill="#22242e")
             d.line((22, 24 - b, 18, 27 - b), fill="#22242e")
+    if estilo == "delegada":
+        # Rabo de cavalo, oculos e o distintivo no paleto
+        if lado == "cima":
+            d.rounded_rectangle((12, 14 - b, 19, 30 - b), 3, fill=cab)
+            d.rectangle((13, 15 - b, 18, 16 - b), fill="#c9372c")
+        elif lado == "lado":
+            d.rounded_rectangle((2, 12 - b, 8, 27 - b), 3, fill=cab)
+            d.rectangle((5, 12 - b, 7, 14 - b), fill="#c9372c")
+            d.rectangle((19, 14 - b, 23, 18 - b), outline="#15151a")
+            d.rectangle((18, 27 - b, 20, 30 - b), fill="#e2c04a")
+        else:
+            for x in (9, 17):
+                d.rectangle((x, 14 - b, x + 5, 18 - b), outline="#15151a")
+            d.line((13, 22 - b, 18, 22 - b), fill="#a83a3a")
+            d.polygon([(13, 24 - b), (18, 24 - b), (15, 29 - b)], fill="#f4f1e6")
+            d.rectangle((19, 27 - b, 21, 30 - b), fill="#e2c04a")
     if estilo == "madame":
         d.ellipse((8, 0, 23, 10 - b), fill=cab)
         d.line((12, 2, 18, 2), fill="#6a3a50")

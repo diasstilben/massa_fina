@@ -12,6 +12,10 @@ var trancada := false:
 		trancada = valor
 		_sprite.queue_redraw()
 
+## Se outra pessoa manda nesta porta, como na cela: o que o E faz, e a dica.
+var quem_manda := Callable()
+var dica_de_quem_manda := ""
+
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _colisao: CollisionShape2D = $CollisionShape2D
 @onready var _vao: Area2D = $Vao
@@ -23,6 +27,9 @@ func _ready() -> void:
 
 
 func interagir() -> void:
+	if quem_manda.is_valid():
+		quem_manda.call()
+		return
 	if trancada:
 		# O cadeado volta para a mochila; sem espaço, fica onde está
 		trancada = not Estado.guardar("cadeado")
@@ -38,6 +45,8 @@ func interagir() -> void:
 
 
 func dica() -> String:
+	if quem_manda.is_valid():
+		return dica_de_quem_manda
 	if trancada:
 		return "E: tirar o cadeado" if Estado.quantos_cabem("cadeado") else "Abra espaço na mochila para o cadeado"
 	return "E: fechar a porta" if aberta else "E: abrir a porta"

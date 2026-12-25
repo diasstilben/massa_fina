@@ -262,7 +262,9 @@ func _testar_dona_cida() -> void:
 	var fundos: Node2D = cena.get_node("Portas/PortaDosFundos")
 	est.curiosidade = 30.0
 	rel.minutos = 20 * 1440.0 + 11 * 60
-	_conferir("de dia ela fica no portao", await _ate(func() -> bool: return is_instance_valid(cida._ela) and cida._ela.fase == VISITA, 2))
+	# Na chuva ela nao sai
+	est.chuva_ate = 0.0
+	_conferir("de dia ela fica no portao", await _ate(func() -> bool: return is_instance_valid(cida._ela) and cida._ela.fase == VISITA, 40), [rel.texto(), est.chuva_ate, est.curiosidade, gente.pessoas().filter(func(p: Node2D) -> bool: return p.aparencia() == 14).map(func(p: Node2D) -> Array: return [p.fase, p.position])])
 	_levar(["pudim"])
 	await _falar_com(cida._ela)
 	_conferir("da para levar um agrado", tela.visible and "pudim" in tela._opcoes[0].texto, tela._fala)

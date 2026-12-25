@@ -9,7 +9,7 @@ class_name Falas
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
 	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante",
 	"Dona Cida", "Marreco", "Madrinha", "Seu Biu", "Jéssica", "Tonho",
-	"Kelly", "Pastor Élio", "Neide", "Gringo"]
+	"Kelly", "Pastor Élio", "Neide", "Gringo", "Delegada Sônia"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [

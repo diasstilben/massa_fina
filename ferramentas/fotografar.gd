@@ -111,6 +111,7 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	await create_timer(0.4).timeout
 	await _guardar("salvar")
 	pausa.fechar()
+	await _fotos_da_prisao(estado)
 	cena.get_node("Tela/TelaFlagrante").mostrar_fim(38)
 	await create_timer(0.4).timeout
 	await _guardar("flagrante")
@@ -131,6 +132,58 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	DirAccess.remove_absolute(saves.pasta)
 	estado.dinheiro_limpo = limpo
 	estado.dinheiro_sujo = sujo
+
+
+## A viagem, a foto da ficha, a cela e o balcao da delegacia.
+func _fotos_da_prisao(estado: Node) -> void:
+	var antes: float = estado.popularidade
+	var viagem: Control = cena.get_node("Tela/TelaPrisao")
+	var tela: Control = cena.get_node("Tela/TelaConversa")
+	root.get_node("Relogio").minutos += 5.5 * 60.0
+	await create_timer(0.3).timeout
+	cena._ao_ser_preso("mentira", 4)
+	await create_timer(2.6).timeout
+	await _sem_avisos()
+	await _guardar("preso")
+	viagem._usar()
+	await create_timer(1.0).timeout
+	await _sem_avisos()
+	await _guardar("ficha")
+	viagem._usar()
+	await create_timer(0.3).timeout
+	tela._idade_da_fala = 1000.0
+	await create_timer(0.2).timeout
+	await _sem_avisos()
+	await _guardar("fianca")
+	tela.encerrar()
+	j.get_node("Camera2D").reset_smoothing()
+	await create_timer(0.5).timeout
+	await _sem_avisos()
+	await _guardar("cela")
+	cena.get_node("Prisao").soltar("")
+	estado.guardar("pudim")
+	cena.get_node("Prisao").falar_com_ela()
+	tela._idade_da_fala = 1000.0
+	await create_timer(0.3).timeout
+	await _sem_avisos()
+	await _guardar("delegada")
+	tela.encerrar()
+	estado.gastar("pudim")
+	estado.ficha = 0
+	estado.popularidade = antes
+	estado.suspeita = 0.0
+	estado.contadores.erase("prisao")
+	cena.get_node("Portas/CelaA").interagir()
+	j.position = Vector2(20.5, 13) * 32
+
+
+## Tira os cartoes da frente, e as mensagens que chegariam no meio.
+func _sem_avisos() -> void:
+	cena.get_node("Tela/Celular")._fila.clear()
+	cena.get_node("Tela/Avisos")._cartoes.clear()
+	cena.get_node("Tela/Avisos").queue_redraw()
+	await process_frame
+	await process_frame
 
 
 func _preparar(foto: String, estado: Node) -> void:

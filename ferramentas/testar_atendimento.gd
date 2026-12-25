@@ -104,7 +104,7 @@ func _rodar() -> void:
 
 	# --- gente na rua ---
 	var policiais: int = gente.pessoas().filter(func(p: Node) -> bool: return p.policial).size()
-	_conferir("rua com gente e policia", gente.pessoas().size() == 11 and policiais == 2, gente.pessoas().size())
+	_conferir("rua com gente e policia", gente.pessoas().size() == 12 and policiais == 2, gente.pessoas().size())
 	var antes := {}
 	for p in gente.pessoas():
 		antes[p] = p.position
@@ -224,6 +224,6 @@ func _rodar() -> void:
 	for p in piz.clientes():
 		p.sair()
 	root.get_node("Relogio").minutos = 1440 + 120.0
-	_conferir("de madrugada a rua esvazia", await _ate(func() -> bool: return gente.pessoas().size() <= 5, 60), gente.pessoas().size())
+	_conferir("de madrugada a rua esvazia", await _ate(func() -> bool: return gente.pessoas().size() <= 6, 60), gente.pessoas().size())
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

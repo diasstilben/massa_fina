@@ -6,6 +6,8 @@ extends Node
 
 ## Acharam a plantação: fim de jogo.
 signal flagrante
+## Levaram ele para a delegacia. motivo: um de Prisao.MOTIVOS.
+signal prendeu(motivo: String, itens: int)
 ## Alcançaram o jogador na rua, para revistar.
 signal quer_revistar(policial: Pessoa)
 ## O jogador puxou conversa com um policial.
@@ -51,8 +53,13 @@ const ENCOSTOU := 30.0
 const FOLGA_DA_REVISTA := 90.0
 const SUSPEITA_DA_FUGA := 8.0
 const SUSPEITA_DA_REVISTA := 12.0
-const SUSPEITA_DA_MENTIRA := 20.0
 const RESPEITO_DA_REVISTA := -2
+## Até este tanto de coisa ilegal, só levam. Passou disso, ou com o três-oitão, é cadeia.
+const LIMITE := 3
+## Depois de acharem a plantação pela primeira vez, a suspeita que fica e a parte do
+## dinheiro sujo que vai embora.
+const SUSPEITA_DEPOIS_DO_FLAGRANTE := 20.0
+const DINHEIRO_DO_FLAGRANTE := 0.5
 const CAFEZINHO := 1 # a oferta do meio
 
 var em_batida := false
@@ -190,23 +197,32 @@ static func chance_de_enganar() -> float:
 const BIGODE := 0.55
 
 
-## Deixa olhar a mochila: perde tudo o que é ilegal.
+static func da_cadeia() -> bool:
+	return Estado.quantos_ilegais() > LIMITE or Estado.tem("tres_oitao")
+
+
+## Deixa olhar a mochila: perde tudo o que é ilegal e, se for muito, vai preso.
 func deixar_revistar(policial: Pessoa) -> void:
-	_perder_tudo(policial, SUSPEITA_DA_REVISTA)
+	_perder_tudo(policial, SUSPEITA_DA_REVISTA, "mochila" if da_cadeia() else "")
 
 
-func _perder_tudo(policial: Pessoa, suspeita: float) -> void:
-	Estado.perder_ilegais()
-	Estado.suspeitar(suspeita)
+func _perder_tudo(policial: Pessoa, suspeita: float, motivo: String) -> void:
+	var levaram := Estado.perder_ilegais()
 	Estado.respeitar(RESPEITO_DA_REVISTA)
-	_pizzaria.avisou.emit("Levaram tudo o que era ilegal. Você perdeu respeito.", 5.0, "policia", "ruim")
 	_liberar(policial)
+	if motivo:
+		# Já pegaram quem procuravam
+		Estado.suspeita = minf(Estado.suspeita, SUSPEITA_DEPOIS_DA_BATIDA)
+		prendeu.emit(motivo, levaram)
+		return
+	Estado.suspeitar(suspeita)
+	_pizzaria.avisou.emit("Levaram tudo o que era ilegal. Você perdeu respeito.", 5.0, "policia", "ruim")
 
 
 ## Diz que é orégano. Sorte vai de 0 a 1. Devolve se colou.
 func enganar(policial: Pessoa, sorte: float) -> bool:
 	if sorte >= chance_de_enganar():
-		_perder_tudo(policial, SUSPEITA_DA_MENTIRA)
+		_perder_tudo(policial, 0.0, "mentira")
 		return false
 	_pizzaria.avisou.emit("\"Cheiro bom, esse orégano. Circulando!\"", 4.0, "policia", "bom")
 	_liberar(policial)
@@ -219,12 +235,12 @@ func mostrar_rg(policial: Pessoa) -> void:
 		_liberar(policial)
 
 
-## Um dinheiro na mão, ali mesmo. Se ele recusar, leva tudo.
+## Um dinheiro na mão, ali mesmo. Se ele recusar, é cadeia.
 func pagar_cafezinho(policial: Pessoa, sorte: float) -> void:
 	if tentar_suborno(policial, CAFEZINHO, sorte):
 		_liberar(policial)
 	else:
-		_perder_tudo(policial, SUSPEITA_DA_REVISTA)
+		_perder_tudo(policial, 0.0, "suborno")
 
 
 # --- suborno na rua ---
@@ -309,11 +325,25 @@ func _apreender() -> void:
 
 
 func _achou(policial: Pessoa) -> void:
-	# em_batida continua valendo: daqui só se sai recomeçando
+	# em_batida continua valendo até a cidade decidir: cadeia ou fim de jogo
 	for p in _gente.policiais():
 		p.parar()
 	policial.parar()
 	flagrante.emit()
+
+
+## Da primeira vez, levam as plantas, a mercadoria e parte do dinheiro sujo, e ele vai preso.
+func levar_a_plantacao(bunker: Bunker) -> void:
+	bunker.perder_tudo()
+	for onde: Array[Dictionary] in [Estado.mochila, Estado.estante, Estado.sementes]:
+		Estado.perder_ilegais(onde)
+	Estado.dinheiro_sujo -= roundi(Estado.dinheiro_sujo * DINHEIRO_DO_FLAGRANTE)
+	Estado.flagrado = true
+	_pizzaria.interditar(INTERDICAO)
+	_encerrar(SUSPEITA_DEPOIS_DO_FLAGRANTE)
+	if _fundos.aberta:
+		_fundos.interagir()
+	prendeu.emit("flagrante", 0)
 
 
 func _encerrar(suspeita: float) -> void:

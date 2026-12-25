@@ -250,7 +250,7 @@ func _responder(i: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible and jogador and not jogador.ocupado and event.is_action_pressed("celular"):
+	if not visible and jogador and not jogador.ocupado and not Prisao.preso() and event.is_action_pressed("celular"):
 		mostrar()
 		_tela = Tela.INICIO
 		abrir_em(Tela.INICIO)

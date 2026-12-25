@@ -266,6 +266,8 @@ func _rodar() -> void:
 	_conferir("depois de 4 horas abre", piz.aberta)
 
 	# --- flagrante ---
+	# A primeira vez da cadeia: ver testar_prisao.gd
+	est.flagrado = true
 	await _batida()
 	var tela: Control = cena.get_node("Tela/TelaFlagrante")
 	_conferir("sem cadeado: flagrante", await _ate(func() -> bool: return tela.visible, 25) and fundos.aberta and j.ocupado)
@@ -277,7 +279,7 @@ func _rodar() -> void:
 	_pegar_nos()
 	_conferir("recomeca do zero", est.suspeita < 1.0 and est.dinheiro_limpo == 100_00 and est.dinheiro_sujo == 0 and est.mochila[2].is_empty() and est.quantos_tem("farinha", est.despensa) == 8 and est.bau.size() == 6)
 	_conferir("e o dia volta ao comeco", root.get_node("Relogio").dia() == 1 and root.get_node("Relogio").hora() < 9.1)
-	_conferir("bairro novo funcionando", gente.pessoas().size() == 11 and not policia.em_batida and not j.ocupado and not cena.get_node("Tela/TelaFlagrante").visible)
+	_conferir("bairro novo funcionando", gente.pessoas().size() == 12 and not policia.em_batida and not j.ocupado and not cena.get_node("Tela/TelaFlagrante").visible)
 	est.guardar("lanterna")
 	await _apertar(KEY_1)
 	_conferir("itens funcionam depois de recomecar", j.lanterna_acesa())

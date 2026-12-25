@@ -18,7 +18,7 @@ const DA_CENA := {
 	"Bunker/QuadroDeLuz": ["gasto", "cai_em", "cortada", "ligado"],
 	"Encomendas": ["_folga_ate"], "Missoes": ["_folga_ate"], "Propina": ["_devida"], "Rival": ["_hoje_nao", "_vendidos"],
 	"DonaCida": ["_papo_do_dia", "_folga"], "Usos": ["_dia_da_bola", "_dia_da_camisa", "_dia_da_nota"], "Policia": ["_folga"],
-	"Assaltantes": ["_folga"], "Equipe": ["_viu"], "Entregas": ["_pausa"], "Metas": ["_tempo"],
+	"Assaltantes": ["_folga"], "Equipe": ["_viu"], "Prisao": ["_dia_do_lanche", "_dia_do_trote"], "Entregas": ["_pausa"], "Metas": ["_tempo"],
 	"Tela/Celular": ["_recebidas", "_do_ze", "_fila", "_conversas", "_ordem", "_digitando"],
 }
 ## O mesmo para cada filho destes.

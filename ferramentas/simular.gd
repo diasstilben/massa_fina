@@ -152,7 +152,7 @@ func _viver() -> void:
 func _responder() -> void:
 	var textos: Array = tela._opcoes.map(func(o: Dictionary) -> String: return o.texto)
 	var boa := -1
-	for trecho: String in ["pular o tutorial", "Fechado, R$", "Fechado.", "Passar por baixo", "RG falso", "orégano da pizzaria", "cafezinho? (", "Leva, moço", "É pra já", "Está guardado"]:
+	for trecho: String in ["pular o tutorial", "Fechado, R$", "Fechado.", "Passar por baixo", "Pago a fiança", "cumprir a pena", "RG falso", "orégano da pizzaria", "cafezinho? (", "Leva, moço", "É pra já", "Está guardado"]:
 		for i in textos.size():
 			if trecho in textos[i] and boa < 0:
 				boa = i

@@ -443,6 +443,52 @@ for n, im in enumerate(icones):
     folha.paste(im, (n * 32, 0))
 tudo["obras"] = folha
 
+# --- o camburao da cena da prisao: 4 passos, virado para a direita ---
+
+LETRAS = {"P": "111101111100100", "O": "111101101101111", "L": "100100100100111", "I": "111010010010111", "C": "111100100100111", "A": "111101111101101"}
+
+
+def camburao(passo):
+    im, d = novo(96, 64)
+    branco, sombra, azul = "#ece9e0", "#bdb9ae", "#2f5fae"
+    d.polygon([(60, 12), (72, 12), (80, 28), (91, 31), (93, 36), (93, 50), (60, 50)], fill=branco)
+    d.polygon([(63, 16), (71, 16), (77, 28), (63, 28)], fill=VIDRO)
+    d.line((66, 26, 70, 18), fill=BRILHO, width=2)
+    d.rounded_rectangle((4, 9, 62, 50), 3, fill=branco)
+    d.line((6, 10, 60, 10), fill="#ffffff")
+    d.rectangle((4, 36, 93, 43), fill=azul)
+    d.rectangle((4, 46, 93, 50), fill=sombra)
+    d.line((61, 13, 61, 49), fill=sombra)
+    d.rectangle((65, 32, 69, 33), fill=sombra)
+    x = 33
+    for letra in "POLICIA":
+        for n, p in enumerate(LETRAS[letra]):
+            if p == "1":
+                d.point((x + n % 3, 37 + n // 3), fill="#ffffff")
+        x += 4
+    # a janela de tras e vazada, para ele aparecer atras da grade
+    d.rectangle((12, 14, 37, 35), fill=sombra)
+    d.rectangle((14, 16, 35, 33), fill=(0, 0, 0, 0))
+    for x in (18, 23, 28, 33):
+        d.rectangle((x - 1, 16, x, 33), fill="#4c5160")
+    d.rectangle((48, 5, 56, 8), fill="#e2473a")
+    d.rectangle((57, 5, 65, 8), fill="#4f7bff")
+    d.rectangle((90, 36, 93, 40), fill="#ffe88a")
+    d.rectangle((3, 36, 6, 40), fill="#e2473a")
+    for x in (21, 77):
+        d.pieslice((x - 12, 38, x + 12, 62), 180, 360, fill="#3a3d47")
+        roda(d, x, 51, 9, passo)
+    # o contorno nao pode fechar os vaos da grade
+    limpo = im.copy()
+    im = contornar(im)
+    im.paste(limpo.crop((14, 16, 36, 34)), (14, 16))
+    return im
+
+
+tudo["camburao"] = Image.new("RGBA", (384, 64), (0, 0, 0, 0))
+for passo in range(4):
+    tudo["camburao"].paste(camburao(passo), (passo * 96, 0))
+
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
 print(len(tudo), "desenhos de veiculos e obras")

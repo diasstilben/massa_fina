@@ -264,6 +264,7 @@ func _testar_jogo() -> void:
 	await _toca("batida", "sirene", func() -> void: cena.get_node("Policia").comecar_batida())
 	await _quadros(3)
 	_conferir("musica tensa na batida", som.qual_musica() == "tensa")
+	est.flagrado = true
 	await _toca("flagrante", "flagrante", func() -> void: cena._ao_ser_pego())
 	await _quadros(3)
 	_conferir("no flagrante a musica para", som.qual_musica() == "")

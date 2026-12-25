@@ -17,6 +17,7 @@ const JARDINEIRO := GARCONETE + 1
 ## Os que se mudaram depois vêm no fim da folha.
 const NOVOS := JARDINEIRO + 1
 const QUANTOS_NOVOS := 4
+const DELEGADA := NOVOS + QUANTOS_NOVOS
 const CABO := CIVIS
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
@@ -180,7 +181,7 @@ func por_onde_some() -> Vector2i:
 
 
 static func e_morador(aparencia: int) -> bool:
-	return aparencia < CIVIS or aparencia >= NOVOS
+	return aparencia < CIVIS or aparencia >= NOVOS and aparencia < NOVOS + QUANTOS_NOVOS
 
 
 ## A aparência de um morador qualquer.

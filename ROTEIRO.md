@@ -107,7 +107,11 @@ A punição depende da gravidade:
 | --- | --- |
 | Pego com mercadoria, com dinheiro para o suborno | Paga com dinheiro sujo, e a suspeita cai pela metade |
 | Pego sem dinheiro, com os fundos trancados | Perde o que é ilegal na mochila, e a pizzaria fecha por 4 horas do jogo |
-| Flagrante na plantação | Perde tudo e recomeça do zero |
+| Pego com mais de três itens, mentindo ou oferecendo suborno a um policial honesto | Vai preso: paga a fiança, liga para alguém, cumpre a pena ou foge |
+| Primeiro flagrante na plantação | Perde as plantas, a mercadoria e metade do dinheiro sujo, e vai preso |
+| Segundo flagrante | Fim do jogo: volta ao save ou recomeça do zero |
+
+Na delegacia, a delegada Sônia cuida da cela e do balcão, onde dá para ver e limpar a ficha, agradar o plantão ou passar um trote.
 
 ### Bairro
 O mapa em volta da pizzaria, onde ficam os compradores, os fornecedores e a polícia. Vender na rua obriga a deixar a pizzaria sozinha e a andar com mercadoria. Caminhos mais curtos passam por mais policiais.

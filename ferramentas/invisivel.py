@@ -36,7 +36,7 @@ pi = PI()
 cmd = ctypes.create_unicode_buffer(subprocess.list2cmdline([godot, "--audio-driver", "Dummy", "--path", projeto, "--log-file", log, "-s", script]))
 if not k.CreateProcessW(None, cmd, None, None, False, 0x08000000, None, None, ctypes.byref(si), ctypes.byref(pi)):
     sys.exit(f"nao abriu: {ctypes.get_last_error()}")
-if k.WaitForSingleObject(pi.proc, 45000) != 0:
+if k.WaitForSingleObject(pi.proc, 75000) != 0:
     k.TerminateProcess(pi.proc, 1)
     print("demorou demais, encerrado")
 cod = w.DWORD()

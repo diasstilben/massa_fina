@@ -253,7 +253,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 96
+	s.hframes = 100
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -454,7 +454,7 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
-	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes", "Equipe"]:
+	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes", "Equipe", "Prisao"]:
 		var no := Node.new()
 		no.set_script(load("res://scripts/%s.gd" % n.to_snake_case()))
 		_filho(raiz, no, n)
@@ -770,6 +770,14 @@ func _cidade(ts: TileSet) -> Node:
 	pausa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pausa.visible = false
 	_filho(tela, pausa, "TelaPausa")
+	var preso := Control.new()
+	preso.set_script(load("res://scripts/tela_prisao.gd"))
+	preso.icones = load("res://arte/itens.png")
+	preso.camburao = load("res://arte/camburao.png")
+	preso.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preso.set_anchors_preset(Control.PRESET_FULL_RECT)
+	preso.visible = false
+	_filho(tela, preso, "TelaPrisao")
 	var fim := Control.new()
 	fim.set_script(load("res://scripts/tela_flagrante.gd"))
 	fim.set_anchors_preset(Control.PRESET_FULL_RECT)

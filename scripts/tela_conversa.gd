@@ -40,6 +40,8 @@ var _opcoes: Array[Dictionary] = []
 var _idade_da_fala := 0.0
 var _proxima_silaba := 0.0
 var _na_rua := false
+## Falando com a delegada, no balcão dela ou atrás da grade.
+var _na_delegacia := false
 ## Se ele mudar de fase, a conversa acabou.
 var _fase := Pessoa.Fase.PASSEANDO
 ## De o cliente perguntar mais uma coisa antes de pedir. Só uma vez por conversa.
@@ -62,11 +64,12 @@ func abrir(cliente: Pessoa) -> void:
 	_cliente.conversando = true
 	_fase = _cliente.fase
 	_na_rua = _fase in [Pessoa.Fase.PASSEANDO, Pessoa.Fase.ABORDANDO]
+	_na_delegacia = _cliente.aparencia() == Gente.DELEGADA
 	_continuou = false
 	mostrar()
 	na_frente.hide()
 	if _cliente.conversa.is_valid():
-		_na_rua = not pizzaria.dentro(Vector2i(_cliente.position / 32.0))
+		_na_rua = not _na_delegacia and not pizzaria.dentro(Vector2i(_cliente.position / 32.0))
 		_cliente.conversa.call(self)
 	elif _fase == Pessoa.Fase.VISITA:
 		_proposta_do_ze()
@@ -213,13 +216,13 @@ func _fechar_com_o_ze(com_tutorial: bool) -> void:
 
 func _revista() -> void:
 	var policia := pizzaria.policia
-	var respostas := [["Pode olhar, seu guarda. (perde o que for ilegal)", _na_revista.bind(policia.deixar_revistar)],
-		["É só orégano da pizzaria! (chance %d%%)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
+	var respostas := [["Pode olhar, seu guarda. (%s)" % ("é muita coisa: vai preso" if Policia.da_cadeia() else "perde o que for ilegal"), _na_revista.bind(policia.deixar_revistar)],
+		["É só orégano da pizzaria! (chance %d%%, senão vai preso)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
 	var valor: int = Policia.OFERTAS[Policia.CAFEZINHO].valor
 	if Estado.tem("rg_falso"):
 		respostas.append(["Aqui o meu documento. (usa o RG falso)", _na_revista.bind(policia.mostrar_rg)])
 	elif Estado.dinheiro_sujo >= valor:
-		respostas.append(["Que tal %s para um cafezinho? (chance %d%%)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
+		respostas.append(["Que tal %s para um cafezinho? (chance %d%%, senão vai preso)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
 			_na_revista.bind(func(p: Pessoa) -> void: policia.pagar_cafezinho(p, randf()))])
 	_dizer(Falas.REVISTA, respostas)
 
@@ -386,7 +389,7 @@ func _draw() -> void:
 	_escurecer()
 	var painel := _painel()
 	var canto := painel.position
-	var da_lei := _cliente.policial or _cliente.aparencia() == Gente.CABO
+	var da_lei := _cliente.policial or _cliente.aparencia() in [Gente.CABO, Gente.DELEGADA]
 	var cor := Color("#3a4d7a") if da_lei else Color("#3f7a4a") if _cliente.aparencia() == Gente.CIDA else Color("#5a3a78") if _cliente.suspeito else Color("#3f7a4a") if _na_rua else Color("#a8442f")
 	_redondo(Rect2(canto + Vector2(0, 7), painel.size).grow(6), Color(0, 0, 0, 0.35), 12)
 	_redondo(painel.grow(5), COR_ESCURO, 8)
@@ -394,6 +397,8 @@ func _draw() -> void:
 	draw_rect(painel, Color("#1d1a22"))
 	if _na_rua:
 		_desenhar_rua(canto)
+	elif _na_delegacia:
+		_desenhar_delegacia(canto)
 	else:
 		_desenhar_parede(canto)
 	_desenhar_gente(canto)
@@ -508,6 +513,47 @@ func _desenhar_parede(canto: Vector2) -> void:
 		draw_rect(Rect2(canto, Vector2(TAMANHO.x, CENA)), Color(0.1, 0.2, 0.6, 0.12 + pisca))
 
 
+## A parede azul, com o quadro de procurados, o arquivo e o relógio.
+func _desenhar_delegacia(canto: Vector2) -> void:
+	draw_rect(Rect2(canto, Vector2(TAMANHO.x, CENA)), Color("#a9b8c4"))
+	draw_rect(Rect2(canto + Vector2(0, 128), Vector2(TAMANHO.x, CENA - 128)), Color("#5d7488"))
+	draw_rect(Rect2(canto + Vector2(0, 124), Vector2(TAMANHO.x, 6)), Color("#3c4d5e"))
+	draw_rect(Rect2(canto, Vector2(TAMANHO.x, 8)), Color("#3c4d5e"))
+	var quadro := Rect2(canto + Vector2(24, 20), Vector2(196, 92))
+	draw_rect(quadro.grow(4), Color("#5a3a22"))
+	draw_rect(quadro, Color("#b98a55"))
+	_escrever("PROCURADOS", quadro.position + Vector2(0, 14), quadro.size.x, 11, COR_ESCURO, HORIZONTAL_ALIGNMENT_CENTER, false)
+	var rostos := [Gente.LADRAO, Gente.MARRECO, Gente.SUSPEITO]
+	for i in rostos.size():
+		var papel := Rect2(quadro.position + Vector2(12 + i * 60, 22 + i % 2 * 3), Vector2(50, 60))
+		draw_rect(papel, Color("#f4f1e6"))
+		draw_texture_rect_region(gente, Rect2(papel.position + Vector2(5, 3), Vector2(40, 40)), Rect2(rostos[i] * 128 + 2, 2, 28, 28))
+		_escrever(["R$ 50", "R$ 20", "R$ 5"][i], papel.position + Vector2(0, 56), 50, 10, Color("#a8442f"), HORIZONTAL_ALIGNMENT_CENTER, false)
+	var relogio := canto + Vector2(292, 56)
+	draw_circle(relogio, 25, COR_ESCURO)
+	draw_circle(relogio, 21, Color("#f4f1e6"))
+	var hora := Relogio.hora()
+	draw_line(relogio, relogio + Vector2.UP.rotated(hora / 12.0 * TAU) * 11.0, COR_ESCURO, 4.0)
+	draw_line(relogio, relogio + Vector2.UP.rotated(fmod(hora, 1.0) * TAU) * 17.0, COR_ESCURO, 2.0)
+	var arquivo := Rect2(canto + Vector2(530, 62), Vector2(68, 190))
+	draw_rect(arquivo.grow(3), COR_ESCURO)
+	draw_rect(arquivo, Color("#8d99a6"))
+	for i in 3:
+		draw_rect(Rect2(arquivo.position + Vector2(6, 8 + i * 60), Vector2(56, 52)), Color("#a9b4bf"))
+		draw_rect(Rect2(arquivo.position + Vector2(24, 28 + i * 60), Vector2(20, 6)), COR_ESCURO)
+
+
+## Ele está do lado de cá da grade.
+func _desenhar_grade(canto: Vector2) -> void:
+	for x in range(18, int(TAMANHO.x), 58):
+		draw_rect(Rect2(canto + Vector2(x - 2, 0), Vector2(16, CENA)), COR_ESCURO)
+		draw_rect(Rect2(canto + Vector2(x, 0), Vector2(12, CENA)), Color("#6e7884"))
+		draw_rect(Rect2(canto + Vector2(x + 2, 0), Vector2(3, CENA)), Color("#aab4bf"))
+	for y: float in [10.0, CENA - 26.0]:
+		draw_rect(Rect2(canto + Vector2(0, y - 2), Vector2(TAMANHO.x, 16)), COR_ESCURO)
+		draw_rect(Rect2(canto + Vector2(0, y), Vector2(TAMANHO.x, 12)), Color("#808a96"))
+
+
 ## A tela partida ao meio: ele na pizzaria, com o fone, e quem ligou na rua.
 func _desenhar_ligacao(canto: Vector2) -> void:
 	var lado := PackedVector2Array([canto, canto + Vector2(290, 0), canto + Vector2(236, CENA), canto + Vector2(0, CENA)])
@@ -531,7 +577,7 @@ func _desenhar_gente(canto: Vector2) -> void:
 	# Quem está falando balança um pouco
 	var balanca := 0.0 if _falou_tudo() else roundf(sin(_idade * 16.0)) * 2.0
 	draw_texture_rect_region(gente, Rect2(canto + Vector2(350, 22 + balanca), Vector2(160, 180)), Rect2(_cliente.aparencia() * 128, 0, 32, 36))
-	if not _na_rua:
+	if not _na_rua and not Prisao.preso():
 		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, CENA - BALCAO)), Color("#7a4a2a"))
 		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 14)), Color("#b9793f"))
 		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 3)), Color("#d99a5a"))
@@ -545,6 +591,8 @@ func _desenhar_gente(canto: Vector2) -> void:
 		_desenhar_ligacao(canto)
 	else:
 		draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(50, CENA - 138), Vector2(192, 138)), Rect2(0, 44, 32, 23))
+	if _na_delegacia and Prisao.preso():
+		_desenhar_grade(canto)
 	if _fase == Pessoa.Fase.QUER_PEDIR and _cliente.suspeito and pizzaria.policial_no_salao():
 		var aviso := Rect2(canto + Vector2(270, 12), Vector2(320, 22))
 		_redondo(aviso, Color("#b8372b"), 7)
