@@ -113,7 +113,7 @@ func propor() -> void:
 	var quantos := 1 if primeira else randi_range(1, 2 + Estado.nivel_de_respeito())
 	Estado.encomenda = {"item": item, "quantos": quantos, "ponto": ponto, "fechada": false, "ate": Relogio.minutos + PARA_RESPONDER,
 		"paga": Estado.preco_do_pacote(item) * quantos * A_MAIS * PONTOS[ponto][1]}
-	mandou_mensagem.emit("Zé do Beco", "Encomenda: %s, %s. Paga %s. Vê aí no meu app, em Corres." % [o_que(), ponto, Estado.em_reais(pagamento())])
+	mandou_mensagem.emit("Zé do Beco", "Coé, pintou corre: %s, %s. Paga %s. Dá um confere no meu app, em Corres." % [o_que(), ponto, Estado.em_reais(pagamento())])
 
 
 func aceitar() -> void:
@@ -141,7 +141,7 @@ func recusar() -> void:
 
 func entregar(fregues: Pessoa) -> void:
 	if not na_mochila():
-		fregues.falar(["Cadê? São %s.", "Veio de mão vazia? Quero %s.", "Eu espero. %s, hein."].pick_random() % o_que())
+		fregues.falar(["Cadê? São %s.", "Veio de mão abanando? Quero %s.", "Tô esperando, pô. %s, hein."].pick_random() % o_que())
 		return
 	var valor := pagamento()
 	for i in Estado.encomenda.quantos:
@@ -150,7 +150,7 @@ func entregar(fregues: Pessoa) -> void:
 	Estado.contar("encomenda")
 	Estado.respeitar(RESPEITO + Estado.encomenda.quantos)
 	fregues.mostrar_pagamento(valor)
-	fregues.falar(["Valeu. Você não me viu.", "Aí sim. Some.", "O Zé tinha razão."].pick_random())
+	fregues.falar(["Valeu. Tu nem me viu.", "Aí sim. Agora vaza.", "O Zé falou que tu era brabo."].pick_random())
 	avisou.emit("Encomenda entregue!\n+%s em dinheiro sujo" % Estado.em_reais(valor), 5.0, "sujo", "sujo")
 	if gente.policiais().any(func(p: Pessoa) -> bool: return p.position.distance_to(fregues.position) < VISTA_DO_POLICIAL):
 		Estado.suspeitar(SUSPEITA_SE_VIU)
@@ -161,7 +161,7 @@ func entregar(fregues: Pessoa) -> void:
 func _passou_da_hora() -> void:
 	if fechada():
 		Estado.respeitar(RESPEITO_PERDIDO)
-		mandou_mensagem.emit("Zé do Beco", "O freguês cansou de esperar. Assim você me queima na rua!")
+		mandou_mensagem.emit("Zé do Beco", "Pô, vacilou! O cara cansou de esperar. Tá me queimando na rua, mermão!")
 		avisou.emit("A encomenda passou da hora. Você perdeu respeito.", 5.0, Estado.encomenda.item, "ruim")
 	_encerrar()
 

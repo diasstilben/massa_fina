@@ -109,23 +109,23 @@ static func presente() -> String:
 
 
 func _no_portao(tela: TelaConversa) -> void:
-	var humor := "Boa tarde, vizinho! Trabalhando muito?" if Estado.curiosidade < 30.0 else "Vizinho... que tanto cheiro é esse, hein?" if Estado.curiosidade < VEM_ESPIAR else "Eu sei que tem coisa naqueles fundos. Eu SEI."
-	tela.dizer(humor + "\nEu não sou de fofoca, mas eu vejo tudo daqui.", _respostas(tela))
+	var humor := "Ô, vizinho! Trabalhando muito, é?" if Estado.curiosidade < 30.0 else "Ô, vizinho... que tanto cheiro é esse, hein?" if Estado.curiosidade < VEM_ESPIAR else "Eu sei que tem coisa naqueles fundos. Eu SEI."
+	tela.dizer(humor + "\nNão sou de fofoca, não, mas daqui eu vejo tudo.", _respostas(tela))
 
 
 func _flagrada(tela: TelaConversa) -> void:
-	tela.dizer("Ai, que susto! Eu? Eu só estava procurando o banheiro.\nEsse corredor dá onde, hein?", _respostas(tela))
+	tela.dizer("Ai, que susto, menino! Eu? Tava só procurando o banheiro.\nEsse corredor dá onde, hein?", _respostas(tela))
 
 
 func _respostas(tela: TelaConversa) -> Array:
 	var lista := []
 	var item := presente()
 	if item:
-		lista.append(["Trouxe um agrado para a senhora: %s." % Itens.LISTA[item].nome.to_lower(), _agradar.bind(tela, item)])
+		lista.append(["Trouxe um agrado pra senhora: %s." % Itens.LISTA[item].nome.to_lower(), _agradar.bind(tela, item)])
 	if _papo_do_dia != Relogio.dia():
 		lista.append(["E a novela, Dona Cida? Me conta tudo!", _prosear.bind(tela)])
 	lista.append(["Cuida da sua vida, minha senhora.", _ofender.bind(tela)])
-	lista.append(["Já vou indo. Bom dia!", tela.encerrar])
+	lista.append(["Tô indo nessa. Tchau!", tela.encerrar])
 	return lista
 
 
@@ -135,7 +135,7 @@ func _agradar(tela: TelaConversa, item: String) -> void:
 	Estado.contar("agrado")
 	Som.tocar("certo")
 	tela.ao_desistir = _ir_se_espiava
-	tela.dizer("Para mim? Que menino de ouro!\nDeve ser orégano mesmo, aquele cheiro. Eu que sou implicante.", [["Bom apetite!", tela.encerrar.bind(_ir_se_espiava)]])
+	tela.dizer("Pra mim? Ai, que menino de ouro!\nDeve ser orégano mesmo, aquele cheiro. Eu que sou cismada.", [["Bom apetite!", tela.encerrar.bind(_ir_se_espiava)]])
 
 
 func _prosear(tela: TelaConversa) -> void:
@@ -147,7 +147,7 @@ func _prosear(tela: TelaConversa) -> void:
 
 func _ofender(tela: TelaConversa) -> void:
 	Estado.bisbilhotar(15.0)
-	tela.dizer("Como é que é?! Pois agora é que eu vou cuidar da sua!", [["...", tela.encerrar]])
+	tela.dizer("Como é que é, moleque?! Agora mesmo é que eu vou cuidar da tua!", [["...", tela.encerrar]])
 
 
 func _ir_se_espiava() -> void:

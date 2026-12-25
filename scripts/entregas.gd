@@ -153,16 +153,16 @@ func _ligacao(tela: TelaConversa, quem: int, sabor: String, borda: String) -> vo
 	tela.ao_desistir = _recusar
 	var onde_mora: String = FREGUESES[quem][0]
 	var pizza: String = Pizzaria.CARDAPIO[sabor].nome
-	var nao := ["Hoje não estou entregando.", tela.encerrar.bind(_recusar)]
+	var nao := ["Hoje não tô entregando.", tela.encerrar.bind(_recusar)]
 	if quem == Gente.CABO + 1:
-		tela.dizer("Aqui é da delegacia. Plantão com fome!\nUma de %s, e capricha." % pizza, [
-			["Sim, senhor! Já estou levando.", tela.encerrar.bind(_aceitar.bind(quem, sabor, ""))], nao])
+		tela.dizer("Opa, aqui é da delegacia. O plantão tá morrendo de fome!\nManda uma de %s, no capricho." % pizza, [
+			["Sim, senhor! Já tô levando.", tela.encerrar.bind(_aceitar.bind(quem, sabor, ""))], nao])
 	elif borda:
-		tela.dizer("Alô! Uma de %s, %s.\nE com a borda bem caprichada, se é que você me entende..." % [pizza, onde_mora], [
-			["Entendi. Borda caprichada. (leve 1 %s)" % Itens.LISTA[borda].nome, tela.encerrar.bind(_aceitar.bind(quem, sabor, borda))],
-			["Só a pizza. Borda está em falta.", tela.encerrar.bind(_aceitar.bind(quem, sabor, ""))], nao])
+		tela.dizer("Alô! Manda uma de %s, %s.\nE com aquela borda caprichada, tá ligado? Tá ligado, né?" % [pizza, onde_mora], [
+			["Entendi. Borda caprichada, já é. (leve 1 %s)" % Itens.LISTA[borda].nome, tela.encerrar.bind(_aceitar.bind(quem, sabor, borda))],
+			["Só a pizza. Borda tá em falta.", tela.encerrar.bind(_aceitar.bind(quem, sabor, ""))], nao])
 	else:
-		tela.dizer("Alô, é da Massa Fina?\nQuero uma de %s, %s." % [pizza, onde_mora], [
+		tela.dizer("Alô, é da Massa Fina?\nMe vê uma de %s, %s." % [pizza, onde_mora], [
 			["Anotado! Chega quentinha.", tela.encerrar.bind(_aceitar.bind(quem, sabor, ""))], nao])
 
 
@@ -203,7 +203,7 @@ func entregar(quem: Pessoa) -> void:
 	elif e.borda:
 		_entregar_a_borda(quem, e.borda)
 	if Estado.contadores.entrega == 1 and Estado.no_esquema:
-		mandou_mensagem.emit("Zé do Beco", "Vi você de entregador! Com a pizza na mão, a polícia quase não olha a mochila. Aproveita a viagem, parceiro.")
+		mandou_mensagem.emit("Zé do Beco", "Kkkk te vi de entregador! Com a pizza na mão, os cana quase nem olha a mochila. Já aproveita a viagem, tá ligado?")
 	_encerrar()
 
 
@@ -226,7 +226,7 @@ func _entregar_a_borda(quem: Pessoa, borda: String) -> void:
 	Estado.ganhar(valor, true)
 	Estado.contar("especial")
 	Estado.respeitar(1)
-	quem.falar("Essa borda está uma loucura!", 4.0)
+	quem.falar("Essa borda tá uma loucura!", 4.0)
 	avisou.emit("Borda caprichada:\n+%s em dinheiro sujo" % Estado.em_reais(valor), 5.0, "sujo", "sujo")
 
 

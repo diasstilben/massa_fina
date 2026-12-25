@@ -34,7 +34,7 @@ func _ao_virar_o_dia(dia: int) -> void:
 	if not Estado.no_esquema or Estado.contadores.get("especial", 0) < VENDAS:
 		return
 	if dia % 7 == SEXTA - 1:
-		mandou_mensagem.emit(ZE, "Amanhã é sexta: o Cabo Nunes passa aí para o cafezinho da semana. Separa %s do sujo. Pagou, ninguém te revista." % _reais(preco()))
+		mandou_mensagem.emit(ZE, "Se liga: amanhã é sexta e o Cabo Nunes brota aí pro cafezinho da semana. Separa %s do sujo. Pagou, ninguém te dá dura." % _reais(preco()))
 	elif dia % 7 == SEXTA:
 		_devida = true
 
@@ -65,22 +65,22 @@ func _cobrar(tela: TelaConversa) -> void:
 	var valor := preco()
 	var respostas := []
 	if Estado.dinheiro_sujo >= valor:
-		respostas.append(["Aqui, seu guarda. Açúcar ou adoçante? (paga %s)" % _reais(valor), tela.encerrar.bind(pagar.bind(valor))])
-		respostas.append(["Esta semana foi fraca. Aceita %s? (chance %d%%)" % [_reais(valor / 2), roundi(CHANCE_DE_DESCONTO * 100)], _pechinchar.bind(tela)])
+		respostas.append(["Tá na mão, chefe. Açúcar ou adoçante? (paga %s)" % _reais(valor), tela.encerrar.bind(pagar.bind(valor))])
+		respostas.append(["Semana foi fraca, chefe. Rola %s? (chance %d%%)" % [_reais(valor / 2), roundi(CHANCE_DE_DESCONTO * 100)], _pechinchar.bind(tela)])
 	else:
-		respostas.append(["Estou sem nada, seu guarda. Semana que vem?", tela.encerrar.bind(_sem_dinheiro)])
-	respostas.append(["Aqui não se paga cafezinho nenhum.", tela.encerrar.bind(_recusar.bind("\"Então tá. Depois não reclama.\""))])
-	tela.dizer("Boa tarde, cidadão. A rua anda perigosa, né?\nPor %s na semana, eu garanto que nada acontece com você." % _reais(valor), respostas)
+		respostas.append(["Tô zerado, chefe. Pode ser semana que vem?", tela.encerrar.bind(_sem_dinheiro)])
+	respostas.append(["Aqui ninguém paga cafezinho, não.", tela.encerrar.bind(_recusar.bind("\"Então tá. Depois não reclama.\""))])
+	tela.dizer("Opa, meu querido. Essa rua tá um perigo, né?\nPor %s na semana, eu garanto que não te acontece nada." % _reais(valor), respostas)
 
 
 func _pechinchar(tela: TelaConversa, sorte := randf()) -> void:
 	if sorte < CHANCE_DE_DESCONTO:
-		tela.dizer("Hum. Está bem, mas é só hoje.\nE me vê uma borda recheada na próxima.", [["Fechado.", tela.encerrar.bind(pagar.bind(preco() / 2))]])
+		tela.dizer("Hum. Tá, vai, mas é só hoje, hein.\nE na próxima me vê uma borda recheada.", [["Fechado.", tela.encerrar.bind(pagar.bind(preco() / 2))]])
 		return
 	Estado.suspeitar(IRRITOU)
-	tela.dizer("Isso aqui é feira? É %s.\nE agora eu estou de mau humor." % _reais(preco()), [
+	tela.dizer("Tá achando que isso aqui é feira? É %s.\nE agora eu fiquei de mau humor." % _reais(preco()), [
 		["Tá bom, tá bom. (paga %s)" % _reais(preco()), tela.encerrar.bind(pagar.bind(preco()))],
-		["Então não tem negócio.", tela.encerrar.bind(_recusar.bind("\"Você é quem sabe...\""))]])
+		["Então não rola.", tela.encerrar.bind(_recusar.bind("\"Você é quem sabe...\""))]])
 
 
 func pagar(valor: int) -> void:

@@ -42,10 +42,10 @@ const LONGE: Array[Vector2i] = [Vector2i(4, 50)]
 const PROCURANDO := 60.0
 ## O que ela diz ao abrir a ficha, por motivo.
 const MOTIVOS := {
-	"mochila": "Tudo isso na mochila, e você me diz que é pizzaiolo.",
+	"mochila": "Tudo isso na mochila, e você me vem com papo de pizzaiolo.",
 	"mentira": "\"Orégano\". Eu cozinho, viu? Aquilo não era orégano.",
-	"suborno": "Tentou comprar um policial. E ainda ofereceu pouco.",
-	"flagrante": "Uma estufa inteira. Nem o meu tomate cresce daquele jeito.",
+	"suborno": "Quis comprar um policial, é? E ainda ofereceu mixaria.",
+	"flagrante": "Uma estufa inteira, rapaz! Nem o meu tomate cresce daquele jeito.",
 }
 
 var jogador: Jogador
@@ -95,7 +95,7 @@ func _physics_process(_delta: float) -> void:
 	if not preso():
 		_delegada.dica_da_visita = "E: falar com a delegada" + (" (com coisa ilegal na mochila!)" if Estado.carrega_ilegal() else "")
 	elif Relogio.minutos >= Estado.preso.ate and not _delegada.conversando:
-		soltar("Pena cumprida! A porta está aberta.")
+		soltar("Pena cumprida! A porta tá aberta.")
 
 
 ## O celular fica na recepção.
@@ -159,10 +159,10 @@ func _na_cela(tela: TelaConversa) -> void:
 	if Estado.dinheiro_limpo >= p.fianca:
 		respostas.append(["Pago a fiança. (%s do dinheiro limpo)" % _reais(p.fianca), tela.encerrar.bind(pagar_fianca)])
 	if not p.ligou:
-		respostas.append(["Eu tenho direito a uma ligação.", _ligar.bind(tela)])
+		respostas.append(["Tenho direito a uma ligação, pô.", _ligar.bind(tela)])
 	respostas.append(["Vou cumprir a pena. (sai %s)" % quando_sai(), tela.encerrar.bind(cumprir)])
 	respostas.append(["Preciso pensar.", tela.encerrar])
-	var comeco: String = "Já pensou na vida?" if p.ouviu else MOTIVOS[p.motivo]
+	var comeco: String = "E aí, já pensou na vida?" if p.ouviu else MOTIVOS[p.motivo]
 	p.ouviu = true
 	tela.dizer(comeco + "\nA fiança é %s, em dinheiro limpo. Ou você sai %s." % [_reais(p.fianca), quando_sai()], respostas)
 
@@ -170,7 +170,7 @@ func _na_cela(tela: TelaConversa) -> void:
 func pagar_fianca() -> bool:
 	if not Estado.pagar(Estado.preso.fianca, false, "Fiança"):
 		return false
-	soltar("\"Está solto. E vê se fica só na pizza.\"")
+	soltar("\"Tá solto. E vê se fica só na pizza.\"")
 	return true
 
 
@@ -186,26 +186,26 @@ func preco_do_ze() -> int:
 
 
 func _ligar(tela: TelaConversa) -> void:
-	tela.dizer("Uma só. Capricha na escolha.", [
-		["Ligar para o Zé do Beco.", _ligar_para_o_ze.bind(tela)],
-		["Ligar para a minha mãe.", _ligar_para_a_mae.bind(tela)],
-		["Melhor guardar para depois.", _na_cela.bind(tela)]])
+	tela.dizer("Uma só, hein. Pensa bem.", [
+		["Ligar pro Zé do Beco.", _ligar_para_o_ze.bind(tela)],
+		["Ligar pra minha mãe.", _ligar_para_a_mae.bind(tela)],
+		["Melhor guardar pra depois.", _na_cela.bind(tela)]])
 
 
 func _ligar_para_o_ze(tela: TelaConversa) -> void:
 	Estado.preso.ligou = true
 	var preco := preco_do_ze()
 	if Estado.dinheiro_sujo >= preco:
-		tela.dizer("No telefone, o Zé: \"Fica frio, meu advogado te tira daí.\nEle cobra %s, do dinheiro sujo.\"" % _reais(preco), [
+		tela.dizer("No telefone, o Zé: \"Caraca, rodou, foi? Relaxa, meu advogado te tira daí.\nEle cobra %s, do dinheiro sujo.\"" % _reais(preco), [
 			["Manda ele vir. (paga %s do sujo)" % _reais(preco), tela.encerrar.bind(_veio_o_advogado.bind(preco))],
-			["Está caro. Deixa.", _na_cela.bind(tela)]])
+			["Tá caro, pô. Deixa.", _na_cela.bind(tela)]])
 	else:
-		tela.dizer("No telefone, o Zé: \"Sem dinheiro sujo, sem advogado, parceiro.\nMas chave de fenda abre muita coisa. De noite, abre mais.\"", [["Valeu pela dica...", _na_cela.bind(tela)]])
+		tela.dizer("No telefone, o Zé: \"Sem dinheiro sujo não tem advogado, mermão.\nMas ó: chave de fenda abre muita coisa. De noite, mais ainda.\"", [["Valeu pela visão...", _na_cela.bind(tela)]])
 
 
 func _veio_o_advogado(preco: int) -> void:
 	if Estado.pagar(preco, true):
-		soltar("O advogado do Zé chegou de terno roxo.\nVocê está solto.")
+		soltar("O advogado do Zé chegou de terno roxo.\nVocê tá solto.")
 
 
 ## A mãe só paga uma vez, e conta para o bairro inteiro.
@@ -214,15 +214,15 @@ func _ligar_para_a_mae(tela: TelaConversa) -> void:
 	if Estado.contadores.has("mae_pagou"):
 		tela.dizer("No telefone, a sua mãe: \"De novo?!\nVai ficar aí pensando no que fez.\"", [["Tá bom, mãe.", _na_cela.bind(tela)]])
 		return
-	tela.dizer("No telefone, a sua mãe: \"PRESO?! Meu filho está PRESO?!\nEstou indo aí. De chinelo na mão.\"", [
-		["Vem, mãe. (ela paga, só desta vez, e conta para o bairro)", tela.encerrar.bind(_veio_a_mae)],
+	tela.dizer("No telefone, a sua mãe: \"PRESO?! Meu filho tá PRESO?!\nEstou indo aí. De chinelo na mão.\"", [
+		["Vem, mãe. (ela paga, só desta vez, e conta pro bairro)", tela.encerrar.bind(_veio_a_mae)],
 		["Não precisa! Foi engano!", _na_cela.bind(tela)]])
 
 
 func _veio_a_mae() -> void:
 	Estado.contar("mae_pagou")
 	Estado.agradar(FOFOCA_DA_MAE)
-	soltar("A sua mãe pagou a fiança.\nO bairro inteiro já está sabendo.")
+	soltar("A sua mãe pagou a fiança.\nO bairro inteiro já tá sabendo.")
 	mandou_mensagem.emit("Mãe", "Paguei com o dinheiro da minha geladeira nova. Domingo você vem almoçar e a gente conversa. SÉRIO.")
 
 
@@ -260,30 +260,30 @@ static func preco_da_ficha() -> int:
 func _no_balcao(tela: TelaConversa) -> void:
 	if Estado.carrega_ilegal():
 		Estado.suspeitar(CHEIRO)
-		tela.dizer("Que cheiro é esse na sua mochila?\nEu vou piscar. Quando eu abrir o olho, você não está mais aqui.", [["Já fui! (a suspeita subiu)", tela.encerrar]])
+		tela.dizer("Que cheiro é esse nessa mochila, hein?\nVou piscar. Quando eu abrir o olho, quero ver você longe daqui.", [["Já fui! (a suspeita subiu)", tela.encerrar]])
 		return
-	var respostas := [["Como está a minha ficha?", _ver_a_ficha.bind(tela)]]
+	var respostas := [["E a minha ficha, como é que tá?", _ver_a_ficha.bind(tela)]]
 	if Estado.ficha > 0 and Estado.dinheiro_limpo >= preco_da_ficha():
 		respostas.append(["Quero limpar uma passagem da ficha. (%s)" % _reais(preco_da_ficha()), _limpar_a_ficha.bind(tela)])
 	var lanche := _lanche()
 	if lanche and _dia_do_lanche != Relogio.dia():
-		respostas.append(["Trouxe um lanche para o plantão: %s." % Itens.LISTA[lanche].nome.to_lower(), _dar_lanche.bind(tela, lanche)])
+		respostas.append(["Trouxe um lanche pro plantão: %s." % Itens.LISTA[lanche].nome.to_lower(), _dar_lanche.bind(tela, lanche)])
 	if Estado.no_esquema and _dia_do_trote != Relogio.dia():
 		respostas.append(["Tem uma briga no fim da rua de baixo! (trote, chance %d%%)" % roundi(TROTE_COLA * 100), _passar_trote.bind(tela)])
 	respostas.append(["Nada, não. Só passando.", tela.encerrar])
-	tela.dizer("Delegacia do bairro, delegada Sônia.\nFurto, briga ou barulho do vizinho?", respostas)
+	tela.dizer("Fala, meu filho. Delegada Sônia.\nÉ furto, briga ou barulho do vizinho?", respostas)
 
 
 func _ver_a_ficha(tela: TelaConversa) -> void:
-	var fala := "Ficha limpa." if Estado.ficha == 0 else "Você tem %d %s. A próxima fiança começa em %s." % [Estado.ficha, "passagem" if Estado.ficha == 1 else "passagens", _reais(fianca("mochila", 0))]
+	var fala := "Limpinha, por enquanto." if Estado.ficha == 0 else "Você tem %d %s. A próxima fiança começa em %s." % [Estado.ficha, "passagem" if Estado.ficha == 1 else "passagens", _reais(fianca("mochila", 0))]
 	if Estado.flagrado:
-		fala += "\nE para quem já teve estufa, na próxima não tem fiança."
+		fala += "\nE pra quem já teve estufa, na próxima não tem fiança."
 	elif Estado.suspeita < 25.0:
 		fala += "\nNinguém fala de você por aqui. Continue assim."
 	elif Estado.suspeita < 60.0:
 		fala += "\nMas já ouvi o seu nome no corredor."
 	else:
-		fala += "\nMas o seu nome está no quadro. Com foto."
+		fala += "\nMas o seu nome tá no quadro. Com foto."
 	tela.dizer(fala, [["Obrigado, delegada.", _no_balcao.bind(tela)]])
 
 
@@ -293,7 +293,7 @@ func _limpar_a_ficha(tela: TelaConversa) -> void:
 	Estado.ficha -= 1
 	if Estado.ficha == 0:
 		Estado.flagrado = false
-	tela.dizer("Taxa paga, carimbo dado.\n%s" % ("Sua ficha está limpa. Não estraga." if Estado.ficha == 0 else "Ainda sobrou coisa aqui, viu?"), [["Obrigado, delegada.", _no_balcao.bind(tela)]])
+	tela.dizer("Pagou, carimbou, tá resolvido.\n%s" % ("Sua ficha tá limpa. Não estraga." if Estado.ficha == 0 else "Ainda sobrou coisa aqui, viu?"), [["Obrigado, delegada.", _no_balcao.bind(tela)]])
 
 
 static func _lanche() -> String:
@@ -308,7 +308,7 @@ func _dar_lanche(tela: TelaConversa, item: String) -> void:
 	Estado.gastar(item)
 	Estado.suspeitar(LANCHE)
 	Som.tocar("certo")
-	tela.dizer("Isso não é suborno, né? É lanche. Lanche pode.\nVou falar bem de você no rádio. (a suspeita desceu)", [["Bom plantão!", _no_balcao.bind(tela)]])
+	tela.dizer("Isso não é suborno, né? É lanche. Lanche pode!\nVou falar bem de você lá no rádio. (a suspeita desceu)", [["Bom plantão!", _no_balcao.bind(tela)]])
 
 
 ## Se colar, a rua fica um minuto sem polícia.
@@ -316,10 +316,10 @@ func _passar_trote(tela: TelaConversa, sorte := randf()) -> void:
 	_dia_do_trote = Relogio.dia()
 	if sorte >= TROTE_COLA:
 		Estado.suspeitar(TROTE_FALHOU)
-		tela.dizer("Engraçado. Tenho uma câmera lá, e só vejo um cachorro dormindo.\nTrote é crime, sabia? (a suspeita subiu)", [["Devo ter me confundido...", tela.encerrar]])
+		tela.dizer("Engraçado... a câmera de lá só mostra um cachorro dormindo.\nTrote é crime, sabia, espertinho? (a suspeita subiu)", [["Ih, devo ter me confundido...", tela.encerrar]])
 		return
 	for p in gente.policiais():
 		if p.fase == Pessoa.Fase.PASSEANDO:
 			p.mandar(Pessoa.Fase.INVESTIGANDO, LONGE, PROCURANDO, func(quem: Pessoa) -> void: quem.sair())
-	tela.dizer("Atenção, viaturas: briga no fim da rua de baixo!\nObrigada pelo aviso, cidadão.", [["Imagina. Eu amo a lei.", tela.encerrar.bind(func() -> void:
+	tela.dizer("Atenção, viaturas: briga no fim da rua de baixo!\nObrigada pelo aviso, cidadão.", [["Que isso, eu amo a lei.", tela.encerrar.bind(func() -> void:
 		avisou.emit("A polícia foi toda para o fim da rua de baixo.\nAproveite enquanto dura!", 5.0, "policia", "bom"))]])

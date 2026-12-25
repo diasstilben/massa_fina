@@ -332,8 +332,8 @@ func _testar_missoes() -> void:
 	await _responder("volto")
 	_levar(["pacote", "pacote", "pacote"])
 	await _falar_com(missoes._quem)
-	await _responder("Está aqui")
-	await _responder("prazer")
+	await _responder("Tá na mão")
+	await _responder("Tamo junto")
 	_conferir("entregou para a Madrinha", est.missao == 2 and not est.tem("pacote") and est.dinheiro_sujo == 470_00, [est.missao, est.dinheiro_sujo])
 
 	missoes._folga_ate = 0.0
@@ -379,8 +379,8 @@ func _testar_missoes() -> void:
 		missoes._quem.position = missoes.onde()
 		missoes._quem.parar()
 		await _falar_com(missoes._quem)
-		await _responder("Está aqui")
-		await _responder("prazer")
+		await _responder("Tá na mão")
+		await _responder("Tamo junto")
 	_conferir("a historia vai ate a sociedade", est.missao == 6 and est.contadores.has("socio") and missoes.atual().is_empty(), est.missao)
 	_conferir("socio vende mais caro", est.preco_do_pacote("pacote_dourada") >= 240_00, est.preco_do_pacote("pacote_dourada"))
 	await _quadros(30)

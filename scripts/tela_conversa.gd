@@ -95,9 +95,9 @@ func _quem_lembra() -> void:
 	var quem := _cliente.aparencia()
 	var nivel := Fregues.nivel(quem)
 	if nivel == Fregues.Nivel.BRAVO:
-		var respostas := [["Foi um dia ruim. Me desculpa.", _fazer_as_pazes.bind(Falas.PAZES[0], 1, 0)], ["Reclamão. Vai querer ou não?", _fazer_as_pazes.bind(Falas.PAZES[2], -1, -1)]]
+		var respostas := [["Foi mal, eu tava num dia ruim.", _fazer_as_pazes.bind(Falas.PAZES[0], 1, 0)], ["Reclamão. Vai querer ou não?", _fazer_as_pazes.bind(Falas.PAZES[2], -1, -1)]]
 		if Estado.dinheiro_limpo >= CORTESIA:
-			respostas.push_front(["Hoje a bebida é por minha conta. (%s)" % _em_reais(CORTESIA), _dar_cortesia])
+			respostas.push_front(["Hoje a bebida é na faixa. (%s)" % _em_reais(CORTESIA), _dar_cortesia])
 		_dizer(Falas.sortear("bravo", Falas.BRAVOS), respostas)
 		return
 	_cliente.humor = 1
@@ -107,7 +107,7 @@ func _quem_lembra() -> void:
 		_cliente.vontade = de_sempre
 	var boato := Boatos.um() if nivel == Fregues.Nivel.AMIGO else ""
 	if boato:
-		_dizer("Chega mais, que eu ouvi uma coisa.\n" + boato, [["Valeu pelo aviso!", _pedir.bind("Amigo é para isso.")]])
+		_dizer("Chega mais, que eu ouvi uma coisa.\n" + boato, [["Valeu pelo aviso!", _pedir.bind("Amigo é pra isso, pô.")]])
 	else:
 		_pedir(Falas.sortear("fregues", Falas.FREGUESES))
 
@@ -192,11 +192,11 @@ func _proposta_do_ze() -> void:
 	if Estado.no_esquema:
 		fechar()
 		return
-	var fechar_negocio := [["Fechado. Me ensina como faz.", _fechar_com_o_ze.bind(true)], ["Fechado, e já sei como funciona. (pular o tutorial)", _fechar_com_o_ze.bind(false)]]
-	var ganho := ["E o que eu ganho com isso?", _dizer.bind(Falas.ZE.ganho, fechar_negocio)]
+	var fechar_negocio := [["Fechado! Me ensina aí.", _fechar_com_o_ze.bind(true)], ["Fechado, já manjo do corre. (pular o tutorial)", _fechar_com_o_ze.bind(false)]]
+	var ganho := ["Tá, e que que eu ganho com isso?", _dizer.bind(Falas.ZE.ganho, fechar_negocio)]
 	_dizer(Falas.ZE.chegada, [
-		["Que negócio é esse?", _dizer.bind(Falas.ZE.explica, [ganho, ["Isso não dá cadeia?", _dizer.bind(Falas.ZE.medo, [ganho])]])],
-		["Já sei como funciona. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)]])
+		["Que negócio é esse aí?", _dizer.bind(Falas.ZE.explica, [ganho, ["Isso não dá cadeia, não?", _dizer.bind(Falas.ZE.medo, [ganho])]])],
+		["Já manjo do corre. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)]])
 
 
 ## Não dá para sair no meio da proposta do Zé, que começa a história, nem de uma revista ou
@@ -216,13 +216,13 @@ func _fechar_com_o_ze(com_tutorial: bool) -> void:
 
 func _revista() -> void:
 	var policia := pizzaria.policia
-	var respostas := [["Pode olhar, seu guarda. (%s)" % ("é muita coisa: vai preso" if Policia.da_cadeia() else "perde o que for ilegal"), _na_revista.bind(policia.deixar_revistar)],
-		["É só orégano da pizzaria! (chance %d%%, senão vai preso)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
+	var respostas := [["Pode olhar, chefe. (%s)" % ("é muita coisa: vai preso" if Policia.da_cadeia() else "perde o que for ilegal"), _na_revista.bind(policia.deixar_revistar)],
+		["É só orégano da pizzaria, pô! (chance %d%%, senão vai preso)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
 	var valor: int = Policia.OFERTAS[Policia.CAFEZINHO].valor
 	if Estado.tem("rg_falso"):
-		respostas.append(["Aqui o meu documento. (usa o RG falso)", _na_revista.bind(policia.mostrar_rg)])
+		respostas.append(["Tá aqui o documento. (usa o RG falso)", _na_revista.bind(policia.mostrar_rg)])
 	elif Estado.dinheiro_sujo >= valor:
-		respostas.append(["Que tal %s para um cafezinho? (chance %d%%, senão vai preso)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
+		respostas.append(["E se rolar %s pro cafezinho? (chance %d%%, senão vai preso)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
 			_na_revista.bind(func(p: Pessoa) -> void: policia.pagar_cafezinho(p, randf()))])
 	_dizer(Falas.REVISTA, respostas)
 
@@ -237,12 +237,12 @@ func _na_revista(fazer: Callable) -> void:
 # --- o assalto ---
 
 func _assalto() -> void:
-	var respostas := [["Leva, moço, leva! (perde os pacotes e parte do dinheiro sujo)", encerrar.bind(assaltantes.entregar_tudo)]]
+	var respostas := [["Leva, moço, leva tudo! (perde os pacotes e parte do dinheiro sujo)", encerrar.bind(assaltantes.entregar_tudo)]]
 	var arma := Assaltantes.melhor_arma()
 	if arma:
 		respostas.append(["Mostrar: %s. (chance %d%%)" % [Itens.LISTA[arma].nome, roundi(Itens.LISTA[arma].acerta * 100)],
 			encerrar.bind(func() -> void: assaltantes.mostrar_arma(arma, randf()))])
-	respostas.append(["Você sabe quem eu sou? Sou do Zé do Beco! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
+	respostas.append(["Tá maluco? Eu fecho com o Zé do Beco! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
 		encerrar.bind(func() -> void: assaltantes.blefar(randf()))])
 	_dizer(Falas.ASSALTO.pick_random(), respostas)
 
@@ -297,12 +297,12 @@ func _propor() -> void:
 		_cliente.vontade = pizzaria.sortear_vontade(_cliente)
 		_cliente.quantos = randi_range(1, clampi(pizzaria.quantos_pacotes(_cliente.vontade), 1, 3))
 	if _cliente.vontade == "":
-		_dizer("Como assim, acabou? Que fase, hein...", [["Volta outro dia.", _dispensar]])
+		_dizer("Como assim, acabou? Mó fase, hein...", [["Volta outro dia.", _dispensar]])
 		return
-	_dizer("Quero %s. Dou %s na mão." % [_o_que_ele_quer(), _em_reais(_preco())], [
+	_dizer("Quero %s. Te dou %s na mão, agora." % [_o_que_ele_quer(), _em_reais(_preco())], [
 		["Fechado, %s." % _em_reais(_preco()), _combinar.bind(_preco(), "Beleza. Cadê?")],
-		["Por %s eu arrumo." % _em_reais(_preco_maior()), _pechinchar],
-		["Melhor não. Some daqui.", _dispensar]])
+		["Por %s eu desenrolo." % _em_reais(_preco_maior()), _pechinchar],
+		["Melhor não. Vaza daqui.", _dispensar]])
 
 
 func _o_que_ele_quer() -> String:
@@ -323,13 +323,13 @@ func _pechinchar() -> void:
 		_combinar(_preco_maior(), Falas.PECHINCHOU.pick_random())
 	else:
 		_dizer(Falas.NAO_PAGOU.pick_random() % _em_reais(_preco()), [
-			["Tá bom, %s." % _em_reais(_preco()), _combinar.bind(_preco(), "Agora sim. Cadê?")], ["Então nada feito.", _dispensar]])
+			["Tá bom, %s." % _em_reais(_preco()), _combinar.bind(_preco(), "Aí sim. Cadê?")], ["Então já era.", _dispensar]])
 
 
 ## Fecharam o preço. Com o pacote na mochila, dá para entregar ali mesmo.
 func _combinar(preco: int, fala: String) -> void:
 	_cliente.preco_combinado = preco
-	var esperar := ["Está guardado. Espera na mesa que eu levo.", _anotar]
+	var esperar := ["Tá guardado. Espera na mesa que eu levo.", _anotar]
 	if Estado.quantos_tem(_cliente.vontade) >= _cliente.quantos:
 		_dizer(fala, [["Passar por baixo do balcão.", _entregar], esperar])
 	else:

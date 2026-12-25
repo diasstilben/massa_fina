@@ -239,7 +239,7 @@ func _testar_fregueses() -> void:
 	c.interagir()
 	await _quadros(2)
 	_conferir("o bravo cobra", tela._opcoes.size() == 3, tela._fala)
-	await _responder("minha conta")
+	await _responder("na faixa")
 	_conferir("a bebida faz as pazes", est.fregueses[1] == 0 and est.dinheiro_limpo == 94_00 and c.humor == 1)
 	tela.fechar()
 	c.paciencia = 0.0

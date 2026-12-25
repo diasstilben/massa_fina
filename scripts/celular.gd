@@ -62,44 +62,44 @@ const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 ## Dia, hora, quem mandou, o texto e o que dá para responder: resposta, o que a pessoa
 ## diz de volta e quanto isso muda a suspeita. Em ordem de chegada.
 const MENSAGENS := [
-	[1, 9.3, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira.",
-		[["Comi sim, mãe!", "Esse é o meu orgulho! Come mais um pouco.", 0], ["Tô sem tempo, mãe.", "Sem tempo para comer? Tá bom. TÁ BOM.", 0]]],
-	[1, 15.0, "Seu Oswaldo", "O aluguel vence toda segunda: R$ 450. E toda vez que vence, sobe mais R$ 100.",
-		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Brincadeira, quero em dinheiro.", 0]]],
-	[2, 11.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?",
-		[["É orégano da pizza!", "Ah, bom. Guarda uma fatia para mim.", -4], ["A senhora está sonhando.", "Sonhando nada. Estou de olho, viu?", 4]]],
+	[1, 9.3, "Mãe", "Bom dia meu amor! Já comeu? Deixei marmita na tua geladeira",
+		[["Comi sim, mãe!", "Que orgulho! Agora come mais um pouquinho", 0], ["Tô sem tempo, mãe.", "Sem tempo pra comer? Ah tá. Tá bom. TÁ BOM.", 0]]],
+	[1, 15.0, "Seu Oswaldo", "Ó, o aluguel vence toda segunda: R$ 450. E toda vez que vence, sobe mais R$ 100. Já tô avisando pra não ter chororô.",
+		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Tô zoando, quero é dinheiro.", 0]]],
+	[2, 11.0, "Dona Cida", "Vizinho do céu, que cheiro é esse aí nos teus fundos? É orégano?",
+		[["É orégano da pizza, ué!", "Ah bom! Guarda uma fatia pra mim então", -4], ["A senhora tá sonhando.", "Sonhando o quê! Tô de olho, viu?", 4]]],
 	[3, 10.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter.",
-		[["Bom dia, família!", "Tia Neide mandou 14 corações.", 0], ["Quem me pôs nesse grupo?", "Sua mãe está digitando há 5 minutos.", 0]]],
-	[4, 12.0, "Dona Cida", "Passou uma viatura bem devagar aqui na rua. Só avisando.",
-		[["Valeu pelo aviso!", "Vizinho é para essas coisas.", -3], ["Não é comigo.", "Eu não disse que era...", 3]]],
-	[5, 12.0, "Mãe", "Você nunca responde. Está trabalhando demais?",
-		[["Te amo, mãe!", "Também te amo. Vem almoçar domingo!", 0], ["Muito trabalho, mãe.", "Trabalho honesto, espero.", 0]]],
-	[6, 15.0, "Seu Oswaldo", "Ouvi dizer que a pizzaria vai bem...",
-		[["O movimento caiu muito...", "Sei. E essa fila na porta?", 0], ["Vamos conversar.", "Passa aqui. Com uma pizza.", 0]]],
+		[["Bom dia, família!", "Tia Neide mandou 14 corações e um áudio de 6 minutos.", 0], ["Quem me pôs nesse grupo?", "Sua mãe tá digitando faz 5 minutos.", 0]]],
+	[4, 12.0, "Dona Cida", "Menino, passou uma viatura beeem devagar aqui na rua. Só tô avisando, tá?",
+		[["Valeu pelo aviso!", "Vizinho é pra essas coisas", -3], ["Não é comigo.", "Ué, eu nem falei que era...", 3]]],
+	[5, 12.0, "Mãe", "Nunca mais me respondeu. Tá trabalhando demais, é?",
+		[["Te amo, mãe!", "Também te amo! Vem almoçar domingo, vai ter lasanha", 0], ["Muito trabalho, mãe.", "Trabalho honesto, eu espero, né.", 0]]],
+	[6, 15.0, "Seu Oswaldo", "Tão falando por aí que a pizzaria tá bombando...",
+		[["Que nada, tá fraco demais...", "Aham, sei. E essa fila na porta é o quê?", 0], ["Vamos conversar.", "Passa aqui então. Com uma pizza na mão.", 0]]],
 ]
 ## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
 ## respostas.
 const MENSAGENS_DO_ZE := [
-	["especial", 5, "Sobrou dinheiro sujo? O seu Manoel do mercadinho, lá do lado da delegacia, vende sem nota. Mais caro, mas não pergunta nada.",
-		[["Do lado da delegacia?!", "O melhor esconderijo, parceiro.", 0], ["Boa dica.", "Eu sou cheio delas.", 0]]],
-	["especial", 11, "Está cansado? No app Obras tem a aba Equipe. O Tonho, meu primo, cuida das plantas para você. Ele recebe em dinheiro sujo.",
-		[["Ele é de confiança?", "É primo. Mais ou menos, então.", 0], ["Vou ver.", "Mas cozinheiro e garçonete não sabem do bunker, hein? Fundos fechados!", 0]]],
-	["colher", 2, "Colheita boa! Só fica de olho em praga: ela para a planta e passa para as outras. Chinelo resolve.",
-		[["Chinelo?!", "Minha mãe resolvia tudo com ele.", 0], ["Anotado.", "Tem um no seu baú, que eu vi.", 0]]],
-	["especial", 6, "A Dona Cida é boazinha, mas vê tudo. Fecha os fundos e leva um doce para ela de vez em quando.",
-		[["Qual doce?", "Pudim. Sempre pudim.", 0], ["Ela me adora.", "Ela me adorava também.", 0]]],
-	["especial", 1, "Primeira venda, hein! Agora cuidado com a polícia: nada de andar de bobeira com pacote na mochila.",
-		[["Pode deixar.", "É isso. Fica esperto.", 0], ["E se me pararem?", "Corre para casa ou para a pizzaria. Lá eles não entram à toa.", 0]]],
-	["especial", 3, "De noite tem gente assaltando quem anda com pacote. Compra um taco de bete no meu app, em Armas.",
-		[["E como eu uso?", "Ele chegou perto, aperta o número do espaço da mochila.", 0], ["Sei me virar.", "É o que todo mundo diz.", 0]]],
-	["especial", 2, "Tenho semente bem melhor, mas só vendo para quem tem respeito. Vende, entrega e o seu nome cresce.",
-		[["Como eu ganho respeito?", "Encomenda na hora certa. É o que mais conta.", 0], ["Deixa comigo.", "É assim que se fala.", 0]]],
-	["especial", 4, "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda.",
-		[["Valeu pelo toque.", "Tamo junto. Apaga essa conversa.", 0], ["E se ele não aceitar?", "Todo mundo aceita. Alguns só demoram mais.", 0]]],
-	["encomenda", 2, "Vai andar com pacote na rua? Leva uma caixa de pizza na mochila. Entregador ninguém revista.",
-		[["Genial.", "Eu sei.", 0], ["E se me pararem?", "Corre. Ou diz que é orégano.", 0]]],
-	["lavar", 2, "Não exagera na lavagem. Quanto mais pizza vender, mais dá para lavar sem ninguém estranhar.",
-		[["Lavar na máquina ainda me assusta.", "Sai até cheiroso.", 0], ["E se eu lavar demais?", "Aí o caixa não explica, e o guarda aparece.", 0]]],
+	["especial", 5, "Coé, sobrou dinheiro sujo aí? O seu Manoel do mercadinho, do lado da delegacia, vende sem nota. É mais caro, mas o coroa não pergunta nada.",
+		[["Do lado da delegacia?!", "Melhor esconderijo que tem, pô. Kkkk", 0], ["Boa dica.", "Só dou papo bom, tu tá ligado.", 0]]],
+	["especial", 11, "Tá quebrado, né? No app Obras tem a aba Equipe. O Tonho, meu primo, cuida das planta pra tu. O pagamento dele é no dinheiro sujo.",
+		[["O cara é de confiança?", "É primo, né... então mais ou menos kkkk", 0], ["Vou ver.", "Só não vacila: cozinheiro e garçonete não sabem do bunker, hein? Fundos fechados!", 0]]],
+	["colher", 2, "Aí, colheita braba! Só fica ligado em praga: trava a planta e passa pras outra. Mete o chinelo que resolve.",
+		[["Chinelo?!", "Minha coroa resolvia tudo no chinelo.", 0], ["Anotado.", "Tem um no teu baú, que eu já dei uma olhada kkkk", 0]]],
+	["especial", 6, "Se liga na Dona Cida: a véia é gente boa, mas filma tudo. Fecha os fundos e leva um docinho pra ela de vez em quando.",
+		[["Qual doce?", "Pudim, pô. Sempre pudim.", 0], ["Ela me adora.", "Me amava também. Até me ver correndo dos cana.", 0]]],
+	["especial", 1, "Primeira venda, moleque! Agora atividade com os cana: nada de ficar de bobeira na rua com pacote na mochila.",
+		[["Pode deixar.", "É isso. Fica na atividade.", 0], ["E se me pararem?", "Mete o pé pra casa ou pra pizzaria. Lá eles não entram à toa.", 0]]],
+	["especial", 3, "Papo reto: de noite tão metendo a mão em quem anda com pacote. Pega um taco de bete no meu app, em Armas.",
+		[["E como eu uso?", "O cara colou em tu, aperta o número do espaço da mochila. Tchau e bença.", 0], ["Sei me virar.", "Todo mundo fala isso. Aí perde o tênis.", 0]]],
+	["especial", 2, "Tenho umas semente muito mais braba, mas só passo pra quem tem respeito. Vende, entrega e teu nome vai subindo.",
+		[["Como eu ganho respeito?", "Encomenda na hora certa. É o que mais conta na rua.", 0], ["Deixa comigo.", "Assim que eu gosto, cria.", 0]]],
+	["especial", 4, "Visão de amigo: mete um cadeado na porta dos fundos. E deixa sempre uns duzentos do sujo separado pros cana.",
+		[["Valeu pelo toque.", "Tmj. Agora apaga essa conversa, doido.", 0], ["E se ele não aceitar?", "Todo mundo aceita, pô. Uns só fazem charme.", 0]]],
+	["encomenda", 2, "Vai rodar com pacote na rua? Joga uma caixa de pizza na mochila. Quem é que desconfia de entregador?",
+		[["Genial.", "Eu sei, eu sei. Sou brabo.", 0], ["E se me pararem?", "Mete o pé. Ou fala que é orégano, sei lá.", 0]]],
+	["lavar", 2, "Não vai com muita sede na lavagem, não. Quanto mais pizza tu vender, mais dá pra lavar sem ninguém crescer o olho.",
+		[["Botar na máquina ainda me assusta.", "Relaxa, sai até cheirosinho.", 0], ["E se eu lavar demais?", "Aí o caixa não explica, os cana brota e babou.", 0]]],
 ]
 const AJUDA := [
 	["WASD", "Andar e escolher"], ["E", "Usar, abrir e comer"], ["Q", "Levar, trocar de aba"], ["1 a 6", "Usar item da mochila"],
@@ -497,7 +497,7 @@ func _comprar(item: String) -> void:
 	var preco: int = Itens.LISTA[item].preco
 	_deu_certo = false
 	if not Estado.liberado(item):
-		recado = "O Zé só vende para quem tem respeito."
+		recado = "O Zé só vende pra quem tem respeito."
 		return
 	if preco > _no_bolso(sujo):
 		recado = "Falta dinheiro " + ("sujo!" if sujo else "limpo!")

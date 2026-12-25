@@ -111,19 +111,19 @@ func _ao_virar_o_dia(dia: int) -> void:
 	if (dia - 1) % DIAS_DO_ALUGUEL == 0:
 		_cobrar_aluguel()
 	elif dia % DIAS_DO_ALUGUEL == 0:
-		mandou_mensagem.emit("Seu Oswaldo", "Amanhã é dia de aluguel: %s. Não vai me esquecer, hein." % Estado.em_reais(aluguel()))
+		mandou_mensagem.emit("Seu Oswaldo", "Amanhã é dia de aluguel, hein: %s. Não vem com historinha." % Estado.em_reais(aluguel()))
 
 
 func _cobrar_aluguel() -> void:
 	var valor := aluguel()
 	Estado.alugueis += 1
 	if Estado.pagar(valor, false, "Aluguel"):
-		mandou_mensagem.emit("Seu Oswaldo", "Recebi os %s. Assim que eu gosto de inquilino." % Estado.em_reais(valor))
+		mandou_mensagem.emit("Seu Oswaldo", "Caiu os %s aqui. Assim que eu gosto!" % Estado.em_reais(valor))
 		return
 	# Paga o que tem; o resto vira dívida, descontada das próximas pizzas
 	var parte := maxi(Estado.dinheiro_limpo, 0)
 	if parte:
 		Estado.pagar(parte, false, "Parte do aluguel")
 	Estado.divida += roundi((valor - parte) * 1.2)
-	mandou_mensagem.emit("Seu Oswaldo", "Faltou aluguel! Vou ficar com metade de cada pizza até você me pagar %s." % Estado.em_reais(Estado.divida))
+	mandou_mensagem.emit("Seu Oswaldo", "Cadê o resto do aluguel, rapaz?! Vou pegar metade de cada pizza até você me pagar %s." % Estado.em_reais(Estado.divida))
 	avisou.emit("Aluguel atrasado: metade de cada pizza vai para o seu Oswaldo.", 6.0, "limpo", "ruim")

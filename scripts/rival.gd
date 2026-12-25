@@ -44,8 +44,8 @@ func _ao_virar_o_dia(dia: int) -> void:
 		if vendidos >= VENDAS and dia >= Estado.rival_volta:
 			var primeira := Estado.rival_volta == 0
 			Estado.rival = COMECA if primeira else VOLTA
-			mandou_mensagem.emit(ZE, "Apareceu um tal de Marreco vendendo na praça. Ele rouba freguês e derruba o preço. Vai lá de tarde e dá um jeito nele." if primeira
-				else "O Marreco voltou para a praça. Esse não aprende.")
+			mandou_mensagem.emit(ZE, "Deu ruim: brotou um tal de Marreco vendendo na praça. O cara tá roubando freguês e jogando o preço lá embaixo. Cola lá de tarde e desenrola com ele." if primeira
+				else "Ih, o Marreco voltou pra praça. Esse mané não aprende.")
 		return
 	if dia <= Estado.tregua_ate:
 		return
@@ -92,10 +92,10 @@ func _conversar(tela: TelaConversa) -> void:
 	var respostas := []
 	if Estado.dinheiro_sujo >= TREGUA:
 		respostas.append(["Toma %s, e cada um fica na sua por %d dias." % [_reais(TREGUA), DIAS_DE_TREGUA], tela.encerrar.bind(fazer_tregua)])
-	respostas.append(["Some da minha praça. (chance %d%%)" % roundi(chance_de_assustar() * 100), tela.encerrar.bind(func() -> void: assustar(randf()))])
-	respostas.append(["Um passarinho vai contar para a polícia. (perde respeito)", tela.encerrar.bind(entregar)])
-	respostas.append(["Só estava passando.", tela.encerrar])
-	tela.dizer("Olha só, o pizzaiolo! Veio comprar ou veio chorar?\n%d%% dessa praça já é minha, chefia." % roundi(Estado.rival), respostas)
+	respostas.append(["Vaza da minha praça. (chance %d%%)" % roundi(chance_de_assustar() * 100), tela.encerrar.bind(func() -> void: assustar(randf()))])
+	respostas.append(["Um passarinho vai cantar pros cana. (perde respeito)", tela.encerrar.bind(entregar)])
+	respostas.append(["Só tava passando.", tela.encerrar])
+	tela.dizer("Alá, o pizzaiolo! Veio comprar ou veio chorar, mané?\n%d%% dessa praça já é minha, tá ligado?" % roundi(Estado.rival), respostas)
 
 
 func fazer_tregua() -> void:

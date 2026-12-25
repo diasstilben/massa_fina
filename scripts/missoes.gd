@@ -10,35 +10,35 @@ extends Enredo
 ## das e ate: só nessas horas. premio em centavos, sujo. fim: o que o Zé diz depois.
 const LISTA := [
 	{"nome": "O caderninho", "pede": 3, "tipo": "achar", "icone": "caderninho", "ponto": Vector2i(53, 41), "pegar": "pegar o caderninho do Zé",
-		"texto": "Deu ruim: perdi na praça o caderninho com o nome de todo mundo que me deve. Acha antes da polícia!",
+		"texto": "Mermão, deu muito ruim: perdi na praça o caderninho com o nome de geral que me deve. Acha isso antes dos cana, pelo amor!",
 		"dica": "Caiu em algum canto da praça. Está marcado no mapa.", "premio": 120_00, "respeito": 2,
-		"fim": "Você salvou a minha vida. E a sua: o seu nome estava na página 2."},
+		"fim": "Caraca, salvou minha vida, cria. E a tua também: teu nome tava na página 2 kkkk"},
 	{"nome": "A Madrinha", "pede": 8, "tipo": "entregar", "item": "pacote", "quantos": 3, "icone": "pacote", "ponto": Vector2i(72, 28), "quem": 16,
-		"texto": "Quem manda no bairro é a Madrinha, e ela quer provar o seu produto. Leva 3 pacotes de Verdinha no fim da rua de baixo.",
+		"texto": "Papo sério: quem manda nessa área é a Madrinha, e ela quer provar o teu bagulho. Leva 3 pacotes de Verdinha lá no fim da rua de baixo. E respeito, hein!",
 		"dica": "Leve 3 pacotes de Verdinha para a Madrinha, no ponto do mapa.", "premio": 350_00, "respeito": 4,
-		"chega": "Então é você o famoso pizzaiolo.\nO Zé fala muito. Vamos ver se o produto fala também.", "falta": "Três pacotes, meu filho. Eu não repito pedido.",
-		"recebe": "Hum. Limpo, seco e bem embalado.\nVocê tem futuro. Só não me faça perder tempo.",
-		"fim": "Ela gostou! Da última pessoa que ela não gostou, ninguém mais ouviu falar. Mudou para Curitiba."},
+		"chega": "Então tu que é o famoso pizzaiolo.\nO Zé fala pra caramba. Quero ver se o produto fala também.", "falta": "Três pacotes, meu filho. Não me faz repetir.",
+		"recebe": "Hum. Limpinho, sequinho, bem embalado.\nTu tem futuro, menino. Só não me faz perder tempo.",
+		"fim": "Ela curtiu! O último que ela não curtiu, ninguém nunca mais viu. Foi morar em Curitiba, coitado."},
 	{"nome": "Tem dedo-duro na rua", "pede": 14, "tipo": "contar", "conta": "conversa", "quantos": 4, "icone": "perigo",
-		"texto": "Alguém anda contando as nossas coisas para a polícia. Conversa com 4 pessoas na rua e escuta o que elas dizem.",
+		"texto": "Tem X9 na área, mano. Alguém tá cantando a gente pros cana. Troca ideia com 4 pessoas na rua e vê o que tão falando.",
 		"dica": "Converse com quem passa na calçada.", "premio": 150_00, "respeito": 4, "efeito": "dedo_duro",
-		"fim": "Todo mundo falou o mesmo nome: Marreco. Ele quer a sua praça e está usando a polícia para isso."},
+		"fim": "Geral falou o mesmo nome: Marreco. O safado quer a tua praça e tá usando os cana pra isso. Mó X9."},
 	{"nome": "A pasta da delegacia", "pede": 22, "tipo": "achar", "icone": "pasta", "ponto": Vector2i(60, 12), "pegar": "pegar a pasta com o seu nome", "precisa": "pe_de_cabra", "das": 22.0, "ate": 5.0,
-		"texto": "Tem uma pasta com o seu nome na mesa do delegado. Entra lá depois das 22h e pega. Leva um pé de cabra, que a gaveta é trancada.",
+		"texto": "Sujou: tem uma pasta com o teu nome na sala do fundo da delegacia. Brota lá depois das 22h e pega. Leva um pé de cabra, que a gaveta tá trancada.",
 		"dica": "Só entre 22h e 5h, com um pé de cabra na mochila. É a sala do fundo da delegacia.", "premio": 200_00, "respeito": 6, "efeito": "pasta",
-		"fim": "Li a sua pasta inteira. A foto ficou péssima. Já virou cinza."},
+		"fim": "Li a tua pasta todinha. Tu saiu feio demais na foto kkkk. Já taquei fogo."},
 	{"nome": "Carga da madrugada", "pede": 35, "tipo": "entregar", "item": "pacote_dourada", "quantos": 4, "icone": "pacote_dourada", "ponto": Vector2i(4, 50), "quem": 11, "das": 0.0, "ate": 5.0,
-		"texto": "Freguês de fora, dinheiro grosso: 4 pacotes de Dourada, depois da meia-noite, no fim da rua de baixo. Vai descansado.",
+		"texto": "Pintou um cara de fora com a carteira gorda: 4 pacotes de Dourada, depois da meia-noite, no fim da rua de baixo. Tira um cochilo antes, hein.",
 		"dica": "Entre 0h e 5h, com 4 pacotes de Dourada. Cuidado com assalto.", "premio": 1600_00, "respeito": 8,
-		"chega": "Você é o do Zé? Mostra.\nEu tenho um ônibus às cinco.", "falta": "Eu disse quatro. De Dourada.\nVolta quando tiver.",
-		"recebe": "Coisa fina. Na minha cidade não tem isso.\nVocê nunca me viu.",
-		"fim": "O homem já pediu mais. O seu nome passou da ponte, parceiro."},
+		"chega": "Tu que é o do Zé? Mostra aí, rapidão.\nMeu busão sai às cinco.", "falta": "Falei quatro, pô. De Dourada.\nVolta quando tiver.",
+		"recebe": "Caraca, coisa fina. Lá na minha área não tem disso.\nTu nunca me viu, falou?",
+		"fim": "O cara já quer mais! Teu nome atravessou a ponte, cria. Tá famosinho."},
 	{"nome": "Pudim com a Madrinha", "pede": 50, "tipo": "entregar", "item": "pudim", "quantos": 1, "icone": "pudim", "ponto": Vector2i(21, 15), "quem": 16, "das": 14.0, "ate": 22.0,
-		"texto": "A Madrinha vai aí na pizzaria, em pessoa. Ela só fecha negócio comendo pudim. Arruma um pudim, pelo amor de Deus.",
+		"texto": "Mano do céu, a Madrinha vai colar aí na pizzaria, em pessoa! Ela só fecha negócio comendo pudim. Arruma um pudim, pelo amor de Deus.",
 		"dica": "Com um pudim na mochila, fale com ela no balcão, entre 14h e 22h.", "premio": 500_00, "respeito": 12, "efeito": "socio",
-		"chega": "Bonita, a sua fachada. Quase acreditei que era uma pizzaria.\nCadê o meu pudim?", "falta": "Sem pudim, sem negócio.",
-		"recebe": "Sem furinho. Perfeito.\nA partir de hoje, você é meu sócio. Todo mundo vai pagar mais caro.",
-		"fim": "Sócio da Madrinha! Eu que te ensinei tudo. Não esquece de mim, hein?"},
+		"chega": "Ajeitadinha, a tua fachada. Quase caí que era pizzaria mesmo.\nCadê o meu pudim?", "falta": "Sem pudim, sem negócio.",
+		"recebe": "Sem um furinho. Perfeito.\nDe hoje em diante, tu é meu sócio. Geral vai te pagar mais caro.",
+		"fim": "SÓCIO DA MADRINHA! Caraca, moleque! Fui eu que te ensinei tudo, hein. Não esquece dos cria."},
 ]
 const FOLGA := 420.0 # minutos do jogo entre uma e outra
 const VISTA := 200.0
@@ -124,9 +124,9 @@ func _pegar() -> void:
 func _conversar(tela: TelaConversa) -> void:
 	var m := atual()
 	if Estado.quantos_tem(m.item) < m.quantos:
-		tela.dizer(m.falta, [["Já volto.", tela.encerrar]])
+		tela.dizer(m.falta, [["Já volto, rapidão.", tela.encerrar]])
 		return
-	tela.dizer(m.chega, [["Está aqui: %d × %s." % [m.quantos, Itens.LISTA[m.item].nome.to_lower()], _entregar.bind(tela)], ["Ainda não.", tela.encerrar]])
+	tela.dizer(m.chega, [["Tá na mão: %d × %s." % [m.quantos, Itens.LISTA[m.item].nome.to_lower()], _entregar.bind(tela)], ["Ainda não, calma aí.", tela.encerrar]])
 
 
 func _entregar(tela: TelaConversa) -> void:
@@ -135,7 +135,7 @@ func _entregar(tela: TelaConversa) -> void:
 		Estado.gastar(m.item)
 	# Já entregou: sair com Esc também conclui
 	tela.ao_desistir = _acabou
-	tela.dizer(m.recebe, [["Foi um prazer.", tela.encerrar.bind(_acabou)]])
+	tela.dizer(m.recebe, [["Tamo junto.", tela.encerrar.bind(_acabou)]])
 
 
 func _acabou() -> void:

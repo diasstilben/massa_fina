@@ -314,10 +314,10 @@ func _reparar(funcao: String, p: Pessoa, delta: float) -> void:
 func _chantagem(tela: TelaConversa, funcao: String) -> void:
 	var respostas := []
 	if Estado.dinheiro_sujo >= SILENCIO:
-		respostas.append(["Você não viu nada. (paga %s sujo)" % _reais(SILENCIO), tela.encerrar.bind(comprar_silencio.bind(funcao))])
-	respostas.append(["Que tal um aumento de %d%%, para sempre?" % roundi((AUMENTO - 1.0) * 100), tela.encerrar.bind(dar_aumento.bind(funcao))])
-	respostas.append(["Está na rua! (a suspeita sobe)", tela.encerrar.bind(_mandar_embora.bind(funcao))])
-	tela.dizer("Patrão, eu não sou de reparar nas coisas dos outros...\nMas aquele alçapão ali não dá em porão de farinha, não.", respostas)
+		respostas.append(["Tu não viu nada, hein. (paga %s sujo)" % _reais(SILENCIO), tela.encerrar.bind(comprar_silencio.bind(funcao))])
+	respostas.append(["E se rolar um aumento de %d%%, pra sempre?" % roundi((AUMENTO - 1.0) * 100), tela.encerrar.bind(dar_aumento.bind(funcao))])
+	respostas.append(["Tá na rua! (a suspeita sobe)", tela.encerrar.bind(_mandar_embora.bind(funcao))])
+	tela.dizer("Patrão, eu não sou de me meter na vida dos outros, não...\nMas aquele alçapão ali não dá em porão de farinha nem aqui nem na China.", respostas)
 
 
 func comprar_silencio(funcao: String) -> void:
@@ -347,11 +347,11 @@ func _mandar_embora(funcao: String) -> void:
 ## Conversa de quem está sem serviço: também é aqui que se manda embora.
 func _papo(tela: TelaConversa, funcao: String) -> void:
 	var fala: String = {
-		"cozinheiro": "Patrão, trabalhei em navio, quartel e casamento.\nForno a lenha é o único que não reclama.",
-		"garconete": "A mesa do canto pediu o meu telefone.\nDei o número da delegacia.",
-		"jardineiro": "Eu converso com as plantas, primo.\nElas acham o senhor muito tenso.",
+		"cozinheiro": "Patrão, já trampei em navio, quartel e casamento.\nForno a lenha é o único que não enche o saco.",
+		"garconete": "O cara da mesa do canto pediu meu zap.\nPassei o da delegacia.",
+		"jardineiro": "Eu troco ideia com as plantinha, primo.\nElas tão te achando mó tenso.",
 	}[funcao]
 	tela.dizer(fala, [["Continua assim. (%s por dia)" % _reais(salario(funcao)), tela.encerrar],
-		["Preciso te dispensar.", tela.encerrar.bind(func() -> void:
+		["Vou ter que te dispensar.", tela.encerrar.bind(func() -> void:
 			avisou.emit("%s não trabalha mais aqui." % NOMES[funcao], 4.0, "gente:%d" % APARENCIA[funcao])
 			_dispensar(funcao))]])

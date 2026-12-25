@@ -80,7 +80,7 @@ func _cuidar_da_chuva() -> void:
 	if chove:
 		avisou.emit("Começou a chover: menos gente e menos polícia na rua.", 5.0, "gente:4", "")
 		if not Estado.contadores.has("chuva") and Estado.no_esquema:
-			mandou_mensagem.emit("Zé do Beco", "Chuva é a melhor amiga do corre: a polícia só enxerga metade, e ladrão não gosta de se molhar.")
+			mandou_mensagem.emit("Zé do Beco", "Choveu, é dia de corre, cria: os cana só enxerga metade, e ladrão não gosta de se molhar.")
 		Estado.contar("chuva")
 
 
