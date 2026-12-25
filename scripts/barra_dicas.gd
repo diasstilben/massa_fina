@@ -2,7 +2,7 @@ class_name BarraDicas
 extends Control
 ## No alto da tela: a meta de agora, com o que fazer e quanto falta. Embaixo dela, o
 ## perigo do momento ou uma dica. A tecla H esconde a meta e as dicas; perigo aparece
-## sempre.
+## sempre. No tutorial quem fala é o Zé, com o rosto dele, e a tecla P pula tudo.
 
 const LETRA := 11
 const COR_FUNDO := Color(0.1, 0.12, 0.17, 0.92)
@@ -12,15 +12,20 @@ const COR_META := Color("#ffd35a")
 const COR_FEITO := Color("#6fcf6a")
 const COR_PERIGO := Color("#ff5f4c")
 const COR_DICA := Color("#6ec3ff")
+## Segundos para apertar P de novo e pular mesmo.
+const CONFIRMAR := 3.0
+const COR_DO_ZE := Color("#c98cf0")
 const ENTRADA := 6.0 # quanto mais alto, mais rápido o cartão de baixo aparece
 
 @export var itens: Texture2D
 @export var obras: Texture2D
+@export var contatos: Texture2D
 
 var metas: Metas
 var escondida := false
 var _de_baixo := {}
 var _forca := 0.0
+var _confirmando := 0.0
 
 
 func _process(delta: float) -> void:
@@ -28,11 +33,12 @@ func _process(delta: float) -> void:
 		return
 	# Com um menu aberto, sai da frente
 	visible = not metas.pizzaria.jogador.ocupado
+	_confirmando -= delta
 	var novo := metas.perigo()
 	if novo:
 		novo.cor = COR_PERIGO
 		novo.rotulo = "CUIDADO"
-	elif not escondida and metas.agora():
+	elif not escondida and not Metas.no_tutorial() and metas.agora():
 		novo = metas.agora()
 		novo.cor = COR_FEITO
 		novo.rotulo = "AGORA"
@@ -48,6 +54,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dicas"):
 		escondida = not escondida
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pular") and visible and Metas.no_tutorial():
+		get_viewport().set_input_as_handled()
+		if _confirmando > 0.0:
+			Metas.pular_tutorial()
+			Som.tocar("certo")
+		else:
+			_confirmando = CONFIRMAR
+			Som.tocar("tique")
 
 
 func _draw() -> void:
@@ -60,10 +74,17 @@ func _draw() -> void:
 		y = 24.0
 	else:
 		var meta := metas.atual()
-		var cor := COR_FEITO if metas.festejando() else COR_META
+		var do_ze := Metas.no_tutorial()
+		var cor := COR_FEITO if metas.festejando() else COR_DO_ZE if do_ze else COR_META
 		var cartao := {"texto": "Feito! " + meta.texto if metas.festejando() else meta.texto, "dica": meta.dica, "icone": meta.icone, "cor": cor,
 			"rotulo": "%d/%d" % [metas.feito(), meta.quanto], "parte": float(metas.feito()) / meta.quanto, "premio": meta.premio}
+		if do_ze:
+			cartao.icone = "ze"
 		y = _cartao(cartao, 0.0, 1.0) + 6.0
+		if do_ze:
+			_tecla("P", Vector2(size.x / 2.0 - 52, y - 2))
+			_escrever("aperte de novo para pular" if _confirmando > 0.0 else "pular o tutorial", Vector2(size.x / 2.0 - 32, y + 10), 160, 10, COR_META if _confirmando > 0.0 else Color(COR_TEXTO, 0.8))
+			y += 20.0
 	if _forca > 0.0 and _de_baixo:
 		_cartao(_de_baixo, y - (1.0 - _forca) * 10.0, _forca)
 
@@ -100,7 +121,9 @@ func _cartao(c: Dictionary, y: float, forca: float) -> float:
 
 
 func _icone(icone: String, onde: Rect2, forca: float) -> void:
-	if Obras.ICONES.has(icone):
+	if icone == "ze":
+		draw_texture_rect_region(contatos, onde.grow(2), Rect2(32, 0, 32, 32), Color(1, 1, 1, forca))
+	elif Obras.ICONES.has(icone):
 		draw_texture_rect_region(obras, onde, Obras.regiao(icone), Color(1, 1, 1, forca))
 	else:
 		draw_texture_rect_region(itens, onde, Itens.regiao(icone), Color(1, 1, 1, forca))

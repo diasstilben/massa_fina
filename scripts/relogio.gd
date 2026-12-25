@@ -1,16 +1,16 @@
 extends Node
 ## O horário do jogo. Fica disponível no jogo inteiro com o nome Relogio.
-## Um segundo de verdade é um minuto no jogo: o dia inteiro dura 24 minutos.
+## Dois segundos de verdade são um minuto no jogo: o dia inteiro dura 48 minutos.
 
 signal mudou_hora(hora: int)
 signal novo_dia(dia: int)
 
-const MINUTOS_POR_SEGUNDO := 1.0
+const MINUTOS_POR_SEGUNDO := 0.5
 const MINUTOS_DO_DIA := 1440
 const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
-## O jogo começa às 8h de uma segunda.
-const INICIO := 8 * 60.0
+## O jogo começa às 9h de uma segunda, e é a hora em que ele acorda.
+const INICIO := 9 * 60.0
 
 ## Minutos desde a meia-noite do primeiro dia.
 var minutos := INICIO
@@ -36,6 +36,11 @@ func dia() -> int:
 
 func dia_da_semana() -> String:
 	return SEMANA[(dia() - 1) % 7]
+
+
+## Quantos minutos faltam para essa hora.
+func ate_as(quando: float) -> float:
+	return fposmod(quando - fmod(minutos, MINUTOS_DO_DIA), MINUTOS_DO_DIA)
 
 
 ## Hora com fração: 18.5 é seis e meia da noite.

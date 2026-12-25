@@ -1,10 +1,13 @@
 class_name Policia
 extends Node
 ## O que a polícia faz quando a suspeita sobe: primeiro um policial entra para
-## olhar, e com a barra cheia vem a batida.
+## olhar, e com a barra cheia vem a batida. E, na rua, quem anda com coisa ilegal perto
+## deles pode ser revistado.
 
 ## Acharam a plantação: fim de jogo.
 signal flagrante
+## Alcançaram o jogador na rua, para revistar.
+signal quer_revistar(policial: Pessoa)
 ## O jogador puxou conversa com um policial.
 signal quer_subornar(policial: Pessoa)
 
@@ -12,7 +15,7 @@ const SUSPEITA_DA_VISITA := 50.0
 ## Um pouco abaixo de 100, porque a barra desce sozinha a cada instante.
 const SUSPEITA_DA_BATIDA := 99.5
 ## Segundos de folga entre uma visita e outra.
-const FOLGA := 120.0
+const FOLGA := 240.0
 const ALIVIO_DA_VISITA := -15.0
 ## Por onde o policial passa olhando: salão, balcão, cozinha e porta dos fundos.
 const RONDA: Array[Vector2i] = [Vector2i(18, 16), Vector2i(22, 15), Vector2i(22, 13), Vector2i(18, 13)]
@@ -36,14 +39,33 @@ const SEM_CONVERSA := 90.0
 ## Minutos do jogo com a pizzaria lacrada.
 const INTERDICAO := 180.0
 const PRESSA := 2.2
+## Revista: a que distância eles reparam, quantos segundos até mandarem parar, a que
+## distância desistem e por quanto tempo correm atrás.
+const REPARA := 125.0
+const DEMORA_PARA_REPARAR := 2.5
+const ESCAPOU := 340.0
+const FOLEGO := 15.0
+const ENCOSTOU := 30.0
+const FOLGA_DA_REVISTA := 90.0
+const SUSPEITA_DA_FUGA := 8.0
+const SUSPEITA_DA_REVISTA := 12.0
+const SUSPEITA_DA_MENTIRA := 20.0
+const RESPEITO_DA_REVISTA := -2
+const CAFEZINHO := 1 # a oferta do meio
 
 var em_batida := false
+## Responde se o jogador está na rua, onde dá para ser revistado.
+var na_rua := func() -> bool: return false
 
 var _gente: Gente
 var _pizzaria: Pizzaria
 var _fundos: Porta
 var _visitante: Pessoa
 var _folga := 0.0
+var _atras: Pessoa # quem está correndo atrás dele
+var _reparou := 0.0
+var _correndo := 0.0
+var _folga_da_revista := 0.0
 
 
 func preparar(gente: Gente, pizzaria: Pizzaria, fundos: Porta) -> void:
@@ -56,6 +78,7 @@ func _physics_process(delta: float) -> void:
 	if _gente == null or em_batida:
 		return
 	_folga -= delta
+	_vigiar_a_rua(delta)
 	if Estado.suspeita >= SUSPEITA_DA_BATIDA:
 		comecar_batida()
 	elif Estado.suspeita >= SUSPEITA_DA_VISITA and _folga <= 0.0 and _visitante == null:
@@ -81,6 +104,109 @@ func _fim_da_visita(policial: Pessoa) -> void:
 	Estado.suspeitar(ALIVIO_DA_VISITA)
 	_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"", 4.0, "policia", "bom")
 	policial.sair()
+
+
+# --- revista na rua ---
+
+func perseguindo() -> bool:
+	return is_instance_valid(_atras) and _atras.fase == Pessoa.Fase.ABORDANDO
+
+
+## Com uma caixa de pizza na mochila, parece só uma entrega.
+static func disfarcado() -> bool:
+	return Estado.tem("caixa_pizza")
+
+
+func _vigiar_a_rua(delta: float) -> void:
+	_folga_da_revista -= delta
+	var jogador := _pizzaria.jogador
+	if perseguindo():
+		if _atras.conversando:
+			return
+		_correndo += delta
+		var longe := _atras.position.distance_to(jogador.position)
+		if not na_rua.call() or longe > ESCAPOU or _correndo > FOLEGO:
+			_escapou()
+		elif longe < ENCOSTOU:
+			quer_revistar.emit(_atras)
+		return
+	if _folga_da_revista > 0.0 or jogador.ocupado or not Estado.carrega_ilegal() or not na_rua.call():
+		_reparou = 0.0
+		return
+	var perto: Pessoa = null
+	for p in _gente.policiais():
+		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA:
+			perto = p
+	if perto == null:
+		_reparou = maxf(_reparou - delta, 0.0)
+		return
+	_reparou += delta * (0.4 if disfarcado() else 1.0)
+	if _reparou >= DEMORA_PARA_REPARAR:
+		_mandar_parar(perto)
+
+
+func _mandar_parar(policial: Pessoa) -> void:
+	_atras = policial
+	_correndo = 0.0
+	_reparou = 0.0
+	policial.abordar()
+	policial.falar("Parado aí, cidadão!", 2.0)
+	Som.tocar("alerta")
+
+
+func _escapou() -> void:
+	Estado.suspeitar(SUSPEITA_DA_FUGA)
+	_pizzaria.avisou.emit("Você escapou da revista! Mas ele vai lembrar do seu rosto.", 5.0, "policia", "bom")
+	_liberar(_atras)
+
+
+func _liberar(policial: Pessoa) -> void:
+	_atras = null
+	_folga_da_revista = FOLGA_DA_REVISTA
+	policial.sem_conversa = SEM_CONVERSA
+	if policial.fase == Pessoa.Fase.ABORDANDO:
+		policial.sair()
+
+
+static func chance_de_enganar() -> float:
+	return clampf(0.4 + (0.35 if disfarcado() else 0.0) - 0.3 * Estado.suspeita / Estado.MAXIMO, 0.05, 0.95)
+
+
+## Deixa olhar a mochila: perde tudo o que é ilegal.
+func deixar_revistar(policial: Pessoa) -> void:
+	_perder_tudo(policial, SUSPEITA_DA_REVISTA)
+
+
+func _perder_tudo(policial: Pessoa, suspeita: float) -> void:
+	Estado.perder_ilegais()
+	Estado.suspeitar(suspeita)
+	Estado.respeitar(RESPEITO_DA_REVISTA)
+	_pizzaria.avisou.emit("Levaram tudo o que era ilegal. Você perdeu respeito.", 5.0, "policia", "ruim")
+	_liberar(policial)
+
+
+## Diz que é orégano. Sorte vai de 0 a 1. Devolve se colou.
+func enganar(policial: Pessoa, sorte: float) -> bool:
+	if sorte >= chance_de_enganar():
+		_perder_tudo(policial, SUSPEITA_DA_MENTIRA)
+		return false
+	_pizzaria.avisou.emit("\"Cheiro bom, esse orégano. Circulando!\"", 4.0, "policia", "bom")
+	_liberar(policial)
+	return true
+
+
+func mostrar_rg(policial: Pessoa) -> void:
+	if Estado.gastar("rg_falso"):
+		_pizzaria.avisou.emit("\"Tudo certo, senhor... Astolfo. Boa noite.\"", 4.0, "policia", "bom")
+		_liberar(policial)
+
+
+## Um dinheiro na mão, ali mesmo. Se ele recusar, leva tudo.
+func pagar_cafezinho(policial: Pessoa, sorte: float) -> void:
+	if tentar_suborno(policial, CAFEZINHO, sorte):
+		_liberar(policial)
+	else:
+		_perder_tudo(policial, SUSPEITA_DA_REVISTA)
 
 
 # --- suborno na rua ---
@@ -116,6 +242,7 @@ func comecar_batida() -> void:
 	em_batida = true
 	Som.tocar("sirene")
 	_visitante = null
+	_atras = null
 	_pizzaria.esvaziar()
 	for p in _gente.policiais():
 		p.mandar(Pessoa.Fase.BATIDA, NA_PORTA, 0.5, _chegou_na_porta, PRESSA)

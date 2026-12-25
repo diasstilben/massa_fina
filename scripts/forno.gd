@@ -5,7 +5,7 @@ extends Node2D
 
 const TEMPO_PARA_ASSAR := 10.0
 ## Depois de pronta, quanto aguenta antes de queimar.
-const TEMPO_PARA_QUEIMAR := 12.0
+const TEMPO_PARA_QUEIMAR := 20.0
 const SUSPEITA_DA_FUMACA := 3.0
 
 @export var pizzaria: Pizzaria

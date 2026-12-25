@@ -5,10 +5,10 @@ extends Node2D
 
 enum Fase { SEM_CANTEIRO, VAZIO, CRESCENDO, PRONTO }
 
-const PRECO := 100_00 # em dinheiro sujo
-const AGUA_DURA := 80.0
+const PRECO := 150_00 # em dinheiro sujo
+const AGUA_DURA := 120.0
 ## Segundos de terra seca que a planta aguenta.
-const SECA_MATA := 240.0
+const SECA_MATA := 360.0
 const FOLHAS := 3
 const FOLHAS_DO_ADUBO := 2
 
@@ -73,6 +73,18 @@ func _crescer(delta: float) -> void:
 	if sede >= SECA_MATA:
 		_esvaziar()
 		bunker.avisou.emit("Uma planta secou e morreu.", 4.0, _folha(), "ruim")
+
+
+## Ele dormiu: a planta cresce enquanto a água de ontem durar, e amanhece com sede.
+func passar_a_noite(segundos: float) -> void:
+	if fase != Fase.CRESCENDO:
+		return
+	var molhada := minf(agua, segundos)
+	agua -= molhada
+	if com_luz():
+		crescimento += molhada
+	if crescimento >= tempo_para_crescer():
+		fase = Fase.PRONTO
 
 
 func disponivel() -> bool:

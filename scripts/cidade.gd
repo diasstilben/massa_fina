@@ -54,6 +54,8 @@ func _ready() -> void:
 	_bunker.quer_plantar.connect($Tela/TelaPlantar.abrir)
 	_bunker.lavadora().abriu.connect($Tela/TelaLavar.abrir)
 	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
+	$Cama.deitou.connect(_dormir)
+	_contar_a_historia()
 	for veiculo: Veiculo in $Veiculos.get_children():
 		veiculo.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
@@ -71,7 +73,7 @@ func _ready() -> void:
 	$Tela/TelaSuborno.policia = $Policia
 	$Tela/TelaConversa.pizzaria = $Pizzaria
 	$Tela/TelaConversa.na_frente = $Tela/Hud
-	$Pizzaria.quer_conversar.connect($Tela/TelaConversa.abrir)
+	$Pizzaria.quer_conversar.connect(_conversar)
 	$Policia.quer_subornar.connect($Tela/TelaSuborno.abrir)
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
@@ -90,6 +92,58 @@ func _ready() -> void:
 	for obra: String in AVISO_DA_OBRA:
 		_erguer(obra)
 	_atualizar_cobertura()
+
+
+## O Zé, o aluguel, as encomendas e a seta do tutorial.
+func _contar_a_historia() -> void:
+	var aqui := func() -> String: return lugar_em(_jogador.position)
+	$Historia.pizzaria = $Pizzaria
+	$Historia.gente = $Gente
+	$Historia.lugar = aqui
+	$Historia.avisou.connect($Tela/Avisos.avisar)
+	$Historia.quer_conversar.connect(_conversar)
+	$Encomendas.gente = $Gente
+	$Encomendas.avisou.connect($Tela/Avisos.avisar)
+	for quem: Node in [$Historia, $Encomendas]:
+		quem.mandou_mensagem.connect(_celular.mandar)
+	_celular.encomendas = $Encomendas
+	$Tela/TelaConversa.historia = $Historia
+	$Policia.na_rua = func() -> bool: return aqui.call() in ["Rua", "Praça"]
+	$Policia.quer_revistar.connect(_conversar)
+	_metas.historia = $Historia
+	_metas.encomendas = $Encomendas
+	_metas.lugares.assign({"caixa": $Caixa, "geladeira": $Geladeiras/DaPizzaria, "alcapao": $Alcapao})
+	$Guia.metas = _metas
+	$Guia.barra = $Tela/BarraDicas
+	Estado.ganhou_respeito.connect(func(nivel: int) -> void:
+		var libera := Itens.a_venda("semente").filter(func(s: String) -> bool: return Itens.LISTA[s].get("respeito", 0) == nivel)
+		$Tela/Avisos.avisar("Respeito na rua: %s!%s" % [Estado.NIVEIS[nivel][1], "\nO Zé liberou a %s." % Itens.LISTA[libera[0]].nome if libera else ""], 6.0, libera[0] if libera else "pacote", "sujo"))
+
+
+## Conversa que começa sozinha: o que estiver aberto sai da frente.
+func _conversar(quem: Pessoa) -> void:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno]:
+		if menu.visible:
+			menu.fechar()
+	if _jogador.veiculo:
+		_jogador.descer(_jogador.position)
+	$Tela/TelaConversa.abrir(quem)
+
+
+## Pula para a manhã. A plantação e a conta de luz andam junto.
+func _dormir() -> void:
+	if $Policia.em_batida or $Pizzaria.clientes():
+		$Tela/Avisos.avisar("Agora não dá para dormir!", 3.0, "cliente", "ruim")
+		return
+	if $Pizzaria.aberta:
+		$Pizzaria.alternar()
+	var minutos := Relogio.ate_as(Relogio.INICIO)
+	_bunker.passar_a_noite(minutos / Relogio.MINUTOS_POR_SEGUNDO)
+	Relogio.avancar(minutos)
+	Estado.descansar()
+	_escurecer(1.2)
+	Som.tocar("roupa")
+	$Tela/Avisos.avisar("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()], 4.0, "cafezinho", "bom")
 
 
 ## As obras que aumentam a loja mudam o mapa na hora.
@@ -154,6 +208,7 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 func _physics_process(_delta: float) -> void:
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
+	_minimapa.encomenda = $Encomendas.onde()
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
@@ -195,6 +250,8 @@ func trocar_de_andar(desce: bool) -> void:
 	_jogador.position = _bunker.position + Bunker.CHEGADA if desce else $Alcapao.position
 	$Ambiente.no_bunker = desce
 	Som.tocar("escada")
+	if desce:
+		Estado.contar("descer")
 	# Lá embaixo a câmera não pode ficar presa na beira do bairro
 	const LONGE := 10000000
 	var limites: Array = [-LONGE, -LONGE, LONGE, LONGE] if desce else _limites_da_camera
@@ -203,9 +260,13 @@ func trocar_de_andar(desce: bool) -> void:
 	_camera.limit_right = limites[2]
 	_camera.limit_bottom = limites[3]
 	_camera.reset_smoothing()
+	_escurecer(0.35)
+
+
+func _escurecer(segundos: float) -> void:
 	var escuro: ColorRect = $Tela/Escuro
 	escuro.color.a = 1.0
-	create_tween().tween_property(escuro, "color:a", 0.0, 0.35)
+	create_tween().tween_property(escuro, "color:a", 0.0, segundos)
 
 
 func _ao_ser_pego() -> void:

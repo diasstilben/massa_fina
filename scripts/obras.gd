@@ -6,19 +6,19 @@ class_name Obras
 ## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite. espaco:
 ## aumenta o mapa. precisa: a obra que vem antes.
 const LISTA := {
-	"forno": {"preco": 120_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
-	"receita": {"preco": 150_00, "sobe": 1.5, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
-	"fama": {"preco": 100_00, "sobe": 1.55, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
-	"varanda": {"preco": 300_00, "sobe": 2.5, "maximo": 3, "espaco": true, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
-	"salao": {"preco": 400_00, "sobe": 2.0, "maximo": 3, "espaco": true, "nome": "Salão maior", "texto": "Compra a casa do vizinho e derruba a parede."},
-	"cozinha": {"preco": 350_00, "sobe": 1.0, "maximo": 1, "espaco": true, "nome": "Cozinha maior", "texto": "Uma sala nova atrás da cozinha, para mais aparelhos."},
-	"forno2": {"preco": 300_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
-	"geladeira2": {"preco": 250_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
-	"bunker_maior": {"preco": 400_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
-	"contador": {"preco": 200_00, "sobe": 1.55, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
-	"irrigacao": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
-	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
-	"lavadora": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
+	"forno": {"preco": 220_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
+	"receita": {"preco": 280_00, "sobe": 1.6, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
+	"fama": {"preco": 200_00, "sobe": 1.6, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
+	"varanda": {"preco": 600_00, "sobe": 2.5, "maximo": 3, "espaco": true, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"salao": {"preco": 1200_00, "sobe": 2.0, "maximo": 3, "espaco": true, "nome": "Salão maior", "texto": "Compra a casa do vizinho e derruba a parede."},
+	"cozinha": {"preco": 900_00, "sobe": 1.0, "maximo": 1, "espaco": true, "nome": "Cozinha maior", "texto": "Uma sala nova atrás da cozinha, para mais aparelhos."},
+	"forno2": {"preco": 800_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
+	"geladeira2": {"preco": 600_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
+	"bunker_maior": {"preco": 900_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
+	"contador": {"preco": 350_00, "sobe": 1.6, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
+	"irrigacao": {"preco": 250_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
+	"estufa": {"preco": 350_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
+	"lavadora": {"preco": 300_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",

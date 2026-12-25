@@ -12,17 +12,24 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A loja de fachada é uma **pizzaria**.
 - Começa do zero, com uma pizzaria bem pequena: duas mesas e um canteiro só. Depois dá para expandir e comprar outras.
 - A plantação fica escondida nos fundos da loja.
-- O dinheiro sujo é lavado em uma máquina de lavar, no bunker, e perde 10%. Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Passar do espaço levanta suspeita.
+- O dinheiro sujo é lavado em uma máquina de lavar, no bunker, e perde 20%. Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Passar do espaço levanta suspeita.
 - A polícia investiga, e ser descoberto é o grande risco.
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
 - Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
+- O personagem começa honesto. O Zé do Beco aparece na primeira vez que ele entra na pizzaria e propõe o negócio do bunker. Dá para recusar, e ele volta no outro dia.
+- O começo tem um tutorial, narrado pelo Zé, que dá para pular.
+- O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence a cada dois dias e sempre sobe.
+- As coisas acontecem devagar: poucos clientes no começo e uma mensagem de cada vez.
+- O Zé manda encomendas para entregar no bairro, com hora marcada. Elas pagam mais que o balcão.
+- O personagem tem respeito na rua, em cinco níveis. Ele libera sementes, encomendas maiores e preço melhor.
+- Policial na rua pode parar e revistar quem carrega coisa ilegal. Dá para correr, mentir, pagar ou mostrar um RG falso. A caixa de pizza disfarça.
 - A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
 - O mapa tem a pizzaria, a delegacia e a casa do personagem, onde dá para entrar. As outras casas são só cenário.
 - O jogo todo se passa em um quarteirão, para continuar leve.
 - O personagem tem vida, fome e dinheiro em reais.
 - A geladeira abre e mostra o que tem para comer, sempre com comida e bebida bem brasileiras. As marcas são paródias, como a Cerveja Redonda.
-- O jogo tem horário, dia da semana, dia e noite. Um segundo de verdade é um minuto no jogo.
+- O jogo tem horário, dia da semana, dia e noite. Dois segundos de verdade são um minuto no jogo, para dar tempo de entender o que acontece. De noite dá para dormir até as 9h.
 - A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
 - São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
 - A casa tem um baú, que aumenta com dinheiro limpo.
@@ -35,9 +42,9 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Quem chega ao balcão conversa cara a cara com o personagem. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
 - A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno.
 - A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
-- O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro.
+- O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro. As duas melhores exigem respeito.
 - O bunker tem um baú de sementes e uma estante para os pacotes.
-- São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados, e os outros custam dinheiro sujo.
+- São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados e vazios, e os outros custam dinheiro sujo.
 - Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - Dá para tentar subornar qualquer policial na rua. Se ele aceita, a suspeita desce e o dinheiro vai embora. Se recusa, a suspeita sobe.
@@ -123,9 +130,9 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
 
-**Segunda fase:** vida no bairro, com vendas na rua, revista e suborno.
+**Segunda fase, pronta:** vida no bairro, com encomendas, revista e suborno.
 
-**Mais para frente:** entregas, outras lojas, funcionários, reformas, história e vários tipos de planta.
+**Mais para frente:** save, outras lojas, funcionários e o final da história.
 
 ## Ideias para o quarteirão
 

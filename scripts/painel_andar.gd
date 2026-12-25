@@ -1,6 +1,7 @@
 extends Control
 ## Embaixo da suspeita, o que está acontecendo no outro andar. De cima se vê cada
-## canteiro do bunker; do bunker, o forno, os clientes e a água do regador.
+## canteiro do bunker; do bunker, o forno, os clientes e a água do regador. Antes do
+## acordo com o Zé não tem o que mostrar do bunker.
 
 const COLUNAS := 4
 const QUADRO := 38.0
@@ -37,7 +38,7 @@ func _draw() -> void:
 		return
 	if Bunker.fica_em(pizzaria.jogador.position):
 		_da_pizzaria()
-	else:
+	elif Estado.no_esquema:
 		_do_bunker()
 
 

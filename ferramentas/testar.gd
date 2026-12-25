@@ -68,6 +68,7 @@ func _rodar() -> void:
 	var cena: Node2D = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	var portas: Node = cena.get_node("Portas")
 	var cobertura: CanvasItem = cena.get_node("Cobertura")
@@ -105,20 +106,20 @@ func _rodar() -> void:
 	_conferir("nome do lugar", cena.lugar_em(Vector2(54, 15) * T) == "Delegacia" and cena.lugar_em(Vector2(35, 24) * T) == "Rua")
 	var est: Node = root.get_node("Estado")
 	_conferir("reais", est.em_reais(0) == "R$ 0,00" and est.em_reais(150_00) == "R$ 150,00" and est.em_reais(1234567_89) == "R$ 1.234.567,89" and est.em_reais(-1005) == "-R$ 10,05", est.em_reais(1234567_89))
-	_conferir("so paga se tiver", not est.pagar(150_01) and est.pagar(50_00) and est.dinheiro_limpo == 100_00)
+	_conferir("so paga se tiver", not est.pagar(100_01) and est.pagar(50_00) and est.dinheiro_limpo == 50_00)
 	est.ganhar(30_00, true)
-	_conferir("dinheiro sujo separado", est.dinheiro_sujo == 30_00 and est.dinheiro_limpo == 100_00)
+	_conferir("dinheiro sujo separado", est.dinheiro_sujo == 30_00 and est.dinheiro_limpo == 50_00)
 	est.barriga = 50.0
 	est.vida = 60.0
-	est.passar_tempo(48)
+	est.passar_tempo(96)
 	_conferir("fome aumenta com o tempo", absf(est.barriga - 40) < 0.01 and est.vida == 60.0, est.barriga)
-	est.passar_tempo(1000)
+	est.passar_tempo(2000)
 	est.passar_tempo(10)
 	_conferir("barriga vazia tira vida", est.barriga == 0.0 and est.vida < 60 and est.com_fome(), est.vida)
 	est.passar_tempo(100000)
 	_conferir("vida nao passa do minimo", est.vida == 5.0, est.vida)
 	var aberta: Control = cena.get_node("Tela/TelaGeladeira")
-	for g: Array in [["DaPizzaria", Vector2(17.5, 12.5)], ["DaCasa", Vector2(22.5, 34.5)]]:
+	for g: Array in [["DaPizzaria", Vector2(23.5, 12.7)], ["DaCasa", Vector2(22.5, 34.5)]]:
 		var gel: Node2D = cena.get_node("Geladeiras/" + g[0])
 		var itens: Array = gel.estoque.keys()
 		est.barriga = 20.0
@@ -192,7 +193,7 @@ func _rodar() -> void:
 	var forno: PointLight2D = luzes.get_node("Forno")
 	var antes_dele: float = rel.minutos
 	await _quadros(120)
-	_conferir("um segundo e um minuto", absf(rel.minutos - antes_dele - 2) < 0.1, rel.minutos - antes_dele)
+	_conferir("dois segundos sao um minuto", absf(rel.minutos - antes_dele - 1) < 0.1, rel.minutos - antes_dele)
 	rel.minutos = 12 * 60.0
 	await _quadros(2)
 	var claro: float = cena.get_node("Ambiente").color.get_luminance()
@@ -268,11 +269,28 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	var tela: Control = cena.get_node("Tela/Celular")
 	est.dinheiro_limpo = 10_00
 	est.dinheiro_sujo = 0
-	_conferir("celular recebeu mensagens", tela._recebidas == tela.MENSAGENS.size() and tela.nao_lidas() > 0, tela.nao_lidas())
+	est.divida = 0
+	est.encomenda = {}
+	est.contadores["oferta"] = 1
+	# Oito dias se passaram de uma vez: tudo na fila, e uma de cada vez
+	await _quadros(3)
+	_conferir("celular: mensagens esperam na fila", tela._recebidas == tela.MENSAGENS.size() and tela._fila.size() > 5, tela._fila.size())
+	tela._intervalo = 0.0
+	var antes: int = tela.nao_lidas()
+	await _quadros(60)
+	_conferir("celular: chega uma por vez", tela.nao_lidas() == antes + 1 and tela._intervalo > 25.0, [antes, tela.nao_lidas()])
+	while tela._fila:
+		tela._intervalo = 0.0
+		await _quadros(1)
+	tela._intervalo = 9999.0
+	for de: String in tela.CONTATOS:
+		if not tela._conversas.has(de):
+			tela._receber(de, "Oi", 8, 10.0, [["Oi", "Tchau", 0]])
+	tela._receber("Seu Oswaldo", "Ouvi dizer...", 8, 11.0, tela.MENSAGENS[-1][4])
 	await _segurar(KEY_C, 2)
 	_conferir("celular abre com C", tela.visible and j.ocupado)
 	await _segurar(KEY_E, 2)
-	var antes: int = tela.nao_lidas()
+	antes = tela.nao_lidas()
 	_conferir("zipzop: lista de conversas", tela._tela == 1 and tela._ordem.size() == tela.CONTATOS.size() and tela._ordem[0] == "Seu Oswaldo", tela._ordem)
 	await _segurar(KEY_E, 2)
 	var conversa: Dictionary = tela._conversas["Seu Oswaldo"]
@@ -283,10 +301,11 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	_conferir("zipzop: responder", conversa.linhas.size() == linhas + 1 and conversa.linhas[-1].minha and conversa.linhas[-1].texto == "Vamos conversar." and conversa.opcoes.is_empty(), conversa.linhas[-1])
 	await _quadros(170)
 	_conferir("zipzop: a pessoa responde de volta", conversa.linhas.size() == linhas + 2 and not conversa.linhas[-1].minha and conversa.novas == 0)
-	for i in 8:
+	for i in conversa.linhas.size() + 2:
 		await _segurar(KEY_W, 1)
 	_conferir("zipzop: rola a conversa ate a primeira", tela._rolagem == conversa.linhas.size() - 1, tela._rolagem)
 	est.suspeita = 20.0
+	tela._conversas["Dona Cida"].opcoes = tela.MENSAGENS[2][4]
 	tela._abrir_conversa("Dona Cida")
 	tela._responder(0)
 	_conferir("zipzop: acalmar a vizinha baixa a suspeita", est.suspeita < 18.0, est.suspeita)
@@ -302,27 +321,66 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	await _segurar(KEY_E, 2)
 	var no_bau := _contar(est.bau, "cerveja")
 	await _segurar(KEY_E, 2)
-	_conferir("celular: compra chega no bau", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00)
+	_conferir("celular: compra chega no bau", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
 	_conferir("banco: compra aparece no extrato", est.extrato[0].motivo == "Cerveja Redonda" and est.extrato[0].valor == -6_00, est.extrato[0])
 	var extrato: int = est.extrato.size()
 	await _segurar(KEY_E, 2)
 	_conferir("celular: sem dinheiro nao compra", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
-	for i in 30:
+	# A grade: D vai para o lado, S desce uma fileira
+	await _segurar(KEY_D, 1)
+	await _segurar(KEY_S, 1)
+	_conferir("celular: anda pela grade", tela.escolhido == 4, tela.escolhido)
+	for i in 12:
 		await _segurar(KEY_S, 1)
-	var produtos: Array = tela._produtos()
-	_conferir("celular: rola ate o fim", tela.escolhido == produtos.size() - 1 and tela._linha(tela.escolhido).end.y <= tela._conteudo().end.y - 40)
-	await _segurar(KEY_ESCAPE, 2)
+	var total: int = tela._ofertas().size()
+	_conferir("celular: rola ate o fim", tela.escolhido / 3 == (total - 1) / 3 and tela._linha(tela.escolhido).end.y <= tela._conteudo().end.y - tela.DETALHE, [tela.escolhido, total])
+	await _segurar(KEY_Q, 1)
+	_conferir("celular: Q troca de aba", tela._secao == 1 and tela.escolhido == 0 and tela._rolagem == 0)
+	await _segurar(KEY_A, 1)
+	_conferir("celular: passar da beirada troca de aba", tela._secao == 0)
+	await _clicar(tela, tela._aba(2).get_center())
+	_conferir("celular: clicar na aba", tela._secao == 2)
+	var cabem := true
+	for loja: int in tela.SECOES:
+		tela.abrir_em(loja)
+		for s in tela.SECOES[loja].size():
+			tela._abrir_secao(s)
+			for o: Dictionary in tela._ofertas():
+				var altura: float = ThemeDB.fallback_font.get_multiline_string_size(o.texto, HORIZONTAL_ALIGNMENT_LEFT, 276, 11).y
+				if altura > 32 or tela._largura(o.trava if o.trava else o.nota, 11) > 276 or tela._largura(o.nome, 14) > 260:
+					cabem = false
+					print("nao cabe: ", o.nome, " ", altura)
+	_conferir("celular: textos dos produtos cabem", cabem)
+	tela.abrir_em(0)
+
+	est.no_esquema = false
 	await _clicar(tela, tela._app(2).get_center())
-	_conferir("celular: clique abre o Ze do Beco", tela._tela == 3)
-	est.dinheiro_sujo = 25_00
+	_conferir("celular: Ze trancado antes do acordo", tela._tela == 0 and tela.recado != "", tela.recado)
+	est.no_esquema = true
+	await _clicar(tela, tela._app(2).get_center())
+	_conferir("celular: clique abre o Ze do Beco nos corres", tela._tela == 3 and tela._nos_corres() and tela._ofertas().is_empty())
 	await _segurar(KEY_E, 2)
-	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.sementes, "semente") == 3 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00)
+	_conferir("celular: sem corre, E nao faz nada", tela._tela == 3 and est.encomenda.is_empty())
+	await _segurar(KEY_D, 1)
+	est.dinheiro_sujo = 30_00
+	await _segurar(KEY_E, 2)
+	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.sementes, "semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00, tela.recado)
+	est.dinheiro_sujo = 500_00
+	await _segurar(KEY_D, 1)
+	await _segurar(KEY_E, 2)
+	_conferir("celular: semente boa so com respeito", _contar(est.sementes, "semente_braba") == 0 and "respeito" in tela.recado, tela.recado)
+	est.dinheiro_sujo = 5_00
 	_conferir("banco: dinheiro sujo nao deixa rastro", est.extrato.size() == extrato)
 	await _segurar(KEY_ESCAPE, 2)
 	await _clicar(tela, tela._app(4).get_center())
 	_conferir("celular: lanterna acende", j.lanterna_acesa())
 	await _segurar(KEY_E, 2)
 	_conferir("celular: lanterna apaga", not j.lanterna_acesa())
+	for t in 10:
+		tela.abrir_em(t)
+		if t == 6:
+			tela._abrir_conversa("Mãe")
+		await _quadros(2)
 	await _segurar(KEY_C, 2)
 	_conferir("celular fecha com C", not tela.visible and not j.ocupado)
 

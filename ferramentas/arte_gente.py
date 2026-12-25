@@ -3,7 +3,7 @@ Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
-vem dois policiais e o sujeito suspeito, de capuz."""
+vem dois policiais, o sujeito suspeito, de capuz, e o Ze do Beco."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -27,6 +27,7 @@ PESSOAS = [
     (P2, "#2a1d1a", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P4, "#1d1614", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P1, "#3a2620", "#565b68", "#3e424d", "#2f3440", "#21252e", "capuz"),
+    (P1, "#1b1026", "#5b3a86", "#3a2358", "#2f3440", "#21252e", "capuz"),
 ]
 
 

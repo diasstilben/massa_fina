@@ -3,10 +3,10 @@ extends Node2D
 ## A caixa de luz do bunker. Lá embaixo não entra sol: a planta só cresce com as
 ## lâmpadas acesas. Elas gastam luz, a conta chega todo dia, e às vezes o disjuntor cai.
 
-## Centavos por segundo para cada fileira de 4 canteiros: uns R$ 6 por dia.
-const GASTO_POR_FILEIRA := 0.42
+## Centavos por segundo para cada fileira de 4 canteiros: uns R$ 7 por dia.
+const GASTO_POR_FILEIRA := 0.25
 ## Segundos de lâmpada acesa até o disjuntor cair, sorteados entre estes dois.
-const CAI_DEPOIS_DE := Vector2(420.0, 720.0)
+const CAI_DEPOIS_DE := Vector2(900.0, 1500.0)
 
 @export var bunker: Bunker
 
@@ -31,11 +31,16 @@ func _process(delta: float) -> void:
 		# Pisca para chamar a atenção
 		queue_redraw()
 		return
-	gasto += delta * GASTO_POR_FILEIRA * ceili(bunker.canteiros().size() / 4.0)
+	gastar(delta)
 	if bunker.tem_planta_crescendo():
 		cai_em -= delta
 		if cai_em <= 0.0:
 			_cair()
+
+
+func gastar(segundos: float) -> void:
+	if ligado:
+		gasto += segundos * GASTO_POR_FILEIRA * ceili(bunker.canteiros().size() / 4.0)
 
 
 func _cair() -> void:

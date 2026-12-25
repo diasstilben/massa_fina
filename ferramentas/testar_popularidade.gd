@@ -80,6 +80,7 @@ func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
 	gente = cena.get_node("Gente")
@@ -141,7 +142,7 @@ func _testar_popularidade() -> void:
 	for i in 3:
 		piz._proximo_cliente = 0.0
 		await _quadros(3)
-	_conferir("mais famosa, vem varios", piz.clientes().size() == 3 and piz.movimento() == 4, piz.clientes().size())
+	_conferir("mais famosa, vem varios", piz.clientes().size() == 3 and piz.movimento() == 3, piz.clientes().size())
 	var calma := 0.0
 	var cheia := 0.0
 	for i in 60:
@@ -157,7 +158,7 @@ func _testar_popularidade() -> void:
 	var comum := await _servir(0, 0.3)
 	var torto := await _servir(-1, 0.9)
 	_conferir("servir bem aumenta, e tratar mal diminui", otimo > comum and comum > 0.0 and torto < 0.0, [otimo, comum, torto])
-	est.popularidade = 13.5
+	est.popularidade = 17.4
 	await _servir(1, 0.9)
 	_conferir("avisa que vem mais gente", _avisou("mais conhecida"))
 	est.popularidade = 40.0
@@ -224,6 +225,7 @@ func _testar_luz() -> void:
 	var bunker: Node2D = cena.get_node("Bunker")
 	var quadro: Node2D = bunker.quadro_de_luz()
 	var c: Node2D = bunker.canteiros()[0]
+	c.fase = 2
 	c.agua = 70.0
 	await _quadros(30)
 	var antes: float = c.crescimento
@@ -258,4 +260,4 @@ func _testar_luz() -> void:
 	_conferir("pagou, acendeu", not quadro.cortada and quadro.ligado and est.dinheiro_limpo == 40_00, est.dinheiro_limpo)
 	quadro.gasto = 0.0
 	await _quadros(60)
-	_conferir("lampada acesa gasta luz", quadro.gasto > 0.7 and quadro.gasto < 1.0, quadro.gasto)
+	_conferir("lampada acesa gasta luz", quadro.gasto > 0.4 and quadro.gasto < 0.6, quadro.gasto)

@@ -2,7 +2,7 @@ class_name TelaConversa
 extends Menu
 ## Cara a cara com alguém: ele de frente, o personagem de costas. No balcão, cliente
 ## puxa assunto e pede a pizza, e o sujeito suspeito negocia o que sai do bunker. Na rua,
-## é só um papo, que deixa a pizzaria mais conhecida. As falas estão em falas.gd.
+## é só um papo, que deixa a pizzaria mais conhecida, ou uma revista da polícia. As falas estão em falas.gd.
 
 const TAMANHO := Vector2(620, 446)
 const ESQUERDA := 96.0 # deixa livre o canto da direita, com o mapa e a suspeita
@@ -21,6 +21,7 @@ const PAPO_NA_RUA := 0.8
 @export var pizzas: Texture2D
 
 var pizzaria: Pizzaria
+var historia: Historia
 ## A mochila e o dinheiro, que ficariam por cima da conversa.
 var na_frente: Control
 var _cliente: Pessoa
@@ -30,6 +31,8 @@ var _opcoes: Array[Dictionary] = []
 var _idade_da_fala := 0.0
 var _proxima_silaba := 0.0
 var _na_rua := false
+## Se ele mudar de fase, a conversa acabou.
+var _fase := Pessoa.Fase.PASSEANDO
 ## De o cliente perguntar mais uma coisa antes de pedir. Só uma vez por conversa.
 var chance_de_continuar := 0.5
 var _continuou := false
@@ -38,11 +41,16 @@ var _continuou := false
 func abrir(cliente: Pessoa) -> void:
 	_cliente = cliente
 	_cliente.conversando = true
-	_na_rua = _cliente.fase == Pessoa.Fase.PASSEANDO
+	_fase = _cliente.fase
+	_na_rua = _fase in [Pessoa.Fase.PASSEANDO, Pessoa.Fase.ABORDANDO]
 	_continuou = false
 	mostrar()
 	na_frente.hide()
-	if _na_rua:
+	if _fase == Pessoa.Fase.VISITA:
+		_proposta_do_ze()
+	elif _fase == Pessoa.Fase.ABORDANDO:
+		_revista()
+	elif _na_rua:
 		_puxar_assunto(Falas.sortear("rua", Falas.NA_RUA))
 	elif _cliente.suspeito:
 		_dizer(Falas.sortear("suspeito", Falas.SUSPEITOS), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
@@ -77,7 +85,7 @@ func _process(delta: float) -> void:
 		var voz := 0.6 if _cliente.suspeito else 0.85 + _cliente.aparencia() * 37 % 10 * 0.07
 		Som.tocar("voz", 0.0, voz * randf_range(0.93, 1.07))
 	# Cansou, foi embora ou começou uma batida
-	if visible and (not is_instance_valid(_cliente) or _cliente.fase != (Pessoa.Fase.PASSEANDO if _na_rua else Pessoa.Fase.QUER_PEDIR) or pizzaria.policia.em_batida):
+	if visible and (not is_instance_valid(_cliente) or _cliente.fase != _fase or pizzaria.policia.em_batida):
 		fechar()
 
 
@@ -92,6 +100,51 @@ func _dizer(fala: String, respostas: Array) -> void:
 
 func _falou_tudo() -> bool:
 	return _idade_da_fala * LETRAS_POR_SEGUNDO >= _fala.length()
+
+
+# --- o Zé e a proposta ---
+
+func _proposta_do_ze() -> void:
+	if Estado.no_esquema:
+		fechar()
+		return
+	_dizer(Falas.ZE.volta if Estado.ze_volta_em else Falas.ZE.chegada, [
+		["Que negócio é esse?", _dizer.bind(Falas.ZE.explica, [["E o que eu ganho com isso?", _dizer.bind(Falas.ZE.ganho, [
+			["Fechado. Me ensina como faz.", _fechar_com_o_ze.bind(true)], ["Fechado, e já sei como funciona. (pular o tutorial)", _fechar_com_o_ze.bind(false)], ["Vou pensar.", _recusar_o_ze]])],
+			["Tô fora, Zé.", _recusar_o_ze]])],
+		["Já sei como funciona. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)],
+		["Aqui é pizzaria honesta.", _recusar_o_ze]])
+
+
+func _fechar_com_o_ze(com_tutorial: bool) -> void:
+	historia.aceitar(com_tutorial)
+	_dizer(Falas.ZE.fechou if com_tutorial else Falas.ZE.ja_sabe, [["Bora.", fechar]])
+
+
+func _recusar_o_ze() -> void:
+	historia.recusar()
+	_dizer(Falas.ZE.recusou, [["Tchau, Zé.", fechar]])
+
+
+# --- a revista ---
+
+func _revista() -> void:
+	var policia := pizzaria.policia
+	var respostas := [["Pode olhar, seu guarda. (perde o que for ilegal)", _na_revista.bind(policia.deixar_revistar)],
+		["É só orégano da pizzaria! (chance %d%%)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
+	var valor: int = Policia.OFERTAS[Policia.CAFEZINHO].valor
+	if Estado.tem("rg_falso"):
+		respostas.append(["Aqui o meu documento. (usa o RG falso)", _na_revista.bind(policia.mostrar_rg)])
+	elif Estado.dinheiro_sujo >= valor:
+		respostas.append(["Que tal %s para um cafezinho? (chance %d%%)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
+			_na_revista.bind(func(p: Pessoa) -> void: policia.pagar_cafezinho(p, randf()))])
+	_dizer(Falas.REVISTA, respostas)
+
+
+func _na_revista(fazer: Callable) -> void:
+	var policial := _cliente
+	fechar()
+	fazer.call(policial)
 
 
 # --- cliente comum e policial ---
@@ -154,7 +207,7 @@ func _o_que_ele_quer() -> String:
 
 
 func _preco() -> int:
-	return Itens.LISTA[_cliente.vontade].venda * _cliente.quantos
+	return Estado.preco_do_pacote(_cliente.vontade) * _cliente.quantos
 
 
 func _preco_maior() -> int:

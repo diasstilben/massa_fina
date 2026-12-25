@@ -78,7 +78,7 @@ func _cliente(policial: bool) -> Node2D:
 
 ## Do pedido anotado ate a pizza no forno: geladeira e depois forno.
 func _montar_e_assar() -> void:
-	await _ir(17.5, 12.7)
+	await _ir(23.5, 12.7)
 	await _apertar_e()
 	await _ir(20.2, 12.7)
 	await _apertar_e()
@@ -88,6 +88,7 @@ func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
 	gente = cena.get_node("Gente")
@@ -135,7 +136,7 @@ func _rodar() -> void:
 	_conferir("porta fecha depois que ele passa", not frente.aberta)
 	await _ir(20.2, 12.7)
 	_conferir("forno manda buscar os ingredientes", "geladeira" in _dica(), _dica())
-	await _ir(17.5, 12.7)
+	await _ir(23.5, 12.7)
 	await _apertar_e()
 	await _ir(20.2, 12.7)
 	_conferir("forno oferece o pedido", _dica().begins_with("E: assar"), _dica())
@@ -155,7 +156,7 @@ func _rodar() -> void:
 	var preco: int = piz.CARDAPIO[c.pedido].preco
 	_conferir("paga na hora, com gorjeta", est.dinheiro_limpo == limpo + roundi(preco * 1.1), est.dinheiro_limpo - limpo)
 	_conferir("a pizza abre espaco no caixa", est.espaco_no_caixa == preco, est.espaco_no_caixa)
-	_conferir("come, nao paga de novo e sai", await _ate(func() -> bool: return c.fase == 0, 12) and est.dinheiro_limpo == limpo + roundi(preco * 1.1))
+	_conferir("come, nao paga de novo e sai", await _ate(func() -> bool: return c.fase == 0, 18) and est.dinheiro_limpo == limpo + roundi(preco * 1.1))
 	_conferir("volta para a rua", await _ate(func() -> bool: return c.position.y > 20 * T, 20))
 
 	# --- queimou, cliente irritado e sobra ---
@@ -165,7 +166,7 @@ func _rodar() -> void:
 	c.atender()
 	await _ate(func() -> bool: return c.fase == 4, 20)
 	await _montar_e_assar()
-	_conferir("esquecida, queima e levanta suspeita", await _ate(func() -> bool: return forno.queimada(), 24) and est.suspeita > 2.0, est.suspeita)
+	_conferir("esquecida, queima e levanta suspeita", await _ate(func() -> bool: return forno.queimada(), 36) and est.suspeita > 2.0, est.suspeita)
 	await _quadros(3)
 	await _apertar_e()
 	_conferir("queimada vai fora e o pedido volta", forno.sabor == "" and piz.pedidos.size() == 1 and piz.pedidos[0] == c.pedido)
@@ -206,7 +207,7 @@ func _rodar() -> void:
 	j.carregando = c.pedido
 	suspeita = est.suspeita
 	c.interagir()
-	_conferir("policial satisfeito: suspeita desce", await _ate(func() -> bool: return c.fase == 0, 12) and est.suspeita < suspeita - 4.5, est.suspeita - suspeita)
+	_conferir("policial satisfeito: suspeita desce", await _ate(func() -> bool: return c.fase == 0, 18) and est.suspeita < suspeita - 4.5, est.suspeita - suspeita)
 	est.suspeitar(500)
 	_conferir("suspeita para em 100", est.suspeita == 100.0)
 	est.suspeita = 0.0 # sem isso comeca uma batida, que tem teste proprio

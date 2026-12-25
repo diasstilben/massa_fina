@@ -88,4 +88,4 @@ func _desenhar_linha(i: int) -> void:
 	var valor := Rect2(area.end.x - 108, area.position.y + 9, 100, 34)
 	_redondo(valor, Color(0, 0, 0, 0.28), 8)
 	_item(pacote, Rect2(valor.position + Vector2(5, 5), Vector2(24, 24)), Color(1, 1, 1, forca))
-	_escrever(Estado.em_reais(Itens.LISTA[pacote].venda), valor.position + Vector2(30, 21), 64, 12, Color(Color("#e2b4f0"), forca), HORIZONTAL_ALIGNMENT_RIGHT, false)
+	_escrever(Estado.em_reais(Estado.preco_do_pacote(pacote)), valor.position + Vector2(30, 21), 64, 12, Color(Color("#e2b4f0"), forca), HORIZONTAL_ALIGNMENT_RIGHT, false)

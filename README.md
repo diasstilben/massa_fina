@@ -4,7 +4,7 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 ![Tela inicial, com a pizzaria em cima e o bunker embaixo](prints/inicio.webp)
 
-O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, andar pelo bairro, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo, e o botão Continuar fica apagado. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo, e o botão Continuar fica apagado. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## A casa e as roupas
 
@@ -12,13 +12,23 @@ O jogo está no começo: já dá para conversar com os clientes, assar pizza, cu
 
 O jogo começa em casa, de frente para a pizzaria: é só atravessar a rua. O personagem troca de roupa sozinho: roupa normal em casa, uniforme de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
 
+## A proposta do Zé
+
+![Zé do Beco no balcão, de capuz roxo e óculos escuros, com três respostas para escolher](prints/proposta.webp)
+
+O personagem começa honesto, só com a pizzaria. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar. Se você recusar, ele volta no outro dia.
+
+Quem aceita ganha duas sementes e um tutorial. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
+
+![O bunker no tutorial, com a seta amarela em cima do canteiro vazio](prints/tutorial.webp)
+
 ## O que fazer agora
 
-A barra no alto da tela mostra a meta do momento e como cumprir. As primeiras metas ensinam a jogar. Depois delas vêm outras, cada vez maiores, sem fim.
+A barra no alto da tela mostra a meta do momento e como cumprir. Depois do tutorial vêm outras metas, cada vez maiores, sem fim.
 
 Quando algo está dando errado, aparece um aviso vermelho com o que acontece se você não cuidar. O aviso verde mostra o próximo passo de uma entrega.
 
-![Barra de dicas com a meta "Regue as plantas" e o aviso vermelho da batida](prints/batida.webp)
+![Barra de dicas com a meta do momento e o aviso vermelho da batida](prints/batida.webp)
 
 ## A pizzaria funcionando
 
@@ -65,6 +75,10 @@ Eles ficam na despensa da cozinha. Os que você levar na mochila também servem 
 
 Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe.
 
+### Aluguel
+
+O seu Oswaldo cobra o aluguel a cada dois dias, a partir do dia 3. Começa em R$ 300 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
+
 ## O bunker
 
 ![O bunker, com escada, tanque, mesa de embalar, estante e canteiros](prints/bunker.webp)
@@ -81,13 +95,13 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 
 Ele diz quantos pacotes quer e quanto paga. Dá para fechar, pedir mais caro ou mandar embora. Com o pacote na mochila, a entrega é ali mesmo. Sem ele, o sujeito espera na mesa enquanto você busca. O pagamento é em dinheiro sujo.
 
-O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro.
+O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro. A Braba e a Dourada só são vendidas para quem tem respeito.
 
 | Semente | Preço | Tempo | Pacote |
 | --- | --- | --- | --- |
-| Verdinha | R$ 20 | 4 min | R$ 90 |
-| Braba | R$ 60 | 5 min | R$ 160 |
-| Dourada | R$ 150 | 6 min | R$ 300 |
+| Verdinha | R$ 25 | 4 min | R$ 60 |
+| Braba | R$ 70 | 5 min | R$ 115 |
+| Dourada | R$ 170 | 6 min | R$ 220 |
 
 | Escolher a semente | Loja do Zé |
 | --- | --- |
@@ -104,11 +118,32 @@ Não entra sol no bunker, então cada canteiro tem uma lâmpada. Elas acendem e 
 - **Conta de luz:** chega à meia-noite e sai do dinheiro limpo. Sem dinheiro, cortam a luz até você pagar.
 - **Disjuntor:** cai de vez em quando. As plantas param de crescer até você descer e religar.
 
+## Encomendas e respeito
+
+| O corre no celular | A entrega |
+| --- | --- |
+| ![Aplicativo do Zé com o nível de respeito e uma encomenda de dois pacotes](prints/corre.webp) | ![Entrega na praça à noite, com a seta amarela em cima do freguês](prints/entrega_na_rua.webp) |
+
+O Zé manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera.
+
+Vender e entregar na hora dá respeito. Cada nível libera encomendas maiores, e a rua paga 8% a mais por pacote. Os primeiros níveis também liberam as sementes melhores. Atrasar uma encomenda ou perder a mercadoria tira respeito.
+
+## A revista
+
+![Policial parando o personagem na rua, com três respostas e a chance de cada uma](prints/revista.webp)
+
+Quem anda na rua com coisa ilegal perto de um policial pode ser parado. Dá para correr até em casa ou até a pizzaria. Se ele alcançar, você escolhe:
+
+- **Deixar olhar:** perde tudo o que for ilegal.
+- **Dizer que é orégano:** pode colar ou não. Uma caixa de pizza na mochila ajuda.
+- **Pagar um cafezinho:** R$ 100 de dinheiro sujo, com chance de ele recusar.
+- **Mostrar o RG falso:** funciona sempre, mas ele fica com o documento.
+
 ## Lavar o dinheiro
 
 ![Tela da máquina de lavar, com o valor, quanto sai limpo e quanto o caixa explica](prints/lavar.webp)
 
-O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 segundos e perde 10% do valor.
+O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 segundos e perde 20% do valor.
 
 Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Dá para lavar mais do que isso, mas a suspeita sobe.
 
@@ -160,7 +195,7 @@ Estas obras mudam o mapa de verdade e têm limite:
 | Salão maior | Compra a casa do vizinho e derruba a parede, em 3 etapas de 2 mesas | Dinheiro limpo |
 | Cozinha maior | Abre uma sala nova atrás da cozinha | Dinheiro limpo |
 | Segundo forno | Assa duas pizzas ao mesmo tempo. Precisa da cozinha maior | Dinheiro limpo |
-| Segunda geladeira | Cada pizza sai com uma bebida, por mais R$ 8. Precisa da cozinha maior | Dinheiro limpo |
+| Segunda geladeira | Cada pizza sai com uma bebida, por mais R$ 5. Precisa da cozinha maior | Dinheiro limpo |
 | Bunker maior | Cava para o lado, em 2 etapas de 4 canteiros | Dinheiro sujo |
 
 ![O salão no tamanho máximo, com oito mesas](prints/ampliada.webp)
@@ -177,7 +212,7 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 
 | Metas | Obras | Garagem |
 | --- | --- | --- |
-| ![Meta atual e lista do que não deixar acontecer](prints/metas.webp) | ![Lista de obras com preço e nível](prints/obras.webp) | ![Bicicleta, moto e carros à venda](prints/garagem.webp) |
+| ![Comanda com a meta atual e a lista das metas já cumpridas](prints/metas.webp) | ![Lista de obras com preço e nível](prints/obras.webp) | ![Bicicleta, moto e carros à venda](prints/garagem.webp) |
 
 ## O quarteirão
 
@@ -187,7 +222,7 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 | **Pizzaria à noite** | **Praça** |
 | ![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp) | ![Praça com fonte](prints/praca.webp) |
 
-Um dia no jogo dura 24 minutos.
+Um dia no jogo dura 48 minutos. De noite, a cama de casa pula direto para as 9h da manhã.
 
 ## A geladeira
 
@@ -197,7 +232,7 @@ Dá para comer na hora ou levar na mochila e usar depois.
 
 ## Celular
 
-Pelo celular você conversa, compra e vê o dinheiro. No Zipzop dá para responder, e o que você diz para a vizinha muda a suspeita. O banco mostra o extrato, mas o dinheiro sujo não aparece nele.
+Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma coisa do bairro: o Feirão é um encarte de mercado, Obras é uma planta de engenheiro, e Metas é uma comanda. No Zipzop dá para responder, e o que você diz para a vizinha muda a suspeita. O banco mostra o extrato, mas o dinheiro sujo não aparece nele.
 
 | Início | Zipzop | Banco |
 | --- | --- | --- |
@@ -221,10 +256,11 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | --- | --- |
 | WASD ou setas | Andar |
 | E | Usar o que está perto, escolher nos menus, subir e descer dos veículos |
-| Q | Levar o item da geladeira na mochila, aumentar o baú |
+| Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular |
 | C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila |
 | H | Esconder e mostrar as dicas |
+| P | Pular o tutorial (duas vezes) |
 | M | Ligar e desligar o som |
 | F11 | Ligar e desligar a tela cheia |
 | Esc | Voltar ou fechar o menu, sair da tela cheia |

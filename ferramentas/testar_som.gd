@@ -141,7 +141,7 @@ func _testar_inicio() -> void:
 			break
 		await physics_frame
 	await _quadros(5)
-	_conferir("novo jogo entra na cidade, do zero", current_scene != null and current_scene.name == "Cidade" and est.dinheiro_limpo == 150_00 and root.get_node("Relogio").hora() < 8.2, current_scene)
+	_conferir("novo jogo entra na cidade, do zero", current_scene != null and current_scene.name == "Cidade" and est.dinheiro_limpo == 100_00 and root.get_node("Relogio").hora() < 9.2, current_scene)
 
 
 func _testar_jogo() -> void:
@@ -151,6 +151,7 @@ func _testar_jogo() -> void:
 	var rel: Node = root.get_node("Relogio")
 	var piz: Node2D = cena.get_node("Pizzaria")
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	_conferir("de dia, bossa", som.qual_musica() == "dia", som.qual_musica())
 	rel.minutos = 20 * 60.0
 	await _quadros(3)

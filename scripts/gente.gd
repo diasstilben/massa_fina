@@ -6,6 +6,7 @@ extends Node2D
 const CIVIS := 9 # aparências diferentes em arte/gente.png; depois vêm os policiais
 const POLICIAIS := 2
 const SUSPEITO := CIVIS + POLICIAIS
+const ZE := SUSPEITO + 1
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [
@@ -129,9 +130,25 @@ func _physics_process(delta: float) -> void:
 
 ## Ele chega pela ponta da rua, e some por lá depois.
 func criar_suspeito() -> Pessoa:
-	var p := _criar(por_onde_some(), false, SUSPEITO)
+	return criar_visita(por_onde_some(), SUSPEITO)
+
+
+## Alguém da turma do Zé. Não entra na conta dos moradores e, ao sair, some pela rua.
+func criar_visita(onde: Vector2i, aparencia: int) -> Pessoa:
+	var p := _criar(onde, false, aparencia)
 	p.suspeito = true
 	return p
+
+
+## O quadro livre mais perto deste, para ninguém esperar dentro de um banco.
+func livre_perto(celula: Vector2i) -> Vector2i:
+	for raio in 6:
+		for y in range(-raio, raio + 1):
+			for x in range(-raio, raio + 1):
+				var c := celula + Vector2i(x, y)
+				if _mapa.region.has_point(c) and not _mapa.is_point_solid(c):
+					return c
+	return celula
 
 
 func por_onde_some() -> Vector2i:

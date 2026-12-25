@@ -11,7 +11,7 @@ const TEMPO := 40.0
 const CAPACIDADE := 100_00
 const PASSO := 10_00
 ## A parte que se perde na lavagem.
-const TAXA := 0.1
+const TAXA := 0.2
 ## Para cada real que o caixa não explica.
 const SUSPEITA_POR_REAL := 0.2
 const PORTA := Vector2(0, -3)

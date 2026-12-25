@@ -8,11 +8,13 @@ signal usou(item: String)
 ## Uma obra de Obras.LISTA subiu de nível.
 signal melhorou(obra: String)
 signal comprou_veiculo(tipo: String)
+## Passou de nível em NIVEIS, para cima.
+signal ganhou_respeito(nivel: int)
 
 const MAXIMO := 100.0
 ## Tempo, em segundos, para a barriga ir de cheia a vazia.
-const TEMPO_ATE_A_FOME := 480.0
-const VIDA_PERDIDA_COM_FOME := 0.35 # por segundo, de barriga vazia
+const TEMPO_ATE_A_FOME := 960.0
+const VIDA_PERDIDA_COM_FOME := 0.25 # por segundo, de barriga vazia
 const VIDA_RECUPERADA := 0.5 # por segundo, bem alimentado
 ## O que acontece quando a vida acaba ainda não foi decidido, então ela para aqui.
 const VIDA_MINIMA := 5.0
@@ -29,7 +31,12 @@ const LINHAS_DO_EXTRATO := 30
 const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
 const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
 ## O que tem na despensa da pizzaria ao começar.
-const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 10, "molho": 10, "queijo": 10, "manjericao": 5, "calabresa": 5, "presunto": 5, "frango": 5}
+const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 8, "molho": 8, "queijo": 8, "manjericao": 4, "calabresa": 4, "presunto": 2, "frango": 2}
+## Respeito na rua: de quantos pontos precisa cada nível, e o nome dele. Cada um libera
+## sementes, encomendas maiores e preço melhor.
+const NIVEIS := [[0, "Zé Ninguém"], [6, "Avião"], [18, "Fornecedor"], [40, "Braço direito"], [80, "Dono da rua"]]
+## Quanto cada nível aumenta o preço do pacote.
+const PRECO_POR_NIVEL := 0.08
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
@@ -69,9 +76,23 @@ var obras: Dictionary[String, int] = {}
 var veiculos: Array[String] = []
 ## Quantas vezes cada coisa foi feita desde o começo, para as metas.
 var contadores: Dictionary[String, int] = {}
-## Em qual meta ele está, e quanto o contador dela marcava quando começou.
+## Os passos de Metas.PASSOS já cumpridos, pelo que cada um conta.
+var passos: Array[String] = []
+## Em qual das metas sem fim ele está, e quanto o contador dela marcava quando começou.
 var meta: int
 var meta_comecou_em: int
+## Fechou com o Zé do Beco? E em que minuto do Relogio foi.
+var no_esquema: bool
+var entrou_em: float
+## Se ele recusou, o dia em que o Zé tenta de novo.
+var ze_volta_em: int
+## Pontos de respeito na rua. O nível está em NIVEIS.
+var respeito: int
+## A encomenda de agora, ou vazio. Quem cuida é encomendas.gd.
+var encomenda: Dictionary = {}
+## Quantos aluguéis já venceram, e o que ficou devendo, em centavos.
+var alugueis: int
+var divida: int
 ## Recado de quem atendeu o sinal usou, para aparecer na tela.
 var resposta := ""
 
@@ -84,15 +105,23 @@ func _init() -> void:
 func recomecar() -> void:
 	vida = MAXIMO
 	barriga = 80.0
-	dinheiro_limpo = 150_00
+	dinheiro_limpo = 100_00
 	dinheiro_sujo = 0
 	espaco_no_caixa = 0
 	extrato.clear()
 	obras.clear()
 	veiculos.assign(["bicicleta"])
 	contadores.clear()
+	passos.clear()
 	meta = 0
 	meta_comecou_em = 0
+	no_esquema = false
+	entrou_em = 0.0
+	ze_volta_em = 0
+	respeito = 0
+	encomenda = {}
+	alugueis = 0
+	divida = 0
 	suspeita = 0.0
 	popularidade = POPULARIDADE_INICIAL
 	agua = 0
@@ -104,10 +133,38 @@ func recomecar() -> void:
 	for item in DESPENSA_INICIAL:
 		for i in DESPENSA_INICIAL[item]:
 			guardar(item, despensa)
-	for i in 2:
-		guardar("semente", sementes)
 	for item: String in ["chinelo", "raspadinha", "raspadinha", "camisa"]:
 		guardar(item, bau)
+
+
+func entrar_no_esquema() -> void:
+	no_esquema = true
+	entrou_em = Relogio.minutos
+
+
+func nivel_de_respeito() -> int:
+	var nivel := 0
+	for i in NIVEIS.size():
+		if respeito >= NIVEIS[i][0]:
+			nivel = i
+	return nivel
+
+
+func respeitar(quanto: int) -> void:
+	var antes := nivel_de_respeito()
+	respeito = maxi(respeito + quanto, 0)
+	if nivel_de_respeito() > antes:
+		ganhou_respeito.emit(nivel_de_respeito())
+
+
+## O Zé já vende isto para ele?
+func liberado(item: String) -> bool:
+	return Itens.LISTA[item].get("respeito", 0) <= nivel_de_respeito()
+
+
+## Quanto a rua paga por um pacote. O respeito aumenta.
+func preco_do_pacote(item: String) -> int:
+	return roundi(Itens.LISTA[item].venda * (1.0 + PRECO_POR_NIVEL * nivel_de_respeito()) / 5_00) * 5_00
 
 
 func contar(o_que: String, quantos := 1) -> void:
@@ -130,6 +187,13 @@ func passar_tempo(segundos: float) -> void:
 		vida = maxf(minf(vida, VIDA_MINIMA), vida - VIDA_PERDIDA_COM_FOME * segundos)
 	elif barriga > 50.0:
 		vida = minf(MAXIMO, vida + VIDA_RECUPERADA * segundos)
+
+
+## Uma noite de sono: acorda melhor, mas com fome.
+func descansar() -> void:
+	vida = minf(MAXIMO, vida + 40.0)
+	barriga = maxf(barriga - 30.0, minf(barriga, 15.0))
+	suspeitar(-10.0)
 
 
 func com_fome() -> bool:

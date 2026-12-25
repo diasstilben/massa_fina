@@ -92,6 +92,7 @@ func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
 	gente = cena.get_node("Gente")
@@ -117,7 +118,10 @@ func _rodar() -> void:
 
 	# --- plantas ---
 	var cs: Array = bunker.canteiros()
-	_conferir("8 lugares, 2 ja plantados", cs.size() == 8 and cs.filter(func(c: Node) -> bool: return c.fase == 2).size() == 2)
+	_conferir("8 lugares, 2 prontos para plantar, nada plantado", cs.size() == 8 and cs.filter(func(c: Node) -> bool: return c.fase == 1).size() == 2 and cs.all(func(c: Node) -> bool: return c.fase < 2))
+	for i in 2:
+		cs[i].fase = 2
+		est.guardar("semente", est.sementes)
 	var c: Node2D = cs[0]
 	var antes: float = c.crescimento
 	await _quadros(60)
@@ -172,8 +176,10 @@ func _rodar() -> void:
 	_conferir("sem a semente, nao planta", plantar.visible and seca.fase == 1, plantar.recado)
 	var celular: Control = cena.get_node("Tela/Celular")
 	celular.abrir_em(3)
-	est.dinheiro_sujo = 60_00
+	est.dinheiro_sujo = 70_00
+	est.respeito = 6
 	celular._comprar("semente_braba")
+	est.respeito = 0
 	_conferir("o Ze entrega no bunker", est.quantos_tem("semente_braba", est.sementes) == 1 and est.dinheiro_sujo == 0, celular.recado)
 	await _apertar_e()
 	_conferir("planta a Braba", seca.semente == "semente_braba" and seca.fase == 2 and seca.tempo_para_crescer() > c.tempo_para_crescer())
@@ -186,7 +192,7 @@ func _rodar() -> void:
 		var pacote: Dictionary = Itens.LISTA[Itens.LISTA[Itens.LISTA[s].folha].pacote]
 		lucro.append((pacote.venda * 1.5 - Itens.LISTA[s].preco) / Itens.LISTA[s].crescer)
 	_conferir("a mais cara da mais lucro por minuto", lucro.size() == 3 and lucro[0] < lucro[1] and lucro[1] < lucro[2], lucro)
-	est.dinheiro_sujo = 150_00
+	est.dinheiro_sujo = 200_00
 	await _na_frente(cs[2])
 	await _apertar_e()
 	_conferir("montar canteiro custa sujo", cs[2].fase == 1 and est.dinheiro_sujo == 50_00)
@@ -228,7 +234,7 @@ func _rodar() -> void:
 	var suspeita: float = est.suspeita
 	await _apertar_e()
 	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 3 and est.suspeita <= suspeita)
-	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 6, 12) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
+	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 6, 18) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
 	f = await _especial()
 	f.atender()
 	await _ate(func() -> bool: return f.fase == 4, 20)
@@ -246,6 +252,9 @@ func _rodar() -> void:
 	_conferir("recomecar zera o bunker", not est.tem("pacote") and est.agua == 0)
 	for s in cs:
 		s.fase = 1
+	est.no_esquema = true
+	for i in 2:
+		est.guardar("semente", est.sementes)
 	bunker._ajuda_do_ze()
 	_conferir("Ze nao ajuda quem tem semente", est.quantos_tem("semente", est.sementes) == 2)
 	est.gastar("semente", est.sementes)

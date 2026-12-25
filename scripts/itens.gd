@@ -8,7 +8,8 @@ class_name Itens
 ## está à venda. ilegal: a polícia não pode ver. porcoes: é ingrediente, vem com
 ## tantas unidades e vai direto para a despensa da pizzaria.
 ## Semente: folha que dá, segundos para crescer e qual planta de arte/plantas.png.
-## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo.
+## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo. respeito: o nível que o
+## Zé exige para vender.
 
 const LISTA := {
 	"cerveja": {"tipo": "comida", "preco": 6_00, "barriga": 5, "nome": "Cerveja Redonda", "texto": "Latão trincando. Mata a sede, não a fome."},
@@ -34,14 +35,14 @@ const LISTA := {
 	"polvilho": {"tipo": "comida", "preco": 6_00, "barriga": 9, "nome": "Biscoito de polvilho", "texto": "Sabor praia e trânsito parado."},
 	"miojo": {"tipo": "comida", "preco": 3_00, "barriga": 28, "nome": "Miojo", "texto": "Três minutos. Janta de fim de mês."},
 
-	"farinha": {"tipo": "cozinha", "preco": 6_00, "porcoes": 5, "nome": "Farinha de trigo", "texto": "A base de toda massa fina."},
-	"queijo": {"tipo": "cozinha", "preco": 25_00, "porcoes": 5, "nome": "Queijo muçarela", "texto": "Peça inteira. Com ç, sim."},
-	"molho": {"tipo": "cozinha", "preco": 5_00, "porcoes": 5, "nome": "Molho de tomate", "texto": "Finge que é caseiro."},
-	"calabresa": {"tipo": "cozinha", "preco": 14_00, "porcoes": 5, "nome": "Calabresa", "texto": "O sabor mais pedido do bairro."},
-	"manjericao": {"tipo": "cozinha", "preco": 3_00, "porcoes": 5, "nome": "Manjericão", "texto": "Uma planta que dá para mostrar."},
-	"presunto": {"tipo": "cozinha", "preco": 12_00, "porcoes": 5, "nome": "Presunto e ovos", "texto": "Metade da portuguesa está aqui."},
-	"frango": {"tipo": "cozinha", "preco": 16_00, "porcoes": 5, "nome": "Frango com catupiry", "texto": "Já vem desfiado. Alguém sofreu por você."},
-	"caixa_pizza": {"tipo": "cozinha", "preco": 2_00, "nome": "Caixa de pizza", "texto": "Cabe uma pizza. Ou outra coisa."},
+	"farinha": {"tipo": "cozinha", "preco": 8_00, "porcoes": 5, "nome": "Farinha de trigo", "texto": "A base de toda massa fina."},
+	"queijo": {"tipo": "cozinha", "preco": 30_00, "porcoes": 5, "nome": "Queijo muçarela", "texto": "Peça inteira. Com ç, sim."},
+	"molho": {"tipo": "cozinha", "preco": 6_00, "porcoes": 5, "nome": "Molho de tomate", "texto": "Finge que é caseiro."},
+	"calabresa": {"tipo": "cozinha", "preco": 16_00, "porcoes": 5, "nome": "Calabresa", "texto": "O sabor mais pedido do bairro."},
+	"manjericao": {"tipo": "cozinha", "preco": 6_00, "porcoes": 5, "nome": "Manjericão", "texto": "Uma planta que dá para mostrar."},
+	"presunto": {"tipo": "cozinha", "preco": 20_00, "porcoes": 5, "nome": "Presunto e ovos", "texto": "Metade da portuguesa está aqui."},
+	"frango": {"tipo": "cozinha", "preco": 24_00, "porcoes": 5, "nome": "Frango com catupiry", "texto": "Já vem desfiado. Alguém sofreu por você."},
+	"caixa_pizza": {"tipo": "cozinha", "preco": 2_00, "nome": "Caixa de pizza", "texto": "Na mochila, disfarça os pacotes da polícia."},
 
 	"lanterna": {"tipo": "coisa", "preco": 35_00, "nome": "Lanterna", "texto": "Use para acender e apagar."},
 	"chave_de_fenda": {"tipo": "coisa", "preco": 12_00, "nome": "Chave de fenda", "texto": "Resolve metade dos problemas."},
@@ -58,19 +59,19 @@ const LISTA := {
 	"raspadinha": {"tipo": "coisa", "preco": 5_00, "nome": "Raspadinha", "texto": "Use para raspar. Vai que dá."},
 	"bigode": {"tipo": "coisa", "preco": 10_00, "nome": "Bigode falso", "texto": "Para pôr em cima do outro."},
 
-	"semente": {"tipo": "semente", "preco": 20_00, "ilegal": true, "folha": "folha", "crescer": 240.0, "planta": 0, "nome": "Semente de Verdinha", "texto": "Barata e sem frescura. Boa para começar."},
-	"semente_braba": {"tipo": "semente", "preco": 60_00, "ilegal": true, "folha": "folha_braba", "crescer": 300.0, "planta": 1, "nome": "Semente de Braba", "texto": "Custa mais, demora mais e vende bem mais."},
-	"semente_dourada": {"tipo": "semente", "preco": 150_00, "ilegal": true, "folha": "folha_dourada", "crescer": 360.0, "planta": 2, "nome": "Semente de Dourada", "texto": "A melhor que o Zé tem. Não deixe secar."},
+	"semente": {"tipo": "semente", "preco": 25_00, "ilegal": true, "folha": "folha", "crescer": 240.0, "planta": 0, "nome": "Semente de Verdinha", "texto": "Barata e sem frescura. Boa para começar."},
+	"semente_braba": {"tipo": "semente", "respeito": 1, "preco": 70_00, "ilegal": true, "folha": "folha_braba", "crescer": 300.0, "planta": 1, "nome": "Semente de Braba", "texto": "Custa mais, demora mais e vende bem mais."},
+	"semente_dourada": {"tipo": "semente", "respeito": 2, "preco": 170_00, "ilegal": true, "folha": "folha_dourada", "crescer": 360.0, "planta": 2, "nome": "Semente de Dourada", "texto": "A melhor que o Zé tem. Não deixe secar."},
 	"folha": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote", "nome": "Folha de Verdinha", "texto": "Duas dessas fazem um pacote."},
 	"folha_braba": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_braba", "nome": "Folha de Braba", "texto": "O cheiro chega antes dela."},
 	"folha_dourada": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_dourada", "nome": "Folha de Dourada", "texto": "Brilha até no escuro do bunker."},
-	"pacote": {"tipo": "ilegal", "ilegal": true, "venda": 90_00, "nome": "Pacote de Verdinha", "texto": "Muito bem embrulhado para ser orégano."},
-	"pacote_braba": {"tipo": "ilegal", "ilegal": true, "venda": 160_00, "nome": "Pacote de Braba", "texto": "Tem freguês que só pede desse."},
-	"pacote_dourada": {"tipo": "ilegal", "ilegal": true, "venda": 300_00, "nome": "Pacote de Dourada", "texto": "Vale mais que o seu forno."},
+	"pacote": {"tipo": "ilegal", "ilegal": true, "venda": 60_00, "nome": "Pacote de Verdinha", "texto": "Muito bem embrulhado para ser orégano."},
+	"pacote_braba": {"tipo": "ilegal", "ilegal": true, "venda": 115_00, "nome": "Pacote de Braba", "texto": "Tem freguês que só pede desse."},
+	"pacote_dourada": {"tipo": "ilegal", "ilegal": true, "venda": 220_00, "nome": "Pacote de Dourada", "texto": "Vale mais que o seu forno."},
 	"nota_falsa": {"tipo": "ilegal", "preco": 30_00, "ilegal": true, "nome": "Nota de três reais", "texto": "Quase perfeita."},
 	"relogio_falso": {"tipo": "ilegal", "preco": 50_00, "ilegal": true, "nome": "Relógio do Paraguai", "texto": "Original de fábrica. De outra fábrica."},
 	"gatonet": {"tipo": "ilegal", "preco": 90_00, "ilegal": true, "nome": "Gatonet", "texto": "Todos os canais, nenhuma conta."},
-	"rg_falso": {"tipo": "ilegal", "preco": 150_00, "ilegal": true, "nome": "RG falso", "texto": "A foto nem parece com você."},
+	"rg_falso": {"tipo": "ilegal", "preco": 150_00, "ilegal": true, "nome": "RG falso", "texto": "Livra você de uma revista. Só uma."},
 
 	"estilingue": {"tipo": "arma", "preco": 15_00, "nome": "Estilingue", "texto": "Terror das vidraças da rua."},
 	"taco": {"tipo": "arma", "preco": 50_00, "nome": "Taco de bete", "texto": "Também serve para jogar bete."},

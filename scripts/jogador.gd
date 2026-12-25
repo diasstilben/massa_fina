@@ -175,7 +175,7 @@ func _alvo_mais_perto() -> Node2D:
 			distancia = distancia * 4.0 + 400.0
 		elif alvo is Pessoa and not alvo.da_para_subornar():
 			distancia *= 0.1
-		# A geladeira fica colada na porta dos fundos
+		# A despensa fica do lado da geladeira
 		elif alvo is Geladeira and alvo.tem_pizza_para_montar():
 			distancia *= 0.5
 		if distancia < menor:

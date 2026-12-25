@@ -8,10 +8,10 @@ signal subiram(veiculo: Veiculo)
 ## preco em centavos, em dinheiro limpo. A bicicleta já é dele.
 const TIPOS := {
 	"bicicleta": {"preco": 0, "velocidade": 320.0, "nome": "Bicicleta", "a": "na bicicleta", "texto": "Velha de guerra. O freio é o chinelo."},
-	"moto": {"preco": 600_00, "velocidade": 400.0, "nome": "Moto de entrega", "a": "na moto", "texto": "Usada, com baú e tudo. Pega de primeira, às vezes."},
-	"besouro": {"preco": 2500_00, "velocidade": 460.0, "nome": "Besouro 78", "a": "no Besouro", "texto": "Azul, redondinho, e o motor fica atrás."},
-	"picape": {"preco": 8000_00, "velocidade": 520.0, "nome": "Picape da firma", "a": "na picape", "texto": "Cabe pizza que não acaba mais na caçamba."},
-	"carrao": {"preco": 40000_00, "velocidade": 600.0, "nome": "Carrão importado", "a": "no carrão", "texto": "Difícil explicar isso com uma portinha de pizza."},
+	"moto": {"preco": 1500_00, "velocidade": 400.0, "nome": "Moto de entrega", "a": "na moto", "texto": "Usada, com baú e tudo. Pega de primeira, às vezes."},
+	"besouro": {"preco": 6000_00, "velocidade": 460.0, "nome": "Besouro 78", "a": "no Besouro", "texto": "Azul, redondinho, e o motor fica atrás."},
+	"picape": {"preco": 18000_00, "velocidade": 520.0, "nome": "Picape da firma", "a": "na picape", "texto": "Cabe pizza que não acaba mais na caçamba."},
+	"carrao": {"preco": 90000_00, "velocidade": 600.0, "nome": "Carrão importado", "a": "no carrão", "texto": "Difícil explicar isso com uma portinha de pizza."},
 }
 
 @export var tipo := "bicicleta"

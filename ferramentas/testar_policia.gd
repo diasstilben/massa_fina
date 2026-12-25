@@ -97,6 +97,7 @@ func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	current_scene = cena
 	est = root.get_node("Estado")
 	_pegar_nos()
@@ -106,9 +107,9 @@ func _rodar() -> void:
 	# Ao meio-dia a pizzaria pode abrir
 	root.get_node("Relogio").minutos = 12 * 60.0
 	piz.pedidos.append("calabresa")
-	await _ir(17.5, 12.7)
+	await _ir(23.5, 12.7)
 	await _apertar(KEY_E)
-	_conferir("montar a pizza gasta ingredientes", j.ingredientes == "calabresa" and est.quantos_tem("farinha", est.despensa) == 9 and est.quantos_tem("calabresa", est.despensa) == 4 and est.quantos_tem("frango", est.despensa) == 5, est.despensa)
+	_conferir("montar a pizza gasta ingredientes", j.ingredientes == "calabresa" and est.quantos_tem("farinha", est.despensa) == 7 and est.quantos_tem("calabresa", est.despensa) == 3 and est.quantos_tem("frango", est.despensa) == 2, est.despensa)
 	j.ingredientes = ""
 	_zerar("queijo")
 	piz.pedidos.append("frango")
@@ -120,7 +121,7 @@ func _rodar() -> void:
 	var bau: int = est.bau.hash()
 	celular.abrir_em(2)
 	celular._comprar("queijo")
-	_conferir("ingrediente comprado vai para a cozinha", est.quantos_tem("queijo", est.despensa) == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 125_00, celular.recado)
+	_conferir("ingrediente comprado vai para a cozinha", est.quantos_tem("queijo", est.despensa) == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 70_00, celular.recado)
 	_zerar("frango")
 	piz.pedidos.append("calabresa")
 	await _quadros(3)
@@ -139,7 +140,7 @@ func _rodar() -> void:
 	await _apertar(KEY_ESCAPE)
 	_conferir("ingrediente na mochila tambem serve", piz.falta_para("calabresa") == "")
 	piz.pedidos.append("calabresa")
-	await _ir(17.5, 12.7)
+	await _ir(23.5, 12.7)
 	await _apertar(KEY_E)
 	_conferir("e sai de la quando a despensa nao tem", j.ingredientes == "calabresa" and est.quantos_tem("farinha") == farinha - 1, est.quantos_tem("farinha"))
 	j.ingredientes = ""
@@ -273,8 +274,8 @@ func _rodar() -> void:
 	await _quadros(10)
 	cena = current_scene
 	_pegar_nos()
-	_conferir("recomeca do zero", est.suspeita < 1.0 and est.dinheiro_limpo == 150_00 and est.dinheiro_sujo == 0 and est.mochila[2].is_empty() and est.quantos_tem("farinha", est.despensa) == 10 and est.bau.size() == 6)
-	_conferir("e o dia volta ao comeco", root.get_node("Relogio").dia() == 1 and root.get_node("Relogio").hora() < 8.1)
+	_conferir("recomeca do zero", est.suspeita < 1.0 and est.dinheiro_limpo == 100_00 and est.dinheiro_sujo == 0 and est.mochila[2].is_empty() and est.quantos_tem("farinha", est.despensa) == 8 and est.bau.size() == 6)
+	_conferir("e o dia volta ao comeco", root.get_node("Relogio").dia() == 1 and root.get_node("Relogio").hora() < 9.1)
 	_conferir("bairro novo funcionando", gente.pessoas().size() == 11 and not policia.em_batida and not j.ocupado and not cena.get_node("Tela/TelaFlagrante").visible)
 	est.guardar("lanterna")
 	await _apertar(KEY_1)

@@ -11,7 +11,7 @@ const PREDIOS := {
 	"pizzaria": {"em": Vector2i(12, 9), "planta": [
 		"#############",
 		"#############",
-		"#A..#GF...P.#",
+		"#A..#iF...PG#",
 		"#...d.......#",
 		"#...#.......#",
 		"#####BBKB...#",
@@ -157,6 +157,7 @@ func _initialize() -> void:
 	_acao("pegar", KEY_Q)
 	_acao("celular", KEY_C)
 	_acao("dicas", KEY_H)
+	_acao("pular", KEY_P)
 	_ok(ProjectSettings.save(), "project.godot")
 	var ts := _tileset()
 	_salvar_cena(_porta("Porta", "porta", Vector2i(2, 1), Vector2(32, 32), Vector2(68, 40)), "res://cenas/porta.tscn")
@@ -251,7 +252,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 48
+	s.hframes = 52
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -442,6 +443,16 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
+	for n: String in ["Historia", "Encomendas"]:
+		var no := Node.new()
+		no.set_script(load("res://scripts/%s.gd" % n.to_lower()))
+		_filho(raiz, no, n)
+	_coisa(raiz, "Cama", "cama", "", Vector2(14.5, 40.3) * T, Vector2(56, 64))
+	var guia := Node2D.new()
+	guia.set_script(load("res://scripts/guia.gd"))
+	guia.material = _sem_luz()
+	guia.z_index = 20
+	_filho(raiz, guia, "Guia")
 	var varanda := Node2D.new()
 	varanda.set_script(load("res://scripts/varanda.gd"))
 	varanda.material = _sem_luz()
@@ -561,7 +572,7 @@ func _cidade(ts: TileSet) -> Node:
 	_fundos(raiz)
 	var geladeiras := _filho(raiz, Node2D.new(), "Geladeiras")
 	for g: Array in [
-		["DaPizzaria", 17.5, 11.5, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
+		["DaPizzaria", 23.5, 12.0, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
 		["DaCozinhaNova", 17.5, 7.5, "Geladeira de bebidas", {"guarana": 8, "cerveja": 6, "agua_de_coco": 4, "acai": 2, "pastel": 3}],
 		["DaCasa", 22.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
 	]:
@@ -576,7 +587,7 @@ func _cidade(ts: TileSet) -> Node:
 		_filho(geladeiras, gel, g[0])
 		var uso := Area2D.new()
 		_filho(gel, uso, "AreaDeUso")
-		_forma(uso, Vector2(28, 20), Vector2(0, 20))
+		_forma(uso, Vector2(28, 20), Vector2(0, 4 if g[0] == "DaPizzaria" else 20))
 	var bau := Node2D.new()
 	bau.set_script(load("res://scripts/bau.gd"))
 	bau.position = Vector2(20.5, 39.5) * T
@@ -678,6 +689,7 @@ func _cidade(ts: TileSet) -> Node:
 	dicas.set_script(load("res://scripts/barra_dicas.gd"))
 	dicas.itens = load("res://arte/itens.png")
 	dicas.obras = load("res://arte/obras.png")
+	dicas.contatos = load("res://arte/contatos.png")
 	dicas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	dicas.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	dicas.offset_left = -214
@@ -987,8 +999,7 @@ func _bunker(ts: TileSet) -> Node:
 		c.bunker = raiz
 		c.desenhos = load("res://arte/plantas.png")
 		if i < 2:
-			c.fase = 2
-			c.crescimento = [150.0, 40.0][i]
+			c.fase = 1
 	for l: Array in [["Escada", 1.5, 2.6, "#ffe2a0", 0.7, 1.3], ["Mesa", 8, 2.8, "#ffd9a0", 0.55, 2.0], ["PlantasA", 3.8, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasB", 9.2, 6.3, "#f0b8e8", 0.55, 2.4], ["PlantasC", 14.8, 6.0, "#f0b8e8", 0.55, 2.6], ["PlantasD", 20.2, 6.0, "#f0b8e8", 0.55, 2.6]]:
 		var luz := PointLight2D.new()
 		luz.texture = _textura_de_luz()

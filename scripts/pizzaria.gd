@@ -12,13 +12,13 @@ signal quer_conversar(cliente: Pessoa)
 const ABRE := 10
 const FECHA := 23
 ## O que a segunda geladeira acrescenta em cada pizza.
-const BEBIDA := 8_00
+const BEBIDA := 5_00
 
 const CARDAPIO := {
-	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 35_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
-	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 38_00, "leva": ["farinha", "molho", "queijo", "calabresa"]},
-	"portuguesa": {"quadro": 2, "nome": "portuguesa", "preco": 42_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
-	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 45_00, "leva": ["farinha", "molho", "queijo", "frango"]},
+	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 24_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
+	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 26_00, "leva": ["farinha", "molho", "queijo", "calabresa"]},
+	"portuguesa": {"quadro": 2, "nome": "portuguesa", "preco": 28_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
+	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 30_00, "leva": ["farinha", "molho", "queijo", "frango"]},
 }
 const QUADRO_QUEIMADA := 4
 const QUADRO_CRUA := 5
@@ -46,6 +46,8 @@ const SALAO := Rect2i(13, 15, 11, 4)
 ## O que o salão ganha para o lado, com as paredes, em cada nível da obra.
 const SALOES: Array[Rect2i] = [Rect2i(6, 11, 7, 9), Rect2i(1, 11, 12, 9), Rect2i(1, 8, 12, 12)]
 const COZINHA := Rect2i(17, 11, 7, 4)
+## O prédio inteiro, sem as obras.
+const DENTRO := Rect2i(12, 9, 13, 11)
 const ALCANCE_DO_CADEADO := 70.0
 const ALCANCE_DO_POLICIAL := 100.0
 
@@ -59,14 +61,16 @@ const CLIENTE_IRRITADO := 5.0
 const POLICIAL_SATISFEITO := -5.0
 const POLICIAL_VE_A_ENTREGA := 25.0
 # Popularidade, de uma vez
-const BEM_SERVIDO := 1.5
-const SERVIDO_RAPIDO := 0.5
-const BEM_TRATADO := 1.0
+const BEM_SERVIDO := 1.2
+const SERVIDO_RAPIDO := 0.4
+const BEM_TRATADO := 0.8
 const MAL_TRATADO := -1.5
 const CLIENTE_PERDIDO := -5.0
 const LACRADA := -10.0
 ## De quanto em quanto a popularidade traz mais um cliente ao mesmo tempo.
-const POPULARIDADE_POR_CLIENTE := 15.0
+const POPULARIDADE_POR_CLIENTE := 18.0
+## Segundos de descanso depois que a casa enche ou alguém é servido.
+const RESPIRO := 14.0
 
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
@@ -115,6 +119,10 @@ func no_salao(celula: Vector2i) -> bool:
 	return SALAO.has_point(celula) or salao_novo.has_point(celula)
 
 
+func dentro(celula: Vector2i) -> bool:
+	return DENTRO.has_point(celula) or salao_novo.has_point(celula) or Obras.nivel("cozinha") > 0 and Rect2i(16, 5, 9, 4).has_point(celula)
+
+
 func policial_no_salao() -> bool:
 	return policiais().any(func(p: Pessoa) -> bool: return no_salao(Vector2i(p.position / 32.0)))
 
@@ -127,9 +135,9 @@ static func preco_de(sabor: String) -> int:
 ## Segundos até o próximo cliente. A popularidade traz mais gente, e de noite o
 ## movimento é maior.
 func espera_do_cliente() -> float:
-	var espera := lerpf(46.0, 14.0, Estado.popularidade / Estado.MAXIMO) * randf_range(0.8, 1.2)
+	var espera := lerpf(80.0, 30.0, Estado.popularidade / Estado.MAXIMO) * randf_range(0.8, 1.2)
 	if Relogio.hora() >= 18.0:
-		espera *= 0.65
+		espera *= 0.75
 	return maxf(espera * Obras.fator("fama"), 1.5)
 
 
@@ -177,7 +185,7 @@ func alternar() -> void:
 	else:
 		aberta = true
 		Estado.contar("abrir")
-		_proximo_cliente = 2.0
+		_proximo_cliente = 5.0
 		avisou.emit("Pizzaria aberta!", 3.0, "pizza:mucarela", "bom")
 		queue_redraw()
 
@@ -264,7 +272,7 @@ func _physics_process(delta: float) -> void:
 			_proximo_cliente = espera_do_cliente()
 			chamar_cliente()
 		else:
-			_proximo_cliente = 4.0
+			_proximo_cliente = RESPIRO
 	_cuidar_da_porta()
 	_vigiar(delta)
 
@@ -325,8 +333,9 @@ func separar_ingredientes() -> String:
 ## entrou.
 func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	if e_especial(cliente.pedido):
-		var venda: int = cliente.preco_combinado if cliente.preco_combinado else Itens.LISTA[cliente.pedido].venda * cliente.quantos
+		var venda: int = cliente.preco_combinado if cliente.preco_combinado else Estado.preco_do_pacote(cliente.pedido) * cliente.quantos
 		Estado.ganhar(venda, true)
+		Estado.respeitar(cliente.quantos)
 		Estado.contar("especial", cliente.quantos)
 		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
 		return venda
@@ -334,16 +343,27 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	var parte := (0.1 if rapidez > 0.5 else 0.0) + (0.1 if cliente.humor > 0 else 0.0)
 	var gorjeta := roundi(preco * parte) if cliente.humor >= 0 else 0
 	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
+	_descontar_divida(preco / 2)
 	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
 	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
 	atendidos += 1
 	Estado.contar("entregar")
 	Estado.contar("pizza")
+	_proximo_cliente = maxf(_proximo_cliente, RESPIRO)
 	mudar_popularidade(MAL_TRATADO if cliente.humor < 0 else BEM_SERVIDO + BEM_TRATADO * cliente.humor + (SERVIDO_RAPIDO if rapidez > 0.5 else 0.0))
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)
 	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
 	return preco + gorjeta
+
+
+## Com aluguel atrasado, o seu Oswaldo fica com uma parte de cada pizza.
+func _descontar_divida(ate: int) -> void:
+	var parte := mini(Estado.divida, ate)
+	if parte > 0 and Estado.pagar(parte, false, "Aluguel atrasado"):
+		Estado.divida -= parte
+		if Estado.divida == 0:
+			avisou.emit("Aluguel em dia de novo!", 4.0, "limpo", "bom")
 
 
 ## Entrega os pacotes, no balcão ou na mesa. Se tiver policial no salão, ele repara.
@@ -392,7 +412,7 @@ func alguem_espera(sabor: String) -> bool:
 ## Cliente abre a porta para passar e fecha depois. Se foi o jogador que abriu, fica.
 func _cuidar_da_porta() -> void:
 	var perto := _gente.pessoas().any(func(p: Pessoa) -> bool:
-		return (p.cadeira >= 0 or p.descanso > 0.0 or p.fase in [Pessoa.Fase.INVESTIGANDO, Pessoa.Fase.BATIDA]) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
+		return (p.cadeira >= 0 or p.descanso > 0.0 or p.fase in [Pessoa.Fase.INVESTIGANDO, Pessoa.Fase.BATIDA, Pessoa.Fase.VISITA, Pessoa.Fase.INDO_EMBORA]) and p.position.distance_squared_to(porta_da_frente.position) < 2000.0)
 	if perto and not porta_da_frente.aberta:
 		porta_da_frente.interagir()
 		_abri_sozinha = true
@@ -414,7 +434,7 @@ func _vigiar(delta: float) -> void:
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
 			motivo = "O policial está vendo os fundos!" if p.policial else motivo if motivo else "Tem cliente olhando para os fundos!"
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
-			sobe += POLICIAL_PERTO_DE_ILEGAL
+			sobe += POLICIAL_PERTO_DE_ILEGAL * (0.5 if Policia.disfarcado() else 1.0)
 			motivo = motivo if motivo else "Policial perto, e você com coisa ilegal!"
 	Estado.suspeitar((sobe if sobe > 0.0 else -ESQUECIMENTO) * delta)
 	_silencio -= delta

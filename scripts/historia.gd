@@ -1,0 +1,124 @@
+class_name Historia
+extends Node
+## O começo da história e o que aperta o personagem: na primeira vez que ele entra na
+## pizzaria, o Zé do Beco aparece com uma proposta. E de dois em dois dias tem aluguel.
+
+## Mesmos dados de Avisos.avisar().
+signal avisou(texto: String, tempo: float, icone: String, tom: String)
+signal quer_conversar(quem: Pessoa)
+## Para o celular entregar: quem mandou e o texto.
+signal mandou_mensagem(de: String, texto: String)
+
+## De onde o Zé vem e onde ele para, em quadros do mapa.
+const RUA := Vector2i(20, 21)
+const BALCAO: Array[Vector2i] = [Vector2i(21, 15)]
+## A esta distância ele puxa conversa sozinho.
+const PERTO := 170.0
+const SEMENTES := 2
+
+## Em centavos. Sobe um pouco a cada cobrança.
+const ALUGUEL := 300_00
+const SOBE := 50_00
+const DIAS_DO_ALUGUEL := 2
+
+var pizzaria: Pizzaria
+var gente: Gente
+## Responde em que lugar o jogador está, como Cidade.lugar_em().
+var lugar: Callable
+
+var _ze: Pessoa
+var _puxou_conversa := false
+
+
+func _ready() -> void:
+	Relogio.novo_dia.connect(_ao_virar_o_dia)
+
+
+func ze() -> Pessoa:
+	return _ze if is_instance_valid(_ze) and not _ze.is_queued_for_deletion() else null
+
+
+func _physics_process(_delta: float) -> void:
+	if pizzaria == null:
+		return
+	var quem := ze()
+	if quem and quem.fase == Pessoa.Fase.VISITA:
+		if quem.conversando:
+			return
+		if Estado.no_esquema or Relogio.dia() < Estado.ze_volta_em:
+			# Já deu o recado
+			quem.sair()
+		elif not _puxou_conversa and _no_balcao(quem) and not pizzaria.jogador.ocupado and quem.position.distance_to(pizzaria.jogador.position) < PERTO:
+			_puxou_conversa = true
+			quer_conversar.emit(quem)
+		return
+	if lugar.call() == "Pizzaria" and not pizzaria.policia.em_batida:
+		if not Estado.contadores.has("entrar"):
+			Estado.contar("entrar")
+		if not Estado.no_esquema and quem == null and Relogio.dia() >= Estado.ze_volta_em:
+			_chegar()
+
+
+func _no_balcao(quem: Pessoa) -> bool:
+	return Vector2i(quem.position / 32.0) == BALCAO[0]
+
+
+func _chegar() -> void:
+	_puxou_conversa = false
+	_ze = gente.criar_visita(RUA, Gente.ZE)
+	_ze.ao_falar = quer_conversar.emit
+	_ze.dica_da_visita = "E: falar com o Zé"
+	_ze.mandar(Pessoa.Fase.VISITA, BALCAO, 0.0, func(p: Pessoa) -> void:
+		p.parar()
+		p.olhar_para_cima())
+	Som.tocar("campainha")
+
+
+## Fechou com o Zé. Ele deixa as primeiras sementes no bunker.
+func aceitar(com_tutorial: bool) -> void:
+	Estado.contar("ze")
+	Estado.entrar_no_esquema()
+	for i in SEMENTES:
+		Estado.guardar("semente", Estado.sementes)
+	if not com_tutorial:
+		Metas.pular_tutorial()
+	Som.tocar("certo")
+
+
+## O Zé não desiste: volta no outro dia.
+func recusar() -> void:
+	Estado.contar("ze")
+	Estado.ze_volta_em = Relogio.dia() + 1
+
+
+# --- aluguel ---
+
+static func aluguel() -> int:
+	return ALUGUEL + SOBE * Estado.alugueis
+
+
+## O próximo dia de pagar: 3, 5, 7...
+static func dia_do_aluguel() -> int:
+	return ((Relogio.dia() - 1) / DIAS_DO_ALUGUEL + 1) * DIAS_DO_ALUGUEL + 1
+
+
+func _ao_virar_o_dia(dia: int) -> void:
+	if (dia - 1) % DIAS_DO_ALUGUEL == 0:
+		_cobrar_aluguel()
+	elif dia % DIAS_DO_ALUGUEL == 0:
+		mandou_mensagem.emit("Seu Oswaldo", "Amanhã é dia de aluguel: %s. Não vai me esquecer, hein." % Estado.em_reais(aluguel()))
+
+
+func _cobrar_aluguel() -> void:
+	var valor := aluguel()
+	Estado.alugueis += 1
+	if Estado.pagar(valor, false, "Aluguel"):
+		mandou_mensagem.emit("Seu Oswaldo", "Recebi os %s. Assim que eu gosto de inquilino." % Estado.em_reais(valor))
+		return
+	# Paga o que tem; o resto vira dívida, descontada das próximas pizzas
+	var parte := maxi(Estado.dinheiro_limpo, 0)
+	if parte:
+		Estado.pagar(parte, false, "Parte do aluguel")
+	Estado.divida += roundi((valor - parte) * 1.2)
+	mandou_mensagem.emit("Seu Oswaldo", "Faltou aluguel! Vou ficar com metade de cada pizza até você me pagar %s." % Estado.em_reais(Estado.divida))
+	avisou.emit("Aluguel atrasado: metade de cada pizza vai para o seu Oswaldo.", 6.0, "limpo", "ruim")

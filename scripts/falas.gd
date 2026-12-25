@@ -4,9 +4,9 @@ class_name Falas
 ## Cada conversa tem a fala da pessoa, depois a resposta simpática com a reação dela, e
 ## por último a grosseira com a reação.
 
-## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais e o suspeito.
+## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito e o Zé.
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
-	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz"]
+	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [
@@ -148,6 +148,17 @@ const SUSPEITOS: Array[String] = [
 	"Quero uma pizza sem massa, sem molho e sem queijo. Entendeu?",
 	"Já é a terceira pizzaria que eu entro. Nas outras me deram orégano.",
 ]
+## A proposta do Zé, na primeira vez que ele aparece.
+const ZE := {
+	"chegada": "E aí, do chapéu! Zé do Beco, prazer. Loja bonita... e vazia.\nTô com um negócio bom ali, se você quiser sair do aperto.",
+	"volta": "Fala, pizzaiolo honesto! Pensou na minha proposta?\nO seu bunker continua lá embaixo, paradinho.",
+	"explica": "Embaixo da sua cozinha tem um bunker. Usa ele para plantar.\nEu te arrumo a semente e mando os fregueses. Você cuida do resto.",
+	"ganho": "Um pacote rende mais que quatro pizzas. E o aluguel já vence, né?\nNinguém desconfia de uma pizzaria. É a fachada perfeita.",
+	"fechou": "Sabia que você era esperto! Deixei duas sementes no baú do bunker.\nVai pelos fundos da cozinha. Eu te explico cada passo.",
+	"ja_sabe": "Ah, então você é do ramo! Melhor ainda.\nTem duas sementes no baú do bunker. O resto é contigo, parceiro.",
+	"recusou": "Tá certo, tá certo. Eu volto amanhã.\nO aluguel também volta.",
+}
+const REVISTA := "Parado aí, cidadão! Mochila no chão.\nO que é que tem aí dentro?"
 const ACEITA: Array[String] = ["Sei do que você está falando.", "Fala baixo. Quanto você quer?", "Chegou no lugar certo."]
 const RECUSA: Array[String] = ["Aqui só vende pizza, amigo.", "Não sei de nada. Boa noite."]
 const PECHINCHOU: Array[String] = ["Tá caro, hein... mas eu pago. Cadê?", "Você é osso duro. Fechou. Cadê?", "Assim eu vou à falência. Tá bom, cadê?"]

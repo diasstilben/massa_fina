@@ -66,6 +66,8 @@ func _rodar() -> void:
 	piz = cena.get_node("Pizzaria")
 	metas = cena.get_node("Metas")
 	est = root.get_node("Estado")
+	# A chegada do Ze e o tutorial ficam em testar_historia.gd
+	est.no_esquema = true
 	await _quadros(5)
 	# Ao meio-dia a pizzaria pode abrir
 	root.get_node("Relogio").minutos = 12 * 60.0
@@ -137,7 +139,7 @@ func _testar_lavagem() -> void:
 	maquina.resta = 0.05
 	await _quadros(8)
 	await _apertar(KEY_E)
-	_conferir("sai limpo, menos a taxa", est.dinheiro_limpo == 63_00 and est.extrato[0].motivo == "Vendas no balcão" and maquina.valor == 0, est.dinheiro_limpo)
+	_conferir("sai limpo, menos a taxa", est.dinheiro_limpo == 56_00 and est.extrato[0].motivo == "Vendas no balcão" and maquina.valor == 0, est.dinheiro_limpo)
 	_conferir("passar do caixa levanta suspeita", maquina.lavar(100_00) and absf(est.suspeita - 19.0) < 0.5 and est.espaco_no_caixa == 0, est.suspeita)
 	_conferir("uma lavagem por vez", not maquina.lavar(10_00) and est.dinheiro_sujo == 170_00)
 	maquina.valor = 0
@@ -163,7 +165,7 @@ func _testar_lavagem() -> void:
 	_conferir("com ela na mochila: manda entregar", "Entregue" in metas.agora().texto and p.disponivel())
 	var sujo: int = est.dinheiro_sujo
 	p.interagir()
-	_conferir("especial paga na hora, em dinheiro sujo", est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and p._pago == "+R$ 90,00", p._pago)
+	_conferir("especial paga na hora, em dinheiro sujo", est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and p._pago == "+R$ 60,00", p._pago)
 	p.sair()
 	j.carregando = "mucarela"
 	p.virar_cliente(0, 0)
@@ -182,6 +184,7 @@ func _testar_lavagem() -> void:
 
 func _testar_metas() -> void:
 	var barra: Control = cena.get_node("Tela/BarraDicas")
+	metas.pular_ate("regar")
 	_conferir("comeca ensinando a regar", metas.atual().conta == "regar" and metas.feito() == 0 and barra.visible)
 	est.contar("regar", 2)
 	await _quadros(100)
@@ -189,7 +192,7 @@ func _testar_metas() -> void:
 	await _apertar(KEY_E)
 	_conferir("abrir cumpre a segunda meta", piz.aberta and metas.feito() == 1)
 	await _quadros(100)
-	_conferir("passa para a proxima", est.meta == 2 and metas.atual().conta == "anotar", metas.atual().texto)
+	_conferir("passa para a proxima", "abrir" in est.passos and metas.atual().conta == "anotar", metas.atual().texto)
 	piz.alternar()
 	piz.esvaziar()
 	# Quem ja tinha feito um passo antes da hora nao precisa repetir
@@ -198,15 +201,16 @@ func _testar_metas() -> void:
 	est.contar("tirar")
 	var limpo: int = est.dinheiro_limpo
 	await _quadros(320)
-	_conferir("aproveita o que ja foi feito, e paga o premio", metas.atual().conta == "pizza" and est.dinheiro_limpo == limpo + 10_00, metas.atual().texto)
+	_conferir("aproveita o que ja foi feito, e paga o premio", metas.atual().conta == "colher" and est.dinheiro_limpo == limpo + 10_00, metas.atual().texto)
 	await _apertar(KEY_H)
 	_conferir("H esconde as dicas", barra.escondida)
 	await _apertar(KEY_H)
 	_conferir("H mostra de novo", not barra.escondida)
-	var conhecidos := ["abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "lavar", "plantar", "obra", "veiculo"]
+	var conhecidos := ["entrar", "ze", "descer", "encher", "encomenda", "abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "lavar", "plantar", "obra", "veiculo"]
 	_conferir("todo passo conta algo que existe", metas.PASSOS.all(func(p: Dictionary) -> bool: return p.conta in conhecidos))
 
-	est.meta = metas.PASSOS.size()
+	metas.pular_ate("")
+	est.meta = 0
 	est.contadores.pizza = 50
 	est.meta_comecou_em = 50
 	var primeira: Dictionary = metas.atual()
@@ -246,9 +250,9 @@ func _testar_perigos() -> void:
 	fundos.interagir()
 	p.sair()
 	var i := 0
-	for d: String in metas.DICAS:
+	for d: String in metas.DICAS + metas.DICAS_DO_CRIME:
 		i += 1 if d.length() < 100 else 0
-	_conferir("dicas cabem na barra", i == metas.DICAS.size())
+	_conferir("dicas cabem na barra", i == metas.DICAS.size() + metas.DICAS_DO_CRIME.size())
 
 
 func _testar_obras() -> void:
@@ -260,22 +264,22 @@ func _testar_obras() -> void:
 	tela.abrir_em(8)
 	await _apertar(KEY_E)
 	_conferir("sem dinheiro nao tem obra", obras.nivel("forno") == 0 and est.dinheiro_limpo == 100_00, tela.recado)
-	est.dinheiro_limpo = 120_00
+	est.dinheiro_limpo = 220_00
 	await _apertar(KEY_E)
 	_conferir("obra no forno pelo celular", obras.nivel("forno") == 1 and est.dinheiro_limpo == 0, tela.recado)
 	_conferir("forno assa mais rapido", is_equal_approx(forno.tempo_para_assar(), 9.0) and forno.tempo_para_queimar() > 12.0)
-	_conferir("a proxima custa mais", obras.preco("forno") == 190_00, obras.preco("forno"))
+	_conferir("a proxima custa mais", obras.preco("forno") == 350_00, obras.preco("forno"))
 	est.dinheiro_limpo = 1000_00
-	_conferir("receita aumenta o preco", obras.melhorar("receita") and piz.preco_de("mucarela") == 38_00, piz.preco_de("mucarela"))
-	await _apertar(KEY_D)
+	_conferir("receita aumenta o preco", obras.melhorar("receita") and piz.preco_de("mucarela") == 26_00, piz.preco_de("mucarela"))
+	await _apertar(KEY_Q)
 	_conferir("aba do bunker", tela._ofertas()[0].id == "irrigacao")
 	await _apertar(KEY_E)
-	_conferir("obra do bunker so com dinheiro sujo", obras.nivel("irrigacao") == 0 and est.dinheiro_limpo == 850_00, tela.recado)
+	_conferir("obra do bunker so com dinheiro sujo", obras.nivel("irrigacao") == 0 and est.dinheiro_limpo == 720_00, tela.recado)
 	est.dinheiro_sujo = 1000_00
 	await _apertar(KEY_E)
-	_conferir("irrigacao", obras.nivel("irrigacao") == 1 and est.dinheiro_limpo == 850_00)
+	_conferir("irrigacao", obras.nivel("irrigacao") == 1 and est.dinheiro_limpo == 720_00)
 	var c: Node = cena.get_node("Bunker").canteiros()[0]
-	_conferir("agua dura mais", is_equal_approx(c.agua_dura(), 100.0))
+	_conferir("agua dura mais", is_equal_approx(c.agua_dura(), 150.0))
 	var antes: float = c.tempo_para_crescer()
 	obras.melhorar("estufa")
 	_conferir("planta cresce mais rapido", c.tempo_para_crescer() < antes)
@@ -329,11 +333,11 @@ func _testar_veiculos() -> void:
 	var moto: Node2D = cena.get_node("Veiculos/moto")
 	var carro: Node2D = cena.get_node("Veiculos/besouro")
 	_conferir("moto escondida ate comprar", not moto.visible and cena.get_node("Veiculos/bicicleta").visible)
-	est.dinheiro_limpo = 3100_00
+	est.dinheiro_limpo = 7500_00
 	tela.mostrar()
 	tela.abrir_em(9)
 	tela._usar()
-	_conferir("a bicicleta ja e dele", est.dinheiro_limpo == 3100_00, tela.recado)
+	_conferir("a bicicleta ja e dele", est.dinheiro_limpo == 7500_00, tela.recado)
 	tela._escolher(1)
 	tela._usar()
 	tela._escolher(2)

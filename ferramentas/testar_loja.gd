@@ -85,6 +85,7 @@ func _rodar() -> void:
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
+	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
 	gente = cena.get_node("Gente")
@@ -163,7 +164,7 @@ func _testar_cliente() -> void:
 	await _responder("pra já")
 	_conferir("pedido anotado e ele vai sentar", not tela.visible and p.fase == 3 and piz.pedidos.size() == 1 and piz.pedidos[0] == p.pedido)
 	# geladeira, forno e mesa
-	await _ir(17.5, 12.7)
+	await _ir(23.5, 12.7)
 	_conferir("geladeira oferece os ingredientes", _dica().begins_with("E: pegar"), _dica())
 	var queijo: int = est.quantos_tem("queijo", est.despensa)
 	await _apertar(KEY_E)
@@ -232,7 +233,7 @@ func _testar_suspeito() -> void:
 	_conferir("com o pacote na mochila, da para entregar ali", tela._opcoes.size() == 2, tela._fala)
 	est.dinheiro_sujo = 0
 	await _responder("por baixo")
-	_conferir("entrega e recebe em dinheiro sujo", est.dinheiro_sujo == 90_00 * quantos and est.quantos_tem("pacote") == 4 - quantos and not tela.visible, est.dinheiro_sujo)
+	_conferir("entrega e recebe em dinheiro sujo", est.dinheiro_sujo == 60_00 * quantos and est.quantos_tem("pacote") == 4 - quantos and not tela.visible, est.dinheiro_sujo)
 	_conferir("e ele some pela rua", s.fase == 6 and s.cadeira == -1 and s._pago != "")
 
 	est._esvaziar(est.mochila, 6)
@@ -254,7 +255,7 @@ func _testar_suspeito() -> void:
 		est.guardar("pacote_braba")
 	est.dinheiro_sujo = 0
 	s.interagir()
-	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(160 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
+	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(115 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
 	s.sair()
 
 	s = await _suspeito()

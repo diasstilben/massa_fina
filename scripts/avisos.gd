@@ -5,7 +5,11 @@ extends Control
 
 const LARGURA := 212.0
 const ESPACO := 5.0
-const MAXIMO := 3
+## Quantos aparecem de cada vez. Os outros esperam na fila.
+const MAXIMO := 2
+const FILA := 6
+## Mais tempo para ler do que cada aviso pede.
+const CALMA := 1.3
 const LINHAS_DA_MENSAGEM := 2
 const ENTRADA := 0.18
 const SAIDA := 0.3
@@ -38,7 +42,7 @@ func avisar(texto: String, tempo := 3.0, icone := "", tom := "", fileira := []) 
 			# O mesmo aviso de novo só fica mais tempo na tela
 			c.tempo = maxf(c.tempo, tempo)
 			return
-	_por({"texto": texto, "icone": icone, "tom": tom, "fileira": fileira, "de": "", "tempo": tempo})
+	_por({"texto": texto, "icone": icone, "tom": tom, "fileira": fileira, "de": "", "tempo": tempo * CALMA})
 	# Dinheiro entrando e campainha já fazem o próprio barulho
 	if not "+R$" in texto and icone + tom != "cliente":
 		Som.tocar(SONS.get(icone + ":" + tom, SONS[":" + tom]))
@@ -51,7 +55,7 @@ func mensagem(de: String, texto: String) -> void:
 	while _tamanho_do_texto(texto).y > ThemeDB.fallback_font.get_height(LETRA) * (LINHAS_DA_MENSAGEM + 0.5):
 		inteiro = inteiro.left(inteiro.rfind(" "))
 		texto = inteiro + "..."
-	_por({"texto": texto, "icone": "", "tom": "celular", "fileira": [], "de": de, "tempo": 7.0})
+	_por({"texto": texto, "icone": "", "tom": "celular", "fileira": [], "de": de, "tempo": 9.0})
 	Som.tocar("mensagem")
 
 
@@ -60,8 +64,8 @@ func _por(cartao: Dictionary) -> void:
 	var linhas := _tamanho_do_texto(cartao.texto).y
 	cartao.altura = maxf(38.0, linhas + 14.0 + (20.0 if cartao.fileira else 0.0) + (15.0 if cartao.de else 0.0))
 	_cartoes.append(cartao)
-	if _cartoes.size() > MAXIMO:
-		_cartoes.pop_front()
+	if _cartoes.size() > FILA:
+		_cartoes.remove_at(MAXIMO)
 
 
 func _tamanho_do_texto(texto: String) -> Vector2:
@@ -71,7 +75,7 @@ func _tamanho_do_texto(texto: String) -> Vector2:
 func _process(delta: float) -> void:
 	if _cartoes.is_empty():
 		return
-	for c in _cartoes:
+	for c in _cartoes.slice(0, MAXIMO):
 		c.idade += delta
 		c.tempo -= delta
 	_cartoes = _cartoes.filter(func(c: Dictionary) -> bool: return c.tempo > 0.0)
@@ -80,7 +84,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var y := 0.0
-	for c in _cartoes:
+	for c in _cartoes.slice(0, MAXIMO):
 		var entrou := ease(clampf(c.idade / ENTRADA, 0.0, 1.0), 0.4)
 		var fica := clampf(c.tempo / SAIDA, 0.0, 1.0)
 		draw_set_transform(Vector2((entrou - 1.0) * (LARGURA + 20.0), y))

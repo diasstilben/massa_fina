@@ -78,9 +78,20 @@ func prontas() -> int:
 	return canteiros().filter(func(c: Canteiro) -> bool: return c.fase == Canteiro.Fase.PRONTO).size()
 
 
+## Ele foi dormir: tudo aqui embaixo anda esse tempo.
+func passar_a_noite(segundos: float) -> void:
+	quadro_de_luz().gastar(segundos)
+	for c in canteiros():
+		c.passar_a_noite(segundos)
+	if lavadora().lavando():
+		lavadora().resta = minf(lavadora().resta, 0.1)
+
+
 ## Quem perdeu tudo não fica travado: sem planta, sem nada para vender e sem dinheiro
 ## para semente, o Zé deixa duas das baratas.
 func _ajuda_do_ze() -> void:
+	if not Estado.no_esquema:
+		return
 	if canteiros().any(func(c: Canteiro) -> bool: return c.fase in [Canteiro.Fase.CRESCENDO, Canteiro.Fase.PRONTO]):
 		return
 	if Estado.dinheiro_sujo >= Itens.LISTA.semente.preco or Estado.tem_da_plantacao():
