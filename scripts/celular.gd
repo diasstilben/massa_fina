@@ -64,7 +64,7 @@ const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 const MENSAGENS := [
 	[1, 9.3, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira.",
 		[["Comi sim, mãe!", "Esse é o meu orgulho! Come mais um pouco.", 0], ["Tô sem tempo, mãe.", "Sem tempo para comer? Tá bom. TÁ BOM.", 0]]],
-	[1, 15.0, "Seu Oswaldo", "O aluguel vence toda segunda: R$ 300. E toda vez que vence, sobe um pouquinho.",
+	[1, 15.0, "Seu Oswaldo", "O aluguel vence toda segunda: R$ 450. E toda vez que vence, sobe um pouquinho.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Brincadeira, quero em dinheiro.", 0]]],
 	[2, 11.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?",
 		[["É orégano da pizza!", "Ah, bom. Guarda uma fatia para mim.", -4], ["A senhora está sonhando.", "Sonhando nada. Estou de olho, viu?", 4]]],
@@ -80,6 +80,10 @@ const MENSAGENS := [
 ## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
 ## respostas.
 const MENSAGENS_DO_ZE := [
+	["especial", 1, "Primeira venda, hein! Agora cuidado com a polícia: nada de andar de bobeira com pacote na mochila.",
+		[["Pode deixar.", "É isso. Fica esperto.", 0], ["E se me pararem?", "Corre para casa ou para a pizzaria. Lá eles não entram à toa.", 0]]],
+	["especial", 3, "De noite tem gente assaltando quem anda com pacote. Compra um taco de bete no meu app, em Armas.",
+		[["E como eu uso?", "Ele chegou perto, aperta o número do espaço da mochila.", 0], ["Sei me virar.", "É o que todo mundo diz.", 0]]],
 	["especial", 2, "Tenho semente bem melhor, mas só vendo para quem tem respeito. Vende, entrega e o seu nome cresce.",
 		[["Como eu ganho respeito?", "Encomenda na hora certa. É o que mais conta.", 0], ["Deixa comigo.", "É assim que se fala.", 0]]],
 	["especial", 4, "Dica de amigo: cadeado na porta dos fundos. E deixa sempre uns duzentos do outro dinheiro para o guarda.",

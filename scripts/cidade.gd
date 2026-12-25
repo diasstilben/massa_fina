@@ -14,6 +14,13 @@ const LUGARES := {
 ## O que ele veste ao entrar. Na rua, continua com a última roupa.
 const ROUPA_DO_LUGAR := {"Casa": "casa", "Pizzaria": "pizzaria", "Bunker": "bunker"}
 
+## Onde ele acorda quando apaga de sono, a que horas, e quanto isso machuca.
+const AO_LADO_DA_CAMA := Vector2(15.5, 40.4) * 32.0
+const ACORDA_TARDE := 11 * 60.0
+const DANO_DE_APAGAR := 25.0
+const ENERGIA_DE_QUEM_APAGOU := 60.0
+const COCHILO := 240.0 # minutos do jogo
+
 const COZINHA_NOVA := Rect2i(16, 5, 9, 4)
 const AVISO_DA_OBRA := {
 	"varanda": "Mesa nova na varanda!", "salao": "A parede caiu: o salão cresceu!", "cozinha": "A cozinha ganhou uma sala nova!",
@@ -110,6 +117,14 @@ func _contar_a_historia() -> void:
 	$Tela/TelaConversa.historia = $Historia
 	$Policia.na_rua = func() -> bool: return aqui.call() in ["Rua", "Praça"]
 	$Policia.quer_revistar.connect(_conversar)
+	$Assaltantes.gente = $Gente
+	$Assaltantes.policia = $Policia
+	$Assaltantes.jogador = _jogador
+	$Assaltantes.na_rua = $Policia.na_rua
+	$Assaltantes.avisou.connect($Tela/Avisos.avisar)
+	$Assaltantes.quer_assaltar.connect(_conversar)
+	$Tela/TelaConversa.assaltantes = $Assaltantes
+	_metas.assaltantes = $Assaltantes
 	_metas.historia = $Historia
 	_metas.encomendas = $Encomendas
 	_metas.lugares.assign({"caixa": $Caixa, "geladeira": $Geladeiras/DaPizzaria, "alcapao": $Alcapao})
@@ -137,13 +152,40 @@ func _dormir() -> void:
 		return
 	if $Pizzaria.aberta:
 		$Pizzaria.alternar()
-	var minutos := Relogio.ate_as(Relogio.INICIO)
+	var a_noite := Cama.de_noite()
+	_passar_dormindo(Relogio.ate_as(Relogio.INICIO) if a_noite else COCHILO)
+	$Tela/Avisos.avisar("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto(), 4.0, "cafezinho", "bom")
+
+
+func _passar_dormindo(minutos: float) -> void:
+	$Encomendas.dormindo = true
 	_bunker.passar_a_noite(minutos / Relogio.MINUTOS_POR_SEGUNDO)
 	Relogio.avancar(minutos)
-	Estado.descansar()
+	Estado.descansar(minutos)
+	$Encomendas.dormindo = false
 	_escurecer(1.2)
 	Som.tocar("roupa")
-	$Tela/Avisos.avisar("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()], 4.0, "cafezinho", "bom")
+
+
+## Ficou sem dormir: cai onde estiver e acorda em casa, tarde. Na rua, ainda levam os pacotes.
+func _apagar() -> void:
+	var na_rua := lugar_em(_jogador.position) in ["Rua", "Praça"]
+	_fechar_tudo()
+	if _jogador.veiculo:
+		_jogador.descer(_jogador.position)
+	if Bunker.fica_em(_jogador.position):
+		trocar_de_andar(false)
+	$Assaltantes.encerrar()
+	$Pizzaria.esvaziar()
+	_jogador.carregando = ""
+	_jogador.ingredientes = ""
+	_jogador.position = AO_LADO_DA_CAMA
+	_camera.reset_smoothing()
+	var levaram := Estado.perder_pacotes() if na_rua else 0
+	_passar_dormindo(maxf(Relogio.ate_as(ACORDA_TARDE), COCHILO))
+	Estado.energia = ENERGIA_DE_QUEM_APAGOU
+	Estado.machucar(DANO_DE_APAGAR)
+	$Tela/Avisos.avisar("Você apagou de sono%s\nAcordou em casa, às %s." % [" na rua, e levaram os pacotes!" if levaram else ".", Relogio.texto()], 7.0, "cafezinho", "ruim")
 
 
 ## As obras que aumentam a loja mudam o mapa na hora.
@@ -206,6 +248,8 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 ## Cuida da roupa de cada lugar. E veículo não entra: ele desce na porta e o veículo
 ## fica do lado de fora.
 func _physics_process(_delta: float) -> void:
+	if Estado.energia <= 0.0 and not $Policia.em_batida and not $Tela/TelaFlagrante.visible and not $Tela/TelaConversa.visible:
+		_apagar()
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
 	_minimapa.encomenda = $Encomendas.onde()
@@ -269,9 +313,13 @@ func _escurecer(segundos: float) -> void:
 	create_tween().tween_property(escuro, "color:a", 0.0, segundos)
 
 
-func _ao_ser_pego() -> void:
+func _fechar_tudo() -> void:
 	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa]:
 		menu.fechar()
+
+
+func _ao_ser_pego() -> void:
+	_fechar_tudo()
 	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
 
 

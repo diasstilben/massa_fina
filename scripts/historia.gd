@@ -9,15 +9,17 @@ signal quer_conversar(quem: Pessoa)
 ## Para o celular entregar: quem mandou e o texto.
 signal mandou_mensagem(de: String, texto: String)
 
-## De onde o Zé vem e onde ele para, em quadros do mapa.
-const RUA := Vector2i(20, 21)
+## De onde o Zé vem, lá da ponta da rua, e onde ele para, em quadros do mapa.
+const RUA := Vector2i(0, 20)
 const BALCAO: Array[Vector2i] = [Vector2i(21, 15)]
 ## A esta distância ele puxa conversa sozinho.
 const PERTO := 170.0
 const SEMENTES := 2
+## Segundos esperando o primeiro cliente até o Zé apontar na rua.
+const ESPERA := 6.0
 
 ## Em centavos. Sobe um pouco a cada cobrança.
-const ALUGUEL := 300_00
+const ALUGUEL := 450_00
 const SOBE := 50_00
 const DIAS_DO_ALUGUEL := 7
 
@@ -28,6 +30,7 @@ var lugar: Callable
 
 var _ze: Pessoa
 var _puxou_conversa := false
+var _esperando := 0.0
 
 
 func _ready() -> void:
@@ -38,7 +41,7 @@ func ze() -> Pessoa:
 	return _ze if is_instance_valid(_ze) and not _ze.is_queued_for_deletion() else null
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if pizzaria == null:
 		return
 	var quem := ze()
@@ -55,8 +58,15 @@ func _physics_process(_delta: float) -> void:
 	if lugar.call() == "Pizzaria" and not pizzaria.policia.em_batida:
 		if not Estado.contadores.has("entrar"):
 			Estado.contar("entrar")
-		if not Estado.no_esquema and quem == null:
+	if not Estado.no_esquema and quem == null and Estado.contadores.has("entrar"):
+		_esperando += delta
+		if _esperando >= ESPERA:
 			_chegar()
+
+
+## O primeiro "cliente" já está no balcão?
+func chegou() -> bool:
+	return ze() != null and ze().fase == Pessoa.Fase.VISITA and _no_balcao(ze())
 
 
 func _no_balcao(quem: Pessoa) -> bool:
@@ -65,13 +75,14 @@ func _no_balcao(quem: Pessoa) -> bool:
 
 func _chegar() -> void:
 	_puxou_conversa = false
+	_esperando = 0.0
 	_ze = gente.criar_visita(RUA, Gente.ZE)
 	_ze.ao_falar = quer_conversar.emit
 	_ze.dica_da_visita = "E: falar com o Zé"
 	_ze.mandar(Pessoa.Fase.VISITA, BALCAO, 0.0, func(p: Pessoa) -> void:
 		p.parar()
-		p.olhar_para_cima())
-	Som.tocar("campainha")
+		p.olhar_para_cima()
+		Som.tocar("campainha"))
 
 
 ## Fechou com o Zé. Ele deixa as primeiras sementes no bunker.

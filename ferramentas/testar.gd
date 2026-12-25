@@ -115,8 +115,10 @@ func _rodar() -> void:
 	_conferir("fome aumenta com o tempo", absf(est.barriga - 40) < 0.01 and est.vida == 60.0, est.barriga)
 	est.passar_tempo(2000)
 	est.passar_tempo(10)
+	est.energia = 100.0
 	_conferir("barriga vazia tira vida", est.barriga == 0.0 and est.vida < 60 and est.com_fome(), est.vida)
 	est.passar_tempo(100000)
+	est.energia = 100.0
 	_conferir("vida nao passa do minimo", est.vida == 5.0, est.vida)
 	var aberta: Control = cena.get_node("Tela/TelaGeladeira")
 	for g: Array in [["DaPizzaria", Vector2(23.5, 12.7)], ["DaCasa", Vector2(22.5, 34.5)]]:
@@ -193,7 +195,7 @@ func _rodar() -> void:
 	var forno: PointLight2D = luzes.get_node("Forno")
 	var antes_dele: float = rel.minutos
 	await _quadros(120)
-	_conferir("um segundo sao dois minutos", absf(rel.minutos - antes_dele - 4) < 0.2, rel.minutos - antes_dele)
+	_conferir("o dia dura vinte minutos", absf(rel.minutos - antes_dele - 2.4) < 0.15, rel.minutos - antes_dele)
 	rel.minutos = 12 * 60.0
 	await _quadros(2)
 	var claro: float = cena.get_node("Ambiente").color.get_luminance()

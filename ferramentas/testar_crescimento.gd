@@ -64,6 +64,7 @@ func _rodar() -> void:
 	root.add_child(cena)
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
+	piz._proximo_comprador = 9999.0
 	metas = cena.get_node("Metas")
 	est = root.get_node("Estado")
 	# A chegada do Ze e o tutorial ficam em testar_historia.gd

@@ -8,6 +8,8 @@ extends CharacterBody2D
 ## Alcance de cada luz. A lanterna de verdade vai bem mais longe.
 const LUZ_DO_CELULAR := 1.6
 const LUZ_DA_LANTERNA := 3.6
+## Quanto ele anda a menos com sono.
+const CAMBALEANDO := 0.75
 ## Tamanho do corpo a pé. Dirigindo, vale o do veículo.
 const CORPO := Vector2(18, 10)
 
@@ -58,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	var direcao := Input.get_vector("andar_esquerda", "andar_direita", "andar_cima", "andar_baixo")
 	if ocupado:
 		direcao = Vector2.ZERO
-	velocity = direcao * (veiculo.velocidade() if veiculo else velocidade)
+	velocity = direcao * (veiculo.velocidade() if veiculo else velocidade * (CAMBALEANDO if Estado.com_sono() else 1.0))
 	move_and_slide()
 	_animar(direcao, delta)
 	_atualizar_dica()

@@ -12,7 +12,7 @@ signal avisou(texto: String, tempo: float, icone: String, tom: String)
 ## quem fala é o Zé; dá para pular.
 const PASSOS := [
 	{"texto": "Entre na sua pizzaria", "dica": "É só atravessar a rua, bem de frente para a sua casa.", "icone": "caixa", "conta": "entrar", "quanto": 1, "premio": 0},
-	{"texto": "Fale com o Zé do Beco", "dica": "Ele está entrando na pizzaria e quer conversar.", "icone": "pacote", "conta": "ze", "quanto": 1, "premio": 0},
+	{"texto": "Espere o primeiro cliente", "dica": "A loja está pronta. Fique perto do balcão: já já entra alguém.", "icone": "pedido", "conta": "ze", "quanto": 1, "premio": 0},
 	{"texto": "Desça para o bunker", "dica": "A porta fica na cozinha, à esquerda. Lá dentro tem um alçapão no chão.", "icone": "chave_de_fenda", "conta": "descer", "quanto": 1, "premio": 0, "crime": true, "guia": true},
 	{"texto": "Plante as 2 sementes", "dica": "Deixei duas no baú daí. Chega no canteiro vazio, aperta E e escolhe.", "icone": "semente", "conta": "plantar", "quanto": 2, "premio": 0, "crime": true, "guia": true},
 	{"texto": "Encha o regador", "dica": "O tanque fica encostado na parede. Planta com sede não dá lucro.", "icone": "regador", "conta": "encher", "quanto": 1, "premio": 0, "crime": true, "guia": true},
@@ -42,38 +42,41 @@ const SEM_FIM := [
 const PREMIO_SEM_FIM := 40_00
 const PREMIO_SOBE := 10_00
 const DICAS: Array[String] = [
-	"Não deixe a pizza passar do ponto: queimada não se vende, e a fumaça chama atenção.",
-	"Pizza entregue rápido ganha 10% de gorjeta.",
-	"De noite vem mais cliente. Deixe a despensa cheia antes das 18h.",
-	"Responda à Dona Cida com jeito no Zipzop: a suspeita baixa.",
-	"A pizzaria funciona das 10h às 23h. Fora disso, cuide das compras.",
-	"Cliente bem tratado na conversa espera mais e dá gorjeta maior.",
-	"Pense bem no que responder ao policial no balcão: a suspeita muda.",
-	"Policial bem atendido na pizzaria baixa a suspeita.",
-	"Cliente bem servido enche as estrelas da popularidade, e aí vem mais gente.",
-	"Cliente que desiste derruba a popularidade e ainda levanta suspeita.",
-	"Pare para conversar na rua: ser simpático deixa a pizzaria mais conhecida.",
-	"O aluguel vence toda segunda-feira. O valor e o dia estão no app do Banco.",
+	"Pizza queimada não se vende, e a fumaça chama atenção. Olho no forno.",
+	"Entrega a pizza rápido, que ainda cai 10% de gorjeta.",
+	"De noite vem mais cliente. Enche a despensa antes das 18h.",
+	"Responde a Dona Cida com jeito no Zipzop. Vizinha contente não liga para a polícia.",
+	"A fachada funciona das 10h às 23h. Fora disso, cuida do que importa.",
+	"Trata bem o cliente na conversa: ele espera mais e deixa gorjeta maior.",
+	"Pensa bem no que responder ao policial no balcão. A suspeita muda.",
+	"Policial de barriga cheia desconfia menos. Atende bem.",
+	"Cliente bem servido enche as estrelas. Casa cheia explica muito dinheiro.",
+	"Cliente que desiste derruba a fama e ainda sai falando de você.",
+	"Para e conversa com o povo na rua. Pizzaria querida ninguém investiga.",
+	"O aluguel vence toda segunda-feira. O valor está no app do Banco.",
+	"Dorme de noite. Quem vira a noite sem café apaga onde estiver.",
 ]
 const DICAS_DO_CRIME: Array[String] = [
-	"Não deixe a porta dos fundos aberta: se alguém vir lá dentro, a suspeita sobe.",
-	"Não ande com coisa ilegal perto de policial: ele pode mandar você parar.",
-	"Se um policial vier revistar, corra para casa ou para a pizzaria.",
-	"Uma caixa de pizza na mochila disfarça os pacotes. Tem no Feirão, em Cozinha.",
-	"Não deixe a planta seca por muito tempo: ela morre, e a semente se perde.",
-	"Não entregue pacote com policial no salão: ele vê, e a suspeita dispara.",
-	"Guarde R$ 200 em dinheiro sujo. É o preço do suborno se vier uma batida.",
-	"Use um cadeado na porta dos fundos fechada: ele salva a plantação numa batida.",
-	"Dinheiro sujo não paga obra na pizzaria nem veículo. Lave na máquina do bunker.",
-	"Não lave mais do que o caixa explica: a suspeita sobe. Venda pizza para abrir espaço.",
-	"O sujeito de capuz compra o que sai do bunker. Pechinche: às vezes ele paga mais.",
-	"Dá para subornar um policial na rua. Se ele recusar, a suspeita sobe.",
-	"A planta só cresce com as lâmpadas do bunker acesas. A conta de luz vem todo dia.",
-	"Caiu o disjuntor? Desça e religue na caixa de luz, ou as plantas param.",
-	"Com mais respeito, o Zé libera sementes melhores e a rua paga mais.",
-	"Encomenda entregue de noite paga 20% a mais.",
-	"Dormir em casa, de noite, pula direto para a manhã. Regue as plantas antes.",
-	"Um RG falso livra você de uma revista. Só serve uma vez.",
+	"Cuidado com a polícia: fundos abertos, e quem vê lá dentro desconfia.",
+	"Não anda com coisa ilegal perto de policial. Ele manda parar mesmo.",
+	"Se a polícia vier te revistar, corre para casa ou para a pizzaria.",
+	"Leva uma caixa de pizza na mochila: disfarça os pacotes. Tem no Feirão, em Cozinha.",
+	"Planta seca morre, e a semente vai junto. Não esquece de regar.",
+	"Não entrega pacote com policial no salão. Ele vê, e a suspeita dispara.",
+	"Guarda sempre R$ 200 do dinheiro sujo. É o preço da batida ir embora.",
+	"Passa um cadeado na porta dos fundos. Já salvou muita plantação.",
+	"Dinheiro sujo não paga obra nem carro. Lava na máquina do bunker primeiro.",
+	"Não lava mais do que o caixa explica. Pizza vendida abre espaço.",
+	"O de capuz é freguês meu. Pechincha: às vezes ele paga mais.",
+	"Dá para molhar a mão de policial na rua. Mas tem os que se ofendem.",
+	"A planta só cresce com as lâmpadas acesas. A conta de luz vem todo dia.",
+	"Caiu o disjuntor? Desce e religa na caixa de luz, ou as plantas param.",
+	"Com mais respeito, eu te libero semente melhor, e a rua paga mais.",
+	"Encomenda de madrugada paga 60% a mais. Só não esquece de dormir.",
+	"Antes de dormir, rega as plantas. Elas crescem enquanto você sonha.",
+	"De noite tem assaltante. Leva um taco de bete: a polícia nem liga.",
+	"Assaltante chegou perto? Aperta o número da arma na mochila.",
+	"Assaltante corre de policial. Só que o policial também olha a sua mochila.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
 const DICA_NA_TELA := 10.0
@@ -87,6 +90,7 @@ var bunker: Bunker
 var fundos: Porta
 var historia: Historia
 var encomendas: Encomendas
+var assaltantes: Assaltantes
 ## Para a seta: "caixa", "geladeira" e "alcapao".
 var lugares: Dictionary[String, Node2D] = {}
 
@@ -194,7 +198,7 @@ func alvo() -> Vector2:
 	if passo.conta == "entrar":
 		return pizzaria.porta_da_frente.position
 	if passo.conta == "ze":
-		return historia.ze().position if historia.ze() else Vector2.INF
+		return historia.ze().position if historia.chegou() else Vector2.INF
 	if not no_tutorial():
 		return Vector2.INF
 	match passo.conta:
@@ -243,6 +247,8 @@ func _caminho(ate: Vector2) -> Vector2:
 
 ## O próximo passo de uma entrega que já começou, ou vazio.
 func agora() -> Dictionary:
+	if not Estado.no_esquema and historia and historia.chegou():
+		return _aviso("Chegou alguém!", "Vá até o balcão e fale com ele.", "pedido")
 	var na_mao := pizzaria.jogador.carregando
 	if na_mao and pizzaria.alguem_espera(na_mao):
 		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
@@ -252,7 +258,7 @@ func agora() -> Dictionary:
 		if p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO] and Pizzaria.e_especial(p.pedido):
 			if Estado.quantos_tem(p.pedido) >= p.quantos:
 				return _aviso("Entregue a especial", "Siga a seta verde e aperte E. Só não entregue com policial no salão.", p.pedido)
-			return _aviso("Busque a especial no bunker", "Pegue na estante: %d × %s. Depois, leve até a mesa." % [p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
+			return _aviso("Busque a especial no bunker", "Pegue %s: %d × %s. Depois, leve até a mesa." % ["na estante" if Estado.tem(p.pedido, Estado.estante) else "no baú de casa", p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
 		if p.suspeito and p.fase == Pessoa.Fase.QUER_PEDIR:
 			return _aviso("Tem um sujeito de capuz no balcão", "Ele não veio pela pizza. Fale com ele antes que vá embora.", "pacote")
 	if Encomendas.fechada():
@@ -264,8 +270,10 @@ func agora() -> Dictionary:
 	# Só enquanto ele está aprendendo
 	if Estado.contadores.get("pizza", 0) < 5 and pizzaria.jogador.maos_livres() and pizzaria.qual_da_para_fazer() >= 0:
 		return _aviso("Monte a pizza", "Na geladeira da cozinha, aperte E para pegar a massa e o recheio.", "queijo")
-	if not pizzaria.aberta and Pizzaria.no_horario() and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
-		return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: um sujeito de capuz vai aparecer no balcão.", "pacote")
+	if not pizzaria.aberta and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
+		if Pizzaria.no_horario():
+			return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: um sujeito de capuz vai aparecer no balcão.", "pacote")
+		return _aviso("O comprador só vem com a casa aberta", "A pizzaria abre das 10h às 23h. Até lá, cuide das plantas ou durma.", "pacote")
 	return {}
 
 
@@ -279,6 +287,8 @@ func perigo() -> Dictionary:
 		return _aviso("Batida! Tranque os fundos!", "Ou pague o suborno. Se acharem a plantação, você perde tudo.", "perigo")
 	if pizzaria.policia.perseguindo():
 		return _aviso("Corra! Querem revistar você!", "Entre em casa ou na pizzaria. De bicicleta eles não alcançam.", "perigo")
+	if assaltantes and assaltantes.assaltando():
+		return _aviso("É um assalto! Corra ou se defenda!", "Aperte o número da arma na mochila, ou entre em alguma porta." if Assaltantes.melhor_arma() else "Entre em casa ou na pizzaria, ou chegue perto de um policial.", "perigo")
 	for forno in fornos:
 		if forno.pronta() and not forno.queimada() and forno.falta_para_queimar() < 0.6:
 			return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
@@ -295,6 +305,8 @@ func perigo() -> Dictionary:
 		return _aviso("Regue as plantas!", "Tem planta quase morrendo de sede.", "regador")
 	if Estado.suspeita >= 75.0:
 		return _aviso("A suspeita está muito alta!", "Com a barra cheia, vem a batida. Feche os fundos e atenda bem.", "perigo")
+	if Estado.com_sono():
+		return _aviso("Você está caindo de sono!", "Tome um cafezinho ou vá para a cama. Se apagar na rua, levam tudo.", "cafezinho")
 	if Estado.com_fome():
 		return _aviso("Você está com fome!", "De barriga vazia, a vida cai. Tem comida na geladeira.", "marmita")
 	if pizzaria.aberta and Pizzaria.CARDAPIO.keys().all(func(s: String) -> bool: return pizzaria.falta_para(s) != ""):

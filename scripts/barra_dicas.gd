@@ -2,7 +2,8 @@ class_name BarraDicas
 extends Control
 ## No alto da tela: a meta de agora, com o que fazer e quanto falta. Embaixo dela, o
 ## perigo do momento ou uma dica. A tecla H esconde a meta e as dicas; perigo aparece
-## sempre. No tutorial quem fala é o Zé, com o rosto dele, e a tecla P pula tudo.
+## sempre. Depois do acordo, quem avisa e dá as dicas é o Zé, com o rosto dele. No
+## tutorial, a tecla P pula tudo.
 
 const LETRA := 11
 const COR_FUNDO := Color(0.1, 0.12, 0.17, 0.92)
@@ -45,6 +46,11 @@ func _process(delta: float) -> void:
 	elif not escondida and metas.dica():
 		novo = {"texto": "", "dica": metas.dica(), "icone": "dica", "cor": COR_DICA, "rotulo": "DICA"}
 	if novo:
+		if Estado.no_esquema and novo.rotulo != "AGORA":
+			novo.icone = "ze"
+			if novo.rotulo == "DICA":
+				novo.cor = COR_DO_ZE
+				novo.rotulo = "ZÉ"
 		_de_baixo = novo
 	_forca = move_toward(_forca, 1.0 if novo else 0.0, delta * ENTRADA)
 	queue_redraw()

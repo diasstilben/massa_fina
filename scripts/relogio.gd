@@ -1,12 +1,12 @@
 extends Node
 ## O horário do jogo. Fica disponível no jogo inteiro com o nome Relogio.
-## Um segundo de verdade são dois minutos no jogo: o dia inteiro dura 12 minutos.
+## O dia inteiro dura 20 minutos de verdade.
 ## Também cuida do sossego: uma novidade de cada vez.
 
 signal mudou_hora(hora: int)
 signal novo_dia(dia: int)
 
-const MINUTOS_POR_SEGUNDO := 2.0
+const MINUTOS_POR_SEGUNDO := 1.2
 const MINUTOS_DO_DIA := 1440
 const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 

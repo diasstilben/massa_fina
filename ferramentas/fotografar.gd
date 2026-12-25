@@ -18,7 +18,7 @@ const FOTOS := [
 	["carro", Vector2(14, 26.2), 16.0], ["suborno", Vector2(28.6, 21.2), 16.5], ["varanda", Vector2(32, 15.5), 19.5],
 	["balcao", Vector2(18.5, 13.9), 15.0], ["suspeito", Vector2(18.5, 13.9), 20.0], ["ampliada", Vector2(11.6, 13.6), 15.0], ["cozinha", Vector2(20.9, 9.3), 15.2],
 	["bunker_maior", Vector2(24.5, 85.4), 11.0], ["espaco", Vector2(18.5, 35), 12.5],
-	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["revista", Vector2(30.5, 21.6), 20.0],
+	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["assalto", Vector2(28.6, 21.2), 21.5], ["revista", Vector2(30.5, 21.6), 20.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -65,9 +65,9 @@ func _rodar() -> void:
 		j.get_node("Camera2D").reset_smoothing()
 		await create_timer(0.3).timeout
 		var inicio := Time.get_ticks_usec()
-		for i in 100:
+		for i in 30:
 			await process_frame
-		var fps := 100.0 / ((Time.get_ticks_usec() - inicio) / 1000000.0)
+		var fps := 30.0 / ((Time.get_ticks_usec() - inicio) / 1000000.0)
 		somado += fps
 		await RenderingServer.frame_post_draw
 		var im := root.get_texture().get_image()
@@ -85,6 +85,7 @@ func _guardar(nome: String) -> void:
 
 func _preparar(foto: String, estado: Node) -> void:
 	estado.no_esquema = true
+	cena.get_node("Tela/TelaConversa")._respondeu = true
 	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno", "TelaConversa"]:
 		cena.get_node("Tela/" + tela).fechar()
 	var metas: Node = cena.get_node("Metas")
@@ -132,7 +133,18 @@ func _preparar(foto: String, estado: Node) -> void:
 			else:
 				encomendas.aceitar()
 				j.position = encomendas.onde() + Vector2(30, 6)
+		"assalto":
+			cena.get_node("Encomendas")._encerrar()
+			estado.dinheiro_sujo = 340_00
+			estado.guardar("taco")
+			var ladrao: Node2D = cena.get_node("Gente").criar_visita(Vector2i(30, 21), 13)
+			ladrao.abordar()
+			cena.get_node("Assaltantes")._ladrao = ladrao
+			cena.get_node("Tela/TelaConversa").abrir(ladrao)
+			cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
 		"revista":
+			cena.get_node("Assaltantes").encerrar()
+			estado.gastar("taco")
 			cena.get_node("Encomendas")._encerrar()
 			var guarda: Node2D = cena.get_node("Gente").policiais()[0]
 			guarda._caminho.clear()

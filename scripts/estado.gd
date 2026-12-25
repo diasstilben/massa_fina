@@ -14,6 +14,10 @@ signal ganhou_respeito(nivel: int)
 const MAXIMO := 100.0
 ## Tempo, em segundos, para a barriga ir de cheia a vazia.
 const TEMPO_ATE_A_FOME := 960.0
+## Segundos acordado até apagar de sono: quem levanta às 9h aguenta até as 5h.
+const TEMPO_ATE_O_SONO := 1000.0
+const SONO := 25.0 # daqui para baixo, ele anda devagar
+const NOITE_DE_SONO := 480.0 # minutos do jogo
 const VIDA_PERDIDA_COM_FOME := 0.25 # por segundo, de barriga vazia
 const VIDA_RECUPERADA := 0.5 # por segundo, bem alimentado
 ## O que acontece quando a vida acaba ainda não foi decidido, então ela para aqui.
@@ -46,6 +50,8 @@ const BEBIDAS: Array[String] = ["cerveja", "guarana", "caldo_de_cana", "cafezinh
 var vida: float
 ## 100 é barriga cheia, 0 é passando fome.
 var barriga: float
+## 100 é descansado, 0 é dormindo em pé.
+var energia: float
 
 # Dinheiro sempre em centavos, para nunca errar conta por arredondamento
 var dinheiro_limpo: int
@@ -103,6 +109,7 @@ func _init() -> void:
 func recomecar() -> void:
 	vida = MAXIMO
 	barriga = 80.0
+	energia = MAXIMO
 	dinheiro_limpo = 100_00
 	dinheiro_sujo = 0
 	espaco_no_caixa = 0
@@ -179,6 +186,7 @@ func _process(delta: float) -> void:
 
 
 func passar_tempo(segundos: float) -> void:
+	energia = maxf(0.0, energia - MAXIMO / TEMPO_ATE_O_SONO * segundos)
 	barriga = maxf(0.0, barriga - MAXIMO / TEMPO_ATE_A_FOME * segundos)
 	if barriga == 0.0:
 		vida = maxf(minf(vida, VIDA_MINIMA), vida - VIDA_PERDIDA_COM_FOME * segundos)
@@ -186,11 +194,21 @@ func passar_tempo(segundos: float) -> void:
 		vida = minf(MAXIMO, vida + VIDA_RECUPERADA * segundos)
 
 
-## Uma noite de sono: acorda melhor, mas com fome.
-func descansar() -> void:
-	vida = minf(MAXIMO, vida + 40.0)
-	barriga = maxf(barriga - 30.0, minf(barriga, 15.0))
-	suspeitar(-10.0)
+## Dormiu esses minutos do jogo: acorda melhor, mas com fome.
+func descansar(minutos := NOITE_DE_SONO) -> void:
+	var parte := minf(minutos / NOITE_DE_SONO, 1.0)
+	energia = minf(MAXIMO, energia + MAXIMO * parte)
+	vida = minf(MAXIMO, vida + 40.0 * parte)
+	barriga = maxf(barriga - 30.0 * parte, minf(barriga, 15.0))
+	suspeitar(-10.0 * parte)
+
+
+func com_sono() -> bool:
+	return energia < SONO
+
+
+func machucar(quanto: float) -> void:
+	vida = maxf(minf(vida, VIDA_MINIMA), vida - quanto)
 
 
 func com_fome() -> bool:
@@ -206,11 +224,17 @@ func cheio() -> bool:
 	return barriga >= BARRIGA_CHEIA
 
 
+## De barriga cheia ainda cabe um cafezinho, se for para espantar o sono.
+func recusa(item: String) -> bool:
+	return cheio() and (Itens.LISTA[item].get("energia", 0) <= 0 or energia > 90.0)
+
+
 ## Come algo de Itens.LISTA e devolve o recado que aparece na tela.
 func comer_item(item: String) -> String:
-	if cheio():
+	if recusa(item):
 		return "Não cabe mais nada!"
 	comer(Itens.LISTA[item].barriga, Itens.LISTA[item].get("vida", 0))
+	energia = clampf(energia + Itens.LISTA[item].get("energia", 0), 1.0, MAXIMO)
 	Som.tocar("beber" if item in BEBIDAS else "comer")
 	return "Desceu redondo!" if item == "cerveja" else "Que delícia!"
 
@@ -269,7 +293,7 @@ func usar(i: int) -> String:
 		return ""
 	var item: String = espaco.item
 	if Itens.LISTA[item].tipo == "comida":
-		if not cheio():
+		if not recusa(item):
 			_gastar(espaco)
 		return comer_item(item)
 	match item:
@@ -284,6 +308,10 @@ func usar(i: int) -> String:
 			resposta = "Use perto da porta dos fundos, com ela fechada."
 			usou.emit(item)
 			return resposta
+	if Itens.LISTA[item].tipo == "arma":
+		resposta = "Guarda isso! Ninguém está te ameaçando."
+		usou.emit(item)
+		return resposta
 	return "Ainda não dá para usar isso."
 
 
@@ -375,6 +403,16 @@ func perder_ilegais() -> void:
 	for espaco in mochila:
 		if not espaco.is_empty() and Itens.LISTA[espaco.item].has("ilegal"):
 			espaco.clear()
+
+
+## Levaram da mochila tudo o que veio da plantação. Devolve quantas unidades.
+func perder_pacotes() -> int:
+	var total := 0
+	for espaco in mochila:
+		if not espaco.is_empty() and (Itens.LISTA[espaco.item].has("venda") or Itens.LISTA[espaco.item].has("pacote")):
+			total += espaco.quantos
+			espaco.clear()
+	return total
 
 
 func suspeitar(quanto: float) -> void:

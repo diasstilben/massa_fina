@@ -55,7 +55,7 @@ texture = ExtResource("2_w41yl")
 hframes = 4
 vframes = 4
 
-[node name="NoVeiculo" type="Sprite2D" parent="." unique_id=1708908380]
+[node name="NoVeiculo" type="Sprite2D" parent="." unique_id=244506366]
 visible = false
 position = Vector2(0, -20)
 texture = ExtResource("3_w41yl")
@@ -93,14 +93,14 @@ theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.14117648, 0.101960786, 0.10980392, 1)
 horizontal_alignment = 1
 
-[node name="Lanterna" type="PointLight2D" parent="." unique_id=1296028289]
+[node name="Lanterna" type="PointLight2D" parent="." unique_id=1013114749]
 visible = false
 position = Vector2(0, -14)
 color = Color(1, 0.9411765, 0.76862746, 1)
 energy = 0.85
 texture = SubResource("GradientTexture2D_6j1qs")
 
-[node name="NaMao" type="Sprite2D" parent="." unique_id=1860188290]
+[node name="NaMao" type="Sprite2D" parent="." unique_id=2103323326]
 visible = false
 position = Vector2(0, -8)
 scale = Vector2(0.8, 0.8)

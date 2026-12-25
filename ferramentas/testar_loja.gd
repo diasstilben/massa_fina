@@ -88,6 +88,7 @@ func _rodar() -> void:
 	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
+	piz._proximo_comprador = 9999.0
 	gente = cena.get_node("Gente")
 	tela = cena.get_node("Tela/TelaConversa")
 	est = root.get_node("Estado")
@@ -200,8 +201,7 @@ func _testar_cliente() -> void:
 
 
 func _suspeito() -> Node2D:
-	piz.chance_especial = 1.0
-	var s: Node2D = piz.chamar_cliente()
+	var s: Node2D = piz.chamar_cliente(true)
 	s.position = (Vector2(piz.BALCAO[s.balcao]) + Vector2(0.5, 0.5)) * T
 	s._caminho.clear()
 	await _quadros(3)
@@ -213,14 +213,14 @@ func _testar_suspeito() -> void:
 		g.position = Vector2(70, 50) * T
 		g._caminho.clear()
 		g._pausa = 9999.0
-	_conferir("sem pacote, nao vem suspeito", not piz.chamar_cliente().suspeito)
+	_conferir("sem pacote, nao vem suspeito", not piz.chamar_cliente(true).suspeito)
 	for p in piz.clientes():
 		p.sair()
 	for i in 4:
 		est.guardar("pacote")
 	var s := await _suspeito()
 	_conferir("com pacote, vem o suspeito", s.suspeito and s.fase == 2 and s.aparencia() == 11)
-	var outro: Node2D = piz.chamar_cliente()
+	var outro: Node2D = piz.chamar_cliente(true)
 	_conferir("um suspeito por vez", not outro.suspeito)
 	outro.sair()
 	await _ir(s.position.x / T, 13.9)
@@ -280,7 +280,6 @@ func _testar_suspeito() -> void:
 	for i in 3:
 		est.gastar("pacote_braba", est.estante)
 	est.suspeita = 0.0
-	piz.chance_especial = 0.0
 	for g in gente.policiais():
 		g._pausa = 1.0
 

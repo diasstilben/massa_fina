@@ -39,7 +39,7 @@ const MEDO := 0.25
 ## Segundos até o mesmo policial aceitar conversar de novo.
 const SEM_CONVERSA := 90.0
 ## Minutos do jogo com a pizzaria lacrada.
-const INTERDICAO := 360.0
+const INTERDICAO := 240.0
 const PRESSA := 2.2
 ## Revista: a que distância eles reparam, quantos segundos até mandarem parar, a que
 ## distância desistem e por quanto tempo correm atrás.
@@ -278,7 +278,7 @@ func _apreender() -> void:
 	Estado.perder_ilegais()
 	_pizzaria.interditar(INTERDICAO)
 	_encerrar(SUSPEITA_DEPOIS_DA_BATIDA)
-	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 6 horas.", 6.0, "cadeado", "ruim")
+	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 4 horas.", 6.0, "cadeado", "ruim")
 
 
 func _achou(policial: Pessoa) -> void:

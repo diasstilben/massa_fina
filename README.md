@@ -77,7 +77,7 @@ Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a 
 
 ### Aluguel
 
-O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 300 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
+O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 450 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
 
 ## O bunker
 
@@ -89,7 +89,7 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 2. Escolha uma semente e regue. A planta só cresce com a terra molhada e a lâmpada acesa, e morre se ficar seca por muito tempo.
 3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
 4. Pegue o pacote na estante, ponha na mochila e abra a pizzaria.
-5. Espere o sujeito de capuz aparecer no balcão e fale com ele.
+5. Espere o sujeito de capuz aparecer no balcão e fale com ele. Com a pizzaria aberta e pacote guardado, ele sempre vem: os primeiros chegam em menos de um minuto.
 
 ![Conversa com o sujeito de capuz, que oferece dinheiro por dois pacotes](prints/suspeito.webp)
 
@@ -139,6 +139,29 @@ Quem anda na rua com coisa ilegal perto de um policial pode ser parado. Dá para
 - **Pagar um cafezinho:** R$ 100 de dinheiro sujo, com chance de ele recusar.
 - **Mostrar o RG falso:** funciona sempre, mas ele fica com o documento.
 
+## Assalto e armas
+
+![Assaltante de touca e lenço vermelho parando o personagem à noite, com três respostas](prints/assalto.webp)
+
+Depois das 20h, quem anda na rua com pacote ou com R$ 200 ou mais em dinheiro sujo pode ser assaltado. Quando ele anunciar, você pode:
+
+- correr para casa ou para a pizzaria, ou para perto de um policial;
+- apertar o número de uma arma da mochila, se ele estiver ao alcance;
+- esperar e conversar: entregar tudo, mostrar a arma ou dizer que é do Zé do Beco, o que só cola para quem tem respeito.
+
+Se der errado, você se machuca e perde os pacotes e parte do dinheiro sujo. Se espantar o assaltante, ganha respeito e o dinheiro que ele deixar cair.
+
+| Arma | Preço | Chance | Alcance | Detalhe |
+| --- | --- | --- | --- | --- |
+| Estilingue | R$ 15 | 50% | Longe | |
+| Taco de bete | R$ 50 | 70% | Perto | A polícia não liga |
+| Peixeira | R$ 60 | 80% | Perto | Ilegal |
+| Spray de pimenta | R$ 70 | 100% | Perto | Ilegal, só um uso |
+| Soco inglês | R$ 80 | 85% | Bem perto | Ilegal |
+| Três-oitão | R$ 900 | 100% | Longe | Ilegal. O tiro é para o alto, mas a suspeita sobe 25 |
+
+As armas ficam no aplicativo do Zé, em Armas. Fora de um assalto, elas não fazem nada.
+
 ## Lavar o dinheiro
 
 ![Tela da máquina de lavar, com o valor, quanto sai limpo e quanto o caixa explica](prints/lavar.webp)
@@ -168,7 +191,7 @@ Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a
 | O que você fez | O que acontece |
 | --- | --- |
 | Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
-| Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 6 horas do jogo |
+| Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 4 horas do jogo |
 | Nada | Acham a plantação, e o jogo recomeça do zero |
 
 ## Crescer
@@ -222,7 +245,21 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 | **Pizzaria à noite** | **Praça** |
 | ![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp) | ![Praça com fonte](prints/praca.webp) |
 
-Um dia no jogo dura 12 minutos. De noite, a cama de casa pula direto para as 9h da manhã.
+Um dia no jogo dura 20 minutos.
+
+### Sono
+
+A lua no canto da tela mostra a energia. Quem levanta às 9h aguenta até umas 5h da manhã.
+
+| Situação | O que acontece |
+| --- | --- |
+| Dormir de noite, na cama de casa | Pula para as 9h, com a energia cheia |
+| Cochilar de dia, com sono | Passa 4 horas do jogo e recupera metade |
+| Tomar um cafezinho | Ganha 20 de energia |
+| Energia abaixo de 25 | Você anda mais devagar, e os olhos vão fechando |
+| Energia em 0 | Você apaga e acorda em casa, às 11h, machucado. Se foi na rua, levam os pacotes |
+
+Virar a noite compensa às vezes: depois da meia-noite, as encomendas do Zé pagam 60% a mais.
 
 ## A geladeira
 
@@ -258,7 +295,7 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | E | Usar o que está perto, escolher nos menus, subir e descer dos veículos |
 | Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular |
 | C | Abrir e guardar o celular |
-| 1 a 6 | Usar o item da mochila |
+| 1 a 6 | Usar o item da mochila, inclusive as armas |
 | H | Esconder e mostrar as dicas |
 | P | Pular o tutorial (duas vezes) |
 | M | Ligar e desligar o som |
@@ -272,7 +309,7 @@ O jogo tem músicas diferentes para o dia, a noite, o bunker e a batida. O volum
 
 Para trocar um som, ponha em `audio/` um arquivo `.ogg` ou `.mp3` com o mesmo nome.
 
-Os números do canto mostram a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
+Os números do canto mostram a vida, a fome, a energia, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
 
 ## Pastas
 

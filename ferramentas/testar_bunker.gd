@@ -80,7 +80,7 @@ func _dica() -> String:
 func _especial() -> Node2D:
 	for p in gente.pessoas():
 		p.descanso = 999.0 if p.policial else 0.0
-	var c: Node2D = piz.chamar_cliente()
+	var c: Node2D = piz.chamar_cliente(true)
 	c.position = Vector2(19, 18) * T
 	c.ir_para(piz.BALCAO[c.balcao])
 	await _ate(func() -> bool: return c.fase == 2, 20)
@@ -95,6 +95,7 @@ func _rodar() -> void:
 	root.get_node("Estado").no_esquema = true
 	j = cena.get_node("Jogador")
 	piz = cena.get_node("Pizzaria")
+	piz._proximo_comprador = 9999.0
 	gente = cena.get_node("Gente")
 	bunker = cena.get_node("Bunker")
 	est = root.get_node("Estado")
@@ -216,7 +217,6 @@ func _rodar() -> void:
 	_conferir("bau de sementes", _dica() == "E: abrir o baú de sementes" and not est.guardar("bola", est.sementes), _dica())
 
 	# --- os dois andares ao mesmo tempo ---
-	piz.chance_especial = 1.0
 	var f := await _especial()
 	_conferir("do bunker se sabe do balcao", f.fase == 2 and _avisou("Ding!"))
 	await _na_frente(bunker.get_node("Escada"))

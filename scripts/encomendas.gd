@@ -18,14 +18,16 @@ const PONTOS := {
 	"do lado da delegacia": [Vector2i(43, 20), 1.4],
 }
 const PONTO_DA_PRIMEIRA := "na praça"
-## Quanto a encomenda paga a mais do que no balcão, e quanto a mais de noite.
+## Quanto a encomenda paga a mais do que no balcão, de noite e depois da meia-noite, quando
+## ele devia estar dormindo.
 const A_MAIS := 1.4
 const DE_NOITE := 1.2
+const DE_MADRUGADA := 1.6
 ## Minutos do jogo: para responder, para entregar e de folga entre uma e outra.
-const PARA_RESPONDER := 480.0
-const PARA_ENTREGAR := 1200.0
-const FOLGA := 480.0
-const CHANCE_POR_HORA := 0.2
+const PARA_RESPONDER := 300.0
+const PARA_ENTREGAR := 780.0
+const FOLGA := 300.0
+const CHANCE_POR_HORA := 0.3
 const RESPEITO := 2 # mais um por pacote
 const RESPEITO_PERDIDO := -4
 ## Policial a esta distância vê a entrega.
@@ -35,6 +37,8 @@ const SUSPEITA_SE_VIU := 25.0
 var gente: Gente
 var _fregues: Pessoa
 var _folga_ate := 0.0
+## Enquanto ele dorme, ninguém propõe nada.
+var dormindo := false
 
 
 func _ready() -> void:
@@ -49,8 +53,8 @@ static func fechada() -> bool:
 	return tem() and Estado.encomenda.fechada
 
 
-static func e_noite() -> bool:
-	return Relogio.hora() >= 20.0 or Relogio.hora() < 5.0
+static func a_mais_da_hora() -> float:
+	return DE_MADRUGADA if Relogio.hora() < 5.0 else DE_NOITE if Relogio.hora() >= 20.0 else 1.0
 
 
 ## Já dá para entregar com o que ele leva na mochila?
@@ -60,7 +64,7 @@ static func na_mochila() -> bool:
 
 ## O que ela paga se for entregue agora.
 static func pagamento() -> int:
-	return roundi(Estado.encomenda.paga * (DE_NOITE if e_noite() else 1.0) / 5_00) * 5_00
+	return roundi(Estado.encomenda.paga * a_mais_da_hora() / 5_00) * 5_00
 
 
 ## "2 de Verdinha"
@@ -91,7 +95,7 @@ func _process(_delta: float) -> void:
 
 
 func _ao_mudar_hora(hora: int) -> void:
-	if Estado.contadores.has("oferta") and not tem() and Relogio.minutos >= _folga_ate and hora >= 9 and hora <= 22 and randf() < CHANCE_POR_HORA:
+	if Estado.contadores.has("oferta") and not tem() and not dormindo and Relogio.minutos >= _folga_ate and (hora >= 9 or hora <= 2) and randf() < CHANCE_POR_HORA:
 		propor()
 
 

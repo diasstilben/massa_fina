@@ -252,7 +252,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 52
+	s.hframes = 56
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -443,7 +443,7 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
-	for n: String in ["Historia", "Encomendas"]:
+	for n: String in ["Historia", "Encomendas", "Assaltantes"]:
 		var no := Node.new()
 		no.set_script(load("res://scripts/%s.gd" % n.to_lower()))
 		_filho(raiz, no, n)
@@ -673,6 +673,11 @@ func _cidade(ts: TileSet) -> Node:
 	andar.pizzas = load("res://arte/pizzas.png")
 	andar.plantas = load("res://arte/plantas.png")
 	andar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var palpebras := Control.new()
+	palpebras.set_script(load("res://scripts/palpebras.gd"))
+	palpebras.set_anchors_preset(Control.PRESET_FULL_RECT)
+	palpebras.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, palpebras, "Palpebras")
 	_filho(tela, andar, "PainelAndar")
 	var avisos := Control.new()
 	avisos.set_script(load("res://scripts/avisos.gd"))

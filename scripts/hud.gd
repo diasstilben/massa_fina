@@ -1,12 +1,12 @@
 extends Control
-## Canto de baixo, à esquerda: vida, fome e dinheiro em números pequenos e, embaixo
+## Canto de baixo, à esquerda: vida, fome, energia e dinheiro em números pequenos e, embaixo
 ## deles, os espaços da mochila. As teclas de 1 a 6 usam o item de cada espaço.
 
 const ESPACO := 42.0
 const VAO := 4.0
 const LINHA := 18.0
 const ICONE := 16.0
-const TAMANHO := Vector2((ESPACO + VAO) * 6 - VAO, LINHA * 4 + 6 + ESPACO)
+const TAMANHO := Vector2((ESPACO + VAO) * 6 - VAO, LINHA * 5 + 6 + ESPACO)
 const TEMPO_DO_RECADO := 2.0
 
 const COR_FUNDO := Color(0.09, 0.11, 0.16, 0.6)
@@ -17,7 +17,7 @@ const COR_ALERTA := Color("#ff6a55")
 const COR_LIMPO := Color("#a5e39a")
 const COR_SUJO := Color("#d9a6e8")
 
-## Ícones de 24x24 lado a lado: coração, pizza, nota limpa e nota suja.
+## Ícones de 24x24 lado a lado: coração, pizza, nota limpa, nota suja e lua.
 @export var icones: Texture2D
 ## Folha de 32x32 com todos os itens (arte/itens.png).
 @export var itens: Texture2D
@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 	# Só redesenha quando algo visível muda
 	var pisca := Estado.com_fome() and Time.get_ticks_msec() / 400 % 2 == 0
 	var agora := [roundi(Estado.vida), roundi(Estado.barriga), Estado.dinheiro_limpo, Estado.dinheiro_sujo,
-		pisca, _recado if _tempo_do_recado > 0 else "", Estado.mochila.hash()]
+		pisca, _recado if _tempo_do_recado > 0 else "", Estado.mochila.hash(), ceili(Estado.energia)]
 	if agora != _ultimo:
 		_ultimo = agora
 		queue_redraw()
@@ -56,18 +56,19 @@ func _draw() -> void:
 		return
 	_numero(0, str(_ultimo[0]), COR_ALERTA if _ultimo[0] <= 25 else COR_TEXTO)
 	_numero(1, str(_ultimo[1]), COR_ALERTA if _ultimo[4] else COR_TEXTO)
-	_numero(2, Estado.em_reais(_ultimo[2]), COR_LIMPO)
-	_numero(3, Estado.em_reais(_ultimo[3]), COR_SUJO)
+	_numero(2, str(_ultimo[7]), COR_ALERTA if _ultimo[7] < Estado.SONO else COR_TEXTO, 4)
+	_numero(3, Estado.em_reais(_ultimo[2]), COR_LIMPO, 2)
+	_numero(4, Estado.em_reais(_ultimo[3]), COR_SUJO, 3)
 	for i in Estado.ESPACOS:
 		_espaco(i)
 	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), 400, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
-func _numero(linha: int, texto: String, cor: Color) -> void:
+func _numero(linha: int, texto: String, cor: Color, icone := linha) -> void:
 	var y := linha * LINHA
 	var largura := ThemeDB.fallback_font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_rect(Rect2(8, y + 1, maxf(largura + 18, 44), LINHA - 2), COR_FUNDO)
-	draw_texture_rect_region(icones, Rect2(0, y + 1, ICONE, ICONE), Rect2(linha * 24, 0, 24, 24))
+	draw_texture_rect_region(icones, Rect2(0, y + 1, ICONE, ICONE), Rect2(icone * 24, 0, 24, 24))
 	_escrever(texto, Vector2(21, y + 13), -1, 12, cor, HORIZONTAL_ALIGNMENT_LEFT)
 
 

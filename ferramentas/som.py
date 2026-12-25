@@ -469,6 +469,8 @@ def efeitos():
         "cadeado": juntar((0, sino(1900, 0.1, 40), 0.6), (0.09, golpe(500, 0.06, 50), 1.0), (0.1, sino(2500, 0.18, 25), 0.5)),
         "meta": notas(["C5", "E5", "G5", "C6", "G5", "C6"], 0.1, 0.45, 7),
         "sirene": sirene(),
+        "pancada": juntar((0, sopro(300, 1800, 0.09, 22), 0.5), (0.07, golpe(150, 0.16, 24), 1.0), (0.08, golpe(320, 0.06, 45), 0.6)),
+        "tiro": juntar((0, bordas(filtrar(ruido(int(SR * 0.5)), 80, 5000) * np.exp(-tempo(0.5) * 14), 0.001, 0.1), 1.0), (0, golpe(70, 0.3, 12), 0.9), (0.22, bordas(filtrar(ruido(int(SR * 0.7)), 80, 900) * np.exp(-tempo(0.7) * 6), 0.05, 0.2), 0.3)),
         "flagrante": juntar((0, golpe(70, 0.7, 6), 1.0), (0.02, sino(310, 1.2, 4), 0.5), *[(0.5 + i * 0.34, bordas(cordas(hz(n), 0.36 if i < 3 else 1.1), 0.02, 0.2), 0.6) for i, n in enumerate(("D4", "C#4", "C4", "B3"))]),
         "escada": juntar(*[(i * 0.14, sino(420 - i * 25, 0.14, 26), 0.7) for i in range(4)], *[(i * 0.14, golpe(160, 0.08, 40), 0.8) for i in range(4)]),
         "obra": juntar(*[(q, juntar((0, golpe(210, 0.12, 30), 1.0), (0, sino(1450, 0.12, 35), 0.35)), v) for q, v in ((0, 0.9), (0.2, 0.8), (0.4, 1.0), (0.68, 0.9), (0.84, 1.0))]),

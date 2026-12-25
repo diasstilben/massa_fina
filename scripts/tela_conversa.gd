@@ -22,6 +22,8 @@ const PAPO_NA_RUA := 0.8
 
 var pizzaria: Pizzaria
 var historia: Historia
+var assaltantes: Assaltantes
+var _respondeu := false
 ## A mochila e o dinheiro, que ficariam por cima da conversa.
 var na_frente: Control
 var _cliente: Pessoa
@@ -39,6 +41,7 @@ var _continuou := false
 
 
 func abrir(cliente: Pessoa) -> void:
+	_respondeu = false
 	_cliente = cliente
 	_cliente.conversando = true
 	_fase = _cliente.fase
@@ -48,8 +51,10 @@ func abrir(cliente: Pessoa) -> void:
 	na_frente.hide()
 	if _fase == Pessoa.Fase.VISITA:
 		_proposta_do_ze()
-	elif _fase == Pessoa.Fase.ABORDANDO:
+	elif _fase == Pessoa.Fase.ABORDANDO and _cliente.policial:
 		_revista()
+	elif _fase == Pessoa.Fase.ABORDANDO:
+		_assalto()
 	elif _na_rua:
 		_puxar_assunto(Falas.sortear("rua", Falas.NA_RUA))
 	elif _cliente.suspeito:
@@ -117,8 +122,11 @@ func _proposta_do_ze() -> void:
 		["Já sei como funciona. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)]])
 
 
-## A proposta do Zé começa a história: não dá para sair no meio.
+## Não dá para sair no meio da proposta do Zé, que começa a história, nem de uma revista ou
+## de um assalto sem responder.
 func _presa() -> bool:
+	if visible and _fase == Pessoa.Fase.ABORDANDO and is_instance_valid(_cliente):
+		return not _respondeu and not pizzaria.policia.em_batida
 	return visible and _fase == Pessoa.Fase.VISITA and not Estado.no_esquema and is_instance_valid(_cliente) and _cliente.fase == _fase and not pizzaria.policia.em_batida
 
 
@@ -144,8 +152,28 @@ func _revista() -> void:
 
 func _na_revista(fazer: Callable) -> void:
 	var policial := _cliente
+	_respondeu = true
 	fechar()
 	fazer.call(policial)
+
+
+# --- o assalto ---
+
+func _assalto() -> void:
+	var respostas := [["Leva, moço, leva! (perde os pacotes e parte do dinheiro sujo)", _depois_de_fechar.bind(assaltantes.entregar_tudo)]]
+	var arma := Assaltantes.melhor_arma()
+	if arma:
+		respostas.append(["Mostrar: %s. (chance %d%%)" % [Itens.LISTA[arma].nome, roundi(Itens.LISTA[arma].acerta * 100)],
+			_depois_de_fechar.bind(func() -> void: assaltantes.mostrar_arma(arma, randf()))])
+	respostas.append(["Você sabe quem eu sou? Sou do Zé do Beco! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
+		_depois_de_fechar.bind(func() -> void: assaltantes.blefar(randf()))])
+	_dizer(Falas.ASSALTO.pick_random(), respostas)
+
+
+func _depois_de_fechar(fazer: Callable) -> void:
+	_respondeu = true
+	fechar()
+	fazer.call()
 
 
 # --- cliente comum e policial ---

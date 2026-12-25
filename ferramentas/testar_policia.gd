@@ -260,10 +260,10 @@ func _rodar() -> void:
 	_conferir("trancado: so levam o ilegal e lacram", await _ate(func() -> bool: return not policia.em_batida, 25) and est.mochila[1].is_empty() and est.mochila[2].get("item") == "coxinha" and not fundos.aberta and not fundos.trancada, est.suspeita)
 	piz.alternar()
 	_conferir("lacrada nao abre", not piz.aberta)
-	root.get_node("Relogio").avancar(361)
+	root.get_node("Relogio").avancar(241)
 	await _quadros(3)
 	piz.alternar()
-	_conferir("depois de 6 horas abre", piz.aberta)
+	_conferir("depois de 4 horas abre", piz.aberta)
 
 	# --- flagrante ---
 	await _batida()

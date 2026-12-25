@@ -3,7 +3,7 @@ Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
-vem dois policiais, o sujeito suspeito, de capuz, e o Ze do Beco."""
+vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco e o assaltante."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -28,6 +28,7 @@ PESSOAS = [
     (P4, "#1d1614", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P1, "#3a2620", "#565b68", "#3e424d", "#2f3440", "#21252e", "capuz"),
     (P1, "#1b1026", "#5b3a86", "#3a2358", "#2f3440", "#21252e", "capuz"),
+    (P1, "#2a2326", "#2f6b4f", "#1f4a37", "#3a3f52", "#2a2e3d", "touca"),
 ]
 
 
@@ -66,6 +67,20 @@ def capuz(d, lado, b, cam, cam_s, pele):
         d.rectangle((18, 14 - b, 26, 17 - b), fill="#15151a")
         d.point((22, 15 - b), fill="#8fa0b8")
         d.line((22, 21 - b, 25, 21 - b), fill="#8a5a44")
+
+
+def touca(d, lado, b):
+    """Gorro enterrado e lenco vermelho no rosto."""
+    d.rounded_rectangle((5, 5 - b, 26, 13 - b), 5, fill="#2b2f3a")
+    d.rectangle((5, 11 - b, 26, 13 - b), fill="#454b5a")
+    if lado == "cima":
+        d.rectangle((6, 19 - b, 25, 21 - b), fill="#8f2a24")
+        return
+    x = 7 if lado == "baixo" else 14
+    d.rounded_rectangle((x, 18 - b, 25, 25 - b), 2, fill="#c23b31")
+    d.line((x, 19 - b, 25, 19 - b), fill="#e06a5c")
+    for i in range(x + 2, 24, 4):
+        d.point((i, 22 - b), fill="#f4d9d2")
 
 
 def pessoa(cores, lado, passo):
@@ -121,6 +136,8 @@ def pessoa(cores, lado, passo):
     # cabelo por cima
     if estilo == "capuz":
         capuz(d, lado, b, cam, cam_s, pele)
+    elif estilo == "touca":
+        touca(d, lado, b)
     elif estilo == "careca":
         if lado == "cima":
             d.rectangle((6, 17 - b, 25, 21 - b), fill=cab)

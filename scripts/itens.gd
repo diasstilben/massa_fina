@@ -8,6 +8,8 @@ class_name Itens
 ## está à venda. ilegal: a polícia não pode ver. porcoes: é ingrediente, vem com
 ## tantas unidades e vai direto para a despensa da pizzaria.
 ## Semente: folha que dá, segundos para crescer e qual planta de arte/plantas.png.
+## Arma: a chance de espantar um assaltante e a que distância. gasta: só um uso. barulho:
+## levanta suspeita.
 ## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo. respeito: o nível que o
 ## Zé exige para vender.
 
@@ -17,19 +19,19 @@ const LISTA := {
 	"coxinha": {"tipo": "comida", "preco": 7_00, "barriga": 25, "nome": "Coxinha", "texto": "De frango com catupiry. Começa pela ponta."},
 	"pao_de_queijo": {"tipo": "comida", "preco": 4_00, "barriga": 15, "nome": "Pão de queijo", "texto": "Receita da vó, lá de Minas."},
 	"marmita": {"tipo": "comida", "preco": 18_00, "barriga": 70, "vida": 10, "nome": "Marmita", "texto": "Arroz, feijão, bife e salada."},
-	"guarana": {"tipo": "comida", "preco": 5_00, "barriga": 10, "nome": "Guaraná Tucano", "texto": "Geladinho, com gosto de aniversário."},
+	"guarana": {"tipo": "comida", "preco": 5_00, "barriga": 10, "energia": 6, "nome": "Guaraná Tucano", "texto": "Geladinho, com gosto de aniversário."},
 	"acai": {"tipo": "comida", "preco": 16_00, "barriga": 35, "vida": 5, "nome": "Açaí na tigela", "texto": "Com banana e granola. Dá uma força."},
 	"brigadeiro": {"tipo": "comida", "preco": 3_00, "barriga": 8, "nome": "Brigadeiro", "texto": "Sobrou da festa. Ninguém come um só."},
 	"pudim": {"tipo": "comida", "preco": 9_00, "barriga": 20, "nome": "Pudim", "texto": "De leite condensado e sem furinho."},
 	"pizza": {"tipo": "comida", "barriga": 30, "nome": "Pizza de ontem", "texto": "Fria é até melhor."},
 	"pastel": {"tipo": "comida", "preco": 9_00, "barriga": 25, "nome": "Pastel de feira", "texto": "De vento, com um pouco de carne."},
 	"caldo_de_cana": {"tipo": "comida", "preco": 8_00, "barriga": 12, "nome": "Caldo de cana", "texto": "O par perfeito do pastel."},
-	"cafezinho": {"tipo": "comida", "preco": 2_00, "barriga": 3, "vida": 2, "nome": "Cafezinho", "texto": "Coado na hora, no copo americano."},
-	"feijoada": {"tipo": "comida", "preco": 30_00, "barriga": 85, "vida": 5, "nome": "Feijoada", "texto": "De sábado. Depois, só dormindo."},
+	"cafezinho": {"tipo": "comida", "preco": 2_00, "barriga": 3, "energia": 20, "nome": "Cafezinho", "texto": "Coado na hora. Segura o sono por um tempo."},
+	"feijoada": {"tipo": "comida", "preco": 30_00, "barriga": 85, "vida": 5, "energia": -10, "nome": "Feijoada", "texto": "De sábado. Depois, só dormindo."},
 	"espetinho": {"tipo": "comida", "preco": 8_00, "barriga": 20, "nome": "Espetinho", "texto": "Dizem que é de carne."},
 	"picole": {"tipo": "comida", "preco": 4_00, "barriga": 6, "nome": "Picolé de limão", "texto": "Derrete em um minuto nesse calor."},
 	"pacoca": {"tipo": "comida", "preco": 1_50, "barriga": 7, "nome": "Paçoca", "texto": "Esfarela inteira antes da boca."},
-	"cachaca": {"tipo": "comida", "preco": 15_00, "barriga": 2, "nome": "Cachaça Péssima Ideia", "texto": "O nome já avisa."},
+	"cachaca": {"tipo": "comida", "preco": 15_00, "barriga": 2, "energia": -10, "nome": "Cachaça Péssima Ideia", "texto": "O nome já avisa."},
 	"agua_de_coco": {"tipo": "comida", "preco": 7_00, "barriga": 8, "vida": 5, "nome": "Água de coco", "texto": "Direto do coco, com canudinho."},
 	"banana": {"tipo": "comida", "preco": 1_00, "barriga": 12, "vida": 2, "nome": "Banana", "texto": "Preço de banana mesmo."},
 	"polvilho": {"tipo": "comida", "preco": 6_00, "barriga": 9, "nome": "Biscoito de polvilho", "texto": "Sabor praia e trânsito parado."},
@@ -73,12 +75,12 @@ const LISTA := {
 	"gatonet": {"tipo": "ilegal", "preco": 90_00, "ilegal": true, "nome": "Gatonet", "texto": "Todos os canais, nenhuma conta."},
 	"rg_falso": {"tipo": "ilegal", "preco": 150_00, "ilegal": true, "nome": "RG falso", "texto": "Livra você de uma revista. Só uma."},
 
-	"estilingue": {"tipo": "arma", "preco": 15_00, "nome": "Estilingue", "texto": "Terror das vidraças da rua."},
-	"taco": {"tipo": "arma", "preco": 50_00, "nome": "Taco de bete", "texto": "Também serve para jogar bete."},
-	"peixeira": {"tipo": "arma", "preco": 60_00, "ilegal": true, "nome": "Peixeira", "texto": "Para peixe. É o que se diz."},
-	"soco_ingles": {"tipo": "arma", "preco": 80_00, "ilegal": true, "nome": "Soco inglês", "texto": "De inglês não tem nada."},
-	"spray": {"tipo": "arma", "preco": 70_00, "ilegal": true, "nome": "Spray de pimenta", "texto": "Mais ardido que vatapá."},
-	"tres_oitao": {"tipo": "arma", "preco": 900_00, "ilegal": true, "nome": "Três-oitão", "texto": "Velho, pesado e uma péssima ideia."},
+	"estilingue": {"tipo": "arma", "preco": 15_00, "acerta": 0.5, "alcance": 220.0, "nome": "Estilingue", "texto": "Acerta de longe, quando acerta."},
+	"taco": {"tipo": "arma", "preco": 50_00, "acerta": 0.7, "alcance": 65.0, "nome": "Taco de bete", "texto": "Assusta ladrão, e a polícia nem liga."},
+	"peixeira": {"tipo": "arma", "preco": 60_00, "ilegal": true, "acerta": 0.8, "alcance": 65.0, "nome": "Peixeira", "texto": "Para peixe. É o que se diz."},
+	"soco_ingles": {"tipo": "arma", "preco": 80_00, "ilegal": true, "acerta": 0.85, "alcance": 50.0, "nome": "Soco inglês", "texto": "De inglês não tem nada."},
+	"spray": {"tipo": "arma", "preco": 70_00, "ilegal": true, "acerta": 1.0, "alcance": 95.0, "gasta": true, "nome": "Spray de pimenta", "texto": "Mais ardido que vatapá. Só dá um uso."},
+	"tres_oitao": {"tipo": "arma", "preco": 900_00, "ilegal": true, "acerta": 1.0, "alcance": 320.0, "barulho": true, "nome": "Três-oitão", "texto": "Um tiro para o alto resolve. E a rua toda ouve."},
 }
 
 
@@ -95,10 +97,12 @@ static func a_venda(tipo: String) -> Array[String]:
 	return nomes
 
 
-## "+25 barriga  +5 vida", ou vazio para o que não se come.
+## "+25 barriga  +5 vida" ou "acerta 70%, de perto". Vazio para o que não faz nada disso.
 static func efeito(item: String) -> String:
+	if LISTA[item].has("acerta"):
+		return "acerta %d%%, de %s" % [roundi(LISTA[item].acerta * 100), "longe" if LISTA[item].alcance > 150.0 else "perto"]
 	var partes: Array[String] = []
-	for o_que: String in ["barriga", "vida"]:
+	for o_que: String in ["barriga", "vida", "energia"]:
 		if LISTA[item].get(o_que, 0) > 0:
 			partes.append("+%d %s" % [LISTA[item][o_que], o_que])
 	return "  ".join(partes)

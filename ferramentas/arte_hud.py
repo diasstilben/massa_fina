@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 E = "#14151b"
-im = Image.new("RGBA", (96, 24), (0, 0, 0, 0))
+im = Image.new("RGBA", (120, 24), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
 # coracao
 for c, r in ((E, 1), ("#d8453c", 0)):
@@ -37,4 +37,14 @@ nota(48, "#4f9a55", "#a5e39a", "#2d6135")
 nota(72, "#7d5590", "#d9a6e8", "#4c2f5a")
 for a, b in ((75, 10), (90, 15), (86, 9)):
     d.rectangle((a, b, a + 1, b + 1), fill="#3f2a1c")
+# lua, para o sono
+x = 96
+lua = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+l = ImageDraw.Draw(lua)
+l.ellipse((2, 2, 21, 21), fill=E)
+l.ellipse((3, 3, 20, 20), fill="#f2dc8a")
+l.ellipse((9, 0, 24, 15), fill=E)
+l.ellipse((10, -1, 25, 14), fill=(0, 0, 0, 0))
+l.ellipse((6, 13, 8, 15), fill="#cdb25a")
+im.paste(lua, (x, 0))
 im.save(Path(sys.argv[1]) / "hud.png")

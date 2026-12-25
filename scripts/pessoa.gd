@@ -293,6 +293,12 @@ func _sentar() -> void:
 	_lado = Pizzaria.CADEIRAS[cadeira][2]
 
 
+## Sai correndo.
+func fugir() -> void:
+	sair()
+	_pressa = 2.2
+
+
 ## Volta para a rua, satisfeito ou não.
 func sair() -> void:
 	if fase in [Fase.ESPERANDO, Fase.COMENDO]:

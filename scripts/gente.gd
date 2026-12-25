@@ -7,6 +7,7 @@ const CIVIS := 9 # aparências diferentes em arte/gente.png; depois vêm os poli
 const POLICIAIS := 2
 const SUSPEITO := CIVIS + POLICIAIS
 const ZE := SUSPEITO + 1
+const LADRAO := ZE + 1
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [
@@ -96,6 +97,15 @@ func policiais() -> Array[Pessoa]:
 
 func calcada_qualquer() -> Vector2i:
 	return _calcadas.pick_random()
+
+
+## Uma calçada que não aparece na tela de quem está aqui, mas não longe demais. Vector2i.MIN
+## se não tem.
+func calcada_fora_da_tela(onde: Vector2, fora: Vector2, longe: float) -> Vector2i:
+	var servem := _calcadas.filter(func(c: Vector2i) -> bool:
+		var falta := ((Vector2(c) + Vector2(0.5, 0.5)) * LADO - onde).abs()
+		return (falta.x > fora.x or falta.y > fora.y) and falta.length() < longe)
+	return servem.pick_random() if servem else Vector2i.MIN
 
 
 func caminho(de: Vector2, ate: Vector2i) -> PackedVector2Array:

@@ -73,6 +73,11 @@ const POPULARIDADE_POR_CLIENTE := 25.0
 const RESPIRO := 20.0
 ## Com a casa famosa, o cliente espera menos pelo sossego: esta parte dele, no máximo.
 const PRESSA_DA_FAMA := 0.6
+## Segundos entre um sujeito de capuz e outro, enquanto houver pacote para vender. Os
+## primeiros vêm logo, para ele aprender.
+const ESPERA_DO_COMPRADOR := Vector2(55.0, 95.0)
+const PRIMEIROS_COMPRADORES := 12.0
+const APRENDENDO := 3
 
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
@@ -81,8 +86,6 @@ var jogador: Jogador
 var policia: Policia
 var porta_da_frente: Porta
 var atendidos := 0
-## De o próximo cliente ser o suspeito, quando há pacote para vender.
-var chance_especial := 0.4
 var salao_novo := Rect2i()
 ## Lacrada pela polícia até este minuto do Relogio.
 var interditada_ate := 0.0
@@ -90,6 +93,7 @@ var interditada_ate := 0.0
 var _gente: Gente
 var _porta_dos_fundos: Porta
 var _proximo_cliente := 0.0
+var _proximo_comprador := PRIMEIROS_COMPRADORES
 var _abri_sozinha := false
 var _silencio := 0.0
 
@@ -157,14 +161,14 @@ func policiais() -> Array[Pessoa]:
 	return _gente.policiais()
 
 
-## Os tipos de pacote que ele tem para vender, na estante ou na mochila.
+## Os tipos de pacote que ele tem para vender, na estante, na mochila ou no baú de casa.
 func _pacotes_a_venda() -> Array:
 	return Itens.LISTA.keys().filter(func(item: String) -> bool:
-		return e_especial(item) and (Estado.tem(item, Estado.estante) or Estado.tem(item)))
+		return e_especial(item) and quantos_pacotes(item) > 0)
 
 
 func quantos_pacotes(item: String) -> int:
-	return Estado.quantos_tem(item, Estado.estante) + Estado.quantos_tem(item)
+	return Estado.quantos_tem(item, Estado.estante) + Estado.quantos_tem(item) + Estado.quantos_tem(item, Estado.bau)
 
 
 func tem_pacote() -> bool:
@@ -268,8 +272,9 @@ func _physics_process(delta: float) -> void:
 		avisou.emit("A polícia liberou a pizzaria.", 4.0, "policia", "bom")
 	if aberta and not no_horario():
 		fechar("Deu %dh: fim de expediente." % FECHA)
+	_esperar_comprador(delta)
 	_proximo_cliente -= delta
-	if aberta and _proximo_cliente <= 0.0 and Relogio.calma <= Relogio.SOSSEGO * PRESSA_DA_FAMA * Estado.popularidade / Estado.MAXIMO:
+	if aberta and _proximo_cliente <= 0.0 and _pode_chegar():
 		if para_atender() < movimento():
 			_proximo_cliente = espera_do_cliente()
 			if chamar_cliente():
@@ -280,15 +285,31 @@ func _physics_process(delta: float) -> void:
 	_vigiar(delta)
 
 
-## Reserva um lugar no balcão e uma cadeira. Devolve quem vem, ou null.
-func chamar_cliente() -> Pessoa:
+func _pode_chegar() -> bool:
+	return Relogio.calma <= Relogio.SOSSEGO * PRESSA_DA_FAMA * Estado.popularidade / Estado.MAXIMO
+
+
+## O sujeito de capuz tem o relógio dele, separado do dos clientes da pizza: com a casa
+## aberta e pacote para vender, ele sempre aparece.
+func _esperar_comprador(delta: float) -> void:
+	if not aberta or not Estado.no_esquema or not tem_pacote() or clientes().any(func(p: Pessoa) -> bool: return p.suspeito):
+		return
+	_proximo_comprador -= delta
+	if _proximo_comprador <= 0.0 and _pode_chegar() and chamar_cliente(true):
+		_proximo_comprador = PRIMEIROS_COMPRADORES if Estado.contadores.get("especial", 0) < APRENDENDO else randf_range(ESPERA_DO_COMPRADOR.x, ESPERA_DO_COMPRADOR.y)
+		Relogio.aconteceu()
+
+
+## Reserva um lugar no balcão e uma cadeira. Devolve quem vem, ou null. O comprador só vem
+## se houver pacote, e um de cada vez.
+func chamar_cliente(comprador := false) -> Pessoa:
 	var atuais := clientes()
 	var no_balcao := range(BALCAO.size()).filter(func(i: int) -> bool: return not atuais.any(func(p: Pessoa) -> bool: return p.balcao == i))
 	var cadeiras := cadeiras_prontas().filter(func(i: int) -> bool: return not atuais.any(func(p: Pessoa) -> bool: return p.cadeira == i))
 	if no_balcao.is_empty() or cadeiras.is_empty():
 		return null
 	var quem: Pessoa
-	if tem_pacote() and not atuais.any(func(p: Pessoa) -> bool: return p.suspeito) and randf() < chance_especial:
+	if comprador and tem_pacote() and not atuais.any(func(p: Pessoa) -> bool: return p.suspeito):
 		quem = _gente.criar_suspeito()
 	else:
 		quem = _gente.quem_quer_pizza()

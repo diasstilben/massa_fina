@@ -6,7 +6,7 @@ class_name Falas
 
 ## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito e o Zé.
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
-	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco"]
+	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [
@@ -157,6 +157,7 @@ const ZE := {
 	"fechou": "Sabia que você era esperto! Deixei duas sementes no baú do bunker.\nVai pelos fundos da cozinha. Eu te explico cada passo.",
 	"ja_sabe": "Ah, então você é do ramo! Melhor ainda.\nTem duas sementes no baú do bunker. O resto é contigo, parceiro.",
 }
+const ASSALTO: Array[String] = ["Perdeu, perdeu! Passa a mercadoria.\nE sem gracinha, que eu estou nervoso.", "Boa noite. Isso aqui é um assalto, com todo o respeito.\nVai passando tudo o que tem na mochila."]
 const REVISTA := "Parado aí, cidadão! Mochila no chão.\nO que é que tem aí dentro?"
 const ACEITA: Array[String] = ["Sei do que você está falando.", "Fala baixo. Quanto você quer?", "Chegou no lugar certo."]
 const RECUSA: Array[String] = ["Aqui só vende pizza, amigo.", "Não sei de nada. Boa noite."]

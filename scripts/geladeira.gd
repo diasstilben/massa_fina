@@ -61,7 +61,7 @@ func dica() -> String:
 func comer(comida: String) -> String:
 	if estoque.get(comida, 0) <= 0:
 		return "Acabou!"
-	if not Estado.cheio():
+	if not Estado.recusa(comida):
 		estoque[comida] -= 1
 	return Estado.comer_item(comida)
 
