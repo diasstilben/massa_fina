@@ -21,8 +21,10 @@ const DETALHE := 112.0
 const COLUNAS := 3
 const ABRIR := 0.14 # segundos para o aplicativo crescer do ícone até a tela toda
 const DEMORA_DA_RESPOSTA := 2.5
-## Segundos entre uma mensagem e outra, para dar tempo de ler.
+## Segundos entre uma mensagem e outra, para dar tempo de ler, e quanto ela espera por
+## um momento de sossego antes de chegar assim mesmo.
 const ENTRE_MENSAGENS := 60.0
+const PACIENCIA := 60.0
 const MAXIMO_DO_BALAO := 206.0
 const LINHAS_DA_COMANDA := 8
 
@@ -62,17 +64,17 @@ const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 const MENSAGENS := [
 	[1, 9.3, "Mãe", "Bom dia! Já comeu? Deixei marmita na sua geladeira.",
 		[["Comi sim, mãe!", "Esse é o meu orgulho! Come mais um pouco.", 0], ["Tô sem tempo, mãe.", "Sem tempo para comer? Tá bom. TÁ BOM.", 0]]],
-	[1, 13.0, "Seu Oswaldo", "O aluguel vence depois de amanhã: R$ 300. E toda vez que vence, sobe um pouquinho.",
+	[1, 15.0, "Seu Oswaldo", "O aluguel vence toda segunda: R$ 300. E toda vez que vence, sobe um pouquinho.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Brincadeira, quero em dinheiro.", 0]]],
-	[1, 18.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?",
+	[2, 11.0, "Dona Cida", "Vizinho, que cheiro é esse vindo dos seus fundos? É orégano?",
 		[["É orégano da pizza!", "Ah, bom. Guarda uma fatia para mim.", -4], ["A senhora está sonhando.", "Sonhando nada. Estou de olho, viu?", 4]]],
-	[2, 10.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter.",
+	[3, 10.0, "Grupo da Família", "Tia Neide mandou uma imagem: BOM DIA com flor e glitter.",
 		[["Bom dia, família!", "Tia Neide mandou 14 corações.", 0], ["Quem me pôs nesse grupo?", "Sua mãe está digitando há 5 minutos.", 0]]],
-	[2, 19.0, "Dona Cida", "Passou uma viatura bem devagar aqui na rua. Só avisando.",
+	[4, 12.0, "Dona Cida", "Passou uma viatura bem devagar aqui na rua. Só avisando.",
 		[["Valeu pelo aviso!", "Vizinho é para essas coisas.", -3], ["Não é comigo.", "Eu não disse que era...", 3]]],
-	[3, 12.0, "Mãe", "Você nunca responde. Está trabalhando demais?",
+	[5, 12.0, "Mãe", "Você nunca responde. Está trabalhando demais?",
 		[["Te amo, mãe!", "Também te amo. Vem almoçar domingo!", 0], ["Muito trabalho, mãe.", "Trabalho honesto, espero.", 0]]],
-	[4, 15.0, "Seu Oswaldo", "Ouvi dizer que a pizzaria vai bem...",
+	[6, 15.0, "Seu Oswaldo", "Ouvi dizer que a pizzaria vai bem...",
 		[["O movimento caiu muito...", "Sei. E essa fila na porta?", 0], ["Vamos conversar.", "Passa aqui. Com uma pizza.", 0]]],
 ]
 ## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
@@ -135,9 +137,10 @@ func _process(delta: float) -> void:
 	_juntar_mensagens()
 	_intervalo -= delta
 	# Não chega nada no meio de uma conversa cara a cara
-	if _fila and _intervalo <= 0.0 and jogador and (visible or not jogador.ocupado):
+	if _fila and _intervalo <= 0.0 and jogador and (visible or not jogador.ocupado) and (Relogio.sossegado() or _intervalo < -PACIENCIA):
 		var m: Dictionary = _fila.pop_front()
 		_intervalo = ENTRE_MENSAGENS
+		Relogio.aconteceu()
 		_receber(m.de, m.texto, Relogio.dia(), Relogio.hora(), m.opcoes)
 	for d in _digitando:
 		d.falta -= delta

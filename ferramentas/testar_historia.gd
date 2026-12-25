@@ -130,21 +130,17 @@ func _testar_chegada() -> void:
 	_conferir("e nao conta como morador", gente.pessoas().filter(func(p: Node) -> bool: return not p.suspeito).size() == 11)
 	_conferir("ele chega ao balcao e puxa conversa", await _ate(func() -> bool: return tela.visible, 20) and ze.conversando and j.ocupado, ze.position / T)
 	_conferir("a meta agora e falar com ele", metas.atual().conta == "ze", metas.atual().texto)
-	await _responder("honesta")
-	_conferir("da para recusar", not est.no_esquema and est.ze_volta_em == 2 and tela.visible, tela._fala)
-	await _responder("Tchau")
-	_conferir("ele vai embora", not tela.visible and not j.ocupado and await _ate(func() -> bool: return historia.ze() == null, 30))
-	await _quadros(120)
-	_conferir("sem acordo, a meta e so a pizzaria", metas.atual().conta == "abrir" and not metas.no_tutorial(), metas.atual().texto)
-	_conferir("e nenhuma dica fala do bunker", not metas.dica() in metas.DICAS_DO_CRIME)
+	_conferir("nenhuma dica fala do bunker antes do acordo", not metas.dica() in metas.DICAS_DO_CRIME)
+	await _apertar(KEY_ESCAPE)
+	tela.fechar()
+	_conferir("nao da para fugir da conversa", tela.visible and j.ocupado and not est.no_esquema)
 	piz.chance_especial = 1.0
-	rel.minutos = 1440.0 + 9 * 60
-	await _quadros(5)
-	_conferir("no outro dia ele tenta de novo", historia.ze() != null)
-	await _ate(func() -> bool: return tela.visible, 20)
-	_conferir("e lembra da recusa", "Pensou" in tela._fala, tela._fala)
+	_conferir("so tem dois jeitos de responder", tela._opcoes.size() == 2, tela._opcoes)
 	await _responder("negócio")
+	await _responder("cadeia")
+	_conferir("ele responde ao medo e segue", "pegarem" in tela._fala and tela._opcoes.size() == 1, tela._fala)
 	await _responder("ganho")
+	_conferir("no fim, as duas respostas fecham negocio", tela._opcoes.size() == 2 and tela._opcoes.all(func(o: Dictionary) -> bool: return "Fechado" in o.texto), tela._opcoes)
 	await _responder("ensina")
 	_conferir("fechou: duas sementes no bau do bunker", est.no_esquema and est.quantos_tem("semente", est.sementes) == 2 and "sementes" in tela._fala, tela._fala)
 	await _responder("Bora")
@@ -309,20 +305,20 @@ func _testar_aluguel() -> void:
 	est.alugueis = 0
 	est.divida = 0
 	est.dinheiro_limpo = 1000_00
-	historia._ao_virar_o_dia(2)
+	historia._ao_virar_o_dia(7)
 	_conferir("na vespera, so avisa", est.dinheiro_limpo == 1000_00)
-	historia._ao_virar_o_dia(3)
-	_conferir("no dia 3 cobra", est.dinheiro_limpo == 700_00 and est.alugueis == 1 and est.divida == 0, est.dinheiro_limpo)
+	historia._ao_virar_o_dia(8)
+	_conferir("na segunda cobra", est.dinheiro_limpo == 700_00 and est.alugueis == 1 and est.divida == 0, est.dinheiro_limpo)
 	_conferir("o proximo e mais caro", historia.aluguel() == 350_00, historia.aluguel())
 	est.dinheiro_limpo = 100_00
-	historia._ao_virar_o_dia(5)
+	historia._ao_virar_o_dia(15)
 	_conferir("sem dinheiro, vira divida com juros", est.dinheiro_limpo == 0 and est.divida == 300_00, est.divida)
 	est.dinheiro_limpo = 30_00
 	piz._descontar_divida(15_00)
 	_conferir("a pizza paga a divida aos poucos", est.divida == 285_00 and est.dinheiro_limpo == 15_00, [est.divida, est.dinheiro_limpo])
 	est.divida = 0
 	var dia: int = rel.dia()
-	_conferir("o proximo dia de pagar e impar e vem depois", historia.dia_do_aluguel() > dia and historia.dia_do_aluguel() % 2 == 1, [dia, historia.dia_do_aluguel()])
+	_conferir("o proximo dia de pagar e uma segunda e vem depois", historia.dia_do_aluguel() > dia and historia.dia_do_aluguel() % 7 == 1, [dia, historia.dia_do_aluguel()])
 
 
 func _testar_cama() -> void:

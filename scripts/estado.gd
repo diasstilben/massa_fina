@@ -84,8 +84,6 @@ var meta_comecou_em: int
 ## Fechou com o Zé do Beco? E em que minuto do Relogio foi.
 var no_esquema: bool
 var entrou_em: float
-## Se ele recusou, o dia em que o Zé tenta de novo.
-var ze_volta_em: int
 ## Pontos de respeito na rua. O nível está em NIVEIS.
 var respeito: int
 ## A encomenda de agora, ou vazio. Quem cuida é encomendas.gd.
@@ -117,7 +115,6 @@ func recomecar() -> void:
 	meta_comecou_em = 0
 	no_esquema = false
 	entrou_em = 0.0
-	ze_volta_em = 0
 	respeito = 0
 	encomenda = {}
 	alugueis = 0

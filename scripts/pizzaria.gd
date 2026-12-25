@@ -68,9 +68,11 @@ const MAL_TRATADO := -1.5
 const CLIENTE_PERDIDO := -5.0
 const LACRADA := -10.0
 ## De quanto em quanto a popularidade traz mais um cliente ao mesmo tempo.
-const POPULARIDADE_POR_CLIENTE := 18.0
+const POPULARIDADE_POR_CLIENTE := 25.0
 ## Segundos de descanso depois que a casa enche ou alguém é servido.
-const RESPIRO := 14.0
+const RESPIRO := 20.0
+## Com a casa famosa, o cliente espera menos pelo sossego: esta parte dele, no máximo.
+const PRESSA_DA_FAMA := 0.6
 
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
@@ -267,10 +269,11 @@ func _physics_process(delta: float) -> void:
 	if aberta and not no_horario():
 		fechar("Deu %dh: fim de expediente." % FECHA)
 	_proximo_cliente -= delta
-	if aberta and _proximo_cliente <= 0.0:
+	if aberta and _proximo_cliente <= 0.0 and Relogio.calma <= Relogio.SOSSEGO * PRESSA_DA_FAMA * Estado.popularidade / Estado.MAXIMO:
 		if para_atender() < movimento():
 			_proximo_cliente = espera_do_cliente()
-			chamar_cliente()
+			if chamar_cliente():
+				Relogio.aconteceu()
 		else:
 			_proximo_cliente = RESPIRO
 	_cuidar_da_porta()

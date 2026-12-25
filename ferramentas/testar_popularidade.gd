@@ -132,14 +132,21 @@ func _testar_falas() -> void:
 func _testar_popularidade() -> void:
 	_conferir("comeca pouco conhecida, um cliente por vez", est.popularidade < 15.0 and piz.movimento() == 1, est.popularidade)
 	piz.alternar()
+	root.get_node("Relogio").calma = 0.0
 	piz._proximo_cliente = 0.0
 	await _quadros(3)
 	_conferir("vem o primeiro", piz.clientes().size() == 1)
+	root.get_node("Relogio").calma = 0.0
 	piz._proximo_cliente = 0.0
 	await _quadros(3)
 	_conferir("e o segundo so depois dele", piz.clientes().size() == 1)
 	est.popularidade = 50.0
+	piz._proximo_cliente = 0.0
+	root.get_node("Relogio").aconteceu()
+	await _quadros(3)
+	_conferir("logo depois de uma novidade, ninguem vem", piz.clientes().size() == 1)
 	for i in 3:
+		root.get_node("Relogio").calma = 0.0
 		piz._proximo_cliente = 0.0
 		await _quadros(3)
 	_conferir("mais famosa, vem varios", piz.clientes().size() == 3 and piz.movimento() == 3, piz.clientes().size())
@@ -158,7 +165,7 @@ func _testar_popularidade() -> void:
 	var comum := await _servir(0, 0.3)
 	var torto := await _servir(-1, 0.9)
 	_conferir("servir bem aumenta, e tratar mal diminui", otimo > comum and comum > 0.0 and torto < 0.0, [otimo, comum, torto])
-	est.popularidade = 17.4
+	est.popularidade = 24.4
 	await _servir(1, 0.9)
 	_conferir("avisa que vem mais gente", _avisou("mais conhecida"))
 	est.popularidade = 40.0
@@ -231,6 +238,7 @@ func _testar_luz() -> void:
 	var antes: float = c.crescimento
 	await _quadros(30)
 	_conferir("com luz, cresce", c.crescimento > antes + 0.4 and quadro.ligado and bunker.get_node("LuzPlantasA").enabled)
+	root.get_node("Relogio").calma = 0.0
 	quadro.cai_em = 0.01
 	await _quadros(4)
 	antes = c.crescimento

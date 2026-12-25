@@ -68,6 +68,8 @@ func _puxar_assunto(conversa: Array) -> void:
 
 
 func fechar() -> void:
+	if _presa():
+		return
 	if is_instance_valid(_cliente):
 		_cliente.conversando = false
 	_cliente = null
@@ -108,22 +110,21 @@ func _proposta_do_ze() -> void:
 	if Estado.no_esquema:
 		fechar()
 		return
-	_dizer(Falas.ZE.volta if Estado.ze_volta_em else Falas.ZE.chegada, [
-		["Que negócio é esse?", _dizer.bind(Falas.ZE.explica, [["E o que eu ganho com isso?", _dizer.bind(Falas.ZE.ganho, [
-			["Fechado. Me ensina como faz.", _fechar_com_o_ze.bind(true)], ["Fechado, e já sei como funciona. (pular o tutorial)", _fechar_com_o_ze.bind(false)], ["Vou pensar.", _recusar_o_ze]])],
-			["Tô fora, Zé.", _recusar_o_ze]])],
-		["Já sei como funciona. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)],
-		["Aqui é pizzaria honesta.", _recusar_o_ze]])
+	var fechar_negocio := [["Fechado. Me ensina como faz.", _fechar_com_o_ze.bind(true)], ["Fechado, e já sei como funciona. (pular o tutorial)", _fechar_com_o_ze.bind(false)]]
+	var ganho := ["E o que eu ganho com isso?", _dizer.bind(Falas.ZE.ganho, fechar_negocio)]
+	_dizer(Falas.ZE.chegada, [
+		["Que negócio é esse?", _dizer.bind(Falas.ZE.explica, [ganho, ["Isso não dá cadeia?", _dizer.bind(Falas.ZE.medo, [ganho])]])],
+		["Já sei como funciona. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)]])
+
+
+## A proposta do Zé começa a história: não dá para sair no meio.
+func _presa() -> bool:
+	return visible and _fase == Pessoa.Fase.VISITA and not Estado.no_esquema and is_instance_valid(_cliente) and _cliente.fase == _fase and not pizzaria.policia.em_batida
 
 
 func _fechar_com_o_ze(com_tutorial: bool) -> void:
 	historia.aceitar(com_tutorial)
 	_dizer(Falas.ZE.fechou if com_tutorial else Falas.ZE.ja_sabe, [["Bora.", fechar]])
-
-
-func _recusar_o_ze() -> void:
-	historia.recusar()
-	_dizer(Falas.ZE.recusou, [["Tchau, Zé.", fechar]])
 
 
 # --- a revista ---
@@ -312,7 +313,7 @@ func _draw() -> void:
 		if marcada:
 			_escrever(">", area.position + Vector2(10, 16), 12, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_LEFT, false)
 		_escrever(_opcoes[i].texto, area.position + Vector2(26, 16), area.size.x - 34, 13, COR_TEXTO if _falou_tudo() else COR_FRACO, HORIZONTAL_ALIGNMENT_LEFT, false)
-	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"], ["Esc", "já volto"]], Vector2(painel.get_center().x, painel.end.y - 23))
+	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"]] + ([] if _presa() else [["Esc", "já volto"]]), Vector2(painel.get_center().x, painel.end.y - 23))
 
 
 ## O céu da hora, as casas do outro lado e a calçada.

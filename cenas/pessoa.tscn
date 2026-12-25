@@ -11,23 +11,23 @@ size = Vector2(44, 84)
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2cx40"]
 light_mode = 1
 
-[node name="Pessoa" type="Node2D" unique_id=1416772208]
+[node name="Pessoa" type="Node2D" unique_id=1895358791]
 script = ExtResource("1_tia86")
 pizzas = ExtResource("2_k6xjv")
 itens = ExtResource("3_q4tsi")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1928278579]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=424197007]
 position = Vector2(0, -18)
 texture = ExtResource("4_kfhms")
 hframes = 52
 vframes = 4
 
-[node name="AreaDeUso" type="Area2D" parent="." unique_id=1496996076]
+[node name="AreaDeUso" type="Area2D" parent="." unique_id=686384349]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=1451394959]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDeUso" unique_id=30957307]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_xyqvu")
 
-[node name="Balao" type="Node2D" parent="." unique_id=348721394]
+[node name="Balao" type="Node2D" parent="." unique_id=1514594279]
 z_index = 5
 material = SubResource("CanvasItemMaterial_2cx40")

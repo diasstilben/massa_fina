@@ -17,10 +17,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
 - Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
-- O personagem começa honesto. O Zé do Beco aparece na primeira vez que ele entra na pizzaria e propõe o negócio do bunker. Dá para recusar, e ele volta no outro dia.
+- O personagem começa honesto. O Zé do Beco aparece na primeira vez que ele entra na pizzaria e propõe o negócio do bunker. É o começo da história, e não dá para recusar.
 - O começo tem um tutorial, narrado pelo Zé, que dá para pular.
-- O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence a cada dois dias e sempre sobe.
-- As coisas acontecem devagar: poucos clientes no começo e uma mensagem de cada vez.
+- O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence toda segunda-feira e sempre sobe.
+- Uma coisa de cada vez: depois de um cliente, uma mensagem, uma visita da polícia ou o disjuntor cair, as outras esperam 20 segundos.
 - O Zé manda encomendas para entregar no bairro, com hora marcada. Elas pagam mais que o balcão.
 - O personagem tem respeito na rua, em cinco níveis. Ele libera sementes, encomendas maiores e preço melhor.
 - Policial na rua pode parar e revistar quem carrega coisa ilegal. Dá para correr, mentir, pagar ou mostrar um RG falso. A caixa de pizza disfarça.
@@ -29,7 +29,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O jogo todo se passa em um quarteirão, para continuar leve.
 - O personagem tem vida, fome e dinheiro em reais.
 - A geladeira abre e mostra o que tem para comer, sempre com comida e bebida bem brasileiras. As marcas são paródias, como a Cerveja Redonda.
-- O jogo tem horário, dia da semana, dia e noite. Dois segundos de verdade são um minuto no jogo, para dar tempo de entender o que acontece. De noite dá para dormir até as 9h.
+- O jogo tem horário, dia da semana, dia e noite. O dia inteiro dura 12 minutos de verdade. De noite dá para dormir até as 9h.
 - A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
 - São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
 - A casa tem um baú, que aumenta com dinheiro limpo.
@@ -103,7 +103,7 @@ A punição depende da gravidade:
 | Situação | O que acontece |
 | --- | --- |
 | Pego com mercadoria, com dinheiro para o suborno | Paga com dinheiro sujo, e a suspeita cai pela metade |
-| Pego sem dinheiro, com os fundos trancados | Perde o que é ilegal na mochila, e a pizzaria fecha por 3 horas do jogo |
+| Pego sem dinheiro, com os fundos trancados | Perde o que é ilegal na mochila, e a pizzaria fecha por 6 horas do jogo |
 | Flagrante na plantação | Perde tudo e recomeça do zero |
 
 ### Bairro

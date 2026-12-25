@@ -1,11 +1,12 @@
 extends Node
 ## O horário do jogo. Fica disponível no jogo inteiro com o nome Relogio.
-## Dois segundos de verdade são um minuto no jogo: o dia inteiro dura 48 minutos.
+## Um segundo de verdade são dois minutos no jogo: o dia inteiro dura 12 minutos.
+## Também cuida do sossego: uma novidade de cada vez.
 
 signal mudou_hora(hora: int)
 signal novo_dia(dia: int)
 
-const MINUTOS_POR_SEGUNDO := 0.5
+const MINUTOS_POR_SEGUNDO := 2.0
 const MINUTOS_DO_DIA := 1440
 const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
@@ -15,9 +16,24 @@ const INICIO := 9 * 60.0
 ## Minutos desde a meia-noite do primeiro dia.
 var minutos := INICIO
 
+## Segundos de verdade sem novidade depois de cada uma: cliente, mensagem, visita da
+## polícia ou disjuntor. Quem quer acontecer espera a vez.
+const SOSSEGO := 20.0
+var calma := 0.0
+
 
 func _process(delta: float) -> void:
+	calma -= delta
 	avancar(delta * MINUTOS_POR_SEGUNDO)
+
+
+func sossegado() -> bool:
+	return calma <= 0.0
+
+
+## Aconteceu uma novidade: as outras esperam.
+func aconteceu() -> void:
+	calma = SOSSEGO
 
 
 ## Passa o tempo e avisa cada hora e cada dia que virou no caminho.

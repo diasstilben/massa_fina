@@ -151,12 +151,11 @@ const SUSPEITOS: Array[String] = [
 ## A proposta do Zé, na primeira vez que ele aparece.
 const ZE := {
 	"chegada": "E aí, do chapéu! Zé do Beco, prazer. Loja bonita... e vazia.\nTô com um negócio bom ali, se você quiser sair do aperto.",
-	"volta": "Fala, pizzaiolo honesto! Pensou na minha proposta?\nO seu bunker continua lá embaixo, paradinho.",
 	"explica": "Embaixo da sua cozinha tem um bunker. Usa ele para plantar.\nEu te arrumo a semente e mando os fregueses. Você cuida do resto.",
+	"medo": "Só dá se pegarem. Tranca os fundos e anda na linha.\nE cadeia por cadeia, o aluguel já te prendeu, né?",
 	"ganho": "Um pacote rende mais que quatro pizzas. E o aluguel já vence, né?\nNinguém desconfia de uma pizzaria. É a fachada perfeita.",
 	"fechou": "Sabia que você era esperto! Deixei duas sementes no baú do bunker.\nVai pelos fundos da cozinha. Eu te explico cada passo.",
 	"ja_sabe": "Ah, então você é do ramo! Melhor ainda.\nTem duas sementes no baú do bunker. O resto é contigo, parceiro.",
-	"recusou": "Tá certo, tá certo. Eu volto amanhã.\nO aluguel também volta.",
 }
 const REVISTA := "Parado aí, cidadão! Mochila no chão.\nO que é que tem aí dentro?"
 const ACEITA: Array[String] = ["Sei do que você está falando.", "Fala baixo. Quanto você quer?", "Chegou no lugar certo."]

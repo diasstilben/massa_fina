@@ -22,10 +22,10 @@ const PONTO_DA_PRIMEIRA := "na praça"
 const A_MAIS := 1.4
 const DE_NOITE := 1.2
 ## Minutos do jogo: para responder, para entregar e de folga entre uma e outra.
-const PARA_RESPONDER := 150.0
-const PARA_ENTREGAR := 360.0
-const FOLGA := 120.0
-const CHANCE_POR_HORA := 0.5
+const PARA_RESPONDER := 480.0
+const PARA_ENTREGAR := 1200.0
+const FOLGA := 480.0
+const CHANCE_POR_HORA := 0.2
 const RESPEITO := 2 # mais um por pacote
 const RESPEITO_PERDIDO := -4
 ## Policial a esta distância vê a entrega.

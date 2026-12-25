@@ -193,7 +193,7 @@ func _rodar() -> void:
 	var forno: PointLight2D = luzes.get_node("Forno")
 	var antes_dele: float = rel.minutos
 	await _quadros(120)
-	_conferir("dois segundos sao um minuto", absf(rel.minutos - antes_dele - 1) < 0.1, rel.minutos - antes_dele)
+	_conferir("um segundo sao dois minutos", absf(rel.minutos - antes_dele - 4) < 0.2, rel.minutos - antes_dele)
 	rel.minutos = 12 * 60.0
 	await _quadros(2)
 	var claro: float = cena.get_node("Ambiente").color.get_luminance()
@@ -277,10 +277,15 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	_conferir("celular: mensagens esperam na fila", tela._recebidas == tela.MENSAGENS.size() and tela._fila.size() > 5, tela._fila.size())
 	tela._intervalo = 0.0
 	var antes: int = tela.nao_lidas()
+	root.get_node("Relogio").aconteceu()
+	await _quadros(30)
+	_conferir("celular: espera um momento de sossego", tela.nao_lidas() == antes)
+	root.get_node("Relogio").calma = 0.0
 	await _quadros(60)
 	_conferir("celular: chega uma por vez", tela.nao_lidas() == antes + 1 and tela._intervalo > 25.0, [antes, tela.nao_lidas()])
 	while tela._fila:
 		tela._intervalo = 0.0
+		root.get_node("Relogio").calma = 0.0
 		await _quadros(1)
 	tela._intervalo = 9999.0
 	for de: String in tela.CONTATOS:

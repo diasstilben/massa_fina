@@ -26,7 +26,7 @@ const PASSOS := [
 	{"texto": "Venda um pacote", "dica": "Pega na estante e sobe. Eu mando um sujeito de capuz no balcão. Negocia com ele.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 0, "crime": true, "guia": true},
 	{"texto": "Entregue uma encomenda", "dica": "No celular (C), abre o meu app, em Corres, e fecha. Depois leva até o ponto, longe da polícia.", "icone": "pacote", "conta": "encomenda", "quanto": 1, "premio": 0, "crime": true, "guia": true},
 	{"texto": "Lave o dinheiro sujo", "dica": "Na máquina de lavar do bunker. Cada pizza vendida deixa lavar mais. Daqui para a frente é contigo.", "icone": "lavadora", "conta": "lavar", "quanto": 1, "premio": 20_00, "crime": true, "guia": true},
-	{"texto": "Venda 5 pizzas", "dica": "Anote, asse e entregue. O aluguel vence a cada dois dias.", "icone": "pizza", "conta": "pizza", "quanto": 5, "premio": 20_00},
+	{"texto": "Venda 5 pizzas", "dica": "Anote, asse e entregue. O aluguel vence toda segunda.", "icone": "pizza", "conta": "pizza", "quanto": 5, "premio": 20_00},
 	{"texto": "Faça a primeira obra", "dica": "No celular (C), abra Obras. O forno turbo é um bom começo.", "icone": "receita", "conta": "obra", "quanto": 1, "premio": 30_00},
 	{"texto": "Compre um veículo", "dica": "Junte dinheiro limpo e veja a Garagem no celular (C).", "icone": "moto", "conta": "veiculo", "quanto": 1, "premio": 60_00},
 ]
@@ -53,7 +53,7 @@ const DICAS: Array[String] = [
 	"Cliente bem servido enche as estrelas da popularidade, e aí vem mais gente.",
 	"Cliente que desiste derruba a popularidade e ainda levanta suspeita.",
 	"Pare para conversar na rua: ser simpático deixa a pizzaria mais conhecida.",
-	"O aluguel vence a cada dois dias. O valor e o dia estão no app do Banco.",
+	"O aluguel vence toda segunda-feira. O valor e o dia estão no app do Banco.",
 ]
 const DICAS_DO_CRIME: Array[String] = [
 	"Não deixe a porta dos fundos aberta: se alguém vir lá dentro, a suspeita sobe.",

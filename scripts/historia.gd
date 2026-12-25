@@ -1,7 +1,7 @@
 class_name Historia
 extends Node
 ## O começo da história e o que aperta o personagem: na primeira vez que ele entra na
-## pizzaria, o Zé do Beco aparece com uma proposta. E de dois em dois dias tem aluguel.
+## pizzaria, o Zé do Beco aparece com uma proposta. E toda segunda-feira tem aluguel.
 
 ## Mesmos dados de Avisos.avisar().
 signal avisou(texto: String, tempo: float, icone: String, tom: String)
@@ -19,7 +19,7 @@ const SEMENTES := 2
 ## Em centavos. Sobe um pouco a cada cobrança.
 const ALUGUEL := 300_00
 const SOBE := 50_00
-const DIAS_DO_ALUGUEL := 2
+const DIAS_DO_ALUGUEL := 7
 
 var pizzaria: Pizzaria
 var gente: Gente
@@ -45,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 	if quem and quem.fase == Pessoa.Fase.VISITA:
 		if quem.conversando:
 			return
-		if Estado.no_esquema or Relogio.dia() < Estado.ze_volta_em:
+		if Estado.no_esquema:
 			# Já deu o recado
 			quem.sair()
 		elif not _puxou_conversa and _no_balcao(quem) and not pizzaria.jogador.ocupado and quem.position.distance_to(pizzaria.jogador.position) < PERTO:
@@ -55,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 	if lugar.call() == "Pizzaria" and not pizzaria.policia.em_batida:
 		if not Estado.contadores.has("entrar"):
 			Estado.contar("entrar")
-		if not Estado.no_esquema and quem == null and Relogio.dia() >= Estado.ze_volta_em:
+		if not Estado.no_esquema and quem == null:
 			_chegar()
 
 
@@ -85,19 +85,13 @@ func aceitar(com_tutorial: bool) -> void:
 	Som.tocar("certo")
 
 
-## O Zé não desiste: volta no outro dia.
-func recusar() -> void:
-	Estado.contar("ze")
-	Estado.ze_volta_em = Relogio.dia() + 1
-
-
 # --- aluguel ---
 
 static func aluguel() -> int:
 	return ALUGUEL + SOBE * Estado.alugueis
 
 
-## O próximo dia de pagar: 3, 5, 7...
+## O próximo dia de pagar, sempre uma segunda: 8, 15, 22...
 static func dia_do_aluguel() -> int:
 	return ((Relogio.dia() - 1) / DIAS_DO_ALUGUEL + 1) * DIAS_DO_ALUGUEL + 1
 

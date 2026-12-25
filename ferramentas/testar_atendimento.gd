@@ -122,6 +122,7 @@ func _rodar() -> void:
 	_conferir("caixa oferece abrir", _dica() == "E: abrir a pizzaria", _dica())
 	await _apertar_e()
 	_conferir("pizzaria aberta", piz.aberta)
+	root.get_node("Relogio").calma = 0.0
 	_conferir("cliente vem sozinho", await _ate(func() -> bool: return piz.clientes().size() > 0, 5))
 	for c in piz.clientes():
 		c.sair()

@@ -49,6 +49,7 @@ func _rodar() -> void:
 	await create_timer(0.5).timeout
 	for item: String in ["coxinha", "coxinha", "guarana", "marmita", "lanterna"]:
 		estado.guardar(item)
+	estado.no_esquema = true # a conversa do Zé só fecha depois do acordo
 	var somado := 0.0
 	for f: Array in FOTOS:
 		root.get_node("Relogio").minutos = f[2] * 60
@@ -83,6 +84,7 @@ func _guardar(nome: String) -> void:
 
 
 func _preparar(foto: String, estado: Node) -> void:
+	estado.no_esquema = true
 	for tela: String in ["TelaGeladeira", "TelaBau", "Celular", "TelaPlantar", "TelaLavar", "TelaSuborno", "TelaConversa"]:
 		cena.get_node("Tela/" + tela).fechar()
 	var metas: Node = cena.get_node("Metas")

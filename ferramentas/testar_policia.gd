@@ -151,13 +151,14 @@ func _rodar() -> void:
 
 	# --- visita ---
 	_trazer_policiais()
+	root.get_node("Relogio").calma = 0.0
 	est.suspeita = 60.0
 	await _quadros(3)
 	var v: Node2D = policia._visitante
 	_conferir("suspeita alta chama um policial", v != null and v.fase == INVESTIGANDO)
 	_conferir("ele chega na cozinha", await _ate(func() -> bool: return v.position.y < 14 * T, 25), v.position / T)
 	_conferir("nao achou nada e foi embora", await _ate(func() -> bool: return v.fase == 0, 25) and est.suspeita < 46.0 and not fundos.aberta, est.suspeita)
-	policia._folga = 0.0
+	policia._folga = -100.0
 	_trazer_policiais()
 	est.suspeita = 60.0
 	fundos.interagir()
@@ -224,7 +225,7 @@ func _rodar() -> void:
 	await _apertar(KEY_E)
 	_conferir("oferta pela tela", not tela_s.visible and not j.ocupado and guarda.sem_conversa > 80.0 and (est.dinheiro_sujo == 150_00 or est.suspeita > 50.0), [est.dinheiro_sujo, est.suspeita])
 	# Quem esta olhando a pizzaria tambem pode aceitar, e vai embora
-	policia._folga = 0.0
+	policia._folga = -100.0
 	est.dinheiro_sujo = 200_00
 	est.suspeita = 60.0
 	await _quadros(3)
@@ -259,10 +260,10 @@ func _rodar() -> void:
 	_conferir("trancado: so levam o ilegal e lacram", await _ate(func() -> bool: return not policia.em_batida, 25) and est.mochila[1].is_empty() and est.mochila[2].get("item") == "coxinha" and not fundos.aberta and not fundos.trancada, est.suspeita)
 	piz.alternar()
 	_conferir("lacrada nao abre", not piz.aberta)
-	root.get_node("Relogio").avancar(181)
+	root.get_node("Relogio").avancar(361)
 	await _quadros(3)
 	piz.alternar()
-	_conferir("depois de 3 horas abre", piz.aberta)
+	_conferir("depois de 6 horas abre", piz.aberta)
 
 	# --- flagrante ---
 	await _batida()

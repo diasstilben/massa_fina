@@ -16,6 +16,8 @@ const SUSPEITA_DA_VISITA := 50.0
 const SUSPEITA_DA_BATIDA := 99.5
 ## Segundos de folga entre uma visita e outra.
 const FOLGA := 240.0
+## E quantos a mais ele espera por um momento de sossego.
+const PACIENCIA := 60.0
 const ALIVIO_DA_VISITA := -15.0
 ## Por onde o policial passa olhando: salão, balcão, cozinha e porta dos fundos.
 const RONDA: Array[Vector2i] = [Vector2i(18, 16), Vector2i(22, 15), Vector2i(22, 13), Vector2i(18, 13)]
@@ -37,7 +39,7 @@ const MEDO := 0.25
 ## Segundos até o mesmo policial aceitar conversar de novo.
 const SEM_CONVERSA := 90.0
 ## Minutos do jogo com a pizzaria lacrada.
-const INTERDICAO := 180.0
+const INTERDICAO := 360.0
 const PRESSA := 2.2
 ## Revista: a que distância eles reparam, quantos segundos até mandarem parar, a que
 ## distância desistem e por quanto tempo correm atrás.
@@ -81,7 +83,8 @@ func _physics_process(delta: float) -> void:
 	_vigiar_a_rua(delta)
 	if Estado.suspeita >= SUSPEITA_DA_BATIDA:
 		comecar_batida()
-	elif Estado.suspeita >= SUSPEITA_DA_VISITA and _folga <= 0.0 and _visitante == null:
+	elif Estado.suspeita >= SUSPEITA_DA_VISITA and _folga <= 0.0 and _visitante == null and (Relogio.sossegado() or _folga < -PACIENCIA):
+		Relogio.aconteceu()
 		_comecar_visita()
 
 
@@ -275,7 +278,7 @@ func _apreender() -> void:
 	Estado.perder_ilegais()
 	_pizzaria.interditar(INTERDICAO)
 	_encerrar(SUSPEITA_DEPOIS_DA_BATIDA)
-	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 3 horas.", 6.0, "cadeado", "ruim")
+	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 6 horas.", 6.0, "cadeado", "ruim")
 
 
 func _achou(policial: Pessoa) -> void:

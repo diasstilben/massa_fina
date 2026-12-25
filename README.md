@@ -14,11 +14,11 @@ O jogo começa em casa, de frente para a pizzaria: é só atravessar a rua. O pe
 
 ## A proposta do Zé
 
-![Zé do Beco no balcão, de capuz roxo e óculos escuros, com três respostas para escolher](prints/proposta.webp)
+![Zé do Beco no balcão, de capuz roxo e óculos escuros, com duas respostas para escolher](prints/proposta.webp)
 
-O personagem começa honesto, só com a pizzaria. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar. Se você recusar, ele volta no outro dia.
+O personagem começa honesto, só com a pizzaria. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar.
 
-Quem aceita ganha duas sementes e um tutorial. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
+Ele deixa duas sementes e começa um tutorial. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
 
 ![O bunker no tutorial, com a seta amarela em cima do canteiro vazio](prints/tutorial.webp)
 
@@ -77,7 +77,7 @@ Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a 
 
 ### Aluguel
 
-O seu Oswaldo cobra o aluguel a cada dois dias, a partir do dia 3. Começa em R$ 300 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
+O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 300 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
 
 ## O bunker
 
@@ -168,7 +168,7 @@ Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a
 | O que você fez | O que acontece |
 | --- | --- |
 | Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
-| Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 3 horas do jogo |
+| Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 6 horas do jogo |
 | Nada | Acham a plantação, e o jogo recomeça do zero |
 
 ## Crescer
@@ -222,7 +222,7 @@ Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o 
 | **Pizzaria à noite** | **Praça** |
 | ![A rua da pizzaria à noite, com os postes acesos](prints/noite.webp) | ![Praça com fonte](prints/praca.webp) |
 
-Um dia no jogo dura 48 minutos. De noite, a cama de casa pula direto para as 9h da manhã.
+Um dia no jogo dura 12 minutos. De noite, a cama de casa pula direto para as 9h da manhã.
 
 ## A geladeira
 
