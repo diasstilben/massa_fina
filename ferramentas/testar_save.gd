@@ -83,6 +83,7 @@ func _rodar() -> void:
 	await _testar_ida_e_volta()
 	await _testar_arquivos()
 	await _testar_menu()
+	await _testar_excluir()
 	await _testar_mensagens()
 	_limpar_pasta()
 	DirAccess.remove_absolute(PASTA)
@@ -289,6 +290,83 @@ func _testar_menu() -> void:
 	await _quadros(3)
 	_achar()
 	_conferir("continuar abre a cidade com o dinheiro", not cena.get_node("Tela/TelaAbertura").visible and not paused and current_scene.name == "Cidade" and est.dinheiro_limpo == 600_00 and saves.vaga == 1, est.dinheiro_limpo)
+
+
+func _clicar(tela: Control, linha: int, botao: MouseButton) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = botao
+	ev.pressed = true
+	ev.position = tela._linha(linha).get_center()
+	if tela.has_method("_origem"):
+		ev.position = ev.position * tela._escala() + tela._origem()
+	tela._gui_input(ev)
+
+
+## O recado e as teclas cabem na largura da caixa?
+func _cabe(tela: Control) -> bool:
+	var total := -10.0
+	for t: Array in tela._teclas_da_pagina():
+		total += maxf(15.0, tela._largura(t[0], 10) + 9.0) + 5.0 + tela._largura(t[1], 11) + (10.0 if t[1] else 0.0)
+	return total <= tela._caixa().size.x - 8.0 and tela._largura(tela.recado, 13) + 24.0 <= tela._caixa().size.x + 24.0
+
+
+func _testar_excluir() -> void:
+	# --- no menu do Esc, jogando no espaco 1 ---
+	saves.gravar(1, cena)
+	for i in 2:
+		saves.gravar(2, cena)
+		saves.gravar(3, cena)
+	_conferir("o espaco tem o save e o anterior", FileAccess.file_exists(saves.arquivo(2)) and FileAccess.file_exists(saves.arquivo(2) + ".antes"))
+	var tela: Control = cena.get_node("Tela/TelaPausa")
+	await _apertar(KEY_ESCAPE)
+	await _apertar(KEY_Q)
+	_conferir("Q fora da lista de jogos nao faz nada", tela.recado == "" and tela._excluindo == -1)
+	tela._fazer(1)
+	for i in 2:
+		await _apertar(KEY_Q)
+	_conferir("o jogo de agora nao da para excluir", not saves.ler(1).is_empty() and "jogando nesse" in tela.recado and _cabe(tela), tela.recado)
+	await _apertar(KEY_S)
+	await _apertar(KEY_Q)
+	_conferir("Q pergunta antes", not saves.ler(2).is_empty() and "Q de novo" in tela.recado and _cabe(tela), tela.recado)
+	await _apertar(KEY_S)
+	await _apertar(KEY_W)
+	await _apertar(KEY_Q)
+	_conferir("mudar de linha desiste", not saves.ler(2).is_empty())
+	est.dinheiro_limpo = 4321_00
+	await _apertar(KEY_E)
+	_conferir("Q e depois E nao salva por cima sem perguntar", saves.ler(2).resumo.limpo != 4321_00, tela.recado)
+	await _apertar(KEY_Q)
+	_conferir("E e depois Q nao exclui sem perguntar", not saves.ler(2).is_empty(), tela.recado)
+	await _apertar(KEY_Q)
+	_conferir("na segunda, exclui, e o save anterior nao volta", saves.ler(2).is_empty() and not saves.abrir(2) and tela.linhas()[1][0] == "Espaço vazio" and "excluído" in tela.recado, tela.recado)
+	_conferir("nao sobra arquivo, e os outros espacos ficam", Array(DirAccess.get_files_at(PASTA)).all(func(f: String) -> bool: return not f.begins_with("jogo_2")) and not saves.ler(1).is_empty() and not saves.ler(3).is_empty(), DirAccess.get_files_at(PASTA))
+	await _apertar(KEY_Q)
+	_conferir("espaco vazio nao tem o que excluir", "vazio" in tela.recado)
+	_clicar(tela, 2, MOUSE_BUTTON_LEFT)
+	_conferir("clicar em outro jogo pergunta", saves.ler(3).resumo.limpo != 4321_00)
+	_clicar(tela, 2, MOUSE_BUTTON_LEFT)
+	_conferir("clicar de novo confirma", saves.ler(3).resumo.limpo == 4321_00, tela.recado)
+	tela._voltar()
+	tela.fechar()
+
+	# --- na tela inicial ---
+	current_scene.free()
+	var inicio: Control = load("res://cenas/inicio.tscn").instantiate()
+	root.add_child(inicio)
+	current_scene = inicio
+	await _quadros(3)
+	inicio._fazer(1)
+	inicio._escolher(0)
+	_conferir("as teclas cabem com o Q", ["Q", "excluir"] in inicio._teclas_da_pagina() and _cabe(inicio))
+	_clicar(inicio, 0, MOUSE_BUTTON_RIGHT)
+	_conferir("botao direito pergunta", not saves.ler(1).is_empty() and "Q de novo" in inicio.recado and _cabe(inicio), inicio.recado)
+	_clicar(inicio, 0, MOUSE_BUTTON_RIGHT)
+	_conferir("e exclui, mesmo o ultimo que jogou", saves.ler(1).is_empty() and inicio._pagina == 2 and inicio._saindo < 0.0)
+	inicio._escolher(2)
+	for i in 2:
+		await _apertar(KEY_Q)
+	_conferir("sem nenhum jogo, volta para o menu, com Continuar apagado", saves.resumos() == [{}, {}, {}] and inicio._pagina == 0 and inicio.escolhido == 0 and inicio._apagada(1), inicio.recado)
+	await _abrir_cidade()
 
 
 ## O que a tela diz precisa ser o que acontece.

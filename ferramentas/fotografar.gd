@@ -125,6 +125,10 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	abertura._fazer(1)
 	await create_timer(3.0).timeout
 	await _guardar("continuar")
+	abertura._escolher(1)
+	abertura._segunda()
+	await create_timer(0.2).timeout
+	await _guardar("excluir")
 	camada.free()
 	saves.vaga = 0
 	for f in DirAccess.get_files_at(saves.pasta):

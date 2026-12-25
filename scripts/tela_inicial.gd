@@ -115,6 +115,13 @@ func _primeira_vaga() -> int:
 	return qual
 
 
+## Sem nenhum jogo para continuar, volta para o começo do menu.
+func _excluiu() -> void:
+	_tem_jogo = _vagas.any(func(v: Dictionary) -> bool: return not v.is_empty())
+	if _continuando and not _tem_jogo:
+		_abrir(Pagina.PRINCIPAL)
+
+
 func _usar_vaga(qual: int) -> void:
 	if not _vaga_serve(qual):
 		recado = "Esse espaço está vazio."

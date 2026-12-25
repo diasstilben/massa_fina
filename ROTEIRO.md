@@ -55,7 +55,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A pizzaria tem popularidade, em cinco estrelas. No começo vem um cliente de cada vez. Atender bem aumenta, e cliente que vai embora diminui e levanta suspeita.
 - Dá para conversar com quem passa na rua, e cada pessoa do bairro tem os próprios assuntos.
 - As plantas crescem com lâmpadas, porque o bunker não tem sol. A luz tem conta todo dia, e às vezes o disjuntor cai.
-- O jogo tem som, uma tela inicial e três espaços para salvar. Salva sozinho ao dormir e ao sair, e à mão pelo Esc.
+- O jogo tem som, uma tela inicial e três espaços para salvar. Salva sozinho ao dormir e ao sair, e à mão pelo Esc. Dá para excluir um jogo salvo na lista, com confirmação.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
 - O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.

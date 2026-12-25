@@ -17,6 +17,8 @@ var _pagina := Pagina.PRINCIPAL
 var _vagas: Array[Dictionary] = []
 ## O espaço ocupado que ele escolheu e precisa escolher de novo para apagar, ou -1.
 var _confirmando := -1
+## O espaço que ele mandou excluir e precisa mandar de novo, ou -1.
+var _excluindo := -1
 
 
 # --- cada tela troca o que precisar ---
@@ -67,6 +69,7 @@ func linhas() -> Array:
 func _abrir(pagina: Pagina, linha := 0) -> void:
 	_pagina = pagina
 	_confirmando = -1
+	_excluindo = -1
 	if pagina == Pagina.VAGAS:
 		_vagas = Saves.resumos()
 	escolhido = linha
@@ -82,9 +85,13 @@ func _voltar() -> void:
 	_abrir(Pagina.PRINCIPAL, _de_onde_veio())
 
 
+## Clicar de novo na mesma linha é confirmar, e não escolher outra.
 func _escolher(i: int) -> void:
+	if i == escolhido:
+		return
 	super(i)
 	_confirmando = -1
+	_excluindo = -1
 
 
 func _mover(x: int, y: int) -> void:
@@ -106,8 +113,43 @@ func _usar() -> void:
 		_usar_vaga(escolhido + 1)
 
 
+## Esse espaço tem um jogo que dá para excluir? O que ele está jogando, não.
+func _da_para_excluir(qual: int) -> bool:
+	return qual <= _vagas.size() and not _vagas[qual - 1].is_empty() and not (_dentro_do_jogo() and qual == Saves.vaga)
+
+
+## Q ou botão direito em um jogo salvo: exclui, na segunda vez.
+func _segunda() -> void:
+	var qual := escolhido + 1
+	if _pagina != Pagina.VAGAS or qual > _vagas.size():
+		return
+	_confirmando = -1
+	if not _da_para_excluir(qual):
+		recado = "Esse espaço já está vazio." if _vagas[qual - 1].is_empty() else "Você está jogando nesse. Exclua pela tela inicial."
+		Som.tocar("errado")
+		return
+	var dia: int = _vagas[qual - 1].dia
+	if _excluindo != qual:
+		_excluindo = qual
+		recado = "Q de novo para excluir o jogo do dia %d. Não tem volta!" % dia
+		Som.tocar("tique")
+		return
+	var certo := Saves.excluir(qual)
+	_abrir(Pagina.VAGAS, qual - 1)
+	if certo:
+		_excluiu()
+	recado = "Jogo do dia %d excluído." % dia if certo else "Não deu para excluir esse jogo."
+	Som.tocar("certo" if certo else "errado")
+
+
+## Depois de excluir um jogo, com a lista já relida.
+func _excluiu() -> void:
+	pass
+
+
 ## Para não apagar um jogo sem querer. Devolve se já dá para seguir.
 func _confirmou(qual: int) -> bool:
+	_excluindo = -1
 	if _vagas[qual - 1].is_empty() or _confirmando == qual:
 		return true
 	_confirmando = qual
@@ -148,7 +190,10 @@ func _desenhar_linhas() -> void:
 		var marcada := i == escolhido
 		var de_vaga := _pagina == Pagina.VAGAS and i < _vagas.size()
 		var apagada := _apagada(i) if _pagina == Pagina.PRINCIPAL else de_vaga and not _vaga_serve(i + 1)
-		if marcada:
+		if marcada and de_vaga and _excluindo == i + 1:
+			_redondo(area, Color("#7a1f24"), 7)
+			_desenhar_lixeira(area.position + Vector2(9 + roundf(sin(_idade * 18.0)), 4))
+		elif marcada:
 			_redondo(area, Color("#5a4a48") if apagada else Color("#a8442f"), 7)
 			var pulo := roundf(absf(sin(_idade * 4.0)) * 3.0)
 			draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 2 - pulo / 2.0), Vector2(26, 26)), Rect2(0, 0, 32, 32))
@@ -161,6 +206,13 @@ func _desenhar_linhas() -> void:
 			_desenhar_volume(todas[i][1], area)
 		elif todas[i][1]:
 			_escrever(todas[i][1], area.position + Vector2(180, 20), area.size.x - 192, 13, COR_FRACO if apagada else COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_RIGHT, false)
+
+
+## No lugar da pizza, na linha do jogo que ele vai excluir.
+func _desenhar_lixeira(onde: Vector2) -> void:
+	for parte: Array in [[Rect2(6, 0, 6, 2), "#cfd6e0"], [Rect2(0, 2, 18, 4), "#cfd6e0"], [Rect2(2, 8, 14, 14), "#8d99ae"],
+			[Rect2(4, 10, 2, 10), "#4a5264"], [Rect2(8, 10, 2, 10), "#4a5264"], [Rect2(12, 10, 2, 10), "#4a5264"]]:
+		draw_rect(Rect2(onde + parte[0].position, parte[0].size), Color(parte[1]))
 
 
 ## Um jogo salvo: o número do espaço, o dia, o tamanho do negócio e o dinheiro.
@@ -200,11 +252,19 @@ func _desenhar_teclas(meio: Vector2) -> void:
 		_redondo(Rect2(meio.x - largura / 2.0, meio.y - 4, largura, 22), Color(COR_ESCURO, 0.92), 8)
 		_escrever(recado, Vector2(meio.x - largura / 2.0, meio.y + 12), largura, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_CENTER, false)
 		return
+	var teclas := _teclas_da_pagina()
+	_redondo(Rect2(meio.x - _caixa().size.x / 2.0, meio.y - 4, _caixa().size.x, 23), Color(COR_ESCURO, 0.7), 8)
+	_teclas(teclas, meio, COR_TEXTO)
+
+
+func _teclas_da_pagina() -> Array:
 	var teclas := [["W", ""], ["S", "escolher"], ["E", "entrar"]]
 	if _pagina == Pagina.OPCOES:
 		teclas = [["A", ""], ["D", "mudar"], ["Esc", "voltar"]]
+	elif _pagina == Pagina.VAGAS and _da_para_excluir(escolhido + 1):
+		# Com o Q não sobra lugar para a tecla do som
+		return teclas + [["Q", "excluir"], ["Esc", "voltar"]]
 	elif _pagina == Pagina.VAGAS or _dentro_do_jogo():
 		teclas.append(["Esc", "voltar"])
 	teclas.append(["M", "ligar o som" if Som.mudo else "sem som"])
-	_redondo(Rect2(meio.x - _caixa().size.x / 2.0, meio.y - 4, _caixa().size.x, 23), Color(COR_ESCURO, 0.7), 8)
-	_teclas(teclas, meio, COR_TEXTO)
+	return teclas

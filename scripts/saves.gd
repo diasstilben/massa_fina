@@ -112,6 +112,16 @@ static func ler(qual: int) -> Dictionary:
 	return dados if dados else _ler_arquivo(arquivo(qual) + ".antes")
 
 
+## Esvazia o espaço, sem volta. Devolve se deu certo.
+static func excluir(qual: int) -> bool:
+	# O principal por último: se ele saísse antes, o save anterior apareceria no lugar
+	for fim: String in [".antes", ".novo", ""]:
+		var onde := arquivo(qual) + fim
+		if FileAccess.file_exists(onde) and DirAccess.remove_absolute(onde) != OK:
+			return false
+	return true
+
+
 ## O que a lista de jogos mostra de cada espaço, em ordem. Vazio: ninguém usou ainda.
 static func resumos() -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []

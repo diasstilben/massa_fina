@@ -63,6 +63,8 @@ func _voltar() -> void:
 
 
 func _escolher(i: int) -> void:
+	if i == escolhido:
+		return
 	super(i)
 	_saindo_sem_salvar = false
 

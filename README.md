@@ -14,6 +14,10 @@ São três espaços, um para cada jogo. Cada um mostra o dia, a hora, o tamanho 
 
 O jogo salva sozinho no espaço em uso quando você dorme e quando sai. Para salvar na hora, aperte Esc e escolha Salvar. Dá para guardar uma cópia em outro espaço, e o jogo pergunta antes de apagar o que já estava lá.
 
+Para excluir um jogo salvo, escolha ele na lista e aperte Q duas vezes, ou clique duas vezes com o botão direito. Não tem volta. O jogo em que você está jogando só dá para excluir pela tela inicial.
+
+![Lista de jogos salvos com a lixeira na linha escolhida e o aviso para apertar Q de novo](prints/excluir.webp)
+
 | O menu do Esc | Onde salvar |
 | --- | --- |
 | ![Menu do Esc, com Salvar e ir pra tela inicial e Salvar e fechar o jogo](prints/pausa.webp) | ![Lista de espaços para salvar](prints/salvar.webp) |
@@ -459,7 +463,7 @@ São 69 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | --- | --- |
 | WASD ou setas | Andar |
 | E | Usar o que está perto, escolher nos menus |
-| Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular |
+| Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular, excluir um jogo salvo |
 | C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila, inclusive as armas |
 | H | Esconder e mostrar as dicas |
