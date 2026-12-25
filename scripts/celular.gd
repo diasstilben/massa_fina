@@ -1,14 +1,14 @@
 class_name Celular
 extends Menu
-## O celular (tecla C): conversas, compras, banco, metas, obras e garagem.
+## O celular (tecla C): conversas, compras, banco, metas e obras.
 ## O que se compra chega no baú de casa; ingrediente vai para a despensa da pizzaria,
 ## e semente, para o bunker. Cada aplicativo imita uma coisa do bairro: o Feirão é um
-## encarte de mercado, o do Zé é um muro, Obras é uma planta, a Garagem é a rua e Metas
-## é uma comanda.
+## encarte de mercado, o do Zé é um muro, Obras é uma planta e Metas é
+## uma comanda.
 
 signal chegou_mensagem(de: String, texto: String)
 
-enum Tela { INICIO, MENSAGENS, FEIRAO, BECO, BANCO, AJUDA, CONVERSA, METAS, OBRAS, GARAGEM }
+enum Tela { INICIO, MENSAGENS, FEIRAO, BECO, BANCO, AJUDA, CONVERSA, METAS, OBRAS }
 
 const TAMANHO := Vector2(324, 492)
 const MOLDURA := 8.0
@@ -29,13 +29,13 @@ const MAXIMO_DO_BALAO := 206.0
 const LINHAS_DA_COMANDA := 8
 
 ## Na ordem de arte/apps.png.
-const APPS: Array[String] = ["Zipzop", "Feirão", "Zé do Beco", "Banco", "Lanterna", "Ajuda", "Metas", "Obras", "Garagem"]
+const APPS: Array[String] = ["Zipzop", "Feirão", "Zé do Beco", "Banco", "Lanterna", "Ajuda", "Metas", "Obras"]
 const DO_ZE := 2
 const DA_LANTERNA := 4
 ## Na ordem de arte/contatos.png.
 const CONTATOS: Array[String] = ["Mãe", "Zé do Beco", "Seu Oswaldo", "Dona Cida", "Grupo da Família"]
 ## Qual ícone abre cada tela.
-const APP_DA_TELA := {Tela.INICIO: 0, Tela.MENSAGENS: 0, Tela.CONVERSA: 0, Tela.FEIRAO: 1, Tela.BECO: 2, Tela.BANCO: 3, Tela.AJUDA: 5, Tela.METAS: 6, Tela.OBRAS: 7, Tela.GARAGEM: 8}
+const APP_DA_TELA := {Tela.INICIO: 0, Tela.MENSAGENS: 0, Tela.CONVERSA: 0, Tela.FEIRAO: 1, Tela.BECO: 2, Tela.BANCO: 3, Tela.AJUDA: 5, Tela.METAS: 6, Tela.OBRAS: 7}
 ## cor: título e botões. etiqueta e preco: o fundo e a letra dos preços. barra: a cor da
 ## hora e da bateria.
 const TEMAS := {
@@ -46,7 +46,6 @@ const TEMAS := {
 	Tela.BANCO: {"cor": Color("#1f4f98"), "fundo": Color("#e6edf9"), "cartao": Color("#ffffff"), "texto": Color("#182338"), "fraco": Color("#64718a"), "barra": Color("#182338")},
 	Tela.METAS: {"cor": Color("#b8302a"), "fundo": Color("#b8302a"), "cartao": Color("#fdf0a6"), "texto": Color("#2c2a44"), "fraco": Color("#6f6a5c"), "barra": Color("#ffffff")},
 	Tela.OBRAS: {"cor": Color("#ffffff"), "fundo": Color("#1c4c8c"), "cartao": Color("#28609f"), "texto": Color("#ffffff"), "fraco": Color("#a9c6e8"), "barra": Color("#ffffff"), "etiqueta": Color("#ffd84f"), "preco": Color("#1c2c46"), "marca": Color("#ffffff")},
-	Tela.GARAGEM: {"cor": Color("#ffffff"), "fundo": Color("#3c4149"), "cartao": Color("#4d535d"), "texto": Color("#ffffff"), "fraco": Color("#b3bac4"), "barra": Color("#ffffff"), "etiqueta": Color("#f7f8fa"), "preco": Color("#1b1e24"), "marca": Color("#ffd84f")},
 	Tela.AJUDA: {"cor": Color("#3d4658"), "fundo": Color("#dfe4ec"), "cartao": Color("#ffffff"), "texto": Color("#232936"), "fraco": Color("#6b7487"), "barra": Color("#232936")},
 }
 const COR_SUJO := Color("#c98cf0")
@@ -56,7 +55,6 @@ const SECOES := {
 	Tela.FEIRAO: [["Comida", "comida"], ["Cozinha", "cozinha"], ["Coisas", "coisa"]],
 	Tela.BECO: [["Corres", "corres"], ["Sementes", "semente"], ["Esquemas", "ilegal"], ["Armas", "arma"]],
 	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"], ["Espaço", "espaco"], ["Equipe", "equipe"]],
-	Tela.GARAGEM: [["Veículos", ""]],
 }
 const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 ## Dia, hora, quem mandou, o texto e o que dá para responder: resposta, o que a pessoa
@@ -311,14 +309,12 @@ func _produtos() -> Array[String]:
 	return Itens.a_venda(SECOES[_tela][_secao][1]).filter(Pizzaria.ja_usa)
 
 
-## O que aparece em cada quadro das lojas, das obras e da garagem. preco -1: já tem.
+## O que aparece em cada quadro das lojas e das obras. preco -1: já tem.
 ## trava: por que ainda não dá para comprar.
 func _ofertas() -> Array:
 	match _tela:
 		Tela.OBRAS:
 			return Obras.LISTA.keys().filter(func(o: String) -> bool: return Obras.secao(o) == _secao).map(_oferta_de_obra)
-		Tela.GARAGEM:
-			return Veiculo.TIPOS.keys().map(_oferta_de_veiculo)
 	return [] if _nos_corres() else _produtos().map(_oferta_de_item)
 
 
@@ -343,12 +339,6 @@ func _oferta_de_obra(obra: String) -> Dictionary:
 		"fim": "Contratado" if dados.has("equipe") else "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
 
 
-func _oferta_de_veiculo(tipo: String) -> Dictionary:
-	var dados: Dictionary = Veiculo.TIPOS[tipo]
-	return {"id": tipo, "nome": dados.nome, "texto": dados.texto, "preco": -1 if tipo in Estado.veiculos else dados.preco, "sujo": false, "trava": "",
-		"nota": "%d%% mais rápido que a pé" % roundi((dados.velocidade / jogador.velocidade - 1.0) * 100), "tem": "", "fim": "Já é seu", "folha": desenhos_das_obras, "regiao": Obras.regiao(tipo)}
-
-
 static func _no_bolso(sujo: bool) -> int:
 	return Estado.dinheiro_sujo if sujo else Estado.dinheiro_limpo
 
@@ -365,9 +355,9 @@ func _mover(x: int, y: int) -> void:
 	match _tela:
 		Tela.INICIO:
 			var novo := Vector2i(escolhido % COLUNAS + x, escolhido / COLUNAS + y)
-			if novo.x >= 0 and novo.x < COLUNAS and novo.y >= 0 and novo.y < APPS.size() / COLUNAS:
-				_escolher(novo.y * COLUNAS + novo.x)
-		Tela.FEIRAO, Tela.BECO, Tela.OBRAS, Tela.GARAGEM:
+			if novo.x >= 0 and novo.x < COLUNAS and novo.y >= 0 and novo.y * COLUNAS < APPS.size():
+				_escolher(mini(novo.y * COLUNAS + novo.x, APPS.size() - 1))
+		Tela.FEIRAO, Tela.BECO, Tela.OBRAS:
 			_andar_na_loja(x, y)
 		Tela.MENSAGENS:
 			_escolher(clampi(escolhido + y, 0, maxi(_ordem.size() - 1, 0)))
@@ -436,7 +426,6 @@ func _usar() -> void:
 				5: abrir_em(Tela.AJUDA)
 				6: abrir_em(Tela.METAS)
 				7: abrir_em(Tela.OBRAS)
-				8: abrir_em(Tela.GARAGEM)
 		Tela.FEIRAO, Tela.BECO:
 			if _nos_corres():
 				_resolver_corre()
@@ -444,7 +433,7 @@ func _usar() -> void:
 			_comprar(_produtos()[escolhido])
 			if not _deu_certo:
 				Som.tocar("errado")
-		Tela.OBRAS, Tela.GARAGEM:
+		Tela.OBRAS:
 			_investir(_ofertas()[escolhido])
 			if not _deu_certo:
 				Som.tocar("errado")
@@ -472,24 +461,18 @@ func _resolver_corre() -> void:
 	escolhido = 0
 
 
-## Paga uma obra ou um veículo.
+## Paga uma obra ou contrata alguém.
 func _investir(oferta: Dictionary) -> void:
 	_deu_certo = false
 	if oferta.preco < 0:
 		recado = oferta.fim + "!"
-	elif _tela == Tela.OBRAS and Obras.falta_antes(oferta.id):
+	elif Obras.falta_antes(oferta.id):
 		recado = "Antes, faça: %s" % Obras.falta_antes(oferta.id)
 	elif oferta.preco > (Estado.dinheiro_sujo if oferta.sujo else Estado.dinheiro_limpo):
 		recado = "Falta dinheiro " + ("sujo!" if oferta.sujo else "limpo!")
-	elif _tela == Tela.OBRAS:
+	else:
 		_deu_certo = Obras.melhorar(oferta.id)
 		recado = "Contratado! Já vem aí." if Obras.LISTA[oferta.id].has("equipe") else "Obra pronta! Nível %d" % Obras.nivel(oferta.id)
-	elif Estado.pagar(oferta.preco, false, oferta.nome):
-		_deu_certo = true
-		Estado.veiculos.append(oferta.id)
-		Estado.contar("veiculo")
-		Estado.comprou_veiculo.emit(oferta.id)
-		recado = "Está na frente da sua casa!"
 
 
 func _comprar(item: String) -> void:
@@ -580,7 +563,7 @@ func _indice_em(ponto: Vector2) -> int:
 			for i in APPS.size():
 				if _app(i).has_point(ponto):
 					return i
-		Tela.FEIRAO, Tela.BECO, Tela.OBRAS, Tela.GARAGEM:
+		Tela.FEIRAO, Tela.BECO, Tela.OBRAS:
 			for i in _opcoes_do_corre() if _nos_corres() else 0:
 				if _opcao_do_corre(i).has_point(ponto):
 					return i
@@ -655,7 +638,7 @@ func _draw() -> void:
 		match _tela:
 			Tela.MENSAGENS: _desenhar_lista()
 			Tela.CONVERSA: _desenhar_conversa()
-			Tela.FEIRAO, Tela.BECO, Tela.OBRAS, Tela.GARAGEM: _desenhar_loja()
+			Tela.FEIRAO, Tela.BECO, Tela.OBRAS: _desenhar_loja()
 			Tela.METAS: _desenhar_metas()
 			Tela.BANCO: _desenhar_banco()
 			Tela.AJUDA: _desenhar_ajuda()
@@ -682,10 +665,6 @@ func _desenhar_fundo() -> void:
 				draw_rect(Rect2(meio.position.x, meio.position.y + i * 14, meio.size.x, 1), Color(1, 1, 1, 0.13 if i % 4 == 0 else 0.05))
 			for i in range(1, int(meio.size.x / 14) + 1):
 				draw_rect(Rect2(meio.position.x + i * 14, meio.position.y, 1, meio.size.y), Color(1, 1, 1, 0.13 if i % 4 == 0 else 0.05))
-		Tela.GARAGEM:
-			# A faixa da rua, entre os veículos e a ficha
-			for i in 8:
-				draw_rect(Rect2(tudo.position.x + 6 + i * 39, _conteudo().end.y - DETALHE - 3, 24, 3), Color("#ffd84f"))
 
 
 ## Hora, câmera, sinal e bateria, e o risco embaixo.
@@ -900,7 +879,7 @@ func _desenhar_conversa() -> void:
 			y -= 22.0
 
 
-# --- Feirão, Zé do Beco, Obras e Garagem ---
+# --- Feirão, Zé do Beco e Obras ---
 
 func _desenhar_loja() -> void:
 	var area := _conteudo()
@@ -954,7 +933,7 @@ static func _curto(centavos: int) -> String:
 	return Estado.em_reais(centavos).trim_suffix(",00")
 
 
-## O preço, do jeito de cada lugar: tarja do encarte, fita ou placa de carro.
+## O preço, do jeito de cada lugar: tarja do encarte ou fita.
 func _etiqueta(oferta: Dictionary, onde: Rect2, tema: Dictionary) -> void:
 	if oferta.preco < 0 or oferta.trava:
 		_forte("Trancado" if oferta.trava else oferta.fim, onde.position + Vector2(-6, 16), onde.size.x + 12, 11, tema.fraco, HORIZONTAL_ALIGNMENT_CENTER)
@@ -965,11 +944,7 @@ func _etiqueta(oferta: Dictionary, onde: Rect2, tema: Dictionary) -> void:
 		fundo = fundo.lerp(tema.cartao, 0.55)
 		letra = Color(letra, 0.8)
 	_redondo(onde, fundo, 3)
-	var baixa := 16.0
-	if _tela == Tela.GARAGEM:
-		draw_rect(Rect2(onde.position + Vector2(1, 1), Vector2(onde.size.x - 2, 5)), Color("#2350a8"))
-		baixa = 19.0
-	_forte(_curto(oferta.preco), onde.position + Vector2(0, baixa), onde.size.x, 13, letra, HORIZONTAL_ALIGNMENT_CENTER)
+	_forte(_curto(oferta.preco), onde.position + Vector2(0, 16), onde.size.x, 13, letra, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## A ficha de baixo: o que é o produto marcado e o botão de comprar.
@@ -1085,6 +1060,13 @@ func _desenhar_banco() -> void:
 	_letra("metade de cada pizza" if devendo else _quando_vence(), casa.position + Vector2(10, 50), 126, 11, COR_ESCOLHIDO)
 
 	var y := area.position.y + TITULO + 212.0
+	if Estado.multa > 0:
+		var linha := Rect2(area.position.x + 10, y - 16, area.size.x - 20, 28)
+		_redondo(linha, Color("#8f241c"), 9)
+		_desenho("cadeado", Rect2(linha.position + Vector2(5, 2), Vector2(24, 24)))
+		_letra("Multa da delegacia", linha.position + Vector2(34, 18), 130, 11, Color(1, 1, 1, 0.85))
+		_forte(Estado.em_reais(Estado.multa), linha.position + Vector2(0, 19), linha.size.x - 10, 14, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+		y += 34.0
 	_forte("Extrato", Vector2(area.position.x + 14, y), 100, 14, tema.texto)
 	if Estado.extrato.is_empty():
 		_letra("Nada por aqui ainda. Venda uma pizza!", Vector2(area.position.x, y + 60), area.size.x, 12, tema.fraco, HORIZONTAL_ALIGNMENT_CENTER)

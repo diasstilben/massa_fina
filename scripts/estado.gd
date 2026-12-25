@@ -7,7 +7,6 @@ signal mudou
 signal usou(item: String)
 ## Uma obra de Obras.LISTA subiu de nível.
 signal melhorou(obra: String)
-signal comprou_veiculo(tipo: String)
 ## Passou de nível em NIVEIS, para cima.
 signal ganhou_respeito(nivel: int)
 
@@ -91,9 +90,8 @@ var sementes: Array[Dictionary] = []
 var estante: Array[Dictionary] = []
 ## Doses de água no regador.
 var agua: int
-## Nível de cada obra, e os veículos que ele já tem.
+## Nível de cada obra.
 var obras: Dictionary[String, int] = {}
-var veiculos: Array[String] = []
 ## Quantas vezes cada coisa foi feita desde o começo, para as metas.
 var contadores: Dictionary[String, int] = {}
 ## Os passos de Metas.PASSOS já cumpridos, pelo que cada um conta.
@@ -127,12 +125,12 @@ var protegido_ate: float
 ## De que minuto a que minuto do Relogio chove.
 var chuva_de: float
 var chuva_ate: float
-## A prisão de agora, ou vazio: motivo, fianca, ate, ligou, tentou e ouviu. Ver prisao.gd.
+## A prisão de agora, ou vazio: motivo, fianca, ate, ligou, tentou, ouviu, multa e pagou. Ver prisao.gd.
 var preso: Dictionary = {}
-## Quantas passagens pela polícia ainda estão na ficha, e se já acharam a plantação uma vez:
-## na segunda, acaba o jogo.
+## Quantas passagens pela polícia ainda estão na ficha, e quanto ele deve de multa, em
+## centavos.
 var ficha: int
-var flagrado: bool
+var multa: int
 ## Dos funcionários: por quanto o salário foi multiplicado, e quem já fechou a boca.
 var aumentos: Dictionary
 var calados: Dictionary
@@ -164,7 +162,6 @@ func recomecar() -> void:
 	espaco_no_caixa = 0
 	extrato.clear()
 	obras.clear()
-	veiculos.assign(["bicicleta"])
 	contadores.clear()
 	passos.clear()
 	meta = 0
@@ -186,7 +183,7 @@ func recomecar() -> void:
 	chuva_ate = 0.0
 	preso = {}
 	ficha = 0
-	flagrado = false
+	multa = 0
 	aumentos = {}
 	calados = {}
 	rival = 0.0

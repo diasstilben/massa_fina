@@ -68,7 +68,7 @@ func _rodar() -> void:
 	# Escondida, a cena nao gasta tempo desenhando
 	cena.hide()
 	for c: Node in cena.get_node("Tela").get_children():
-		if c.name not in ["TelaConversa", "TelaFlagrante"]:
+		if c.name not in ["TelaConversa"]:
 			c.process_mode = Node.PROCESS_MODE_DISABLED
 	for n: String in ["Guia", "Som", "Ambiente"]:
 		if cena.has_node(n):
@@ -111,9 +111,14 @@ func _viver() -> void:
 			_responder()
 		return
 	falando = 0.0
-	if cena.get_node("Tela/TelaFlagrante").visible:
-		_somar("FLAGRANTE no dia %d" % rel.dia())
-		quit()
+	# Preso, espera na cela
+	if not est.preso.is_empty():
+		var viagem: Control = cena.get_node("Tela/TelaPrisao")
+		if viagem.visible:
+			_somar("PRESO no dia %d: %s, multa %d" % [rel.dia(), est.preso.motivo, est.multa / 100])
+			viagem.fechar()
+			ocupado = 0.0
+			fazer = Callable()
 		return
 	if ocupado > 0.0:
 		ocupado -= PASSO

@@ -24,9 +24,9 @@ const LISTA := {
 	"jardineiro": {"preco": 350_00, "sobe": 1.0, "maximo": 1, "equipe": true, "sujo": true, "salario": 80_00, "nome": "Jardineiro", "texto": "Tonho, primo do Zé, rega as plantas e mata praga. Boca fechada."},
 	"lavadora": {"preco": 300_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
-## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
+## Na ordem de arte/obras.png: obras e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
-	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora",
+	"entrega", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora",
 	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior", "cozinheiro", "garconete", "jardineiro", "reforma"]
 ## Quantas obras para o negócio ganhar cada nome.
 const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],

@@ -27,8 +27,9 @@ func _process(delta: float) -> void:
 	avancar(delta * MINUTOS_POR_SEGUNDO)
 
 
+## Na cela, nada de novo acontece: ele não poderia fazer nada.
 func sossegado() -> bool:
-	return calma <= 0.0
+	return calma <= 0.0 and not Prisao.preso()
 
 
 ## Aconteceu uma novidade: as outras esperam.

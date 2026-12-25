@@ -214,7 +214,6 @@ func _rodar() -> void:
 	_conferir("a semana da a volta", rel.dia() == 8 and rel.dia_da_semana() == "Seg")
 	await _testar_bau(cena, est)
 	await _testar_celular(cena, est)
-	await _testar_bicicleta(cena)
 	_conferir("hud na tela", cena.get_node("Tela/Hud").icones != null)
 	_alcance(cena.get_node("ParedesEMoveis"))
 	print("FALHAS: %d" % falhas)
@@ -383,30 +382,13 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	_conferir("celular: lanterna acende", j.lanterna_acesa())
 	await _segurar(KEY_E, 2)
 	_conferir("celular: lanterna apaga", not j.lanterna_acesa())
-	for t in 10:
+	for t in 9:
 		tela.abrir_em(t)
 		if t == 6:
 			tela._abrir_conversa("Mãe")
 		await _quadros(2)
 	await _segurar(KEY_C, 2)
 	_conferir("celular fecha com C", not tela.visible and not j.ocupado)
-
-
-func _testar_bicicleta(cena: Node) -> void:
-	var bici: Node2D = cena.get_node("Veiculos/bicicleta")
-	await _ir(21.5, 28.2)
-	await _segurar(KEY_E, 2)
-	_conferir("sobe na bicicleta", j.veiculo == bici and not bici.visible and j.get_node("NoVeiculo").visible)
-	_tecla(KEY_D, true)
-	await _quadros(10)
-	_conferir("bicicleta e mais rapida", absf(j.velocity.length() - 320) < 1, j.velocity.length())
-	await _segurar(KEY_D, 1)
-	await _segurar(KEY_E, 2)
-	_conferir("desce e ela fica ali", j.veiculo == null and bici.visible and bici.position.distance_to(j.position) < 8)
-	await _segurar(KEY_E, 2)
-	await _ir(19.5, 30.4)
-	await _ir(19.5, 33.6)
-	_conferir("bicicleta nao entra em casa", j.veiculo == null and bici.position.y < 31 * T, bici.position / T)
 
 
 func _contar(lista: Array, item: String) -> int:

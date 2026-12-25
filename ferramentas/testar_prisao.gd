@@ -133,19 +133,19 @@ func _testar_a_prisao() -> void:
 	_conferir("e a delegada fala com ele", await _ate(func() -> bool: return tela.visible and not viagem.visible, 5) and "fiança" in tela._fala, tela._fala)
 	_conferir("ele esta na cela, na delegacia", cena.lugar_em(j.position) == "Delegacia" and j.position.distance_to(pri.NA_CELA) < 4.0)
 	_conferir("fianca pela quantidade", est.preso.fianca == 120_00 + 4 * 15_00 and est.ficha == 1, est.preso)
-	await _responder("Preciso pensar")
+	await _responder("esperar aqui")
 	_conferir("a grade fica fechada", not cela.aberta and j._dica.text == "E: falar com a delegada", j._dica.text)
 	cela.interagir()
 	await _quadros(3)
 	_conferir("a grade chama a delegada", tela.visible and not cela.aberta)
-	await _responder("Preciso pensar")
+	await _responder("esperar aqui")
 	await _apertar(KEY_C)
 	_conferir("sem celular na cela", not cena.get_node("Tela/Celular").visible and not j.ocupado)
 	est.energia = 0.0
 	await _quadros(5)
 	_conferir("com sono, nao aparece em casa", cena.lugar_em(j.position) == "Delegacia")
 	est.energia = 80.0
-	_conferir("a barra diz como sair", "preso" in cena.get_node("Metas").perigo().texto)
+	_conferir("a barra diz como sair", "Preso: faltam" in cena.get_node("Metas").perigo().texto, cena.get_node("Metas").perigo())
 
 
 func _testar_as_saidas() -> void:
@@ -163,15 +163,24 @@ func _testar_as_saidas() -> void:
 	est.dinheiro_sujo = 0
 	await _prender("mentira", 1)
 	_conferir("sem dinheiro, nao oferece a fianca", not _tem_resposta("Pago a fiança"))
-	_conferir("reincidente paga mais", est.preso.fianca == 120_00 + 15_00 + 60_00 and est.preso.ate - rel.minutos > 590.0, est.preso)
+	_conferir("reincidente paga mais", est.preso.fianca == 120_00 + 15_00 + 60_00, est.preso)
+	_conferir("sao tres minutos de verdade", pri.falta() in ["3:00", "2:59", "2:58"], pri.falta())
+	_conferir("sem plantacao, sem multa", est.multa == 0)
 	await _responder("ligação")
 	await _responder("Zé do Beco")
 	_conferir("sem dinheiro sujo, o Ze da a dica", "Sem dinheiro sujo" in tela._fala, tela._fala)
 	await _responder("Valeu")
 	_conferir("uma ligacao so", not _tem_resposta("ligação"))
-	var ate: float = est.preso.ate
-	await _responder("cumprir a pena")
-	_conferir("cumpriu: solto na hora marcada", est.preso.is_empty() and absf(rel.minutos - ate) < 2.0 and cela.aberta, rel.texto())
+	await _responder("esperar aqui")
+	_conferir("esperar nao pula o tempo", not est.preso.is_empty() and not tela.visible and not cela.aberta, pri.falta())
+	_conferir("na cela, nada de novo acontece", not rel.sossegado())
+	est.suspeita = 100.0
+	await _quadros(10)
+	_conferir("nem batida", not pol.em_batida)
+	est.suspeita = 10.0
+	est.energia = 0.0
+	est.preso.ate = rel.minutos + 1.0
+	_conferir("cumpriu: solto, e descansou um pouco", await _ate(func() -> bool: return est.preso.is_empty(), 3) and cela.aberta and est.energia >= 39.0, est.energia)
 
 	await _prender("suborno", 1)
 	await _responder("ligação")
@@ -183,7 +192,7 @@ func _testar_as_saidas() -> void:
 	await _responder("minha mãe")
 	_conferir("na segunda, nao", "De novo" in tela._fala and not est.preso.is_empty(), tela._fala)
 	await _responder("Tá bom")
-	await _responder("Preciso pensar")
+	await _responder("esperar aqui")
 
 	_esvaziar_a_mochila()
 	est.guardar("chave_de_fenda")
@@ -202,7 +211,7 @@ func _testar_as_saidas() -> void:
 	await _responder("Manda ele vir")
 	_conferir("o advogado do Ze cobra do sujo", est.preso.is_empty() and est.dinheiro_sujo == 5000_00 - preco, est.dinheiro_sujo)
 	await _prender("mochila", 5)
-	await _responder("Preciso pensar")
+	await _responder("esperar aqui")
 	est.preso.ate = rel.minutos + 1.0
 	_conferir("esperando, a porta abre sozinha", await _ate(func() -> bool: return est.preso.is_empty(), 3) and cela.aberta)
 
@@ -210,7 +219,7 @@ func _testar_as_saidas() -> void:
 	var saves: GDScript = load("res://scripts/saves.gd")
 	saves.pasta = "user://saves_do_teste_da_prisao"
 	await _prender("mochila", 2)
-	await _responder("Preciso pensar")
+	await _responder("esperar aqui")
 	_conferir("salva dentro da cela", saves.gravar(1, cena) and saves.abrir(1))
 	cena.get_node("Portas/CelaA").quem_manda = Callable()
 	saves.devolver(cena)
@@ -233,19 +242,43 @@ func _testar_o_flagrante() -> void:
 	est.guardar("pacote", est.estante)
 	pol.em_batida = true
 	cena._ao_ser_pego()
-	_conferir("primeira vez que acham a plantacao: cadeia, e nao fim de jogo", viagem.visible and not cena.get_node("Tela/TelaFlagrante").visible and est.preso.motivo == "flagrante")
+	_conferir("acharam a plantacao: cadeia", viagem.visible and est.preso.motivo == "flagrante")
 	_conferir("levam as plantas, a estante e metade do sujo", canteiro.fase == 1 and not est.tem("pacote", est.estante) and est.dinheiro_sujo == 150_00, est.dinheiro_sujo)
 	_conferir("a batida acaba e a pizzaria fica lacrada", not pol.em_batida and piz.interditada() and est.suspeita < 25.0)
 	_conferir("a fianca e mais cara", est.preso.fianca == 400_00, est.preso.fianca)
+	_conferir("a multa leva metade do limpo, e o resto vira divida", est.dinheiro_limpo == 50_00 and est.multa == 250_00, [est.dinheiro_limpo, est.multa])
 	viagem._usar()
 	viagem._usar()
 	await _quadros(3)
-	await _responder("cumprir a pena")
+	_conferir("a delegada explica a multa", "R$ 300" in tela._fala and "R$ 50" in tela._fala and "R$ 250" in tela._fala, tela._fala)
+	await _responder("E agora")
+	await _responder("esperar aqui")
+	pri.soltar("")
+
+	# De novo: o jogo nao acaba, so fica mais caro
+	est.dinheiro_limpo = 0
 	pol.em_batida = true
 	cena._ao_ser_pego()
-	_conferir("na segunda, acabou", cena.get_node("Tela/TelaFlagrante").visible and est.preso.is_empty())
-	cena.get_node("Tela/TelaFlagrante").fechar()
-	pol._encerrar(30.0)
+	_conferir("na segunda, cadeia de novo, com multa maior", est.preso.motivo == "flagrante" and est.multa == 250_00 + 400_00 and est.preso.fianca == 500_00 and not pol.em_batida, est.multa)
+	viagem._usar()
+	viagem._usar()
+	await _quadros(3)
+	_conferir("sem nada no bolso, deve tudo", "deve tudo" in tela._fala, tela._fala)
+	await _responder("E agora")
+	await _responder("esperar aqui")
+	pri.soltar("")
+
+	# Cada pizza paga um pouco, depois do aluguel
+	est.divida = 5_00
+	est.dinheiro_limpo = 100_00
+	var ficou: String = piz.registrar_venda("mucarela", 30_00)
+	_conferir("a pizza paga o aluguel e depois a multa", est.divida == 0 and est.multa == 640_00 and est.dinheiro_limpo == 85_00 and "Oswaldo" in ficou and "delegacia ficou com R$ 10,00" in ficou, ficou)
+	for quanto: int in [640_00, 0]:
+		est.multa = quanto
+		est.suspeita = 50.0
+		piz._vigiar(10.0)
+		_conferir("devendo, a suspeita desce na metade da velocidade" if quanto else "sem dever, desce normal", absf(50.0 - est.suspeita - 0.6 * load("res://scripts/casa.gd").esquecimento() * (0.5 if quanto else 1.0)) < 0.01, est.suspeita)
+	est.multa = 640_00
 
 
 func _testar_o_balcao() -> void:
@@ -253,13 +286,27 @@ func _testar_o_balcao() -> void:
 	est.suspeita = 40.0
 	est.dinheiro_limpo = 1000_00
 	j.position = Vector2(49.5, 18.4) * T
+	await _quadros(5)
 	_conferir("a delegada atende no balcao", await _ate(func() -> bool: return j._dica.visible and "delegada" in j._dica.text, 15), j._dica.text)
 	await _apertar(KEY_E)
+	est.dinheiro_limpo = 40_00
+	await _responder("Nada, não")
+	await _apertar(KEY_E)
+	await _responder("pagar o que eu devo")
+	_conferir("paga o que tem, e ela diz quanto falta", est.multa == 600_00 and est.dinheiro_limpo == 0 and "R$ 600,00" in tela._fala, tela._fala)
+	await _responder("Obrigado")
+	est.dinheiro_limpo = 1600_00
+	est.ficha = 1
+	await _responder("Nada, não")
+	await _apertar(KEY_E)
+	await _responder("pagar o que eu devo")
+	_conferir("quitou a multa", est.multa == 0 and est.dinheiro_limpo == 1000_00, tela._fala)
+	await _responder("Obrigado")
 	await _responder("minha ficha")
-	_conferir("a ficha diz quantas passagens", "1 passagem" in tela._fala and "não tem fiança" in tela._fala, tela._fala)
+	_conferir("a ficha diz quantas passagens", "1 passagem" in tela._fala and not "me deve" in tela._fala, tela._fala)
 	await _responder("Obrigado")
 	await _responder("limpar uma passagem")
-	_conferir("ficha limpa zera o flagrante", est.ficha == 0 and not est.flagrado and est.dinheiro_limpo == 750_00, est.dinheiro_limpo)
+	_conferir("limpa a ficha", est.ficha == 0 and est.dinheiro_limpo == 750_00, est.dinheiro_limpo)
 	await _responder("Obrigado")
 	await _responder("Nada, não")
 	est.guardar("coxinha")

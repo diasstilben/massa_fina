@@ -4,7 +4,7 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 ![Tela inicial, com a pizzaria em cima e o bunker embaixo](prints/inicio.webp)
 
-O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e dirigir. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e ir preso. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## Salvar e continuar
 
@@ -18,9 +18,7 @@ O jogo salva sozinho no espaço em uso quando você dorme e quando sai. Para sal
 | --- | --- |
 | ![Menu do Esc, com Salvar e ir pra tela inicial e Salvar e fechar o jogo](prints/pausa.webp) | ![Lista de espaços para salvar](prints/salvar.webp) |
 
-Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clientes que estão na pizzaria não ficam guardados, nem a pizza na mão ou no forno. Se a polícia achar a plantação pela segunda vez, você pode voltar ao último save ou começar do zero.
-
-![Fim de jogo com duas saídas: voltar ao save ou começar do zero](prints/flagrante.webp)
+Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clientes que estão na pizzaria não ficam guardados, nem a pizza na mão ou no forno.
 
 ## A casa e as roupas
 
@@ -80,9 +78,9 @@ O Tonho é primo do Zé e fica de boca fechada. Os outros dois não sabem do bun
 
 | | |
 | --- | --- |
-| ![Ligação da Neide pedindo uma pizza com a borda caprichada](prints/telefone.webp) | ![Chegando de moto na casa da Kelly com a pizza na mão](prints/tele_entrega.webp) |
+| ![Ligação da Neide pedindo uma pizza com a borda caprichada](prints/telefone.webp) | ![Chegando a pé na casa da Kelly com a pizza na mão](prints/tele_entrega.webp) |
 
-O telefone do balcão toca, alguém pede uma pizza e você leva até a porta, a pé, de bicicleta, de moto ou de carro. Paga a pizza, uma taxa e uma gorjeta que diminui com a demora. Com chuva ou jogo do Brasil, toca mais.
+O telefone do balcão toca, alguém pede uma pizza e você leva até a porta, a pé. Paga a pizza, uma taxa e uma gorjeta que diminui com a demora. Com chuva ou jogo do Brasil, toca mais.
 
 Para o corre, é o melhor disfarce: com a pizza na mão, a polícia repara menos na mochila. E tem gente que pede a "borda caprichada", que é um pacote dentro da caixa, pago em dinheiro sujo. A delegacia também pede pizza. Essa, melhor levar sem nada na mochila.
 
@@ -200,20 +198,29 @@ Quem anda na rua com coisa ilegal perto de um policial pode ser parado. Dá para
 
 ![Camburão da polícia à noite, com o personagem atrás da grade e o aviso "Você foi preso!"](prints/preso.webp)
 
-Quem é preso vai de camburão para a delegacia, tira a foto da ficha e acorda na cela. A pizzaria fecha, e a popularidade cai.
+Quem é preso vai de camburão para a delegacia, tira a foto da ficha e fica 3 minutos de verdade na cela. A pizzaria fecha, e a popularidade cai. Uma contagem no alto da tela mostra quanto falta.
 
 | A foto da ficha | A delegada Sônia, do outro lado da grade |
 | --- | --- |
 | ![Foto do personagem com a placa da delegacia na mão](prints/ficha.webp) | ![Conversa pela grade, com a fiança, a ligação e a pena](prints/fianca.webp) |
 
-Há quatro jeitos de sair:
+Dá para esperar a porta abrir ou sair antes:
 
 - **Pagar a fiança:** em dinheiro limpo. Começa em R$ 120 e sobe R$ 15 por item apreendido e R$ 60 por passagem na ficha.
 - **Fazer uma ligação:** uma por prisão. O advogado do Zé cobra 30% a mais, mas aceita dinheiro sujo. A sua mãe paga uma vez só, e conta para o bairro inteiro.
-- **Cumprir a pena:** 8 horas do jogo, mais 2 por passagem na ficha, até 16.
-- **Forçar a grade:** com uma chave de fenda na mochila, uma vez por prisão. De noite, a chance é maior. Se der errado, a fiança e a pena aumentam.
+- **Forçar a grade:** com uma chave de fenda na mochila, uma vez por prisão. De noite, a chance é maior. Se der errado, a fiança aumenta e você fica mais 1 minuto.
 
-![O personagem na cela, com a delegada em frente à grade](prints/cela.webp)
+![O personagem na cela, com a contagem no alto da tela e a delegada em frente à grade](prints/cela.webp)
+
+### A multa
+
+Quando a polícia acha a plantação, ainda tem multa: R$ 300, mais R$ 100 por passagem na ficha. Na hora, levam no máximo metade do seu dinheiro limpo. O resto vira dívida.
+
+| A delegada cobra | A dívida no app do Banco |
+| --- | --- |
+| ![Delegada explicando a multa: quanto pegou e quanto falta](prints/multa.webp) | ![Banco com a linha vermelha da multa da delegacia](prints/divida.webp) |
+
+Metade de cada pizza vai para a dívida até quitar, depois do aluguel atrasado. Também dá para pagar direto no balcão da delegacia. Enquanto você deve, a suspeita desce na metade da velocidade.
 
 ## No balcão da delegacia
 
@@ -222,6 +229,7 @@ Há quatro jeitos de sair:
 Solto, dá para falar com a delegada Sônia:
 
 - **Ver a ficha:** quantas passagens você tem, o preço da próxima fiança e o quanto a polícia desconfia de você.
+- **Pagar a multa:** tudo ou o que você tiver de dinheiro limpo.
 - **Limpar a ficha:** tira uma passagem, a partir de R$ 250 de dinheiro limpo.
 - **Deixar um lanche para o plantão:** uma vez por dia, e a suspeita desce.
 - **Passar um trote:** uma vez por dia, com 60% de chance de mandar os policiais da ronda para longe. Se não colar, a suspeita sobe.
@@ -291,16 +299,15 @@ Se ele recusar, você fica com o dinheiro, mas a suspeita sobe 12. Quanto maior 
 
 ## A batida
 
-Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há quatro finais:
+Com a suspeita na metade, um policial entra para olhar. Com a barra cheia, vem a batida, e há três finais:
 
 | O que você fez | O que acontece |
 | --- | --- |
 | Pagou R$ 200 de dinheiro sujo a um policial | Eles vão embora, e a suspeita cai pela metade |
 | Trancou os fundos com um cadeado | Levam o que for ilegal na mochila e lacram a pizzaria por 4 horas do jogo |
-| Nada, da primeira vez | Acham a plantação. Levam as plantas, a mercadoria e metade do dinheiro sujo, lacram a pizzaria e você vai preso, com fiança de R$ 400 ou mais |
-| Nada, da segunda vez | É o fim do jogo: volta ao último save ou começa do zero |
+| Nada | Acham a plantação. Levam as plantas, a mercadoria e metade do dinheiro sujo, lacram a pizzaria e você vai preso, com multa e fiança de R$ 400 ou mais |
 
-Limpar a ficha inteira na delegacia faz a próxima contar como a primeira de novo.
+O jogo não acaba: você sai da cela e recomeça a plantação. Cada passagem na ficha deixa a próxima multa e a próxima fiança mais caras.
 
 ## Crescer
 
@@ -337,13 +344,9 @@ Estas obras mudam o mapa de verdade e têm limite:
 
 ![A varanda pronta à noite, com três mesas e varal de luzes](prints/varanda.webp)
 
-Na Garagem dá para comprar uma moto e três carros, cada um mais rápido que o outro:
-
-![Personagem dirigindo o Besouro 78, com a moto e a picape paradas na rua](prints/carro.webp)
-
-| Metas | Obras | Garagem |
-| --- | --- | --- |
-| ![Comanda com a meta atual e a lista das metas já cumpridas](prints/metas.webp) | ![Lista de obras com preço e nível](prints/obras.webp) | ![Bicicleta, moto e carros à venda](prints/garagem.webp) |
+| Metas | Obras |
+| --- | --- |
+| ![Comanda com a meta atual e a lista das metas já cumpridas](prints/metas.webp) | ![Lista de obras com preço e nível](prints/obras.webp) |
 
 ## O quarteirão
 
@@ -425,15 +428,15 @@ Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma 
 
 | Início | Zipzop | Banco |
 | --- | --- | --- |
-| ![Tela inicial do celular, com nove aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
+| ![Tela inicial do celular, com oito aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
 
 ## Itens e baú
 
 São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
 
-| Baú | Loja do celular | Bicicleta |
-| --- | --- | --- |
-| ![Baú aberto com vários itens](prints/bau.webp) | ![Aplicativo Feirão, com comidas à venda](prints/loja.webp) | ![Personagem pedalando na calçada](prints/bicicleta.webp) |
+| Baú | Loja do celular |
+| --- | --- |
+| ![Baú aberto com vários itens](prints/bau.webp) | ![Aplicativo Feirão, com comidas à venda](prints/loja.webp) |
 
 ## Como jogar
 
@@ -444,7 +447,7 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Usar o que está perto, escolher nos menus, subir e descer dos veículos |
+| E | Usar o que está perto, escolher nos menus |
 | Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular |
 | C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila, inclusive as armas |

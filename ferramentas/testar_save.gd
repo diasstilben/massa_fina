@@ -83,7 +83,6 @@ func _rodar() -> void:
 	await _testar_ida_e_volta()
 	await _testar_arquivos()
 	await _testar_menu()
-	await _testar_flagrante()
 	await _testar_mensagens()
 	_limpar_pasta()
 	DirAccess.remove_absolute(PASTA)
@@ -104,7 +103,6 @@ func _testar_ida_e_volta() -> void:
 	est.guardar("folha")
 	est.fregueses[4] = 7
 	est.contadores.pizza = 12
-	est.veiculos.assign(["bicicleta"])
 	rel.minutos = rel.INICIO + 3 * 1440.0 + 200.0
 	var bunker: Node2D = cena.get_node("Bunker")
 	var c: Node2D = bunker.canteiros()[0]
@@ -114,8 +112,6 @@ func _testar_ida_e_volta() -> void:
 	bunker.lavadora().valor = 55_00
 	bunker.lavadora().resta = 30.0
 	bunker.quadro_de_luz().gasto = 21.5
-	var bici: Node2D = cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "bicicleta")[0]
-	bici.largar(Vector2(30.5, 21.5) * T, 1)
 	cena.trocar_de_andar(true)
 	await _quadros(3)
 	var antes: Dictionary = est.para_salvar().duplicate(true)
@@ -139,8 +135,6 @@ func _testar_ida_e_volta() -> void:
 	_conferir("a planta continua crescendo", bunker.canteiros()[0].semente == "semente" and bunker.canteiros()[0].crescimento >= 0.4, bunker.canteiros()[0].crescimento)
 	_conferir("a lavadora continua lavando", bunker.lavadora().valor == 55_00 and bunker.lavadora().resta > 25.0, bunker.lavadora().resta)
 	_conferir("a conta de luz continua", bunker.quadro_de_luz().gasto >= 21.5)
-	bici = cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "bicicleta")[0]
-	_conferir("a bicicleta ficou onde largou", bici.position.distance_to(Vector2(30.5, 21.5) * T) < 2.0 and bici.lado == 1, bici.position)
 	est.dinheiro_limpo += 1
 	est.mochila[0].clear()
 	_conferir("as listas voltam sem ligacao com o arquivo", saves.ler(1).estado.dinheiro_limpo == 1234_56 and not saves.ler(1).estado.mochila[0].is_empty())
@@ -267,23 +261,6 @@ func _testar_menu() -> void:
 	_conferir("continuar abre a cidade com o dinheiro", current_scene.name == "Cidade" and est.dinheiro_limpo == 600_00 and saves.vaga == 1, est.dinheiro_limpo)
 
 
-func _testar_flagrante() -> void:
-	est.dinheiro_limpo = 5
-	est.flagrado = true
-	cena._ao_ser_pego()
-	await _quadros(2)
-	var fim: Control = cena.get_node("Tela/TelaFlagrante")
-	_conferir("no flagrante da para voltar ao save", fim.opcoes().size() == 2 and "Voltar ao save" in fim.opcoes()[0], fim.opcoes())
-	fim._escolher(1)
-	fim._usar()
-	_conferir("do zero pede para confirmar", saves.ler(1).resumo.limpo == 600_00 and "de novo" in fim.opcoes()[1])
-	fim._escolher(0)
-	fim._usar()
-	await _quadros(10)
-	_achar()
-	_conferir("voltou ao save", est.dinheiro_limpo == 600_00 and not cena.get_node("Tela/TelaFlagrante").visible, est.dinheiro_limpo)
-
-
 ## O que a tela diz precisa ser o que acontece.
 func _testar_mensagens() -> void:
 	saves.vaga = 0
@@ -309,9 +286,9 @@ func _testar_mensagens() -> void:
 
 	est.divida = 10_00
 	est.dinheiro_limpo = 100_00
-	var ficou: int = piz.registrar_venda("mucarela", 30_00)
+	var ficou: String = piz.registrar_venda("mucarela", 30_00)
 	piz.avisar_venda(30_00, false, ficou)
-	_conferir("diz quanto foi para o aluguel atrasado", ficou == 10_00 and "Oswaldo ficou com R$ 10,00" in _avisos(), _avisos())
+	_conferir("diz quanto foi para o aluguel atrasado", est.divida == 0 and "Oswaldo ficou com R$ 10,00" in _avisos(), _avisos())
 	avisos._cartoes.clear()
 
 	var policia: Node = cena.get_node("Policia")

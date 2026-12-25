@@ -1,11 +1,9 @@
 class_name Prisao
 extends Enredo
-## A cadeia e a delegada. Quem é preso vai para a cela, e de lá sai pagando a fiança, com
-## uma ligação, cumprindo a pena ou forçando a grade. Solto, dá para falar com ela no balcão:
-## ver e limpar a ficha, agradar o plantão ou passar um trote.
-
-## Passa esses minutos do jogo dormindo. Quem cuida é a cidade.
-signal cumpriu(minutos: float)
+## A cadeia e a delegada. Quem é preso fica três minutos de verdade na cela, ou sai antes:
+## pagando a fiança, com uma ligação ou forçando a grade. Por causa da plantação, ainda leva
+## multa, e o que não der para pagar vira dívida. Solto, dá para falar com ela no balcão:
+## pagar a dívida, ver e limpar a ficha, agradar o plantão ou passar um trote.
 
 const NA_CELA := Vector2(47.5, 11.4) * 32.0
 const NA_GRADE := Vector2i(47, 13)
@@ -16,11 +14,15 @@ const FIANCA := 120_00
 const POR_ITEM := 15_00
 const POR_PASSAGEM := 60_00
 const FIANCA_DO_FLAGRANTE := 400_00
-## Minutos do jogo: a pena, cada passagem, o máximo, e a de quem tinha uma plantação.
-const PENA := 480.0
-const PENA_POR_PASSAGEM := 120.0
-const PENA_MAXIMA := 960.0
-const PENA_DO_FLAGRANTE := 1200.0
+## A multa da plantação, em centavos, e quanto ela sobe por passagem na ficha. Na hora, levam
+## no máximo metade do dinheiro limpo.
+const MULTA := 300_00
+const MULTA_SOBE := 100_00
+## Segundos de verdade na cela, e quantos a mais para quem tenta fugir e não consegue.
+const PENA := 180.0
+const PENA_DA_FUGA := 60.0
+## O banco da cela é duro, mas dá para cochilar: ele sai com pelo menos esta energia.
+const COCHILO := 40.0
 const VERGONHA := -4.0 # popularidade
 ## O advogado do Zé cobra em dinheiro sujo, e cobra mais.
 const COMISSAO_DO_ZE := 1.3
@@ -29,7 +31,6 @@ const FOFOCA_DA_MAE := -4.0
 const FUGA_DE_DIA := 0.35
 const FUGA_DE_NOITE := 0.65
 const SUSPEITA_DA_FUGA := 30.0
-const PENA_DA_FUGA := 240.0
 const FIANCA_DA_FUGA := 1.5
 const LIMPAR := 250_00
 const LIMPAR_SOBE := 100_00
@@ -69,15 +70,14 @@ static func fianca(motivo: String, itens: int) -> int:
 	return FIANCA_DO_FLAGRANTE + 100_00 * Estado.ficha if motivo == "flagrante" else FIANCA + POR_ITEM * itens + POR_PASSAGEM * Estado.ficha
 
 
-static func pena(motivo: String) -> float:
-	return PENA_DO_FLAGRANTE if motivo == "flagrante" else minf(PENA + PENA_POR_PASSAGEM * Estado.ficha, PENA_MAXIMA)
+static func multa() -> int:
+	return MULTA + MULTA_SOBE * Estado.ficha
 
 
-## "às 18:30" ou "amanhã às 9:30".
-static func quando_sai() -> String:
-	var ate: float = Estado.preso.ate
-	var dias := int(ate) / Relogio.MINUTOS_DO_DIA + 1 - Relogio.dia()
-	return "%sàs %02d:%02d" % ["amanhã " if dias == 1 else "", int(ate / 60.0) % 24, int(ate) % 60]
+## Quanto falta para a porta abrir, em tempo de verdade: "2:41".
+static func falta() -> String:
+	var segundos := ceili(maxf(Estado.preso.ate - Relogio.minutos, 0.0) / Relogio.MINUTOS_POR_SEGUNDO)
+	return "%d:%02d" % [segundos / 60, segundos % 60]
 
 
 static func _de_noite() -> bool:
@@ -108,7 +108,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Fecha ele na cela. itens: quantas coisas ilegais acharam.
 func prender(motivo: String, itens := 0) -> void:
-	Estado.preso = {"motivo": motivo, "fianca": fianca(motivo, itens), "ate": Relogio.minutos + pena(motivo), "ligou": false, "tentou": false, "ouviu": false}
+	var valor := multa() if motivo == "flagrante" else 0
+	var pagou := mini(valor, Estado.dinheiro_limpo / 2)
+	if pagou > 0:
+		Estado.pagar(pagou, false, "Multa da delegacia")
+	Estado.multa += valor - pagou
+	Estado.preso = {"motivo": motivo, "fianca": fianca(motivo, itens), "ate": Relogio.minutos + PENA * Relogio.MINUTOS_POR_SEGUNDO, "ligou": false, "tentou": false, "ouviu": false,
+		"multa": valor, "pagou": pagou}
 	Estado.ficha += 1
 	Estado.contar("prisao")
 	Estado.agradar(VERGONHA)
@@ -120,6 +126,8 @@ func prender(motivo: String, itens := 0) -> void:
 func retomar() -> void:
 	if not preso():
 		return
+	# Um save de quando a pena era de um dia inteiro
+	Estado.preso.ate = minf(Estado.preso.ate, Relogio.minutos + (PENA + PENA_DA_FUGA) * Relogio.MINUTOS_POR_SEGUNDO)
 	if porta.aberta:
 		porta.aberta = false
 		porta._aplicar()
@@ -144,6 +152,7 @@ func _acertar_a_conversa() -> void:
 
 func soltar(aviso: String) -> void:
 	Estado.preso = {}
+	Estado.energia = maxf(Estado.energia, COCHILO)
 	porta.quem_manda = Callable()
 	if not porta.aberta:
 		porta.interagir()
@@ -155,16 +164,21 @@ func soltar(aviso: String) -> void:
 
 func _na_cela(tela: TelaConversa) -> void:
 	var p := Estado.preso
+	if not p.ouviu and p.get("multa", 0) > 0:
+		p.ouviu = true
+		var deve: int = p.multa - p.pagou
+		tela.dizer(MOTIVOS[p.motivo] + "\nA multa é %s. " % _reais(p.multa) + ("Já peguei do seu dinheiro limpo." if deve == 0 else ("Peguei %s, e você me deve %s." % [_reais(p.pagou), _reais(deve)] if p.pagou else "Você me deve tudo, viu?")), [
+			["E agora, delegada?", _na_cela.bind(tela)]])
+		return
 	var respostas := []
 	if Estado.dinheiro_limpo >= p.fianca:
 		respostas.append(["Pago a fiança. (%s do dinheiro limpo)" % _reais(p.fianca), tela.encerrar.bind(pagar_fianca)])
 	if not p.ligou:
 		respostas.append(["Tenho direito a uma ligação, pô.", _ligar.bind(tela)])
-	respostas.append(["Vou cumprir a pena. (sai %s)" % quando_sai(), tela.encerrar.bind(cumprir)])
-	respostas.append(["Preciso pensar.", tela.encerrar])
+	respostas.append(["Vou esperar aqui. (a porta abre sozinha)", tela.encerrar])
 	var comeco: String = "E aí, já pensou na vida?" if p.ouviu else MOTIVOS[p.motivo]
 	p.ouviu = true
-	tela.dizer(comeco + "\nA fiança é %s, em dinheiro limpo. Ou você sai %s." % [_reais(p.fianca), quando_sai()], respostas)
+	tela.dizer(comeco + "\nA fiança é %s, em dinheiro limpo. Ou espera aí: faltam %s." % [_reais(p.fianca), falta()], respostas)
 
 
 func pagar_fianca() -> bool:
@@ -172,11 +186,6 @@ func pagar_fianca() -> bool:
 		return false
 	soltar("\"Tá solto. E vê se fica só na pizza.\"")
 	return true
-
-
-func cumprir() -> void:
-	cumpriu.emit(maxf(Estado.preso.ate - Relogio.minutos, 0.0))
-	soltar("Pena cumprida! São %s." % Relogio.texto())
 
 
 # --- a ligação ---
@@ -244,10 +253,10 @@ func forcar_a_grade(sorte: float) -> bool:
 		Estado.suspeitar(SUSPEITA_DA_FUGA)
 		soltar("A grade abriu! Saia andando, como quem não quer nada.\nA suspeita subiu bastante.")
 		return true
-	Estado.preso.ate += PENA_DA_FUGA
+	Estado.preso.ate += PENA_DA_FUGA * Relogio.MINUTOS_POR_SEGUNDO
 	Estado.preso.fianca = roundi(Estado.preso.fianca * FIANCA_DA_FUGA / 10_00) * 10_00
 	Estado.resposta = "Fez barulho demais..."
-	avisou.emit("A delegada ouviu! A fiança foi para %s,\ne agora você só sai %s." % [_reais(Estado.preso.fianca), quando_sai()], 6.0, "gente:%d" % Gente.DELEGADA, "ruim")
+	avisou.emit("A delegada ouviu! A fiança foi para %s,\ne você fica mais um minuto." % _reais(Estado.preso.fianca), 6.0, "gente:%d" % Gente.DELEGADA, "ruim")
 	return false
 
 
@@ -263,6 +272,8 @@ func _no_balcao(tela: TelaConversa) -> void:
 		tela.dizer("Que cheiro é esse nessa mochila, hein?\nVou piscar. Quando eu abrir o olho, quero ver você longe daqui.", [["Já fui! (a suspeita subiu)", tela.encerrar]])
 		return
 	var respostas := [["E a minha ficha, como é que tá?", _ver_a_ficha.bind(tela)]]
+	if Estado.multa > 0 and Estado.dinheiro_limpo > 0:
+		respostas.append(["Vim pagar o que eu devo. (%s de %s)" % [Estado.em_reais(mini(Estado.multa, Estado.dinheiro_limpo)), Estado.em_reais(Estado.multa)], _pagar_a_multa.bind(tela)])
 	if Estado.ficha > 0 and Estado.dinheiro_limpo >= preco_da_ficha():
 		respostas.append(["Quero limpar uma passagem da ficha. (%s)" % _reais(preco_da_ficha()), _limpar_a_ficha.bind(tela)])
 	var lanche := _lanche()
@@ -276,8 +287,8 @@ func _no_balcao(tela: TelaConversa) -> void:
 
 func _ver_a_ficha(tela: TelaConversa) -> void:
 	var fala := "Limpinha, por enquanto." if Estado.ficha == 0 else "Você tem %d %s. A próxima fiança começa em %s." % [Estado.ficha, "passagem" if Estado.ficha == 1 else "passagens", _reais(fianca("mochila", 0))]
-	if Estado.flagrado:
-		fala += "\nE pra quem já teve estufa, na próxima não tem fiança."
+	if Estado.multa > 0:
+		fala += "\nE ainda me deve %s da multa. Eu não esqueço." % Estado.em_reais(Estado.multa)
 	elif Estado.suspeita < 25.0:
 		fala += "\nNinguém fala de você por aqui. Continue assim."
 	elif Estado.suspeita < 60.0:
@@ -287,12 +298,18 @@ func _ver_a_ficha(tela: TelaConversa) -> void:
 	tela.dizer(fala, [["Obrigado, delegada.", _no_balcao.bind(tela)]])
 
 
+func _pagar_a_multa(tela: TelaConversa) -> void:
+	var parte := mini(Estado.multa, Estado.dinheiro_limpo)
+	if not Estado.pagar(parte, false, "Multa da delegacia"):
+		return
+	Estado.multa -= parte
+	tela.dizer("Contado e carimbado.\n%s" % ("Não me deve mais nada. Milagre!" if Estado.multa == 0 else "Ainda falta %s, hein?" % Estado.em_reais(Estado.multa)), [["Obrigado, delegada.", _no_balcao.bind(tela)]])
+
+
 func _limpar_a_ficha(tela: TelaConversa) -> void:
 	if not Estado.pagar(preco_da_ficha(), false, "Taxa da delegacia"):
 		return
 	Estado.ficha -= 1
-	if Estado.ficha == 0:
-		Estado.flagrado = false
 	tela.dizer("Pagou, carimbou, tá resolvido.\n%s" % ("Sua ficha tá limpa. Não estraga." if Estado.ficha == 0 else "Ainda sobrou coisa aqui, viu?"), [["Obrigado, delegada.", _no_balcao.bind(tela)]])
 
 

@@ -10,8 +10,6 @@ const LUZ_DO_CELULAR := 1.6
 const LUZ_DA_LANTERNA := 3.6
 ## Quanto ele anda a menos com sono.
 const CAMBALEANDO := 0.75
-## Tamanho do corpo a pé. Dirigindo, vale o do veículo.
-const CORPO := Vector2(18, 10)
 
 # Linhas da folha de sprites (arte/jogador.png)
 enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
@@ -22,8 +20,6 @@ enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 var roupa := "casa"
 ## Verdadeiro com um menu aberto: ele fica parado e não usa mais nada.
 var ocupado := false
-## O que ele está dirigindo ou pedalando, ou null.
-var veiculo: Veiculo = null
 ## Sabor da pizza pronta que ele leva na mão, ou vazio.
 var carregando := "":
 	set(sabor):
@@ -41,14 +37,11 @@ var _tempo_andando := 0.0
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _alcance: Area2D = $Alcance
 @onready var _dica: Label = $Dica
-@onready var _no_veiculo: Sprite2D = $NoVeiculo
-@onready var _forma: RectangleShape2D = $CollisionShape2D.shape
 @onready var _lanterna: PointLight2D = $Lanterna
 @onready var _na_mao: Sprite2D = $NaMao
 
 
 func _ready() -> void:
-	_forma.size = CORPO
 	_sprite.texture = roupas[roupa]
 	Estado.usou.connect(func(item: String) -> void:
 		if item == "lanterna":
@@ -60,22 +53,16 @@ func _physics_process(delta: float) -> void:
 	var direcao := Input.get_vector("andar_esquerda", "andar_direita", "andar_cima", "andar_baixo")
 	if ocupado:
 		direcao = Vector2.ZERO
-	velocity = direcao * (veiculo.velocidade() if veiculo else velocidade * (CAMBALEANDO if Estado.com_sono() else 1.0))
+	velocity = direcao * velocidade * (CAMBALEANDO if Estado.com_sono() else 1.0)
 	move_and_slide()
 	_animar(direcao, delta)
 	_atualizar_dica()
-	if veiculo and veiculo.tipo != "bicicleta":
-		# O motor sobe de tom com a velocidade de verdade, até encostado na parede
-		var correndo := get_real_velocity().length() / veiculo.velocidade()
-		Som.laco("laco_carro" if veiculo.e_carro else "laco_moto", 0.45 + 0.55 * minf(correndo, 1.0), 0.8 + 0.9 * minf(correndo, 1.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not ocupado and event.is_action_pressed("interagir"):
 		var alvo := _alvo_mais_perto()
-		if veiculo:
-			descer(position)
-		elif alvo:
+		if alvo:
 			alvo.interagir()
 
 
@@ -95,40 +82,11 @@ func maos_livres() -> bool:
 
 
 func _mostrar_na_mao() -> void:
-	_na_mao.visible = not maos_livres() and (veiculo == null or not veiculo.e_carro)
+	_na_mao.visible = not maos_livres()
 	if carregando:
 		_na_mao.frame = Pizzaria.CARDAPIO[carregando].quadro
 	elif ingredientes:
 		_na_mao.frame = Pizzaria.QUADRO_CRUA
-
-
-func montar(qual: Veiculo) -> void:
-	veiculo = qual
-	veiculo.guardar()
-	Som.tocar("sininho" if veiculo.tipo == "bicicleta" else "partida")
-	position = veiculo.position
-	_forma.size = veiculo.corpo
-	_no_veiculo.texture = veiculo.folha_de_casa if roupa == "casa" and veiculo.folha_de_casa else veiculo.folha
-	# As rodas ficam no chão, seja qual for o tamanho do desenho
-	_no_veiculo.position.y = 4.0 - veiculo.folha.get_height() / 8.0
-	_trocar_desenho()
-
-
-func descer(onde: Vector2) -> void:
-	var era_carro := veiculo.e_carro
-	veiculo.largar(onde, _lado)
-	veiculo = null
-	_forma.size = CORPO
-	_trocar_desenho()
-	if era_carro:
-		# Sai pela porta, e não em cima do capô
-		move_and_collide(Vector2(0, 18))
-
-
-func _trocar_desenho() -> void:
-	_sprite.visible = veiculo == null
-	_no_veiculo.visible = veiculo != null
-	_mostrar_na_mao()
 
 
 ## Acende com esse alcance, ou apaga se já estava acesa assim.
@@ -153,10 +111,9 @@ func _animar(direcao: Vector2, delta: float) -> void:
 			_lado = Lado.BAIXO if direcao.y > 0 else Lado.CIMA
 	var passo := int(_tempo_andando * passos_por_segundo) % _sprite.hframes
 	# Os quadros 1 e 3 são os de pé no chão
-	if veiculo == null and passo != _sprite.frame_coords.x and passo % 2 == 1:
+	if passo != _sprite.frame_coords.x and passo % 2 == 1:
 		Som.tocar("passo")
 	_sprite.frame_coords = Vector2i(passo, _lado)
-	_no_veiculo.frame_coords = Vector2i(passo, _lado)
 
 
 ## Tudo que dá para usar tem uma Area2D cujo pai possui interagir() e dica().
@@ -188,7 +145,7 @@ func _alvo_mais_perto() -> Node2D:
 
 func _atualizar_dica() -> void:
 	var alvo := _alvo_mais_perto()
-	_dica.visible = alvo != null and not ocupado and veiculo == null
+	_dica.visible = alvo != null and not ocupado
 	if alvo and _dica.text != alvo.dica():
 		_dica.text = alvo.dica()
 		# Encolhe a etiqueta para o texto novo e a centraliza em cima da cabeça

@@ -49,7 +49,6 @@ const AVISO_DA_OBRA := {
 ## Igual a LUGARES, com o que as obras aumentaram.
 var _lugares := LUGARES.duplicate(true)
 var _jogador_nos_fundos := false
-var _ultimo_lugar_fora := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -58,7 +57,7 @@ func _ready() -> void:
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante, $Tela/TelaPausa, $Tela/TelaPrisao]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaPausa, $Tela/TelaPrisao]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -67,8 +66,6 @@ func _ready() -> void:
 	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
 	$Cama.deitou.connect(_dormir)
 	_contar_a_historia()
-	for veiculo: Veiculo in $Veiculos.get_children():
-		veiculo.subiram.connect(_jogador.montar)
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
 	$Pizzaria.preparar(_jogador, $Gente, $Portas/PortaDaPizzaria, _porta_dos_fundos)
@@ -89,11 +86,8 @@ func _ready() -> void:
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Policia.prendeu.connect(_ao_ser_preso)
 	$Tela/TelaPrisao.acabou.connect($Prisao.falar_com_ela)
-	$Prisao.cumpriu.connect(_passar_dormindo)
 	$Prisao.jogador = _jogador
 	$Prisao.porta = $Portas/CelaA
-	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
-	$Tela/TelaFlagrante.voltar_ao_save.connect(_voltar_ao_save)
 	$Tela/TelaPausa.cidade = self
 	$Pizzaria.fornos.assign([$Forno, $Forno2])
 	$Pizzaria.equipe = $Equipe
@@ -121,9 +115,6 @@ func _ready() -> void:
 func _continuar() -> void:
 	if Saves.devolver(self):
 		_porta_dos_fundos._aplicar()
-		for v: Veiculo in $Veiculos.get_children():
-			if v.lado >= 0 and v.tipo in Estado.veiculos:
-				v.largar(v.position, v.lado)
 		_mudar_de_andar(Bunker.fica_em(_jogador.position))
 		$Encomendas.chamar_o_fregues()
 		$Entregas.retomar()
@@ -136,20 +127,13 @@ func _continuar() -> void:
 
 ## No espaço em que ele está jogando. Devolve se salvou.
 func _salvar_sozinho() -> bool:
-	return Saves.vaga > 0 and not $Tela/TelaFlagrante.visible and Saves.impede(self) == "" and Saves.gravar(Saves.vaga, self)
+	return Saves.vaga > 0 and Saves.impede(self) == "" and Saves.gravar(Saves.vaga, self)
 
 
 ## Fechou a janela no X.
 func _notification(o_que: int) -> void:
 	if o_que == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
 		_salvar_sozinho()
-
-
-func _voltar_ao_save() -> void:
-	if Saves.abrir(Saves.vaga):
-		get_tree().reload_current_scene.call_deferred()
-	else:
-		_recomecar()
 
 
 ## O Zé, o aluguel, as encomendas e a seta do tutorial.
@@ -225,8 +209,6 @@ func _conversar(quem: Pessoa) -> void:
 	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaMercado]:
 		if menu.visible:
 			menu.fechar()
-	if _jogador.veiculo:
-		_jogador.descer(_jogador.position)
 	$Tela/TelaConversa.abrir(quem)
 
 
@@ -260,8 +242,6 @@ func _passar_dormindo(minutos: float) -> void:
 func _apagar() -> void:
 	var na_rua := lugar_em(_jogador.position) in ["Rua", "Praça"]
 	_fechar_tudo()
-	if _jogador.veiculo:
-		_jogador.descer(_jogador.position)
 	if Bunker.fica_em(_jogador.position):
 		trocar_de_andar(false)
 	$Assaltantes.encerrar()
@@ -328,17 +308,11 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 	$Gente.atualizar($Chao, $ParedesEMoveis, etapa.recorte)
 	if not Bunker.fica_em(_jogador.position) and $Gente.bloqueada(_jogador.position):
 		_jogador.position = Vector2(18.5, 20.8) * 32.0
-	var vaga := 0
-	for v: Veiculo in $Veiculos.get_children():
-		if etapa.recorte.has_point(Vector2i(v.position / 32.0)):
-			v.position = Vector2(8.0 + vaga * 3.0, 26.2) * 32.0 if v.e_carro else Vector2(14.0 + vaga * 1.5, 20.9) * 32.0
-			vaga += 1
 
 
-## Cuida da roupa de cada lugar. E veículo não entra: ele desce na porta e o veículo
-## fica do lado de fora.
+## Cuida da roupa de cada lugar, da música e do que o minimapa marca.
 func _physics_process(_delta: float) -> void:
-	if Estado.energia <= 0.0 and not Prisao.preso() and not $Policia.em_batida and not $Tela/TelaFlagrante.visible and not $Tela/TelaConversa.visible:
+	if Estado.energia <= 0.0 and not Prisao.preso() and not $Policia.em_batida and not $Tela/TelaConversa.visible:
 		_apagar()
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
@@ -348,20 +322,12 @@ func _physics_process(_delta: float) -> void:
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
-	if _jogador.veiculo == null:
-		return
-	if lugar in ["Rua", "Praça"]:
-		_ultimo_lugar_fora = _jogador.position
-	else:
-		_jogador.descer(_ultimo_lugar_fora)
 
 
 ## A música do momento e, fora do bunker, os bichos: mais altos para quem está na rua.
 func _ambientar(lugar: String) -> void:
 	var de_noite := luz_do_dia_apagada()
-	if $Tela/TelaFlagrante.visible:
-		Som.musica("")
-	elif $Policia.em_batida:
+	if $Policia.em_batida:
 		Som.musica("tensa")
 	elif lugar == "Bunker":
 		Som.musica("bunker")
@@ -416,20 +382,15 @@ func _fechar_tudo() -> void:
 		menu.fechar()
 
 
-## Da primeira vez que acham a plantação, ele vai preso. Da segunda, acabou.
+## Acharam a plantação: ele perde muita coisa e vai preso, mas o jogo continua.
 func _ao_ser_pego() -> void:
 	_fechar_tudo()
-	if not Estado.flagrado:
-		$Policia.levar_a_plantacao(_bunker)
-		return
-	$Tela/TelaFlagrante.mostrar_fim(Estado.contadores.get("pizza", 0))
+	$Policia.levar_a_plantacao(_bunker)
 
 
 ## Direto para a cela, com a cena da viagem por cima.
 func _ao_ser_preso(motivo: String, itens: int) -> void:
 	_fechar_tudo()
-	if _jogador.veiculo:
-		_jogador.descer(_jogador.position)
 	$Assaltantes.encerrar()
 	_jogador.carregando = ""
 	_jogador.ingredientes = ""
@@ -437,12 +398,6 @@ func _ao_ser_preso(motivo: String, itens: int) -> void:
 	$Prisao.prender(motivo, itens)
 	_mudar_de_andar(false)
 	$Tela/TelaPrisao.passar(motivo, Estado.contadores.prisao)
-
-
-func _recomecar() -> void:
-	Saves.novo(Saves.vaga)
-	# Só depois que a tecla apertada terminar de ser tratada
-	get_tree().reload_current_scene.call_deferred()
 
 
 ## Nome do lugar em uma posição do mapa.

@@ -354,14 +354,6 @@ def fogo():
     return base * 0.5 + espalhar(4, estalos)
 
 
-def motor(f, aspero):
-    """Um segundo certo de voltas do motor, para emendar."""
-    t = tempo(1.0)
-    x = sum(seno(f * k, t, acaso.uniform(0, 6)) / k ** aspero for k in range(1, 14))
-    pulso = 0.7 + 0.3 * np.sign(seno(f, t)) * np.abs(seno(f, t)) ** 0.5
-    return filtrar(x * pulso, 30, 1600, True) + 0.12 * filtrar(ruido(SR), 200, 1500, True)
-
-
 def lavadora():
     t = tempo(3.0)
     agua = filtrar(ruido(len(t)), 300, 2600, True) * (0.35 + 0.65 * np.abs(seno(1 / 3, t)) ** 2)
@@ -437,14 +429,6 @@ def sirene():
     return bordas(filtrar(np.sin(fase) + 0.35 * np.sin(2 * fase) + 0.2 * np.sin(3 * fase), 300, 3500), 0.15, 0.9)
 
 
-def partida():
-    vezes = [(i * 0.13, sopro(80, 900, 0.09, 18), 0.8) for i in range(4)]
-    t = tempo(0.8)
-    f = 45 + 70 * np.exp(-((t - 0.25) / 0.2) ** 2)
-    ronco = sum(np.sin(2 * np.pi * k * np.cumsum(f) / SR) / k for k in range(1, 9))
-    return juntar(*vezes, (0.52, bordas(ronco, 0.03, 0.3), 0.7))
-
-
 def notas(lista, passo, dur=0.3, k=9):
     return juntar(*[(i * passo, blip(hz(n), dur, k), 1.0) for i, n in enumerate(lista)])
 
@@ -485,8 +469,6 @@ def efeitos():
         "flagrante": juntar((0, golpe(70, 0.7, 6), 1.0), (0.02, sino(310, 1.2, 4), 0.5), *[(0.5 + i * 0.34, bordas(cordas(hz(n), 0.36 if i < 3 else 1.1), 0.02, 0.2), 0.6) for i, n in enumerate(("D4", "C#4", "C4", "B3"))]),
         "escada": juntar(*[(i * 0.14, sino(420 - i * 25, 0.14, 26), 0.7) for i in range(4)], *[(i * 0.14, golpe(160, 0.08, 40), 0.8) for i in range(4)]),
         "obra": juntar(*[(q, juntar((0, golpe(210, 0.12, 30), 1.0), (0, sino(1450, 0.12, 35), 0.35)), v) for q, v in ((0, 0.9), (0.2, 0.8), (0.4, 1.0), (0.68, 0.9), (0.84, 1.0))]),
-        "sininho": juntar(*[(i * 0.07, sino(2350, 0.6, 7), 0.6 + 0.1 * i) for i in range(4)]),
-        "partida": partida(),
         "roupa": juntar((0, sopro(700, 5000, 0.16, 10), 0.8), (0.12, sopro(500, 3500, 0.2, 11), 0.7)),
         "regar": agua(0.7, 10),
         "encher": agua(1.3, 26),
@@ -505,7 +487,7 @@ if __name__ == "__main__":
     for nome, x in todos.items():
         gravar(audio / f"{nome}.wav", x)
     repetidos = {"musica_tema": tema(), "musica_dia": dia(), "musica_noite": noite(), "musica_bunker": bunker(), "musica_tensa": tensa(),
-                 "laco_fogo": fogo(), "laco_moto": motor(62, 0.7), "laco_carro": motor(41, 0.95), "laco_lavadora": lavadora(),
+                 "laco_fogo": fogo(), "laco_lavadora": lavadora(),
                  "laco_passaros": passaros(), "laco_grilos": grilos(), "laco_chuva": chuva()}
     for nome, x in repetidos.items():
         gravar(temporaria / f"{nome}.wav", x)

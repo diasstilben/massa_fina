@@ -25,7 +25,6 @@ const DA_CENA := {
 const DOS_FILHOS := {
 	"Bunker/Canteiros": ["fase", "semente", "crescimento", "agua", "sede", "adubado", "praga", "espalhou", "_catadas"],
 	"Geladeiras": ["estoque", "_tempo"],
-	"Veiculos": ["position", "lado"],
 }
 
 ## Onde ficam os arquivos. Os testes usam outra pasta.
@@ -143,8 +142,6 @@ static func _da_cena(cidade: Node) -> Dictionary:
 		for no in cidade.get_node(pai).get_children():
 			nos[pai + "/" + no.name] = _do_no(no, DOS_FILHOS[pai])
 	var jogador: Jogador = cidade.get_node("Jogador")
-	if jogador.veiculo:
-		nos["Veiculos/" + jogador.veiculo.name].position = jogador.position
 	return {"nos": nos, "onde": jogador.position, "roupa": jogador.roupa}
 
 

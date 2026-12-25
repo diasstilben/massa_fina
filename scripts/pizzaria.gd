@@ -62,6 +62,8 @@ const POLICIAL_VE_OS_FUNDOS := 8.0
 const CLIENTE_VE_OS_FUNDOS := 1.0
 const POLICIAL_PERTO_DE_ILEGAL := 3.0
 const ESQUECIMENTO := 0.06
+## Quem deve multa fica na lembrança da polícia: a suspeita desce nesta fração da velocidade.
+const DEVENDO := 0.5
 # Suspeita, de uma vez
 const CLIENTE_IRRITADO := 5.0
 const POLICIAL_SATISFEITO := -5.0
@@ -416,15 +418,16 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	return preco + gorjeta
 
 
-## Quanto entrou e, com aluguel atrasado, quanto o seu Oswaldo já levou.
-func avisar_venda(valor: int, com_gorjeta: bool, ficou: int) -> void:
-	avisou.emit("+%s%s%s" % [Estado.em_reais(valor), " com gorjeta" if com_gorjeta else "", "\nSeu Oswaldo ficou com %s pelo aluguel." % Estado.em_reais(ficou) if ficou else ""], 5.0 if ficou else 3.0, "limpo", "bom")
+## Quanto entrou e, com dívida, quem já levou uma parte.
+func avisar_venda(valor: int, com_gorjeta: bool, ficou: String) -> void:
+	avisou.emit("+%s%s%s" % [Estado.em_reais(valor), " com gorjeta" if com_gorjeta else "", ficou], 5.0 if ficou else 3.0, "limpo", "bom")
 
 
-## Uma pizza a mais vendida, no balcão ou por telefone. Devolve quanto foi para o aluguel
-## atrasado.
-func registrar_venda(sabor: String, preco: int) -> int:
-	var ficou := _descontar_divida(preco / 2)
+## Uma pizza a mais vendida, no balcão ou por telefone. Metade paga as dívidas: primeiro o
+## aluguel atrasado, depois a multa da delegacia. Devolve o que contar disso para o jogador.
+func registrar_venda(sabor: String, preco: int) -> String:
+	var do_aluguel := _descontar_divida(preco / 2)
+	var da_multa := _descontar_multa(preco / 2 - do_aluguel)
 	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
 	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
 	Estado.contar("pizza")
@@ -433,7 +436,7 @@ func registrar_venda(sabor: String, preco: int) -> int:
 	for novo: String in CARDAPIO:
 		if CARDAPIO[novo].get("libera", -1) == Estado.contadores.pizza:
 			avisou.emit("Sabor novo no cardápio: %s!%s" % [CARDAPIO[novo].nome, "\nOs ingredientes estão no Feirão, em Cozinha." if falta_para(novo) else ""], 6.0, "pizza:" + novo, "bom", CARDAPIO[novo].leva)
-	return ficou
+	return ("\nSeu Oswaldo ficou com %s pelo aluguel." % Estado.em_reais(do_aluguel) if do_aluguel else "") + ("\nA delegacia ficou com %s da multa." % Estado.em_reais(da_multa) if da_multa else "")
 
 
 ## O morador guarda como foi tratado.
@@ -456,6 +459,16 @@ func _descontar_divida(ate: int) -> int:
 	Estado.divida -= parte
 	if Estado.divida == 0:
 		avisou.emit("Aluguel em dia de novo!", 4.0, "limpo", "bom")
+	return parte
+
+
+func _descontar_multa(ate: int) -> int:
+	var parte := mini(Estado.multa, ate)
+	if parte <= 0 or not Estado.pagar(parte, false, "Multa da delegacia"):
+		return 0
+	Estado.multa -= parte
+	if Estado.multa == 0:
+		avisou.emit("Multa da delegacia quitada!", 4.0, "limpo", "bom")
 	return parte
 
 
@@ -569,7 +582,7 @@ func _vigiar(delta: float) -> void:
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
 			sobe += POLICIAL_PERTO_DE_ILEGAL * (0.5 if Policia.disfarcado() else 1.0)
 			motivo = motivo if motivo else "Policial perto, e você com coisa ilegal!"
-	Estado.suspeitar((sobe if sobe > 0.0 else -ESQUECIMENTO * Casa.esquecimento()) * delta)
+	Estado.suspeitar((sobe if sobe > 0.0 else -ESQUECIMENTO * Casa.esquecimento() * (DEVENDO if Estado.multa > 0 else 1.0)) * delta)
 	_silencio -= delta
 	if motivo and _silencio <= 0.0:
 		_silencio = 5.0

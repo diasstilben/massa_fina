@@ -31,7 +31,7 @@ func passar(motivo: String, numero: int) -> void:
 	_numero = numero
 	_na_foto = false
 	mostrar()
-	Som.tocar("sirene")
+	Som.tocar("flagrante" if motivo == "flagrante" else "sirene")
 
 
 func _process(delta: float) -> void:

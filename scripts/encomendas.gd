@@ -95,7 +95,7 @@ func _process(_delta: float) -> void:
 
 
 func _ao_mudar_hora(hora: int) -> void:
-	if Estado.contadores.has("oferta") and not tem() and not dormindo and Relogio.minutos >= _folga_ate and (hora >= 9 or hora <= 2) and randf() < CHANCE_POR_HORA:
+	if Estado.contadores.has("oferta") and not tem() and not dormindo and not Prisao.preso() and Relogio.minutos >= _folga_ate and (hora >= 9 or hora <= 2) and randf() < CHANCE_POR_HORA:
 		propor()
 
 

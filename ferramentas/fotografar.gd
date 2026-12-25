@@ -9,13 +9,13 @@ const FOTOS := [
 	["rua", Vector2(30.5, 21.6), 10.0], ["pizzaria", Vector2(20.5, 13), 10.0], ["delegacia", Vector2(54.5, 15.5), 10.0],
 	["casa", Vector2(18.5, 35), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(22.5, 34.4), 10.0],
 	["bau", Vector2(20.5, 40.6), 10.0], ["celular", Vector2(18.5, 35), 12.5], ["loja", Vector2(18.5, 35), 12.5],
-	["bicicleta", Vector2(21.5, 27.9), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
+	["noite", Vector2(23.5, 21.6), 21.0],
 	["atendimento", Vector2(22.6, 16.4), 19.2],
 	["papo", Vector2(28.6, 21.2), 16.0], ["bunker", Vector2(14.5, 85.3), 11.0], ["escuro", Vector2(17.4, 83.3), 11.0], ["lavar", Vector2(15, 82.9), 11.0], ["entrega", Vector2(18.2, 18.3), 19.2],
 	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(18.5, 35), 12.5],
 	["conversa", Vector2(18.5, 35), 20.0], ["banco", Vector2(18.5, 35), 15.0],
-	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5], ["garagem", Vector2(18.5, 35), 12.5],
-	["carro", Vector2(14, 26.2), 16.0], ["suborno", Vector2(28.6, 21.2), 16.5], ["varanda", Vector2(32, 15.5), 19.5],
+	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5],
+	["suborno", Vector2(28.6, 21.2), 16.5], ["varanda", Vector2(32, 15.5), 19.5],
 	["balcao", Vector2(18.5, 13.9), 15.0], ["suspeito", Vector2(18.5, 13.9), 20.0], ["ampliada", Vector2(11.6, 13.6), 15.0], ["cozinha", Vector2(20.9, 9.3), 15.2],
 	["bunker_maior", Vector2(24.5, 85.4), 11.0], ["espaco", Vector2(18.5, 35), 12.5],
 	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["assalto", Vector2(28.6, 21.2), 21.5], ["revista", Vector2(30.5, 21.6), 20.0],
@@ -115,10 +115,6 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	await _guardar("salvar")
 	pausa.fechar()
 	await _fotos_da_prisao(estado)
-	cena.get_node("Tela/TelaFlagrante").mostrar_fim(38)
-	await create_timer(0.4).timeout
-	await _guardar("flagrante")
-	cena.get_node("Tela/TelaFlagrante").fechar()
 	var camada := CanvasLayer.new()
 	camada.layer = 50
 	root.add_child(camada)
@@ -164,6 +160,24 @@ func _fotos_da_prisao(estado: Node) -> void:
 	await _sem_avisos()
 	await _guardar("cela")
 	cena.get_node("Prisao").soltar("")
+	estado.dinheiro_limpo = 160_00
+	cena.get_node("Prisao").prender("flagrante")
+	cena.get_node("Prisao").falar_com_ela()
+	tela._idade_da_fala = 1000.0
+	await create_timer(0.3).timeout
+	await _sem_avisos()
+	await _guardar("multa")
+	tela.encerrar()
+	cena.get_node("Prisao").soltar("")
+	cena.get_node("Tela/Celular").mostrar()
+	cena.get_node("Tela/Celular").abrir_em(4)
+	await create_timer(0.3).timeout
+	await _sem_avisos()
+	await _guardar("divida")
+	cena.get_node("Tela/Celular").fechar()
+	estado.multa = 0
+	estado.ficha = 1
+	estado.dinheiro_limpo = 860_00
 	estado.guardar("pudim")
 	cena.get_node("Prisao").falar_com_ela()
 	tela._idade_da_fala = 1000.0
@@ -196,10 +210,8 @@ func _preparar(foto: String, estado: Node) -> void:
 		cena.get_node("Tela/" + tela).fechar()
 	var metas: Node = cena.get_node("Metas")
 	estado.no_esquema = foto != "proposta"
-	if j.veiculo:
-		j.descer(j.position + Vector2(300, 0))
 	j.carregando = ""
-	j._lado = 3 if foto in ["bicicleta", "carro"] else 0
+	j._lado = 0
 	var portas: Node = cena.get_node("Portas")
 	match foto:
 		"proposta":
@@ -296,20 +308,13 @@ func _preparar(foto: String, estado: Node) -> void:
 				estado.ganhar(p[0], false, p[1])
 			cena.get_node("Tela/Celular").mostrar()
 			cena.get_node("Tela/Celular").abrir_em(4)
-		"metas", "obras", "garagem":
+		"metas", "obras":
 			estado.obras.assign({"forno": 3, "receita": 2, "fama": 1})
 			estado.contadores.assign({"pizza": 27})
 			metas.pular_ate("obra")
 			estado.dinheiro_limpo = 860_00
 			cena.get_node("Tela/Celular").mostrar()
-			cena.get_node("Tela/Celular").abrir_em({"metas": 7, "obras": 8, "garagem": 9}[foto])
-		"carro":
-			for tipo: String in ["moto", "besouro", "picape"]:
-				estado.veiculos.append(tipo)
-				estado.comprou_veiculo.emit(tipo)
-			var onde := j.position
-			cena.get_node("Veiculos/besouro").interagir()
-			j.position = onde + Vector2(150, 0)
+			cena.get_node("Tela/Celular").abrir_em({"metas": 7, "obras": 8}[foto])
 		"suborno":
 			estado.suspeita = 35.0
 			var guarda: Node2D = cena.get_node("Gente").policiais()[0]
@@ -338,7 +343,6 @@ func _preparar(foto: String, estado: Node) -> void:
 			celular.abrir_em({"loja": 2, "sementes": 3}.get(foto, 0))
 			if foto == "sementes":
 				celular._abrir_secao(1)
-		"bicicleta": cena.get_node("Veiculos/bicicleta").interagir()
 		"noite": portas.get_node("PortaDaPizzaria").interagir()
 		"atendimento":
 			_encher_a_pizzaria(estado)
@@ -563,14 +567,9 @@ func _preparar(foto: String, estado: Node) -> void:
 			e.atender(20)
 			cena.get_node("Tela/TelaConversa")._opcoes[0].faz.call()
 			j.carregando = estado.entrega.sabor
-			estado.veiculos.append("moto")
-			j.montar(cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "moto")[0])
 			j.position = Vector2(8.4, 21.2) * 32
 			j._lado = 2
 		"fregues":
-			if j.veiculo:
-				j.descer(j.position)
-				j.position = Vector2(18.6, 13.6) * 32
 			j.carregando = ""
 			estado.entrega = {}
 			estado.contadores.pizza = 60

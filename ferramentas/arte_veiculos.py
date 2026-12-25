@@ -1,8 +1,7 @@
-"""Moto, carros e os icones das obras. Uso: python arte_veiculos.py <pasta_arte> [copia ampliada]
-Roda depois de arte.py e arte_bicicleta.py, porque usa o personagem e a bicicleta.
+"""O carro da tela inicial, o camburao e os icones das obras. Uso: python arte_veiculos.py <pasta_arte> [copia ampliada]
+Roda depois de arte_gente.py, porque usa o rosto da equipe.
 
-Cada folha tem 4 passos por 4 lados (baixo, cima, esquerda, direita), como a do
-personagem. obras.png segue a ordem de Obras.ICONES, com 32x32 cada."""
+O carro tem 4 passos por 4 lados (baixo, cima, esquerda, direita). obras.png segue a ordem de Obras.ICONES, com 32x32 cada."""
 import math
 import sys
 from pathlib import Path
@@ -38,56 +37,26 @@ def roda(d, x, y, r, passo):
     d.line((x - dx, y - dy, x + dx, y + dy), fill="#4c5150")
 
 
-# --- carros: 96x64, desenhados virados para a esquerda ---
+# --- carro: 96x64, desenhado virado para a esquerda ---
 
-CARROS = {
-    "besouro": ("#4f9ad0", "#a4d4f2", "#2f6a9a"),
-    "picape": ("#b8402f", "#ea8a72", "#7a281e"),
-    "carrao": ("#2b2e3a", "#7a8296", "#15161d"),
-}
+CARROS = {"besouro": ("#4f9ad0", "#a4d4f2", "#2f6a9a")}
 
 
 def carro_de_lado(tipo, passo):
     cor, luz, esc = CARROS[tipo]
     im, d = novo(96, 64)
     b = passo % 2  # balanca um pouquinho
-    if tipo == "besouro":
-        d.pieslice((22, 10 + b, 76, 62 + b), 180, 360, fill=cor)
-        d.pieslice((28, 16 + b, 70, 54 + b), 180, 360, fill=VIDRO)
-        d.rectangle((47, 14 + b, 51, 36 + b), fill=cor)
-        d.line((33, 33 + b, 41, 21 + b), fill=BRILHO, width=2)
-        d.line((56, 33 + b, 62, 23 + b), fill=BRILHO, width=2)
-        d.rounded_rectangle((6, 31 + b, 90, 49 + b), 8, fill=cor)
-        d.pieslice((4, 28 + b, 34, 62 + b), 180, 360, fill=esc)
-        d.pieslice((62, 28 + b, 92, 62 + b), 180, 360, fill=esc)
-        d.line((36, 33 + b, 60, 33 + b), fill=luz)
-        d.rectangle((34, 45 + b, 62, 49 + b), fill="#d5dadb")
-        rodas, r = (19, 77), 9
-    elif tipo == "picape":
-        d.rounded_rectangle((22, 8 + b, 56, 40 + b), 6, fill=cor)
-        d.rounded_rectangle((26, 13 + b, 52, 29 + b), 3, fill=VIDRO)
-        d.line((30, 27 + b, 38, 15 + b), fill=BRILHO, width=2)
-        d.rounded_rectangle((3, 28 + b, 92, 49 + b), 4, fill=cor)
-        d.rectangle((58, 25 + b, 92, 30 + b), fill=esc)
-        # caixas de pizza na cacamba
-        d.rectangle((62, 16 + b, 80, 24 + b), fill="#d6ac78")
-        d.line((62, 20 + b, 80, 20 + b), fill="#8f6636")
-        d.rectangle((68, 17 + b, 74, 19 + b), fill="#c9372c")
-        d.line((6, 31 + b, 55, 31 + b), fill=luz)
-        d.rectangle((3, 44 + b, 92, 49 + b), fill=esc)
-        rodas, r = (20, 75), 10
-    else:
-        d.polygon([(28, 31 + b), (42, 16 + b), (64, 16 + b), (80, 31 + b)], fill=esc)
-        d.polygon([(33, 30 + b), (44, 19 + b), (52, 19 + b), (52, 30 + b)], fill=VIDRO)
-        d.polygon([(55, 30 + b), (55, 19 + b), (63, 19 + b), (73, 30 + b)], fill=VIDRO)
-        d.line((39, 28 + b, 46, 20 + b), fill=BRILHO, width=2)
-        d.polygon([(3, 38 + b), (14, 30 + b), (88, 29 + b), (93, 34 + b), (92, 49 + b), (4, 49 + b)], fill=cor)
-        d.line((14, 31 + b, 88, 30 + b), fill=luz)
-        d.line((8, 41 + b, 90, 41 + b), fill="#e2b83a")
-        d.rectangle((84, 24 + b, 93, 26 + b), fill=esc)
-        d.rectangle((86, 26 + b, 88, 30 + b), fill=esc)
-        d.rectangle((4, 46 + b, 92, 49 + b), fill=esc)
-        rodas, r = (20, 76), 9
+    d.pieslice((22, 10 + b, 76, 62 + b), 180, 360, fill=cor)
+    d.pieslice((28, 16 + b, 70, 54 + b), 180, 360, fill=VIDRO)
+    d.rectangle((47, 14 + b, 51, 36 + b), fill=cor)
+    d.line((33, 33 + b, 41, 21 + b), fill=BRILHO, width=2)
+    d.line((56, 33 + b, 62, 23 + b), fill=BRILHO, width=2)
+    d.rounded_rectangle((6, 31 + b, 90, 49 + b), 8, fill=cor)
+    d.pieslice((4, 28 + b, 34, 62 + b), 180, 360, fill=esc)
+    d.pieslice((62, 28 + b, 92, 62 + b), 180, 360, fill=esc)
+    d.line((36, 33 + b, 60, 33 + b), fill=luz)
+    d.rectangle((34, 45 + b, 62, 49 + b), fill="#d5dadb")
+    rodas, r = (19, 77), 9
     d.line((52, 33 + b, 52, 44 + b), fill=esc)
     d.rectangle((44, 37 + b, 48, 38 + b), fill="#d5dadb")
     d.rectangle((3, 35 + b, 7, 39 + b), fill="#ffe88a")
@@ -101,34 +70,17 @@ def carro_de_frente(tipo, costas, passo):
     cor, luz, esc = CARROS[tipo]
     im, d = novo(96, 64)
     b = passo % 2
-    baixo = {"besouro": 0, "picape": 0, "carrao": 6}[tipo]
     for x in (26, 61):
         d.rounded_rectangle((x, 44, x + 9, 58), 2, fill=PNEU)
-    if tipo == "besouro":
-        d.pieslice((27, 6 + b, 68, 50 + b), 180, 360, fill=cor)
-        d.rounded_rectangle((33, 13 + b, 62, 27 + b), 5, fill=VIDRO)
-        d.rounded_rectangle((24, 27 + b, 71, 52 + b), 10, fill=cor)
-        d.pieslice((36, 22 + b, 59, 52 + b), 180, 360, fill=luz if not costas else esc)
-    else:
-        d.rounded_rectangle((29, 8 + baixo + b, 66, 36 + b), 6, fill=esc if tipo == "carrao" else cor)
-        d.rounded_rectangle((32, 12 + baixo + b, 63, 27 + b), 3, fill=VIDRO)
-        d.rounded_rectangle((23, 27 + b, 72, 53 + b), 5, fill=cor)
-        d.line((27, 29 + b, 68, 29 + b), fill=luz)
-    d.line((37, 24 + b, 44, 15 + baixo + b), fill=BRILHO, width=2)
-    if tipo == "picape" and costas:
-        d.rectangle((27, 24 + b, 68, 40 + b), fill=esc)
-        d.rectangle((34, 16 + b, 61, 28 + b), fill="#d6ac78")
-        d.line((34, 22 + b, 61, 22 + b), fill="#8f6636")
-        d.rectangle((44, 18 + b, 51, 20 + b), fill="#c9372c")
+    d.pieslice((27, 6 + b, 68, 50 + b), 180, 360, fill=cor)
+    d.rounded_rectangle((33, 13 + b, 62, 27 + b), 5, fill=VIDRO)
+    d.rounded_rectangle((24, 27 + b, 71, 52 + b), 10, fill=cor)
+    d.pieslice((36, 22 + b, 59, 52 + b), 180, 360, fill=luz if not costas else esc)
+    d.line((37, 24 + b, 44, 15 + b), fill=BRILHO, width=2)
     farol = "#e2473a" if costas else "#ffe88a"
-    if tipo == "carrao":
-        d.rectangle((26, 35 + b, 36, 38 + b), fill=farol)
-        d.rectangle((59, 35 + b, 69, 38 + b), fill=farol)
-        d.line((38, 36 + b, 57, 36 + b), fill="#e2b83a")
-    else:
-        d.ellipse((26, 33 + b, 34, 41 + b), fill=farol)
-        d.ellipse((61, 33 + b, 69, 41 + b), fill=farol)
-    d.rectangle((25, 47 + b, 70, 50 + b), fill="#d5dadb" if tipo != "carrao" else esc)
+    d.ellipse((26, 33 + b, 34, 41 + b), fill=farol)
+    d.ellipse((61, 33 + b, 69, 41 + b), fill=farol)
+    d.rectangle((25, 47 + b, 70, 50 + b), fill="#d5dadb")
     d.rectangle((40, 43 + b, 55, 48 + b), fill="#e9e5da")
     d.line((43, 45 + b, 52, 45 + b), fill="#59616e")
     return contornar(im)
@@ -159,78 +111,7 @@ def quadro_do_carro(tipo):
     return quadro
 
 
-# --- moto: 64x56, virada para a direita ---
-
-COR, LUZ, ESC = "#2f6fb5", "#86b8ec", "#1d4676"
-# as duas roupas com que ele anda na rua, e a cor da manga de cada uma
-ROUPAS = {"": "#e2ddd0", "_casa": "#3f8f5a"}
-gente = {roupa: Image.open(pasta / f"jogador{roupa}.png").convert("RGBA") for roupa in ROUPAS}
-
-
-def moto_de_lado(d, passo, base=52):
-    cy = base - 7
-    roda(d, 14, cy, 7, passo)
-    roda(d, 50, cy, 7, passo)
-    d.line((50, cy, 44, cy - 18), fill="#aeb7ba", width=2)
-    d.polygon([(18, cy - 9), (38, cy - 9), (43, cy - 14), (46, cy - 9), (38, cy + 2), (22, cy + 2)], fill=COR)
-    d.line((20, cy - 9, 38, cy - 9), fill=LUZ)
-    d.rectangle((25, cy - 3, 34, cy + 3), fill="#59616e")
-    d.rounded_rectangle((15, cy - 13, 34, cy - 10), 1, fill="#2b2224")
-    d.line((10, cy + 1, 26, cy + 3), fill="#c3ccd4", width=2)
-    # bau de entrega
-    d.rectangle((3, cy - 27, 17, cy - 13), fill="#c9372c")
-    d.line((3, cy - 27, 17, cy - 27), fill="#ee7d6b")
-    d.rectangle((6, cy - 24, 14, cy - 17), fill="#f4f1e6")
-    d.polygon([(7, cy - 23), (13, cy - 23), (10, cy - 18)], fill="#e3b04b")
-    d.rectangle((48, cy - 15, 52, cy - 11), fill="#ffe88a")
-
-
-def corpo(lado, passo, roupa):
-    linha = 3 if lado > 1 else lado
-    im = gente[roupa].crop((passo * 32, linha * 44, passo * 32 + 32, linha * 44 + 44))
-    im.putalpha(im.getchannel("A").point(lambda v: 255 if v == 255 else 0))
-    return im
-
-
-def moto_montada(lado, passo, roupa):
-    im, d = novo(64, 56)
-    if lado > 1:
-        moto_de_lado(d, passo)
-        q = contornar(im)
-        q.alpha_composite(corpo(lado, 0, roupa).crop((0, 0, 32, 36)), (14, 2))
-        frente, f = novo(64, 56)
-        f.line((40, 27, 48, 27), fill=PNEU, width=2)
-        f.rectangle((34, 28, 41, 30), fill=ROUPAS[roupa])
-        f.polygon([(26, 36), (38, 36), (40, 41), (28, 41)], fill=COR)
-        q.alpha_composite(contornar(frente))
-        q = com_sombra(q, (5, 46, 58, 55))
-        return q if lado == 3 else q.transpose(Image.FLIP_LEFT_RIGHT)
-    d.rounded_rectangle((28, 34, 35, 52), 3, fill=PNEU)
-    if lado == 1:
-        d.rectangle((23, 24, 40, 40), fill="#c9372c")
-        d.line((23, 24, 40, 24), fill="#ee7d6b")
-        d.rectangle((26, 28, 37, 36), fill="#f4f1e6")
-        d.polygon([(28, 29), (35, 29), (31, 35)], fill="#e3b04b")
-        d.rectangle((29, 42, 34, 44), fill="#e2473a")
-    else:
-        d.polygon([(25, 32), (38, 32), (36, 43), (27, 43)], fill=COR)
-        d.line((19, 31, 44, 31), fill="#59616e", width=2)
-        d.rectangle((17, 30, 20, 32), fill=PNEU)
-        d.rectangle((43, 30, 46, 32), fill=PNEU)
-        d.ellipse((28, 33, 35, 40), fill="#ffe88a")
-    q = Image.new("RGBA", (64, 56), (0, 0, 0, 0))
-    q.alpha_composite(corpo(lado, 0, roupa).crop((0, 0, 32, 38)), (16, 4))
-    q.alpha_composite(contornar(im))
-    return com_sombra(q, (20, 46, 43, 55))
-
-
-parada, d = novo(64, 56)
-moto_de_lado(d, 0)
-parada = com_sombra(contornar(parada), (5, 46, 58, 55))
-
-tudo = {"moto_parada": parada}
-for roupa in ROUPAS:
-    tudo["jogador_moto" + roupa] = folha_de(lambda lado, passo: moto_montada(lado, passo, roupa), 64, 56)
+tudo = {}
 for tipo in CARROS:
     tudo[tipo] = folha_de(quadro_do_carro(tipo), 96, 64)
 
@@ -295,6 +176,17 @@ def i_estufa(d):
     d.ellipse((9, 17, 16, 22), fill="#4f9a3a")
     d.ellipse((16, 16, 23, 21), fill="#6db850")
     d.rectangle((10, 27, 22, 29), fill="#6e4d36")
+
+
+def i_entrega(d):
+    # a bolsa termica, com a alca e uma pizza estampada
+    d.arc((9, 1, 22, 14), 180, 360, fill="#7a231c", width=2)
+    d.rectangle((3, 8, 28, 27), fill="#c9372c")
+    d.rectangle((3, 8, 28, 11), fill="#ee7d6b")
+    d.rectangle((3, 24, 28, 27), fill="#8f2a21")
+    d.rectangle((9, 13, 22, 23), fill="#f4f1e6")
+    d.polygon([(11, 15), (20, 15), (16, 22)], fill="#e3b04b")
+    d.point([(14, 17), (17, 17), (16, 19)], fill="#c9372c")
 
 
 def i_caixa(d):
@@ -418,14 +310,7 @@ for desenhar in (i_forno, i_receita, i_fama, i_varanda, i_irrigacao, i_estufa):
     im, d = novo(32, 32)
     desenhar(d)
     icones.append(contornar(im))
-bicicleta = Image.open(pasta / "bicicleta.png").convert("RGBA")
-for im in (bicicleta, parada, *(tudo[t].crop((288, 192, 384, 256)) for t in CARROS)):
-    im = im.crop(im.getbbox())
-    im = im.resize((32, round(im.height * 32 / im.width)), Image.LANCZOS)
-    q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    q.paste(im, (0, (32 - im.height) // 2))
-    icones.append(q)
-for desenhar in (i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lavadora, i_salao, i_cozinha, i_forno2, i_geladeira2, i_bunker_maior):
+for desenhar in (i_entrega, i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_contador, i_lavadora, i_salao, i_cozinha, i_forno2, i_geladeira2, i_bunker_maior):
     im, d = novo(32, 32)
     desenhar(d)
     icones.append(contornar(im))
@@ -491,16 +376,12 @@ for passo in range(4):
 
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
-print(len(tudo), "desenhos de veiculos e obras")
+print(len(tudo), "desenhos")
 
 if len(sys.argv) > 2:
     ver = Image.new("RGB", (520, 300), "#807c74")
     ver.paste(folha, (2, 2), folha)
     for lado in range(4):
-        q = tudo["jogador_moto"].crop((0, lado * 56, 64, lado * 56 + 56))
-        ver.paste(q, (lado * 70, 38), q)
-        for n, tipo in enumerate(CARROS):
-            q = tudo[tipo].crop((0, lado * 64, 96, lado * 64 + 64))
-            ver.paste(q, (lado * 100, 98 + n * 66), q)
-    ver.paste(parada, (290, 38), parada)
+        q = tudo["besouro"].crop((0, lado * 64, 96, lado * 64 + 64))
+        ver.paste(q, (lado * 100, 38), q)
     ver.resize((ver.width * 2, ver.height * 2), Image.NEAREST).save(sys.argv[2])

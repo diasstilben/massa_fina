@@ -65,7 +65,7 @@ const DE_CADA_UM := {
 	],
 	"Juninho": [
 		["E aí, chefe! Matei aula pra vir aqui.", ["Come e volta correndo pra escola!", "Você parece a minha mãe falando."], ["Problema da sua mãe.", "Ela disse isso de você também."]],
-		["Tô juntando dinheiro pra uma bicicleta igual à sua.", ["Boa! Hoje capricho no seu queijo.", "Valeu! Economia com queijo rende mais."], ["Vai demorar, hein?", "Pô, nem pra dar uma força."]],
+		["Tô juntando dinheiro pra uma bicicleta.", ["Boa! Hoje capricho no seu queijo.", "Valeu! Economia com queijo rende mais."], ["Vai demorar, hein?", "Pô, nem pra dar uma força."]],
 		["Meu canal tem três inscritos. Posso filmar a pizza?", ["Pode! Filma o meu lado bonito.", "Vai bombar. Quatro inscritos, fácil."], ["Nem pensar. Guarda isso.", "Perdeu a chance de ficar famoso."]],
 	],
 	"Bruna": [

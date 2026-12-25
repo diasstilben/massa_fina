@@ -1,5 +1,5 @@
 extends SceneTree
-# Testa metas, dicas, obras, varanda e veiculos. Sem janela.
+# Testa metas, dicas, obras e varanda. Sem janela.
 
 const T := 32
 var falhas := 0
@@ -78,7 +78,7 @@ func _rodar() -> void:
 	await _testar_obras()
 	await _testar_varanda()
 	await _testar_lavagem()
-	await _testar_veiculos()
+	_testar_recomeco()
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
 
@@ -207,7 +207,7 @@ func _testar_metas() -> void:
 	_conferir("H esconde as dicas", barra.escondida)
 	await _apertar(KEY_H)
 	_conferir("H mostra de novo", not barra.escondida)
-	var conhecidos := ["entrar", "ze", "descer", "encher", "encomenda", "abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "lavar", "plantar", "obra", "veiculo"]
+	var conhecidos := ["entrar", "ze", "descer", "encher", "encomenda", "abrir", "anotar", "tirar", "entregar", "pizza", "regar", "colher", "embalar", "especial", "lavar", "plantar", "obra"]
 	_conferir("todo passo conta algo que existe", metas.PASSOS.all(func(p: Dictionary) -> bool: return p.conta in conhecidos))
 
 	metas.pular_ate("")
@@ -329,43 +329,6 @@ func _testar_varanda() -> void:
 	piz.pedidos.clear()
 
 
-func _testar_veiculos() -> void:
-	var tela: Control = cena.get_node("Tela/Celular")
-	var moto: Node2D = cena.get_node("Veiculos/moto")
-	var carro: Node2D = cena.get_node("Veiculos/besouro")
-	_conferir("moto escondida ate comprar", not moto.visible and cena.get_node("Veiculos/bicicleta").visible)
-	est.dinheiro_limpo = 7500_00
-	tela.mostrar()
-	tela.abrir_em(9)
-	tela._usar()
-	_conferir("a bicicleta ja e dele", est.dinheiro_limpo == 7500_00, tela.recado)
-	tela._escolher(1)
-	tela._usar()
-	tela._escolher(2)
-	tela._usar()
-	_conferir("compra moto e carro", est.dinheiro_limpo == 0 and moto.visible and carro.visible and est.veiculos.size() == 3, est.veiculos)
-	tela._usar()
-	_conferir("nao compra duas vezes", est.veiculos.size() == 3 and est.dinheiro_limpo == 0)
-	tela.fechar()
-	await _ir(moto.position.x / T, moto.position.y / T)
-	_conferir("dica da moto", _dica() == "E: subir na moto", _dica())
-	await _apertar(KEY_E)
-	_tecla(KEY_D, true)
-	await _quadros(8)
-	_conferir("moto corre mais que a bicicleta", j.veiculo == moto and is_equal_approx(j.velocity.length(), 400.0), j.velocity.length())
-	_tecla(KEY_D, false)
-	await _apertar(KEY_E)
-	_conferir("desce da moto", j.veiculo == null and moto.visible)
-	await _ir(carro.position.x / T, carro.position.y / T)
-	_conferir("dica do carro", _dica() == "E: entrar no Besouro", _dica())
-	await _apertar(KEY_E)
-	_conferir("dentro do carro", j.veiculo == carro and not j.get_node("Sprite2D").visible and j.get_node("NoVeiculo").texture == carro.folha)
-	var x := j.position.x
-	_tecla(KEY_D, true)
-	await _quadros(30)
-	_tecla(KEY_D, false)
-	_conferir("carro anda na rua", j.position.x > x + 150, (j.position.x - x) / T)
-	await _apertar(KEY_E)
-	_conferir("carro fica virado para onde ia", carro.get_node("Sprite2D").frame_coords == Vector2i(0, 3) and j.get_node("CollisionShape2D").shape.size == Vector2(18, 10))
+func _testar_recomeco() -> void:
 	est.recomecar()
-	_conferir("recomecar zera tudo", est.obras.is_empty() and est.veiculos == ["bicicleta"] and est.meta == 0 and est.contadores.is_empty())
+	_conferir("recomecar zera tudo", est.obras.is_empty() and est.meta == 0 and est.contadores.is_empty())

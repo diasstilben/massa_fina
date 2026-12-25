@@ -28,14 +28,13 @@ const PASSOS := [
 	{"texto": "Lave o dinheiro sujo", "dica": "Na máquina do bunker. Quanto mais pizza vender, mais dá pra lavar. Agora é contigo, cria. Fé!", "icone": "lavadora", "conta": "lavar", "quanto": 1, "premio": 20_00, "crime": true, "guia": true},
 	{"texto": "Venda 5 pizzas", "dica": "Anote, asse e entregue. O aluguel vence toda segunda.", "icone": "pizza", "conta": "pizza", "quanto": 5, "premio": 20_00},
 	{"texto": "Faça a primeira obra", "dica": "No celular (C), abra Obras. O forno turbo é um bom começo.", "icone": "receita", "conta": "obra", "quanto": 1, "premio": 30_00},
-	{"texto": "Compre um veículo", "dica": "Junte dinheiro limpo e veja a Garagem no celular (C).", "icone": "moto", "conta": "veiculo", "quanto": 1, "premio": 60_00},
 ]
 ## Depois dos passos: estas se repetem para sempre, sempre maiores.
 const SEM_FIM := [
 	{"texto": "Venda mais %d pizzas", "dica": "Receita e propaganda, em Obras, fazem render mais.", "icone": "pizza", "conta": "pizza", "comeca": 8, "soma": 4},
 	{"texto": "Colha mais %d plantas", "dica": "As sementes caras demoram mais, mas rendem mais.", "icone": "folha", "conta": "colher", "comeca": 3, "soma": 2, "crime": true},
 	{"texto": "Entregue mais %d encomendas", "dica": "Aparecem no app do Zé, em Corres. Dão dinheiro e respeito.", "icone": "pacote", "conta": "encomenda", "comeca": 2, "soma": 1, "crime": true},
-	{"texto": "Faça mais %d entregas", "dica": "Atenda o telefone do balcão. Pizza na mão é o melhor disfarce.", "icone": "moto", "conta": "entrega", "comeca": 2, "soma": 1},
+	{"texto": "Faça mais %d entregas", "dica": "Atenda o telefone do balcão. Pizza na mão é o melhor disfarce.", "icone": "entrega", "conta": "entrega", "comeca": 2, "soma": 1},
 	{"texto": "Faça mais %d obras", "dica": "Sempre tem um próximo nível, no celular, em Obras.", "icone": "receita", "conta": "obra", "comeca": 2, "soma": 1},
 	{"texto": "Venda mais %d especiais", "dica": "O sujeito de capuz vem ao balcão com a pizzaria aberta. Tenha pacotes na estante.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2, "crime": true},
 	{"texto": "Lave dinheiro mais %d vezes", "dica": "Contador e lavadora maior, em Obras, deixam lavar mais de cada vez.", "icone": "lavadora", "conta": "lavar", "comeca": 2, "soma": 1, "crime": true},
@@ -69,7 +68,8 @@ const DICAS_DO_CRIME: Array[String] = [
 	"Não entrega pacote com policial no salão. Ele vê, e a suspeita dispara.",
 	"Guarda sempre R$ 200 do dinheiro sujo. É o preço da batida ir embora.",
 	"Passa um cadeado na porta dos fundos. Já salvou muita plantação.",
-	"Dinheiro sujo não paga obra nem carro. Lava na máquina do bunker primeiro.",
+	"Tá devendo multa? Enquanto não paga, a suspeita desce na metade da velocidade.",
+	"Dinheiro sujo não paga obra. Lava na máquina do bunker primeiro.",
 	"Não lava mais do que o caixa explica. Pizza vendida abre espaço.",
 	"O de capuz é freguês meu. Pechincha: às vezes ele paga mais.",
 	"Dá para molhar a mão de policial na rua. Mas tem os que se ofendem.",
@@ -337,11 +337,11 @@ func agora() -> Dictionary:
 func perigo() -> Dictionary:
 	var jogador := pizzaria.jogador
 	if Prisao.preso():
-		return _aviso("Você está preso!", "Fale com a delegada na grade (E): fiança de %s, ou sai %s." % [Estado.em_reais(Estado.preso.fianca).trim_suffix(",00"), Prisao.quando_sai()], "perigo")
+		return _aviso("Preso: faltam %s" % Prisao.falta(), "A porta abre sozinha. Para sair antes, fale com a delegada na grade (E): a fiança é %s." % Estado.em_reais(Estado.preso.fianca).trim_suffix(",00"), "cadeado")
 	if pizzaria.policia.em_batida:
 		return _aviso("Batida! O cadeado está segurando." if fundos.trancada else "Batida na pizzaria!", pizzaria.policia.conselho(), "cadeado" if fundos.trancada else "perigo")
 	if pizzaria.policia.perseguindo():
-		return _aviso("Corra! Querem revistar você!", "Entre em casa ou na pizzaria. De bicicleta eles não alcançam.", "perigo")
+		return _aviso("Corra! Querem revistar você!", "Entre em casa ou na pizzaria. Sem sono, você corre mais que eles.", "perigo")
 	if assaltantes and assaltantes.assaltando():
 		return _aviso("É um assalto! Corra ou se defenda!", "Aperte o número da arma na mochila, ou entre em alguma porta." if Assaltantes.melhor_arma() else "Entre em casa ou na pizzaria, ou chegue perto de um policial.", "perigo")
 	for forno in fornos:

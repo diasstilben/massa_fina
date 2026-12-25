@@ -1,7 +1,7 @@
 class_name Entregas
 extends Node
-## Pizza por telefone. Alguém liga, ele assa e leva até a porta, de bicicleta, moto ou
-## carro. É o melhor disfarce do bairro: com a pizza na mão, a polícia desconfia menos da
+## Pizza por telefone. Alguém liga, ele assa e leva até a porta, a pé.
+## É o melhor disfarce do bairro: com a pizza na mão, a polícia desconfia menos da
 ## mochila, e tem freguês que pede a "borda caprichada", com um pacote dentro da caixa.
 ## A de agora fica em Estado.entrega.
 

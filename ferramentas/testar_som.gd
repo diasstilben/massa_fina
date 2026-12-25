@@ -79,7 +79,7 @@ func _testar_arquivos() -> void:
 	for arquivo in DirAccess.get_files_at("res://scripts"):
 		if arquivo.ends_with(".gd"):
 			for achado in chamada.search_all(FileAccess.get_file_as_string("res://scripts/" + arquivo)):
-				for nome in texto.search_all(achado.get_string(2).replace("== \"bicicleta\"", "")):
+				for nome in texto.search_all(achado.get_string(2)):
 					citados[("musica_" if achado.get_string(1) == "musica" else "") + nome.get_string(1)] = true
 	for nome: String in load("res://scripts/avisos.gd").SONS.values():
 		citados[nome] = true
@@ -248,28 +248,11 @@ func _testar_jogo() -> void:
 	cena.trocar_de_andar(false)
 
 	# --- rua ---
-	var bici: Node2D = cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "bicicleta")[0]
-	var moto: Node2D = cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "moto")[0]
-	await _toca("bicicleta", "sininho", func() -> void: j.montar(bici))
-	j.descer(j.position)
-	j.position = Vector2(30.5, 21.5) * T
-	await _toca("moto", "partida", func() -> void:
-		moto.position = j.position
-		j.montar(moto))
-	await _quadros(30)
-	_conferir("motor ligado", som.forca_do_laco("laco_moto") > 0.2, som.forca_do_laco("laco_moto"))
-	j.descer(j.position)
-	await _quadros(60)
-	_conferir("desceu, o motor desliga", som.forca_do_laco("laco_moto") == 0.0)
 	await _toca("batida", "sirene", func() -> void: cena.get_node("Policia").comecar_batida())
 	await _quadros(3)
 	_conferir("musica tensa na batida", som.qual_musica() == "tensa")
-	est.flagrado = true
 	await _toca("flagrante", "flagrante", func() -> void: cena._ao_ser_pego())
+	cena.get_node("Tela/TelaPrisao")._usar()
+	cena.get_node("Tela/TelaPrisao")._usar()
 	await _quadros(3)
-	_conferir("no flagrante a musica para", som.qual_musica() == "")
-	cena.get_node("Tela/TelaFlagrante")._escolher(1)
-	cena.get_node("Tela/TelaFlagrante")._usar()
-	cena.get_node("Tela/TelaFlagrante")._usar()
-	await _quadros(10)
-	_conferir("recomecar volta para a cidade com musica", current_scene != null and current_scene.name == "Cidade" and som.qual_musica() == "dia", som.qual_musica())
+	_conferir("na cela, a musica tensa ja parou", som.qual_musica() in ["dia", "noite"], som.qual_musica())

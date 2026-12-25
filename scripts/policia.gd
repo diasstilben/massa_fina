@@ -95,9 +95,9 @@ func _physics_process(delta: float) -> void:
 		_visitante = null
 		_folga = FOLGA
 	_vigiar_a_rua(delta)
-	if Estado.suspeita >= SUSPEITA_DA_BATIDA:
+	if Estado.suspeita >= SUSPEITA_DA_BATIDA and not Prisao.preso():
 		comecar_batida()
-	elif Estado.suspeita >= SUSPEITA_DA_VISITA and not Estado.protegido() and _folga <= 0.0 and _visitante == null and (Relogio.sossegado() or _folga < -PACIENCIA):
+	elif Estado.suspeita >= SUSPEITA_DA_VISITA and not Prisao.preso() and not Estado.protegido() and _folga <= 0.0 and _visitante == null and (Relogio.sossegado() or _folga < -PACIENCIA):
 		Relogio.aconteceu()
 		_comecar_visita()
 
@@ -325,20 +325,18 @@ func _apreender() -> void:
 
 
 func _achou(policial: Pessoa) -> void:
-	# em_batida continua valendo até a cidade decidir: cadeia ou fim de jogo
 	for p in _gente.policiais():
 		p.parar()
 	policial.parar()
 	flagrante.emit()
 
 
-## Da primeira vez, levam as plantas, a mercadoria e parte do dinheiro sujo, e ele vai preso.
+## Levam as plantas, a mercadoria e parte do dinheiro sujo, e ele vai preso, com multa.
 func levar_a_plantacao(bunker: Bunker) -> void:
 	bunker.perder_tudo()
 	for onde: Array[Dictionary] in [Estado.mochila, Estado.estante, Estado.sementes]:
 		Estado.perder_ilegais(onde)
 	Estado.dinheiro_sujo -= roundi(Estado.dinheiro_sujo * DINHEIRO_DO_FLAGRANTE)
-	Estado.flagrado = true
 	_pizzaria.interditar(INTERDICAO)
 	_encerrar(SUSPEITA_DEPOIS_DO_FLAGRANTE)
 	if _fundos.aberta:

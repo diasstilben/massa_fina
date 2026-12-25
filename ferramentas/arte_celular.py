@@ -117,17 +117,6 @@ def obras():
     return im
 
 
-def garagem():
-    im, d = degrade(24, 24, "#5fc0cc", "#235f6a", 6)
-    d.rounded_rectangle((7, 6, 16, 13), 3, fill="#ffffff")
-    d.rectangle((9, 8, 14, 11), fill="#235f6a")
-    d.rounded_rectangle((4, 11, 19, 17), 2, fill="#ffffff")
-    for x in (5, 16):
-        d.rectangle((x, 13, x + 2, 14), fill="#ffb04a")
-        d.rectangle((x, 18, x + 2, 19), fill="#1b2a30")
-    return im
-
-
 # --- fotos dos contatos ---
 
 def foto(cima, baixo, desenhar):
@@ -299,7 +288,7 @@ def fileira(quadros):
 
 
 tudo = {
-    "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda(), metas(), obras(), garagem()]),
+    "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda(), metas(), obras()]),
     "contatos": fileira([foto("#ffd0a8", "#e88a6a", mae), foto("#8a5ab8", "#4a2a70", ze), foto("#a8c8d8", "#5a8298", oswaldo),
                          foto("#f0d890", "#c89a4a", cida), foto("#b8e0a0", "#6aa860", familia)]),
     "papel_de_parede": fileira([papel(i) for i in range(3)]),

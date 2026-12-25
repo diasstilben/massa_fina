@@ -223,10 +223,13 @@ func _testar_suspeito() -> void:
 	var outro: Node2D = piz.chamar_cliente(true)
 	_conferir("um suspeito por vez", not outro.suspeito)
 	outro.sair()
-	# Ele ja sabe do esquema: a porta aberta nao levanta suspeita
-	for p in piz.clientes():
-		if p != s:
-			p.free()
+	# Ele ja sabe do esquema: a porta aberta nao levanta suspeita. Um cliente comum, sim
+	var olham := func() -> Array: return gente.pessoas().filter(func(p: Node2D) -> bool: return p != s and piz.no_salao(Vector2i(p.position / T)))
+	for i in 1200:
+		if olham.call().is_empty():
+			break
+		await physics_frame
+	_conferir("o salao fica so com o comprador", olham.call().is_empty(), olham.call().size())
 	var fundos: Node2D = cena.get_node("Portas/PortaDosFundos")
 	fundos.interagir()
 	est.suspeita = 20.0

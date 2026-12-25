@@ -16,7 +16,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A polícia investiga, e ser descoberto é o grande risco.
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
-- Ser pego nem sempre acaba com o jogo: dá para pagar suborno, e o pior caso é recomeçar do zero.
+- Ser pego não acaba com o jogo: dá para pagar suborno, e o pior caso é perder a plantação, ficar 3 minutos preso e sair devendo multa.
 - O personagem começa honesto. Na primeira vez que ele entra na pizzaria, o jogo manda esperar um cliente. Quem chega, andando pela rua, é o Zé do Beco, com a proposta do bunker. É o começo da história, e não dá para recusar.
 - O Zé do Beco é o mentor. O tutorial, as dicas e os avisos de perigo vêm dele, com o rosto dele. O tutorial dá para pular.
 - O centro do jogo é o crime. A pizzaria é a fachada, e toda novidade precisa mexer com a plantação, o dinheiro sujo ou o disfarce.
@@ -37,7 +37,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
 - A casa tem um baú, que aumenta com dinheiro limpo.
 - O personagem tem celular, com conversas, lojas, banco e lanterna. Dá para responder às mensagens, e algumas respostas mudam a suspeita. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
-- Dá para andar de bicicleta, que fica do lado de fora dos lugares.
+- O personagem anda sempre a pé. O jogo não tem veículos para dirigir.
 - A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
 - O que sai do bunker é vendido no balcão, para um sujeito de capuz. Ele tem tempo próprio para aparecer, sempre que a casa está aberta e há pacote. É assim que entra dinheiro sujo.
@@ -58,7 +58,6 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
 - O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.
-- O personagem também cresce: da bicicleta para a moto, e dela para carros cada vez melhores.
 - O jogo vai ter um final, que fica para depois.
 - O jogo começa em casa, que fica de frente para a pizzaria.
 - O personagem usa uma roupa em cada lugar: normal em casa, de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
@@ -107,9 +106,8 @@ A punição depende da gravidade:
 | --- | --- |
 | Pego com mercadoria, com dinheiro para o suborno | Paga com dinheiro sujo, e a suspeita cai pela metade |
 | Pego sem dinheiro, com os fundos trancados | Perde o que é ilegal na mochila, e a pizzaria fecha por 4 horas do jogo |
-| Pego com mais de três itens, mentindo ou oferecendo suborno a um policial honesto | Vai preso: paga a fiança, liga para alguém, cumpre a pena ou foge |
-| Primeiro flagrante na plantação | Perde as plantas, a mercadoria e metade do dinheiro sujo, e vai preso |
-| Segundo flagrante | Fim do jogo: volta ao save ou recomeça do zero |
+| Pego com mais de três itens, mentindo ou oferecendo suborno a um policial honesto | Fica 3 minutos preso, ou sai antes: paga a fiança, liga para alguém ou foge |
+| Flagrante na plantação | Perde as plantas, a mercadoria e metade do dinheiro sujo, vai preso e leva multa. O que não pagar vira dívida |
 
 Na delegacia, a delegada Sônia cuida da cela e do balcão, onde dá para ver e limpar a ficha, agradar o plantão ou passar um trote.
 
@@ -133,7 +131,7 @@ Só o mínimo para descobrir se a ideia é divertida:
 - [x] Os dois saldos de dinheiro
 - [x] A barra de suspeita
 - [x] Um policial que entra e olha em volta
-- [x] Recomeçar do zero quando ele vê a plantação
+- [x] Uma punição quando ele vê a plantação
 
 **Já pronto, antes da hora:** o mapa do bairro, com ruas, praça, delegacia e casa do personagem.
 

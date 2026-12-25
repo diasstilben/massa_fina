@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/jogador.gd" id="1_06a7y"]
 [ext_resource type="Texture2D" path="res://arte/jogador_casa.png" id="2_qqe4b"]
 [ext_resource type="Texture2D" path="res://arte/jogador.png" id="2_w41yl"]
-[ext_resource type="Texture2D" path="res://arte/jogador_bicicleta.png" id="3_w41yl"]
 [ext_resource type="Texture2D" path="res://arte/jogador_bunker.png" id="4_6j1qs"]
 [ext_resource type="Texture2D" path="res://arte/pizzas.png" id="4_tyx0c"]
 
@@ -28,11 +27,11 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.14117648, 0.101960786, 0.10980392, 1)
 
-[sub_resource type="Gradient" id="Gradient_qqe4b"]
+[sub_resource type="Gradient" id="Gradient_ufweb"]
 colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_6j1qs"]
-gradient = SubResource("Gradient_qqe4b")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qqe4b"]
+gradient = SubResource("Gradient_ufweb")
 width = 128
 height = 128
 fill = 1
@@ -52,13 +51,6 @@ roupas = Dictionary[String, Texture2D]({
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1495081419]
 position = Vector2(0, -18)
 texture = ExtResource("2_w41yl")
-hframes = 4
-vframes = 4
-
-[node name="NoVeiculo" type="Sprite2D" parent="." unique_id=1174112896]
-visible = false
-position = Vector2(0, -20)
-texture = ExtResource("3_w41yl")
 hframes = 4
 vframes = 4
 
@@ -93,14 +85,14 @@ theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.14117648, 0.101960786, 0.10980392, 1)
 horizontal_alignment = 1
 
-[node name="Lanterna" type="PointLight2D" parent="." unique_id=1817610177]
+[node name="Lanterna" type="PointLight2D" parent="." unique_id=1918675669]
 visible = false
 position = Vector2(0, -14)
 color = Color(1, 0.9411765, 0.76862746, 1)
 energy = 0.85
-texture = SubResource("GradientTexture2D_6j1qs")
+texture = SubResource("GradientTexture2D_qqe4b")
 
-[node name="NaMao" type="Sprite2D" parent="." unique_id=405380856]
+[node name="NaMao" type="Sprite2D" parent="." unique_id=155335061]
 visible = false
 position = Vector2(0, -8)
 scale = Vector2(0.8, 0.8)

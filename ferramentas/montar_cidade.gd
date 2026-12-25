@@ -108,7 +108,6 @@ const OBJETOS := [
 	["carro_a", 5, 22, 3, 2, "Detalhes"], ["carro_b", 24, 25, 3, 2, "Detalhes"], ["carro_c", 67, 22, 3, 2, "Detalhes"],
 	["carro_b", 22, 45, 3, 2, "Detalhes"], ["carro_a", 60, 48, 3, 2, "Detalhes"], ["carro_c", 8, 48, 3, 2, "Detalhes"],
 	["viatura", 41, 13, 3, 2, "Detalhes"], ["viatura", 41, 16, 3, 2, "Detalhes"], ["viatura", 48, 22, 3, 2, "Detalhes"],
-	["moto", 22, 20, 2, 1, ""],
 ]
 # nome, x, y, largura, camada
 const ENFEITES := [
@@ -315,18 +314,10 @@ func _ajustar_camera() -> void:
 	var cam: Camera2D = j.get_node("Camera2D")
 	cam.limit_right = LARGURA * T
 	cam.limit_bottom = ALTURA * T
-	for nome: String in ["NaBicicleta", "NoVeiculo", "Lanterna", "NaMao"]:
+	for nome: String in ["Lanterna", "NaMao"]:
 		if j.has_node(nome):
 			j.get_node(nome).free()
 	j.roupas.assign({"casa": load("res://arte/jogador_casa.png"), "pizzaria": load("res://arte/jogador.png"), "bunker": load("res://arte/jogador_bunker.png")})
-	var bici := Sprite2D.new()
-	bici.texture = load("res://arte/jogador_bicicleta.png")
-	bici.hframes = 4
-	bici.vframes = 4
-	bici.position = Vector2(0, -20)
-	bici.visible = false
-	_filho(j, bici, "NoVeiculo")
-	j.move_child(bici, 1)
 	var luz := PointLight2D.new()
 	luz.texture = _textura_de_luz()
 	luz.color = Color("#fff0c4")
@@ -498,36 +489,6 @@ func _cidade(ts: TileSet) -> Node:
 	var usos := Node.new()
 	usos.set_script(load("res://scripts/usos.gd"))
 	_filho(raiz, usos, "Usos")
-	var veiculos := _filho(raiz, Node2D.new(), "Veiculos")
-	# tipo, folha com ele em cima, desenho parado ("" = a mesma), lugar e corpo
-	for v: Array in [
-		["bicicleta", "jogador_bicicleta", "bicicleta", Vector2(21.5, 27.9), Vector2(18, 10)],
-		["moto", "jogador_moto", "moto_parada", Vector2(24, 27.9), Vector2(18, 10)],
-		["besouro", "besouro", "", Vector2(15.5, 26.2), Vector2(40, 18)],
-		["picape", "picape", "", Vector2(12, 26.2), Vector2(40, 18)],
-		["carrao", "carrao", "", Vector2(8.5, 26.2), Vector2(40, 18)],
-	]:
-		var veiculo := Node2D.new()
-		veiculo.set_script(load("res://scripts/veiculo.gd"))
-		veiculo.tipo = v[0]
-		veiculo.folha = load("res://arte/%s.png" % v[1])
-		veiculo.e_carro = v[2] == ""
-		if not veiculo.e_carro:
-			veiculo.folha_de_casa = load("res://arte/%s_casa.png" % v[1])
-		veiculo.corpo = v[4]
-		veiculo.position = v[3] * T
-		_filho(veiculos, veiculo, v[0])
-		var desenho := Sprite2D.new()
-		desenho.texture = veiculo.folha if veiculo.e_carro else load("res://arte/%s.png" % v[2])
-		if veiculo.e_carro:
-			desenho.hframes = 4
-			desenho.vframes = 4
-			desenho.frame_coords = Vector2i(0, 2)
-		desenho.position = Vector2(0, 4 - desenho.texture.get_height() / desenho.vframes / 2.0)
-		_filho(veiculo, desenho, "Sprite2D")
-		var subir := Area2D.new()
-		_filho(veiculo, subir, "AreaDeUso")
-		_forma(subir, Vector2(90, 34) if veiculo.e_carro else Vector2(44, 24), Vector2(0, -8))
 	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
 	# Acorda do lado da cama
 	jogador.position = Vector2(15.5, 40.6) * T
@@ -778,11 +739,6 @@ func _cidade(ts: TileSet) -> Node:
 	preso.set_anchors_preset(Control.PRESET_FULL_RECT)
 	preso.visible = false
 	_filho(tela, preso, "TelaPrisao")
-	var fim := Control.new()
-	fim.set_script(load("res://scripts/tela_flagrante.gd"))
-	fim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fim.visible = false
-	_filho(tela, fim, "TelaFlagrante")
 	raiz.etapas = _etapas_da_pizzaria(ts)
 	return raiz
 
