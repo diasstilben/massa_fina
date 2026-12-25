@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.09, 0.11, 0.16, 0.75))
-	draw_string(ThemeDB.fallback_font, Vector2(6, size.y / 2.0 + 4), "Popularidade", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ece6d6"))
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, Vector2(6, size.y / 2.0 + 4)), "Popularidade", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ece6d6"))
 	var forca := clampf(_brilho / BRILHO, 0.0, 1.0)
 	var cor := COR_CHEIA.lerp(Color.WHITE if _subiu else COR_CAIU, forca)
 	for i in ESTRELAS:

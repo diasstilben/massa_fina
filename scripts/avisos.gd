@@ -128,7 +128,7 @@ func _cartao(c: Dictionary, forca: float) -> void:
 	var texto := _tamanho_do_texto(c.texto)
 	if not c.de and not c.fileira:
 		y = (c.altura - texto.y) / 2.0
-	draw_multiline_string(ThemeDB.fallback_font, Vector2(x, y + 11), c.texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - 52, LETRA, -1, Color(COR_TEXTO, forca))
+	Texto.varias_linhas(self, Vector2(x, y + 11), c.texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - 52, LETRA, -1, Color(COR_TEXTO, forca))
 	for i in c.fileira.size():
 		draw_texture_rect_region(itens, Rect2(x + i * 22, y + texto.y + 1, 19, 19), Itens.regiao(c.fileira[i]), branco)
 
@@ -168,4 +168,4 @@ func _redondo(area: Rect2, cor: Color, raio: int) -> void:
 
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(ThemeDB.fallback_font, onde, texto, lado, largura, tamanho, cor)
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, onde), texto, lado, largura, tamanho, cor)

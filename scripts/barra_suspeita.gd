@@ -26,4 +26,4 @@ func _draw() -> void:
 	var barra := Rect2(62, 5, size.x - 68, size.y - 10)
 	draw_rect(barra, COR_CONTORNO)
 	draw_rect(Rect2(barra.position + Vector2.ONE, Vector2((barra.size.x - 2) * parte, barra.size.y - 2)), cor)
-	draw_string(ThemeDB.fallback_font, Vector2(6, size.y / 2.0 + 4), "Suspeita", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ece6d6"))
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, Vector2(6, size.y / 2.0 + 4)), "Suspeita", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ece6d6"))

@@ -231,6 +231,7 @@ func _item(item: String, onde: Rect2, cor := Color.WHITE) -> void:
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT, contorno := true) -> void:
 	var fonte := ThemeDB.fallback_font
+	onde = Texto.no_pixel(self, onde)
 	if contorno:
 		draw_string_outline(fonte, onde, texto, lado, largura, tamanho, 4, COR_ESCURO)
 	draw_string(fonte, onde, texto, lado, largura, tamanho, cor)

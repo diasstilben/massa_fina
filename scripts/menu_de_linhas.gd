@@ -155,7 +155,8 @@ func _desenhar_linhas() -> void:
 		if de_vaga:
 			_desenhar_vaga(i, area, marcada, apagada)
 			continue
-		_escrever(todas[i][0], area.position + Vector2(40, 21), 200, 17, COR_FRACO if apagada else COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, marcada and not apagada)
+		var ao_lado: bool = todas[i][1] is int or todas[i][1] != ""
+		_escrever(todas[i][0], area.position + Vector2(40, 21), 200.0 if ao_lado else area.size.x - 48, 17, COR_FRACO if apagada else COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, marcada and not apagada)
 		if todas[i][1] is int:
 			_desenhar_volume(todas[i][1], area)
 		elif todas[i][1]:

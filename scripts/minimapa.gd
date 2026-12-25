@@ -106,11 +106,11 @@ func _draw() -> void:
 
 	_hora_desenhada = Relogio.texto()
 	var largura := tudo.size.x - BORDA * 2 - 4
-	draw_string(ThemeDB.fallback_font, Vector2(BORDA + 2, 20), "%s, dia %d" % [Relogio.dia_da_semana(), Relogio.dia()],
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, Vector2(BORDA + 2, 20)), "%s, dia %d" % [Relogio.dia_da_semana(), Relogio.dia()],
 		HORIZONTAL_ALIGNMENT_LEFT, largura, 12, Color("#ece6d6"))
-	draw_string(ThemeDB.fallback_font, Vector2(BORDA + 2, 21), _hora_desenhada,
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, Vector2(BORDA + 2, 21)), _hora_desenhada,
 		HORIZONTAL_ALIGNMENT_RIGHT, largura, 15, Color("#ffd35a"))
 
-	draw_string(ThemeDB.fallback_font, Vector2(BORDA, tudo.size.y - 9),
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, Vector2(BORDA, tudo.size.y - 9)),
 		"Bunker" if no_bunker else nome_do_lugar(_lugares, Vector2i(_posicao_desenhada / _tamanho_quadro)),
 		HORIZONTAL_ALIGNMENT_CENTER, tudo.size.x - BORDA * 2, 12, Color("#ece6d6"))

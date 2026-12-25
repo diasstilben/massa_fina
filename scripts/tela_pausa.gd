@@ -43,7 +43,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _principais() -> Array:
-	return [["Voltar ao jogo", ""], ["Salvar", ""], ["Opções", ""], ["Tela inicial", "salva e sai" if Saves.vaga else "sem salvar"], ["Fechar o jogo", "salva e fecha" if Saves.vaga else "sem salvar"]]
+	var sair := ["Salvar e ir pra tela inicial", "Salvar e fechar o jogo"] if Saves.vaga else ["Ir pra tela inicial sem salvar", "Fechar o jogo sem salvar"]
+	return [["Voltar ao jogo", ""], ["Salvar", ""], ["Opções", ""], [sair[0], ""], [sair[1], ""]]
 
 
 func _dentro_do_jogo() -> bool:

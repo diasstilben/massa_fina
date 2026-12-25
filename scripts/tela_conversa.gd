@@ -414,7 +414,7 @@ func _draw() -> void:
 	_escrever(nome, placa.position + Vector2(0, 14), placa.size.x, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_CENTER, false)
 	if Gente.e_morador(_cliente.aparencia()) and not _cliente.policial:
 		_desenhar_amizade(Vector2(placa.end.x + 16, placa.get_center().y))
-	draw_multiline_string(ThemeDB.fallback_font, balao.position + Vector2(14, 26), _fala.left(int(_idade_da_fala * LETRAS_POR_SEGUNDO)), HORIZONTAL_ALIGNMENT_LEFT, balao.size.x - 28, 15, 2, COR_ESCURO)
+	Texto.varias_linhas(self, balao.position + Vector2(14, 26), _fala.left(int(_idade_da_fala * LETRAS_POR_SEGUNDO)), HORIZONTAL_ALIGNMENT_LEFT, balao.size.x - 28, 15, 2, COR_ESCURO)
 
 	for i in _opcoes.size():
 		var area := _opcao(i)

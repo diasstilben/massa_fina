@@ -614,11 +614,11 @@ func _letra(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Col
 
 ## Letra mais grossa, para títulos, nomes e valores.
 func _forte(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(_negrito, onde, texto, lado, largura, tamanho, cor)
+	draw_string(_negrito, Texto.no_pixel(self, onde), texto, lado, largura, tamanho, cor)
 
 
 func _paragrafo(texto: String, onde: Vector2, largura: float, tamanho: int, linhas: int, cor: Color) -> void:
-	draw_multiline_string(ThemeDB.fallback_font, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, largura, tamanho, linhas, cor)
+	Texto.varias_linhas(self, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, largura, tamanho, linhas, cor)
 
 
 func _contorno(area: Rect2, cor: Color, raio: int, grossura := 2) -> void:
@@ -1002,7 +1002,7 @@ func _desenhar_missao(ficha: Rect2, tema: Dictionary) -> void:
 	var icone: String = missao.get("icone", "pacote")
 	_item(icone if Itens.LISTA.has(icone) else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 22), Vector2(64, 64)), Color.WHITE if missao else Color(1, 1, 1, 0.4))
 	_forte("Missão: " + missao.nome if missao else "Nenhum corre agora", ficha.position + Vector2(0, 112), ficha.size.x, 15, tema.marca if missao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_multiline_string(ThemeDB.fallback_font, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Zé avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
+	Texto.varias_linhas(self, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Zé avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
 	if Estado.rival <= 0.0:
 		return
 	var barra := Rect2(ficha.position + Vector2(16, 232), Vector2(ficha.size.x - 32, 10))

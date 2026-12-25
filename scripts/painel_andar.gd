@@ -161,4 +161,4 @@ func _redondo(area: Rect2, cor: Color, raio: int) -> void:
 
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(ThemeDB.fallback_font, onde, texto, lado, largura, tamanho, cor)
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, onde), texto, lado, largura, tamanho, cor)

@@ -115,7 +115,7 @@ func _cartao(c: Dictionary, y: float, forca: float) -> float:
 	_icone(c.icone, Rect2(9, y + altura / 2.0 - 14, 28, 28), forca)
 	if c.texto:
 		_escrever(c.texto, Vector2(48, y + 18), size.x - 120, 14, Color(c.cor, forca))
-	draw_multiline_string(fonte, Vector2(48, y + titulo + 17), c.dica, HORIZONTAL_ALIGNMENT_LEFT, largura, LETRA, -1, Color(COR_TEXTO, forca))
+	Texto.varias_linhas(self, Vector2(48, y + titulo + 17), c.dica, HORIZONTAL_ALIGNMENT_LEFT, largura, LETRA, -1, Color(COR_TEXTO, forca))
 	_escrever(c.rotulo, Vector2(size.x - 76, y + 18), 66, 12 if c.has("parte") else 10, Color(c.cor, forca), HORIZONTAL_ALIGNMENT_RIGHT)
 	if c.has("parte"):
 		if c.premio:
@@ -150,4 +150,4 @@ func _redondo(area: Rect2, cor: Color, raio: int) -> void:
 
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(ThemeDB.fallback_font, onde, texto, lado, largura, tamanho, cor)
+	draw_string(ThemeDB.fallback_font, Texto.no_pixel(self, onde), texto, lado, largura, tamanho, cor)

@@ -107,6 +107,9 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	j.position = Vector2(20.5, 13) * 32
 	var pausa: Control = cena.get_node("Tela/TelaPausa")
 	pausa.mostrar()
+	pausa.escolhido = 3
+	await create_timer(0.3).timeout
+	await _guardar("pausa")
 	pausa._fazer(1)
 	await create_timer(0.4).timeout
 	await _guardar("salvar")

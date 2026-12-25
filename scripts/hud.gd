@@ -96,5 +96,6 @@ func _espaco(i: int) -> void:
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado: HorizontalAlignment) -> void:
 	var fonte := ThemeDB.fallback_font
+	onde = Texto.no_pixel(self, onde)
 	draw_string_outline(fonte, onde, texto, lado, largura, tamanho, 4, COR_CONTORNO)
 	draw_string(fonte, onde, texto, lado, largura, tamanho, cor)
