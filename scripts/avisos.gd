@@ -17,6 +17,9 @@ const COR_TEXTO := Color("#f4f1e6")
 const COR_FRACO := Color("#9aa6ba")
 const TONS := {"": Color("#ffd35a"), "bom": Color("#6fcf6a"), "ruim": Color("#ff5f4c"), "sujo": Color("#b57be0"), "celular": Color("#35a95a")}
 
+## Que som cada aviso faz. Vale o ícone com o tom e, se não tiver, só o tom.
+const SONS := {"cliente:ruim": "errado", "queimada:ruim": "queimou", "policia:ruim": "alerta", ":ruim": "errado", ":bom": "certo", ":sujo": "certo", ":": "aviso"}
+
 @export var itens: Texture2D
 @export var pizzas: Texture2D
 @export var dinheiro: Texture2D
@@ -36,6 +39,9 @@ func avisar(texto: String, tempo := 3.0, icone := "", tom := "", fileira := []) 
 			c.tempo = maxf(c.tempo, tempo)
 			return
 	_por({"texto": texto, "icone": icone, "tom": tom, "fileira": fileira, "de": "", "tempo": tempo})
+	# Dinheiro entrando e campainha já fazem o próprio barulho
+	if not "+R$" in texto and icone + tom != "cliente":
+		Som.tocar(SONS.get(icone + ":" + tom, SONS[":" + tom]))
 
 
 ## Mensagem que chegou no celular. Só o começo dela, e só a mais nova.
@@ -46,6 +52,7 @@ func mensagem(de: String, texto: String) -> void:
 		inteiro = inteiro.left(inteiro.rfind(" "))
 		texto = inteiro + "..."
 	_por({"texto": texto, "icone": "", "tom": "celular", "fileira": [], "de": de, "tempo": 7.0})
+	Som.tocar("mensagem")
 
 
 func _por(cartao: Dictionary) -> void:

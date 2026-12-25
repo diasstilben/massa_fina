@@ -47,6 +47,7 @@ func pronta() -> bool:
 func _process(delta: float) -> void:
 	if lavando():
 		resta -= delta
+		Som.laco("laco_lavadora", Som.perto(global_position))
 		if pronta():
 			bunker.avisou.emit("O dinheiro está limpo! Tire da máquina de lavar.", 5.0, "limpo", "bom")
 	queue_redraw()

@@ -22,6 +22,7 @@ func interagir() -> void:
 			feitos += 1
 		if feitos:
 			Estado.contar("embalar", feitos)
+			Som.tocar("embalar")
 			bunker.avisou.emit("+%d %s na estante" % [feitos, "pacote" if feitos == 1 else "pacotes"], 3.0, pacote, "bom")
 		else:
 			bunker.avisou.emit("A estante está cheia!", 3.0, pacote, "ruim")

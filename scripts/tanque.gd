@@ -8,6 +8,7 @@ func disponivel() -> bool:
 
 func interagir() -> void:
 	Estado.agua = Estado.agua_maxima()
+	Som.tocar("encher")
 
 
 func dica() -> String:

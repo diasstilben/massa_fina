@@ -5,6 +5,7 @@ extends Node2D
 
 
 func interagir() -> void:
+	Som.tocar("caixa")
 	pizzaria.alternar()
 
 

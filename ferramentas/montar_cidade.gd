@@ -148,9 +148,10 @@ func _initialize() -> void:
 				push_error("Linha torta em %s: %s" % [p, linha])
 				quit(1)
 				return
-	ProjectSettings.set_setting("application/run/main_scene", "res://cenas/cidade.tscn")
+	ProjectSettings.set_setting("application/run/main_scene", "res://cenas/inicio.tscn")
 	ProjectSettings.set_setting("autoload/Estado", "*res://scripts/estado.gd")
 	ProjectSettings.set_setting("autoload/Relogio", "*res://scripts/relogio.gd")
+	ProjectSettings.set_setting("autoload/Som", "*res://scripts/som.gd")
 	for i in 6:
 		_acao("item_%d" % (i + 1), KEY_1 + i)
 	_acao("pegar", KEY_Q)
@@ -166,8 +167,23 @@ func _initialize() -> void:
 	_salvar_cena(_bunker(ts), "res://cenas/bunker.tscn")
 	_ajustar_camera()
 	_salvar_cena(_cidade(ts), "res://cenas/cidade.tscn")
+	_salvar_cena(_inicio(), "res://cenas/inicio.tscn")
 	print("MONTAGEM OK")
 	quit()
+
+
+func _inicio() -> Control:
+	var raiz := Control.new()
+	raiz.name = "Inicio"
+	raiz.set_script(load("res://scripts/tela_inicial.gd"))
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	raiz.icones = load("res://arte/itens.png")
+	raiz.fundo = load("res://arte/inicio.png")
+	raiz.logo = load("res://arte/logo.png")
+	raiz.pizzas = load("res://arte/pizzas.png")
+	raiz.carro = load("res://arte/besouro.png")
+	return raiz
 
 
 func _acao(nome: String, tecla: int) -> void:

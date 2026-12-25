@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tela_inicial.gd" id="1_nf2k5"]
+[ext_resource type="Texture2D" path="res://arte/inicio.png" id="2_57iaj"]
+[ext_resource type="Texture2D" path="res://arte/logo.png" id="3_i3cic"]
+[ext_resource type="Texture2D" path="res://arte/pizzas.png" id="4_os1v8"]
+[ext_resource type="Texture2D" path="res://arte/besouro.png" id="5_rr1gy"]
+[ext_resource type="Texture2D" path="res://arte/itens.png" id="6_wsdnk"]
+
+[node name="Inicio" type="Control" unique_id=847801312]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_nf2k5")
+fundo = ExtResource("2_57iaj")
+logo = ExtResource("3_i3cic")
+pizzas = ExtResource("4_os1v8")
+carro = ExtResource("5_rr1gy")
+icones = ExtResource("6_wsdnk")

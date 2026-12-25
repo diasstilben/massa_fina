@@ -113,6 +113,7 @@ func interagir() -> void:
 		Fase.SEM_CANTEIRO:
 			if Estado.pagar(PRECO, true):
 				fase = Fase.VAZIO
+				Som.tocar("obra")
 			else:
 				bunker.avisou.emit("Falta dinheiro sujo!", 3.0, "sujo", "ruim")
 		Fase.VAZIO:
@@ -122,6 +123,7 @@ func interagir() -> void:
 				Estado.agua -= 1
 				agua = agua_dura()
 				Estado.contar("regar")
+				Som.tocar("regar")
 		Fase.PRONTO:
 			_colher()
 
@@ -132,6 +134,7 @@ func plantar(qual: String) -> bool:
 		return false
 	semente = qual
 	Estado.contar("plantar")
+	Som.tocar("plantar")
 	adubado = Estado.gastar("adubo")
 	fase = Fase.CRESCENDO
 	return true
@@ -145,6 +148,7 @@ func _colher() -> void:
 	for i in folhas:
 		Estado.guardar(_folha())
 	Estado.contar("colher")
+	Som.tocar("colher")
 	var achou := randf() < chance_de_semente and Estado.guardar(semente, Estado.sementes)
 	bunker.avisou.emit("+%d folhas%s" % [folhas, " e 1 semente no baú" if achou else ""], 3.0, _folha(), "bom")
 	_esvaziar()

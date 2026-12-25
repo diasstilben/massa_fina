@@ -10,6 +10,7 @@ const CENA := 250.0 # altura da parte desenhada
 const BALCAO := 196.0
 const OPCAO := 27.0
 const LETRAS_POR_SEGUNDO := 55.0
+const SILABA := 0.075 # segundos entre um som e outro da fala
 ## Quanto ele pede a mais ao pechinchar, e a chance de o suspeito aceitar.
 const A_MAIS := 1.3
 const CHANCE_DE_PAGAR_MAIS := 0.55
@@ -25,6 +26,7 @@ var _fala := ""
 ## Cada resposta: o texto e o que ela faz.
 var _opcoes: Array[Dictionary] = []
 var _idade_da_fala := 0.0
+var _proxima_silaba := 0.0
 
 
 func abrir(cliente: Pessoa) -> void:
@@ -55,6 +57,12 @@ func fechar() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_idade_da_fala += delta
+	_proxima_silaba -= delta
+	if visible and is_instance_valid(_cliente) and not _falou_tudo() and _proxima_silaba <= 0.0:
+		_proxima_silaba = SILABA
+		# Cada um tem a sua voz, e o suspeito fala grosso
+		var voz := 0.6 if _cliente.suspeito else 0.85 + _cliente.aparencia() * 37 % 10 * 0.07
+		Som.tocar("voz", 0.0, voz * randf_range(0.93, 1.07))
 	# Cansou, foi embora ou começou uma batida
 	if visible and (not is_instance_valid(_cliente) or _cliente.fase != Pessoa.Fase.QUER_PEDIR or pizzaria.policia.em_batida):
 		fechar()

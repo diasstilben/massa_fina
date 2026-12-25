@@ -75,6 +75,7 @@ func _process(delta: float) -> void:
 			_avancar()
 	elif feito() >= atual().quanto:
 		_festa = FESTA
+		Som.tocar("meta")
 
 
 ## A meta de agora. Nas sem fim, quanto e premio crescem a cada volta.

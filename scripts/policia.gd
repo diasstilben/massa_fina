@@ -114,6 +114,7 @@ func tentar_suborno(policial: Pessoa, oferta: int, sorte: float) -> bool:
 
 func comecar_batida() -> void:
 	em_batida = true
+	Som.tocar("sirene")
 	_visitante = null
 	_pizzaria.esvaziar()
 	for p in _gente.policiais():

@@ -62,6 +62,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_animar(direcao, delta)
 	_atualizar_dica()
+	if veiculo and veiculo.tipo != "bicicleta":
+		# O motor sobe de tom com a velocidade de verdade, até encostado na parede
+		var correndo := get_real_velocity().length() / veiculo.velocidade()
+		Som.laco("laco_carro" if veiculo.e_carro else "laco_moto", 0.45 + 0.55 * minf(correndo, 1.0), 0.8 + 0.9 * minf(correndo, 1.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -79,6 +83,7 @@ func vestir(qual: String) -> void:
 		return
 	roupa = qual
 	_sprite.texture = roupas[roupa]
+	Som.tocar("roupa")
 	_sprite.modulate = Color(3, 3, 3)
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.35)
 
@@ -98,6 +103,7 @@ func _mostrar_na_mao() -> void:
 func montar(qual: Veiculo) -> void:
 	veiculo = qual
 	veiculo.guardar()
+	Som.tocar("sininho" if veiculo.tipo == "bicicleta" else "partida")
 	position = veiculo.position
 	_forma.size = veiculo.corpo
 	_no_veiculo.texture = veiculo.folha_de_casa if roupa == "casa" and veiculo.folha_de_casa else veiculo.folha
@@ -127,6 +133,7 @@ func _trocar_desenho() -> void:
 func alternar_lanterna(alcance: float) -> void:
 	_lanterna.visible = not _lanterna.visible or not is_equal_approx(_lanterna.texture_scale, alcance)
 	_lanterna.texture_scale = alcance
+	Som.tocar("clique")
 
 
 func lanterna_acesa() -> bool:
@@ -143,6 +150,9 @@ func _animar(direcao: Vector2, delta: float) -> void:
 		else:
 			_lado = Lado.BAIXO if direcao.y > 0 else Lado.CIMA
 	var passo := int(_tempo_andando * passos_por_segundo) % _sprite.hframes
+	# Os quadros 1 e 3 são os de pé no chão
+	if veiculo == null and passo != _sprite.frame_coords.x and passo % 2 == 1:
+		Som.tocar("passo")
 	_sprite.frame_coords = Vector2i(passo, _lado)
 	_no_veiculo.frame_coords = Vector2i(passo, _lado)
 

@@ -85,6 +85,8 @@ func _ready() -> void:
 	$Tela/BarraDicas.metas = _metas
 	_celular.metas = _metas
 	Estado.melhorou.connect(_ao_melhorar)
+	Som.mudou_mudo.connect(func(mudo: bool) -> void:
+		$Tela/Avisos.avisar("Som desligado. M liga de novo." if mudo else "Som ligado", 2.5, "radinho"))
 	for obra: String in AVISO_DA_OBRA:
 		_erguer(obra)
 	_atualizar_cobertura()
@@ -92,6 +94,7 @@ func _ready() -> void:
 
 ## As obras que aumentam a loja mudam o mapa na hora.
 func _ao_melhorar(obra: String) -> void:
+	Som.tocar("obra")
 	_erguer(obra)
 	if AVISO_DA_OBRA.has(obra):
 		$Tela/Avisos.avisar(AVISO_DA_OBRA[obra], 5.0, "chave_de_fenda", "bom")
@@ -150,6 +153,7 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 ## fica do lado de fora.
 func _physics_process(_delta: float) -> void:
 	var lugar := lugar_em(_jogador.position)
+	_ambientar(lugar)
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
 	if _jogador.veiculo == null:
@@ -160,10 +164,36 @@ func _physics_process(_delta: float) -> void:
 		_jogador.descer(_ultimo_lugar_fora)
 
 
+## A música do momento e, fora do bunker, os bichos: mais altos para quem está na rua.
+func _ambientar(lugar: String) -> void:
+	var de_noite := luz_do_dia_apagada()
+	if $Tela/TelaFlagrante.visible:
+		Som.musica("")
+	elif $Policia.em_batida:
+		Som.musica("tensa")
+	elif lugar == "Bunker":
+		Som.musica("bunker")
+	elif de_noite:
+		Som.musica("noite")
+	else:
+		Som.musica("dia")
+	if lugar != "Bunker":
+		var forca := 1.0 if lugar in ["Rua", "Praça"] else 0.25
+		if de_noite:
+			Som.laco("laco_grilos", forca)
+		else:
+			Som.laco("laco_passaros", forca)
+
+
+static func luz_do_dia_apagada() -> bool:
+	return Relogio.hora() >= 18.5 or Relogio.hora() < 6.0
+
+
 ## Desce para o bunker ou sobe para a sala dos fundos.
 func trocar_de_andar(desce: bool) -> void:
 	_jogador.position = _bunker.position + Bunker.CHEGADA if desce else $Alcapao.position
 	$Ambiente.no_bunker = desce
+	Som.tocar("escada")
 	# Lá embaixo a câmera não pode ficar presa na beira do bairro
 	const LONGE := 10000000
 	var limites: Array = [-LONGE, -LONGE, LONGE, LONGE] if desce else _limites_da_camera

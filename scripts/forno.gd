@@ -22,7 +22,11 @@ var _queimou := false
 func _physics_process(delta: float) -> void:
 	if sabor == "":
 		return
+	var estava_pronta := pronta()
 	tempo += delta
+	if pronta() and not estava_pronta:
+		Som.tocar_perto("forno_pronto", global_position)
+	Som.laco("laco_fogo", Som.perto(global_position))
 	if queimada() and not _queimou:
 		_queimou = true
 		Estado.suspeitar(SUSPEITA_DA_FUMACA)
@@ -88,6 +92,7 @@ func interagir() -> void:
 		if pizzaria.jogador.ingredientes:
 			sabor = pizzaria.jogador.ingredientes
 			pizzaria.jogador.ingredientes = ""
+			Som.tocar("forno_poe")
 			_limpar_tempo()
 		elif pizzaria.pedidos and pizzaria.qual_da_para_fazer() < 0:
 			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
@@ -99,6 +104,7 @@ func interagir() -> void:
 		_limpar_tempo()
 	elif pronta() and pizzaria.jogador.maos_livres():
 		pizzaria.jogador.carregando = sabor
+		Som.tocar("forno_poe", -4.0, 1.25)
 		Estado.contar("tirar")
 		sabor = ""
 		_limpar_tempo()

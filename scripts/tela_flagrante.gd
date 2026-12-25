@@ -10,6 +10,7 @@ var _pizzas := 0
 func mostrar_fim(pizzas: int) -> void:
 	_pizzas = pizzas
 	mostrar()
+	Som.tocar("flagrante")
 
 
 func _usar() -> void:

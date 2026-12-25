@@ -31,11 +31,14 @@ func mostrar() -> void:
 	recado = ""
 	_idade = 0.0
 	jogador.ocupado = true
+	Som.tocar("abrir")
 	show()
 	queue_redraw()
 
 
 func fechar() -> void:
+	if visible:
+		Som.tocar("fechar")
 	hide()
 	jogador.ocupado = false
 
@@ -52,6 +55,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_voltar()
 	elif event.is_action_pressed("interagir"):
+		Som.tocar("clique")
 		_usar()
 	elif event.is_action_pressed("pegar"):
 		_segunda()
@@ -81,6 +85,7 @@ func _gui_input(event: InputEvent) -> void:
 					fechar()
 				elif i >= 0:
 					_escolher(i)
+					Som.tocar("clique")
 					_usar()
 			MOUSE_BUTTON_RIGHT:
 				if i >= 0:
@@ -93,6 +98,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _escolher(i: int) -> void:
+	if i != escolhido:
+		Som.tocar("tique")
 	escolhido = i
 	recado = ""
 

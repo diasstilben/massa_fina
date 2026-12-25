@@ -121,6 +121,7 @@ func _receber(de: String, texto: String, dia: int, hora: float, opcoes: Array) -
 	c.opcoes = opcoes
 	_anotar(de, texto, false, dia, hora)
 	if _lendo(de):
+		Som.tocar("mensagem", -4.0)
 		return
 	c.novas += 1
 	chegou_mensagem.emit(de, texto)
@@ -172,6 +173,7 @@ func _responder(i: int) -> void:
 	var c := _conversas[_aberta]
 	var opcao: Array = c.opcoes[i]
 	c.opcoes = []
+	Som.tocar("mensagem_sai")
 	_rolagem = 0
 	escolhido = 0
 	_anotar(_aberta, opcao[0], true, Relogio.dia(), Relogio.hora())
@@ -314,8 +316,12 @@ func _usar() -> void:
 				8: abrir_em(Tela.GARAGEM)
 		Tela.FEIRAO, Tela.BECO:
 			_comprar(_produtos()[escolhido])
+			if not _deu_certo:
+				Som.tocar("errado")
 		Tela.OBRAS, Tela.GARAGEM:
 			_investir(_ofertas()[escolhido])
+			if not _deu_certo:
+				Som.tocar("errado")
 		Tela.MENSAGENS:
 			if _ordem:
 				_abrir_conversa(_ordem[escolhido])

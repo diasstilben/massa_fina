@@ -203,6 +203,7 @@ func _por_cadeado(item: String) -> void:
 	if jogador.position.distance_to(_porta_dos_fundos.position) < ALCANCE_DO_CADEADO:
 		Estado.gastar(item)
 		_porta_dos_fundos.trancada = true
+		Som.tocar("cadeado")
 		Estado.resposta = "Fundos trancados!"
 
 
@@ -327,6 +328,7 @@ func entregar_especial(cliente: Pessoa) -> void:
 
 ## Do bunker, dá para ouvir que chegou alguém.
 func tocar_campainha() -> void:
+	Som.tocar("campainha")
 	if Bunker.fica_em(jogador.position):
 		avisou.emit("Ding! Cliente no balcão.", 3.0, "cliente")
 

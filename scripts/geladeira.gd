@@ -44,6 +44,7 @@ func tem_pizza_para_montar() -> bool:
 
 
 func interagir() -> void:
+	Som.tocar("geladeira")
 	if tem_pizza_para_montar():
 		pizzaria.jogador.ingredientes = pizzaria.separar_ingredientes()
 	else:

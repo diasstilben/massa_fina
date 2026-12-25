@@ -26,11 +26,13 @@ func interagir() -> void:
 	if trancada:
 		# O cadeado volta para a mochila; sem espaço, fica onde está
 		trancada = not Estado.guardar("cadeado")
+		Som.tocar("cadeado")
 		return
 	# Não fecha em cima de quem está passando
 	if aberta and _vao.has_overlapping_bodies():
 		return
 	aberta = not aberta
+	Som.tocar_perto("porta_abre" if aberta else "porta_fecha", global_position)
 	_aplicar()
 	mudou.emit(aberta)
 

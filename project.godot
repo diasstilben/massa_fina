@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Massa Fina"
-run/main_scene="res://cenas/cidade.tscn"
+run/main_scene="res://cenas/inicio.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 Janela="*res://scripts/janela.gd"
 Estado="*res://scripts/estado.gd"
 Relogio="*res://scripts/relogio.gd"
+Som="*res://scripts/som.gd"
 
 [display]
 

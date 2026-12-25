@@ -32,6 +32,9 @@ const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 10, "molho": 10, "
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
+## Estas fazem barulho de beber.
+const BEBIDAS: Array[String] = ["cerveja", "guarana", "caldo_de_cana", "cafezinho", "cachaca", "agua_de_coco"]
+
 var vida: float
 ## 100 é barriga cheia, 0 é passando fome.
 var barriga: float
@@ -142,6 +145,7 @@ func comer_item(item: String) -> String:
 	if cheio():
 		return "Não cabe mais nada!"
 	comer(Itens.LISTA[item].barriga, Itens.LISTA[item].get("vida", 0))
+	Som.tocar("beber" if item in BEBIDAS else "comer")
 	return "Desceu redondo!" if item == "cerveja" else "Que delícia!"
 
 
@@ -205,6 +209,7 @@ func usar(i: int) -> String:
 	match item:
 		"raspadinha":
 			_gastar(espaco)
+			Som.tocar("raspar")
 			return _raspar(randf())
 		"lanterna":
 			usou.emit(item)
@@ -324,6 +329,10 @@ func ganhar(centavos: int, sujo := false, motivo := "Outros") -> void:
 		extrato.push_front({"motivo": motivo, "valor": centavos, "dia": Relogio.dia(), "hora": Relogio.hora()})
 		if extrato.size() > LINHAS_DO_EXTRATO:
 			extrato.pop_back()
+	if centavos > 0:
+		Som.tocar("dinheiro")
+	elif centavos < 0:
+		Som.tocar("pagar")
 	mudou.emit()
 
 

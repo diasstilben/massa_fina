@@ -30,6 +30,14 @@ func _initialize() -> void:
 
 func _rodar() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var abertura: Control = load("res://cenas/inicio.tscn").instantiate()
+	root.add_child(abertura)
+	await create_timer(3.4).timeout
+	await _guardar("inicio")
+	abertura._abrir(1, 0)
+	await create_timer(0.2).timeout
+	await _guardar("opcoes")
+	abertura.free()
 	cena = load("res://cenas/cidade.tscn").instantiate()
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
@@ -62,6 +70,12 @@ func _rodar() -> void:
 		print("%s: %s, erro %d, %.0f quadros por segundo" % [f[0], im.get_size(), erro, fps])
 	print("placa: ", RenderingServer.get_video_adapter_name(), " media: %.0f" % (somado / FOTOS.size()))
 	quit()
+
+
+func _guardar(nome: String) -> void:
+	await RenderingServer.frame_post_draw
+	var erro := root.get_texture().get_image().save_webp(ProjectSettings.globalize_path(PRINTS + nome + ".webp"), true, 0.9)
+	print("%s: erro %d" % [nome, erro])
 
 
 func _preparar(foto: String, estado: Node) -> void:
