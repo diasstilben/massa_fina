@@ -641,13 +641,22 @@ func _cidade(ts: TileSet) -> Node:
 	suspeita.offset_bottom = 194
 	suspeita.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, suspeita, "Suspeita")
+	var popularidade := Control.new()
+	popularidade.set_script(load("res://scripts/barra_popularidade.gd"))
+	popularidade.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	popularidade.offset_left = -186
+	popularidade.offset_right = -14
+	popularidade.offset_top = 197
+	popularidade.offset_bottom = 217
+	popularidade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_filho(tela, popularidade, "Popularidade")
 	var andar := Control.new()
 	andar.set_script(load("res://scripts/painel_andar.gd"))
 	andar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	andar.offset_left = -188
 	andar.offset_right = -14
-	andar.offset_top = 200
-	andar.offset_bottom = 330
+	andar.offset_top = 223
+	andar.offset_bottom = 353
 	andar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	andar.itens = load("res://arte/itens.png")
 	andar.pizzas = load("res://arte/pizzas.png")
@@ -959,6 +968,9 @@ func _bunker(ts: TileSet) -> Node:
 	lavadora.bunker = raiz
 	# As notas girando passam na frente do desenho
 	lavadora.get_node("Sprite2D").show_behind_parent = true
+	var luz_geral := _coisa(raiz, "QuadroDeLuz", "quadro_de_luz", "quadro_de_luz", Vector2(5.75, 2.5) * T, Vector2(26, 64))
+	luz_geral.bunker = raiz
+	luz_geral.get_node("Sprite2D").show_behind_parent = true
 	_coisa(raiz, "Mesa", "mesa_embalar", "mesa_embalar", Vector2(7.5, 2.5) * T, Vector2(70, 48), Vector2(62, 24)).bunker = raiz
 	for b: Array in [["Estante", "estante_bunker", 9.9, "estante", "Estante do bunker", "E: abrir a estante"], ["BauDeSementes", "bau_sementes", 11.4, "sementes", "Baú de sementes", "E: abrir o baú de sementes"]]:
 		var bau := _coisa(raiz, b[0], "bau", b[1], Vector2(b[2], 2.5) * T, Vector2(36, 48), Vector2(30, 24))

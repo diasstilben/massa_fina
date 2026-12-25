@@ -14,6 +14,9 @@ const POSICAO := Vector2(12 * 32.0, 9 * 32.0 + DESCIDA)
 ## Onde o jogador aparece ao descer, a partir do canto do bunker.
 const CHEGADA := Vector2(1.5, 3.4) * 32.0
 const COR_DO_AMBIENTE := Color("#8f8aa0")
+const COR_NO_ESCURO := Color("#4a4668")
+## A da escada vem lá de cima e nunca apaga.
+const LAMPADAS: Array[String] = ["LuzMesa", "LuzPlantasA", "LuzPlantasB", "LuzPlantasC", "LuzPlantasD"]
 
 ## O que muda no mapa em cada nível da obra. Vem de ferramentas/montar_cidade.gd.
 @export var etapas: Array[Dictionary] = []
@@ -43,6 +46,24 @@ func ampliar(nivel: int) -> void:
 	$Tanque2.show()
 	$LuzPlantasC.show()
 	$LuzPlantasD.visible = nivel > 1
+
+
+func quadro_de_luz() -> QuadroDeLuz:
+	return $QuadroDeLuz
+
+
+func acertar_luzes() -> void:
+	for nome in LAMPADAS:
+		get_node(nome).enabled = quadro_de_luz().ligado
+
+
+func tem_planta_crescendo() -> bool:
+	return canteiros().any(func(c: Canteiro) -> bool: return c.fase == Canteiro.Fase.CRESCENDO)
+
+
+## Tem planta parada por falta de luz?
+func no_escuro() -> bool:
+	return not quadro_de_luz().ligado and tem_planta_crescendo()
 
 
 func lavadora() -> Lavadora:

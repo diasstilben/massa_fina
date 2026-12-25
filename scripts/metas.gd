@@ -14,7 +14,7 @@ const PASSOS := [
 	{"texto": "Asse a pizza", "dica": "Pegue a massa e o recheio na geladeira e leve ao forno. Tire com a barra verde.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
 	{"texto": "Entregue na mesa", "dica": "Leve até o cliente com a seta verde e aperte E. Ele paga na hora.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
 	{"texto": "Venda 3 pizzas", "dica": "Anote, asse e entregue. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
-	{"texto": "Colha uma planta", "dica": "Ela só cresce com a terra molhada. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
+	{"texto": "Colha uma planta", "dica": "Ela só cresce com terra molhada e luz. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
 	{"texto": "Embale as folhas", "dica": "Na mesa do bunker, 2 folhas iguais viram 1 pacote, que vai para a estante.", "icone": "pacote", "conta": "embalar", "quanto": 1, "premio": 20_00},
 	{"texto": "Venda uma especial", "dica": "Leve um pacote na mochila e abra a pizzaria. Um sujeito de capuz vem comprar no balcão.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},
 	{"texto": "Lave o dinheiro sujo", "dica": "Use a máquina de lavar do bunker. Cada pizza vendida deixa lavar mais.", "icone": "lavadora", "conta": "lavar", "quanto": 1, "premio": 30_00},
@@ -51,6 +51,11 @@ const DICAS: Array[String] = [
 	"Pense bem no que responder ao policial no balcão: a suspeita muda.",
 	"Dá para subornar um policial na rua. Se ele recusar, a suspeita sobe.",
 	"Policial bem atendido na pizzaria baixa a suspeita.",
+	"Cliente bem servido enche as estrelas da popularidade, e aí vem mais gente.",
+	"Cliente que desiste derruba a popularidade e ainda levanta suspeita.",
+	"Pare para conversar na rua: ser simpático deixa a pizzaria mais conhecida.",
+	"A planta só cresce com as lâmpadas do bunker acesas. A conta de luz vem todo dia.",
+	"Caiu o disjuntor? Desça e religue na caixa de luz, ou as plantas param.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
 const DICA_NA_TELA := 10.0
@@ -153,7 +158,9 @@ func perigo() -> Dictionary:
 		return _aviso("Policial por perto!", "Você está com coisa ilegal. Saia de perto dele.", "perigo")
 	for p in pizzaria.clientes():
 		if p.fase in [Pessoa.Fase.QUER_PEDIR, Pessoa.Fase.ESPERANDO] and p.paciencia < p.paciencia_total * 0.3:
-			return _aviso("Um cliente vai embora!", "Quem cansa de esperar não paga, e reclama por aí.", "pedido")
+			return _aviso("Um cliente vai embora!", "Se ele desistir, a popularidade cai e a suspeita sobe.", "pedido")
+	if bunker.no_escuro():
+		return _aviso("As plantas estão no escuro!", "Sem luz, elas não crescem. Acenda na caixa de luz do bunker.", "estufa")
 	if bunker.canteiros().any(func(c: Canteiro) -> bool: return c.sede > Canteiro.SECA_MATA * 0.5):
 		return _aviso("Regue as plantas!", "Tem planta quase morrendo de sede.", "regador")
 	if Estado.suspeita >= 75.0:

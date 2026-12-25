@@ -1,7 +1,7 @@
 class_name Canteiro
 extends Node2D
 ## Um canteiro do bunker: montar, plantar, regar e colher. Só cresce com a terra
-## molhada, então alguém precisa descer de vez em quando.
+## molhada e a lâmpada acesa, então alguém precisa descer de vez em quando.
 
 enum Fase { SEM_CANTEIRO, VAZIO, CRESCENDO, PRONTO }
 
@@ -61,7 +61,8 @@ func _crescer(delta: float) -> void:
 	if agua > 0.0:
 		agua -= delta
 		sede = 0.0
-		crescimento += delta
+		if com_luz():
+			crescimento += delta
 		if crescimento >= tempo_para_crescer():
 			fase = Fase.PRONTO
 			bunker.avisou.emit("Tem planta no ponto lá embaixo!", 4.0, _folha(), "bom")
@@ -76,6 +77,10 @@ func _crescer(delta: float) -> void:
 
 func disponivel() -> bool:
 	return visible
+
+
+func com_luz() -> bool:
+	return bunker.quadro_de_luz().ligado
 
 
 func com_sede() -> bool:
@@ -103,7 +108,7 @@ func dica() -> String:
 		Fase.CRESCENDO:
 			var quanto := int(quanto_cresceu() * 100)
 			if agua > agua_dura() / 2.0:
-				return "Crescendo: %d%%" % quanto
+				return "Crescendo: %d%%" % quanto if com_luz() else "Sem luz, não cresce (%d%%)" % quanto
 			return "E: regar (%d%%)" % quanto if Estado.agua > 0 else "Regador vazio: encha no tanque"
 	return "E: colher"
 
@@ -166,12 +171,24 @@ func quadros() -> Array[int]:
 
 
 func _draw() -> void:
+	if fase != Fase.SEM_CANTEIRO:
+		_desenhar_lampada()
 	for quadro in quadros():
 		# Com sede, a planta vai perdendo a cor
 		var cor := Color.WHITE.lerp(Color("#b08a4a"), sede / SECA_MATA) if quadro > 2 else Color.WHITE
 		draw_texture_rect_region(desenhos, Rect2(-16, -32, 32, 48), Rect2(quadro * 32, 0, 32, 48), cor)
 	if com_sede():
 		desenhar_gota(self, Vector2(11, -20), 4.0)
+
+
+## Uma lâmpada roxa em cima de cada canteiro, com o facho dela.
+func _desenhar_lampada() -> void:
+	for x: float in [-9.0, 8.0]:
+		draw_rect(Rect2(x, -46, 1, 6), Color("#14151b"))
+	draw_rect(Rect2(-13, -41, 26, 5), Color("#14151b"))
+	draw_rect(Rect2(-12, -40, 24, 3), Color("#f3c4ff") if com_luz() else Color("#565064"))
+	if com_luz():
+		draw_colored_polygon(PackedVector2Array([Vector2(-12, -36), Vector2(12, -36), Vector2(17, 12), Vector2(-17, 12)]), Color(0.82, 0.45, 1.0, 0.2))
 
 
 static func desenhar_gota(onde: CanvasItem, centro: Vector2, raio: float, cheia := true) -> void:

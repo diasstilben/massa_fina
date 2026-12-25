@@ -17,7 +17,7 @@ const LISTA := {
 	"bunker_maior": {"preco": 400_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
 	"contador": {"preco": 200_00, "sobe": 1.55, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
 	"irrigacao": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
-	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "As plantas crescem mais rápido."},
+	"estufa": {"preco": 200_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
 	"lavadora": {"preco": 150_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.

@@ -17,6 +17,7 @@ const VIDA_RECUPERADA := 0.5 # por segundo, bem alimentado
 ## O que acontece quando a vida acaba ainda não foi decidido, então ela para aqui.
 const VIDA_MINIMA := 5.0
 const BARRIGA_CHEIA := 95.0
+const POPULARIDADE_INICIAL := 8.0
 const ESPACOS := 6
 const MAXIMO_POR_ESPACO := 5
 const MAXIMO_NA_DESPENSA := 20
@@ -49,6 +50,9 @@ var extrato: Array[Dictionary] = []
 
 ## De 0 a 100. No alto, a polícia desconfia da pizzaria.
 var suspeita: float
+
+## De 0 a 100. Pouca gente conhece a pizzaria no começo.
+var popularidade: float
 
 ## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
@@ -90,6 +94,7 @@ func recomecar() -> void:
 	meta = 0
 	meta_comecou_em = 0
 	suspeita = 0.0
+	popularidade = POPULARIDADE_INICIAL
 	agua = 0
 	_esvaziar(mochila, ESPACOS)
 	_esvaziar(bau, TAMANHOS_DO_BAU[0])
@@ -313,6 +318,13 @@ func perder_ilegais() -> void:
 
 func suspeitar(quanto: float) -> void:
 	suspeita = clampf(suspeita + quanto, 0.0, MAXIMO)
+
+
+## Muda a popularidade. Quanto mais famosa a pizzaria, mais difícil impressionar.
+func agradar(quanto: float) -> void:
+	if quanto > 0.0:
+		quanto *= 1.2 - popularidade / MAXIMO
+	popularidade = clampf(popularidade + quanto, 0.0, MAXIMO)
 
 
 ## Tem algo na mochila que a polícia não pode ver?

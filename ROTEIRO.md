@@ -32,7 +32,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
 - O que sai do bunker é vendido no balcão, para um sujeito de capuz que só aparece quando há pacote. É assim que entra dinheiro sujo.
 - A pizzaria funciona das 10h às 23h.
-- Quem chega ao balcão conversa cara a cara com o personagem. São poucos clientes, para ter mais conversa. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
+- Quem chega ao balcão conversa cara a cara com o personagem. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
 - A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno.
 - A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
 - O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro.
@@ -41,6 +41,10 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - Dá para tentar subornar qualquer policial na rua. Se ele aceita, a suspeita desce e o dinheiro vai embora. Se recusa, a suspeita sobe.
+- A pizzaria tem popularidade, em cinco estrelas. No começo vem um cliente de cada vez. Atender bem aumenta, e cliente que vai embora diminui e levanta suspeita.
+- Dá para conversar com quem passa na rua, e cada pessoa do bairro tem os próprios assuntos.
+- As plantas crescem com lâmpadas, porque o bunker não tem sol. A luz tem conta todo dia, e às vezes o disjuntor cai.
+- O jogo tem som e uma tela inicial. O save vem depois, quando o resto estiver funcionando bem.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
 - O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.

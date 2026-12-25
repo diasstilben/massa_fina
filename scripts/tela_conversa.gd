@@ -1,8 +1,8 @@
 class_name TelaConversa
 extends Menu
-## Cara a cara com quem está no balcão: ele de frente, o personagem de costas. Cliente
-## puxa assunto e pede a pizza; o sujeito suspeito negocia o que sai do bunker. As falas
-## estão em falas.gd.
+## Cara a cara com alguém: ele de frente, o personagem de costas. No balcão, cliente
+## puxa assunto e pede a pizza, e o sujeito suspeito negocia o que sai do bunker. Na rua,
+## é só um papo, que deixa a pizzaria mais conhecida. As falas estão em falas.gd.
 
 const TAMANHO := Vector2(620, 446)
 const ESQUERDA := 96.0 # deixa livre o canto da direita, com o mapa e a suspeita
@@ -14,6 +14,8 @@ const SILABA := 0.075 # segundos entre um som e outro da fala
 ## Quanto ele pede a mais ao pechinchar, e a chance de o suspeito aceitar.
 const A_MAIS := 1.3
 const CHANCE_DE_PAGAR_MAIS := 0.55
+## Quanto um papo na rua muda a popularidade.
+const PAPO_NA_RUA := 0.8
 
 @export var gente: Texture2D
 @export var pizzas: Texture2D
@@ -27,23 +29,34 @@ var _fala := ""
 var _opcoes: Array[Dictionary] = []
 var _idade_da_fala := 0.0
 var _proxima_silaba := 0.0
+var _na_rua := false
+## De o cliente perguntar mais uma coisa antes de pedir. Só uma vez por conversa.
+var chance_de_continuar := 0.5
+var _continuou := false
 
 
 func abrir(cliente: Pessoa) -> void:
 	_cliente = cliente
 	_cliente.conversando = true
+	_na_rua = _cliente.fase == Pessoa.Fase.PASSEANDO
+	_continuou = false
 	mostrar()
 	na_frente.hide()
-	if _cliente.suspeito:
-		_dizer(Falas.SUSPEITOS.pick_random(), [["Sei do que você está falando.", _propor], ["Aqui só vende pizza, amigo.", _dispensar]])
+	if _na_rua:
+		_puxar_assunto(Falas.sortear("rua", Falas.NA_RUA))
+	elif _cliente.suspeito:
+		_dizer(Falas.sortear("suspeito", Falas.SUSPEITOS), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
 	elif _cliente.conversou:
-		_pedir("Então, como eu dizia...")
+		_pedir(Falas.VOLTANDO.pick_random())
 	else:
-		var conversa: Array = (Falas.POLICIAIS if _cliente.policial else Falas.CLIENTES).pick_random()
-		var respostas := [[conversa[1][0], _responder.bind(conversa[1][1], 1)], [conversa[2][0], _responder.bind(conversa[2][1], -1)]]
-		# A simpática não fica sempre no mesmo lugar
-		respostas.shuffle()
-		_dizer(conversa[0], respostas)
+		_puxar_assunto(Falas.conversa(Falas.NOMES[_cliente.aparencia()], _cliente.policial, Estado.popularidade))
+
+
+func _puxar_assunto(conversa: Array) -> void:
+	var respostas := [[conversa[1][0], _responder.bind(conversa[1][1], 1)], [conversa[2][0], _responder.bind(conversa[2][1], -1)]]
+	# A simpática não fica sempre no mesmo lugar
+	respostas.shuffle()
+	_dizer(conversa[0], respostas)
 
 
 func fechar() -> void:
@@ -64,7 +77,7 @@ func _process(delta: float) -> void:
 		var voz := 0.6 if _cliente.suspeito else 0.85 + _cliente.aparencia() * 37 % 10 * 0.07
 		Som.tocar("voz", 0.0, voz * randf_range(0.93, 1.07))
 	# Cansou, foi embora ou começou uma batida
-	if visible and (not is_instance_valid(_cliente) or _cliente.fase != Pessoa.Fase.QUER_PEDIR or pizzaria.policia.em_batida):
+	if visible and (not is_instance_valid(_cliente) or _cliente.fase != (Pessoa.Fase.PASSEANDO if _na_rua else Pessoa.Fase.QUER_PEDIR) or pizzaria.policia.em_batida):
 		fechar()
 
 
@@ -84,11 +97,29 @@ func _falou_tudo() -> bool:
 # --- cliente comum e policial ---
 
 func _responder(reacao: String, humor: int) -> void:
-	_cliente.humor = humor
+	if _na_rua:
+		_cliente.sem_conversa = Pessoa.DESCANSO_DA_CONVERSA
+		_cliente.estrela(humor)
+		pizzaria.mudar_popularidade(PAPO_NA_RUA * humor)
+		_dizer(reacao, [["Até mais!" if humor > 0 else "Tchau.", fechar]])
+		return
+	_cliente.humor = clampi(_cliente.humor + humor, -1, 1)
 	_cliente.conversou = true
 	if _cliente.policial:
 		Estado.suspeitar(Falas.BOA_COM_POLICIAL if humor > 0 else Falas.RUIM_COM_POLICIAL)
+	elif not _continuou and randf() < chance_de_continuar:
+		_continuar(reacao)
+		return
 	_pedir(reacao)
+
+
+## Mais uma pergunta, com três respostas.
+func _continuar(reacao: String) -> void:
+	_continuou = true
+	var segunda: Array = Falas.sortear("segunda", Falas.SEGUNDAS)
+	var respostas: Array = segunda[1].map(func(s: Array) -> Array: return [s[0], _responder.bind(s[1], s[2])])
+	respostas.shuffle()
+	_dizer(reacao + "\n" + segunda[0], respostas)
 
 
 func _pedir(antes: String) -> void:
@@ -132,9 +163,9 @@ func _preco_maior() -> int:
 
 func _pechinchar() -> void:
 	if randf() < CHANCE_DE_PAGAR_MAIS:
-		_combinar(_preco_maior(), "Tá caro, hein... mas eu pago. Cadê?")
+		_combinar(_preco_maior(), Falas.PECHINCHOU.pick_random())
 	else:
-		_dizer("Tá maluco? É %s ou nada." % _em_reais(_preco()), [
+		_dizer(Falas.NAO_PAGOU.pick_random() % _em_reais(_preco()), [
 			["Tá bom, %s." % _em_reais(_preco()), _combinar.bind(_preco(), "Agora sim. Cadê?")], ["Então nada feito.", _dispensar]])
 
 
@@ -199,12 +230,15 @@ func _draw() -> void:
 	_escurecer()
 	var painel := _painel()
 	var canto := painel.position
-	var cor := Color("#5a3a78") if _cliente.suspeito else Color("#3a4d7a") if _cliente.policial else Color("#a8442f")
+	var cor := Color("#5a3a78") if _cliente.suspeito else Color("#3a4d7a") if _cliente.policial else Color("#3f7a4a") if _na_rua else Color("#a8442f")
 	_redondo(Rect2(canto + Vector2(0, 7), painel.size).grow(6), Color(0, 0, 0, 0.35), 12)
 	_redondo(painel.grow(5), COR_ESCURO, 8)
 	_redondo(painel.grow(3), cor.lightened(0.3), 6)
 	draw_rect(painel, Color("#1d1a22"))
-	_desenhar_parede(canto)
+	if _na_rua:
+		_desenhar_rua(canto)
+	else:
+		_desenhar_parede(canto)
 	_desenhar_gente(canto)
 
 	# O nome em cima do balão
@@ -226,6 +260,42 @@ func _draw() -> void:
 			_escrever(">", area.position + Vector2(10, 16), 12, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_LEFT, false)
 		_escrever(_opcoes[i].texto, area.position + Vector2(26, 16), area.size.x - 34, 13, COR_TEXTO if _falou_tudo() else COR_FRACO, HORIZONTAL_ALIGNMENT_LEFT, false)
 	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"], ["Esc", "já volto"]], Vector2(painel.get_center().x, painel.end.y - 23))
+
+
+## O céu da hora, as casas do outro lado e a calçada.
+func _desenhar_rua(canto: Vector2) -> void:
+	var de_noite := Relogio.hora() >= 18.5 or Relogio.hora() < 6.0
+	draw_rect(Rect2(canto, Vector2(TAMANHO.x, CENA)), Color("#2b2c56") if de_noite else Color("#93d2ea"))
+	for i in 7:
+		var onde := canto + Vector2(30 + i * 88 % 590, 14 + i * 37 % 46)
+		if de_noite:
+			draw_rect(Rect2(onde, Vector2(3, 3)), Color("#f4f1e6"))
+		elif i % 2 == 0:
+			draw_rect(Rect2(onde, Vector2(64, 10)), Color(1, 1, 1, 0.75))
+			draw_rect(Rect2(onde + Vector2(14, -8), Vector2(32, 10)), Color(1, 1, 1, 0.75))
+	var casas := [["#d98a5a", 128, 104], ["#7fae8a", 100, 78], ["#e0bd6a", 140, 118], ["#b87a9a", 116, 92], ["#7d96c4", 136, 108]]
+	var x := 0.0
+	for casa: Array in casas:
+		var cor := Color(casa[0]).darkened(0.5 if de_noite else 0.0)
+		var parede := Rect2(canto + Vector2(x, 184 - casa[2]), Vector2(casa[1], casa[2]))
+		draw_rect(parede, cor)
+		draw_rect(Rect2(parede.position, Vector2(casa[1], 9)), cor.darkened(0.35))
+		draw_rect(Rect2(parede.position, Vector2(3, casa[2])), cor.darkened(0.2))
+		for j in 2:
+			var janela := Rect2(parede.position + Vector2(18 + j * (casa[1] - 64), 26), Vector2(28, 26))
+			draw_rect(janela.grow(3), cor.darkened(0.4))
+			draw_rect(janela, Color("#ffd98a") if de_noite and (int(x) + j) % 3 != 0 else Color("#5a7f94").darkened(0.4 if de_noite else 0.0))
+		x += casa[1]
+	var calcada := Color("#6d6a7c") if de_noite else Color("#b9b6ac")
+	draw_rect(Rect2(canto + Vector2(0, 184), Vector2(TAMANHO.x, CENA - 184)), calcada)
+	draw_rect(Rect2(canto + Vector2(0, 184), Vector2(TAMANHO.x, 4)), calcada.darkened(0.3))
+	draw_rect(Rect2(canto + Vector2(0, 218), Vector2(TAMANHO.x, 2)), calcada.darkened(0.15))
+	for i in 11:
+		draw_rect(Rect2(canto + Vector2(i * 62, 188), Vector2(2, CENA - 188)), calcada.darkened(0.15))
+	# A sombra de quem está falando
+	draw_set_transform(canto + Vector2(430, 200), 0.0, Vector2(1.0, 0.18))
+	draw_circle(Vector2.ZERO, 58.0, Color(0, 0, 0, 0.28))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A parede da pizzaria, com o cardápio.
@@ -258,11 +328,12 @@ func _desenhar_gente(canto: Vector2) -> void:
 	# Quem está falando balança um pouco
 	var balanca := 0.0 if _falou_tudo() else roundf(sin(_idade * 16.0)) * 2.0
 	draw_texture_rect_region(gente, Rect2(canto + Vector2(350, 22 + balanca), Vector2(160, 180)), Rect2(_cliente.aparencia() * 128, 0, 32, 36))
-	draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, CENA - BALCAO)), Color("#7a4a2a"))
-	draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 14)), Color("#b9793f"))
-	draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 3)), Color("#d99a5a"))
-	for x in range(0, int(TAMANHO.x), 62):
-		draw_rect(Rect2(canto + Vector2(x, BALCAO + 14), Vector2(2, CENA - BALCAO - 14)), Color("#5e371e"))
+	if not _na_rua:
+		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, CENA - BALCAO)), Color("#7a4a2a"))
+		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 14)), Color("#b9793f"))
+		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 3)), Color("#d99a5a"))
+		for x in range(0, int(TAMANHO.x), 62):
+			draw_rect(Rect2(canto + Vector2(x, BALCAO + 14), Vector2(2, CENA - BALCAO - 14)), Color("#5e371e"))
 	if _cliente.suspeito and _cliente.vontade:
 		_item(_cliente.vontade, Rect2(canto + Vector2(530, BALCAO - 38), Vector2(48, 48)), Color(1, 1, 1, 0.95))
 	elif _cliente.vontade:

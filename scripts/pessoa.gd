@@ -13,6 +13,10 @@ const TEMPO_DO_PAGO := 2.2
 ## Quanto tempo leva para sentir fome de pizza de novo.
 const DESCANSO := 120.0
 const PASSOS_POR_SEGUNDO := 7.0
+## Até topar outra conversa na rua.
+const DESCANSO_DA_CONVERSA := 180.0
+## Quem passa a esta distância do personagem às vezes solta uma frase.
+const PERTO := 170.0
 
 ## Folha com as pizzas prontas, para o balão do pedido.
 @export var pizzas: Texture2D
@@ -61,6 +65,11 @@ var _lado := Jogador.Lado.BAIXO
 var _pago := ""
 var _cor_do_pago := Color.WHITE
 var _desde_o_pago := INF
+## 1 ou -1 enquanto a estrela da popularidade sobe na cabeça.
+var _estrela := 0
+var _frase := ""
+var _resta_da_frase := 0.0
+var _proxima_frase := randf_range(6.0, 40.0)
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _balao: Node2D = $Balao
@@ -84,6 +93,7 @@ func _physics_process(delta: float) -> void:
 	descanso -= delta
 	sem_conversa -= delta
 	_desde_o_pago += delta
+	_resta_da_frase -= delta
 	if conversando:
 		_olhar_para(_pizzaria.jogador.position)
 		_desenhar_corpo(false, delta)
@@ -91,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	var andando := _andar(delta)
 	match fase:
 		Fase.PASSEANDO:
+			_falar_sozinho(delta)
 			if not andando:
 				_pausa -= delta
 				if _pausa <= 0.0:
@@ -129,6 +140,28 @@ func _olhar_para(onde: Vector2) -> void:
 		_lado = Jogador.Lado.DIREITA if falta.x > 0 else Jogador.Lado.ESQUERDA
 	else:
 		_lado = Jogador.Lado.BAIXO if falta.y > 0 else Jogador.Lado.CIMA
+
+
+## Um balão com uma frase curta.
+func falar(frase: String, tempo := 2.6) -> void:
+	_frase = frase
+	_resta_da_frase = tempo
+
+
+func _falar_sozinho(delta: float) -> void:
+	_proxima_frase -= delta
+	if _proxima_frase <= 0.0:
+		_proxima_frase = randf_range(30.0, 70.0)
+		if not policial and not suspeito and position.distance_to(_pizzaria.jogador.position) < PERTO:
+			falar(Falas.sortear("passando", Falas.PASSANDO))
+
+
+## A popularidade subiu ou desceu por causa desta pessoa.
+func estrela(lado: int) -> void:
+	_estrela = lado
+	if _desde_o_pago >= TEMPO_DO_PAGO:
+		_pago = ""
+	_desde_o_pago = 0.0
 
 
 func aparencia() -> int:
@@ -203,7 +236,7 @@ func _cumprir(delta: float) -> void:
 # --- cliente ---
 
 func livre() -> bool:
-	return fase == Fase.PASSEANDO and descanso <= 0.0
+	return fase == Fase.PASSEANDO and descanso <= 0.0 and not conversando
 
 
 func virar_cliente(no_balcao: int, na_cadeira: int) -> void:
@@ -253,8 +286,13 @@ func da_para_subornar() -> bool:
 	return policial and sem_conversa <= 0.0 and fase in [Fase.PASSEANDO, Fase.INVESTIGANDO]
 
 
+## Quem está só passeando topa um dedo de prosa.
+func da_para_conversar() -> bool:
+	return fase == Fase.PASSEANDO and not policial and not suspeito and sem_conversa <= 0.0
+
+
 func disponivel() -> bool:
-	return da_para_subornar() or fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
+	return da_para_subornar() or da_para_conversar() or fase in [Fase.QUER_PEDIR, Fase.BATIDA] or fase == Fase.ESPERANDO and _da_para_entregar()
 
 
 func _da_para_entregar() -> bool:
@@ -264,6 +302,8 @@ func _da_para_entregar() -> bool:
 func dica() -> String:
 	if da_para_subornar():
 		return "E: subornar o policial"
+	if da_para_conversar():
+		return "E: conversar"
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
 	if fase == Fase.QUER_PEDIR:
@@ -276,13 +316,16 @@ func interagir() -> void:
 		_pizzaria.policia.quer_subornar.emit(self)
 	elif fase == Fase.BATIDA:
 		_pizzaria.policia.subornar()
-	elif fase == Fase.QUER_PEDIR:
+	elif fase == Fase.QUER_PEDIR or da_para_conversar():
 		_pizzaria.quer_conversar.emit(self)
 	elif disponivel():
 		if Pizzaria.e_especial(pedido):
 			_pizzaria.entregar_especial(self)
 		else:
 			_pizzaria.jogador.carregando = ""
+		falar((Falas.RECEBEU_MAL if humor < 0 else Falas.RECEBEU_BEM if humor > 0 and paciencia > paciencia_total / 2.0 else Falas.RECEBEU).pick_random())
+		if not Pizzaria.e_especial(pedido):
+			estrela(-1 if humor < 0 else 1)
 		_pagar()
 		_esperar(Fase.COMENDO, TEMPO_COMENDO)
 
@@ -299,6 +342,7 @@ func atender() -> void:
 func receber_no_balcao() -> void:
 	pedido = vontade
 	_pizzaria.entregar_especial(self)
+	_estrela = 0
 	_pagar()
 	sair()
 
@@ -321,12 +365,30 @@ func _desenhar_corpo(andando: bool, delta: float) -> void:
 	_balao.queue_redraw()
 
 
+func _desenhar_frase() -> void:
+	var largura := ThemeDB.fallback_font.get_string_size(_frase, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 14.0
+	var caixa := Rect2(roundf(-largura / 2.0), -68, largura, 22)
+	_balao.draw_colored_polygon(PackedVector2Array([Vector2(-5, -47), Vector2(5, -47), Vector2(0, -40)]), Color("#14151b"))
+	_balao.draw_rect(caixa.grow(1.5), Color("#14151b"))
+	_balao.draw_rect(caixa, Color("#f4f1e6"))
+	_balao.draw_string(ThemeDB.fallback_font, caixa.position + Vector2(7, 16), _frase, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#241a1c"))
+
+
 func _desenhar_balao() -> void:
 	if _desde_o_pago < TEMPO_DO_PAGO:
 		var onde := Vector2(-60, -82 - _desde_o_pago * 14.0)
 		var forca := clampf((TEMPO_DO_PAGO - _desde_o_pago) * 2.0, 0.0, 1.0)
 		_balao.draw_string_outline(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(Color("#14151b"), forca))
 		_balao.draw_string(ThemeDB.fallback_font, onde, _pago, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(_cor_do_pago, forca))
+		if _estrela:
+			var ao_lado := ThemeDB.fallback_font.get_string_size(_pago, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0 + 13.0 if _pago else 0.0
+			var centro := onde + Vector2(60.0 + ao_lado, -6.0)
+			BarraPopularidade.desenhar_estrela(_balao, centro, 8.0, 1.0, Color(BarraPopularidade.COR_CHEIA if _estrela > 0 else BarraPopularidade.COR_CAIU, forca))
+	else:
+		_estrela = 0
+	if _resta_da_frase > 0.0 and not conversando:
+		_desenhar_frase()
+		return
 	if fase in [Fase.INVESTIGANDO, Fase.BATIDA]:
 		var sinal := "!" if fase == Fase.BATIDA else "?"
 		_balao.draw_string_outline(ThemeDB.fallback_font, Vector2(-15, -44), sinal, HORIZONTAL_ALIGNMENT_CENTER, 30, 24, 6, Color("#14151b"))

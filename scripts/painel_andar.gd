@@ -44,8 +44,9 @@ func _draw() -> void:
 func _do_bunker() -> void:
 	var canteiros := bunker.canteiros()
 	var prontas := bunker.prontas()
-	_caixa("Bunker", "%d no ponto" % prontas if prontas else "%d com sede" % bunker.com_sede() if bunker.com_sede() else "tudo certo",
-		COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, ceili(canteiros.size() / float(COLUNAS)), 20.0)
+	var escuro := bunker.no_escuro()
+	_caixa("Bunker", "no escuro!" if escuro else "%d no ponto" % prontas if prontas else "%d com sede" % bunker.com_sede() if bunker.com_sede() else "tudo certo",
+		(COR_RUIM if _pisca() else COR_PRONTO) if escuro else COR_PRONTO if prontas else COR_AGUA if bunker.com_sede() else COR_FRACO, ceili(canteiros.size() / float(COLUNAS)), 20.0)
 	var maquina := bunker.lavadora()
 	var y := _area(canteiros.size() - 1).end.y + 14
 	_escrever("Lavadora", Vector2(MARGEM, y + 3), 60, 11, COR_FRACO)
@@ -69,7 +70,7 @@ func _do_bunker() -> void:
 			continue
 		for quadro in c.quadros():
 			# Só a parte de cima do canteiro, para caber
-			draw_texture_rect_region(plantas, Rect2(area.position + Vector2(6, 1), Vector2(26, 32)), Rect2(quadro * 32, 1, 32, 40))
+			draw_texture_rect_region(plantas, Rect2(area.position + Vector2(6, 1), Vector2(26, 32)), Rect2(quadro * 32, 1, 32, 40), Color("#6a6488") if escuro else Color.WHITE)
 		if c.fase == Canteiro.Fase.CRESCENDO:
 			_barra(area, c.quanto_cresceu(), COR_BOM)
 		if c.com_sede():

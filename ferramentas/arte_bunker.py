@@ -120,6 +120,18 @@ def lavadora():
     return contornar(im)
 
 
+def quadro_de_luz():
+    # A alavanca e a luzinha sao desenhadas pelo jogo
+    im, d = novo(32, 48)
+    d.line((15, 0, 15, 6), fill="#6d6f7c", width=2)
+    d.rounded_rectangle((6, 6, 25, 28), 2, fill="#8f9ca8")
+    d.rectangle((7, 7, 24, 8), fill="#c3ccd4")
+    d.rectangle((8, 10, 23, 26), fill="#5b6672")
+    d.rectangle((9, 10, 17, 26), fill="#39424c")
+    d.polygon([(21, 16), (19, 20), (21, 20), (19, 25), (23, 19), (21, 19), (22, 16)], fill="#ffd35a")
+    return contornar(im)
+
+
 def terra(cor, luz, escura):
     im, d = novo(32, 48)
     d.rounded_rectangle((1, 20, 30, 45), 3, fill="#7a5233")
@@ -202,7 +214,7 @@ plantas = [lugar(), terra("#6e4d36", "#8f6a4c", "#543824"), terra("#3f2a20", "#5
 folha_p = Image.new("RGBA", (32 * len(plantas), 48), (0, 0, 0, 0))
 for n, q in enumerate(plantas):
     folha_p.paste(q, (n * 32, 0))
-tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "plantas": folha_p}
+tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "quadro_de_luz": quadro_de_luz(), "plantas": folha_p}
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
 print(len(tudo), "desenhos do bunker")

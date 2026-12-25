@@ -10,7 +10,7 @@ const FOTOS := [
 	["bau", Vector2(20.5, 40.6), 10.0], ["celular", Vector2(18.5, 35), 12.5], ["loja", Vector2(18.5, 35), 12.5],
 	["bicicleta", Vector2(21.5, 27.9), 15.0], ["noite", Vector2(23.5, 21.6), 21.0],
 	["atendimento", Vector2(22.6, 16.4), 19.2],
-	["bunker", Vector2(14.5, 85.3), 11.0], ["lavar", Vector2(15, 82.9), 11.0], ["entrega", Vector2(18.2, 18.3), 19.2],
+	["papo", Vector2(28.6, 21.2), 16.0], ["bunker", Vector2(14.5, 85.3), 11.0], ["escuro", Vector2(17.4, 83.3), 11.0], ["lavar", Vector2(15, 82.9), 11.0], ["entrega", Vector2(18.2, 18.3), 19.2],
 	["plantar", Vector2(17.2, 87.5), 11.0], ["despensa", Vector2(22.5, 12.7), 11.0], ["sementes", Vector2(18.5, 35), 12.5],
 	["conversa", Vector2(18.5, 35), 20.0], ["banco", Vector2(18.5, 35), 15.0],
 	["metas", Vector2(18.5, 35), 12.5], ["obras", Vector2(18.5, 35), 12.5], ["garagem", Vector2(18.5, 35), 12.5],
@@ -52,6 +52,7 @@ func _rodar() -> void:
 		await process_frame
 		if f[0] != "rua":
 			cena.get_node("Tela/Avisos")._cartoes.clear()
+			cena.get_node("Tela/Avisos").queue_redraw()
 		j.position = f[1] * 32
 		_preparar(f[0], estado)
 		if f[0] in ["balcao", "suspeito", "ampliada", "cozinha", "bunker_maior", "espaco"]:
@@ -164,11 +165,21 @@ func _preparar(foto: String, estado: Node) -> void:
 		"atendimento":
 			_encher_a_pizzaria(estado)
 			estado.meta = 5
+		"papo":
+			var p: Node2D = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return q.da_para_conversar() and q.aparencia() in [0, 2, 4, 6, 8])[0]
+			var tela: Control = cena.get_node("Tela/TelaConversa")
+			p.position = Vector2(27.6, 21.0) * 32
+			p._caminho.clear()
+			tela.abrir(p)
+			tela._puxar_assunto(load("res://scripts/falas.gd").NA_RUA[0])
+			tela._idade_da_fala = 1000.0
+		"escuro": cena.get_node("Bunker").quadro_de_luz().ligado = false
 		"bunker":
 			_encher_o_bunker(estado)
 			cena.get_node("Bunker/Lavadora").valor = 100_00
 			cena.get_node("Bunker/Lavadora").resta = 22.0
 		"lavar":
+			cena.get_node("Bunker").quadro_de_luz().ligado = true
 			var onde := j.position
 			cena.trocar_de_andar(true)
 			j.position = onde
@@ -317,6 +328,7 @@ func _encher_a_pizzaria(estado: Node) -> void:
 	piz.alternar()
 	piz._proximo_cliente = 9999.0
 	estado.suspeita = 35.0
+	estado.popularidade = 46.0
 	var gente: Array = cena.get_node("Gente").pessoas()
 	var policial: Node2D = gente.filter(func(p: Node) -> bool: return p.policial)[0]
 	var quem: Array = gente.filter(func(p: Node) -> bool: return not p.policial).slice(0, 3)

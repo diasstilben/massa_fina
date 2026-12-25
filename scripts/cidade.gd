@@ -154,6 +154,7 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 func _physics_process(_delta: float) -> void:
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
+	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
 	if _jogador.veiculo == null:

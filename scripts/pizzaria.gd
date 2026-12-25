@@ -55,9 +55,18 @@ const CLIENTE_VE_OS_FUNDOS := 1.0
 const POLICIAL_PERTO_DE_ILEGAL := 3.0
 const ESQUECIMENTO := 0.1
 # Suspeita, de uma vez
-const CLIENTE_IRRITADO := 2.0
+const CLIENTE_IRRITADO := 5.0
 const POLICIAL_SATISFEITO := -5.0
 const POLICIAL_VE_A_ENTREGA := 25.0
+# Popularidade, de uma vez
+const BEM_SERVIDO := 1.5
+const SERVIDO_RAPIDO := 0.5
+const BEM_TRATADO := 1.0
+const MAL_TRATADO := -1.5
+const CLIENTE_PERDIDO := -5.0
+const LACRADA := -10.0
+## De quanto em quanto a popularidade traz mais um cliente ao mesmo tempo.
+const POPULARIDADE_POR_CLIENTE := 15.0
 
 var aberta := false
 ## Sabores anotados que ainda não foram para o forno, em ordem.
@@ -115,11 +124,23 @@ static func preco_de(sabor: String) -> int:
 	return roundi(CARDAPIO[sabor].preco * Obras.fator("receita") / 50.0) * 50
 
 
-## Segundos até o próximo cliente: poucos, para dar tempo de conversar. De noite o
+## Segundos até o próximo cliente. A popularidade traz mais gente, e de noite o
 ## movimento é maior.
 func espera_do_cliente() -> float:
-	var espera := randf_range(16.0, 26.0) if Relogio.hora() >= 18.0 else randf_range(24.0, 40.0)
+	var espera := lerpf(46.0, 14.0, Estado.popularidade / Estado.MAXIMO) * randf_range(0.8, 1.2)
+	if Relogio.hora() >= 18.0:
+		espera *= 0.65
 	return maxf(espera * Obras.fator("fama"), 1.5)
+
+
+## Quantos clientes para atender ao mesmo tempo. No começo, é um de cada vez.
+static func movimento() -> int:
+	return 1 + int(Estado.popularidade / POPULARIDADE_POR_CLIENTE)
+
+
+## Quem ainda vai pedir ou espera a comida.
+func para_atender() -> int:
+	return clientes().filter(func(p: Pessoa) -> bool: return p.fase != Pessoa.Fase.COMENDO).size()
 
 
 func policiais() -> Array[Pessoa]:
@@ -185,6 +206,7 @@ func interditada() -> bool:
 
 func interditar(minutos: float) -> void:
 	interditada_ate = Relogio.minutos + minutos
+	Estado.agradar(LACRADA)
 	queue_redraw()
 
 
@@ -235,8 +257,11 @@ func _physics_process(delta: float) -> void:
 		fechar("Deu %dh: fim de expediente." % FECHA)
 	_proximo_cliente -= delta
 	if aberta and _proximo_cliente <= 0.0:
-		_proximo_cliente = espera_do_cliente()
-		chamar_cliente()
+		if para_atender() < movimento():
+			_proximo_cliente = espera_do_cliente()
+			chamar_cliente()
+		else:
+			_proximo_cliente = 4.0
 	_cuidar_da_porta()
 	_vigiar(delta)
 
@@ -311,6 +336,7 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	atendidos += 1
 	Estado.contar("entregar")
 	Estado.contar("pizza")
+	mudar_popularidade(MAL_TRATADO if cliente.humor < 0 else BEM_SERVIDO + BEM_TRATADO * cliente.humor + (SERVIDO_RAPIDO if rapidez > 0.5 else 0.0))
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)
 	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
@@ -333,10 +359,24 @@ func tocar_campainha() -> void:
 		avisou.emit("Ding! Cliente no balcão.", 3.0, "cliente")
 
 
-## Cansou de esperar.
+## Conta para o jogador quando passa a vir mais ou menos gente.
+func mudar_popularidade(quanto: float) -> void:
+	var antes := movimento()
+	Estado.agradar(quanto)
+	if movimento() > antes:
+		avisou.emit("A pizzaria está mais conhecida: vem mais gente!", 4.0, "cliente", "bom")
+	elif movimento() < antes:
+		avisou.emit("A fama caiu: vai vir menos gente.", 4.0, "cliente", "ruim")
+
+
+## Cansou de esperar: sai falando mal, e isso chama atenção.
 func perder_cliente(cliente: Pessoa) -> void:
 	pedidos.erase(cliente.pedido)
 	Estado.suspeitar(CLIENTE_IRRITADO)
+	if not cliente.suspeito:
+		mudar_popularidade(CLIENTE_PERDIDO)
+	cliente.falar(Falas.DESISTIU.pick_random(), 3.5)
+	cliente.estrela(-1)
 	avisou.emit("Um cliente cansou de esperar!", 3.0, "cliente", "ruim")
 	cliente.sair()
 

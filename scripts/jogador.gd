@@ -169,8 +169,11 @@ func _alvo_mais_perto() -> Node2D:
 		if alvo.has_method("disponivel") and not alvo.disponivel():
 			continue
 		var distancia := global_position.distance_squared_to(alvo.global_position)
-		# Atender uma pessoa vem antes de mexer nas coisas em volta. Subornar, não
-		if alvo is Pessoa and not alvo.da_para_subornar():
+		# Atender uma pessoa vem antes de mexer nas coisas em volta. Subornar, não, e
+		# bater papo com quem passa fica por último
+		if alvo is Pessoa and alvo.da_para_conversar():
+			distancia = distancia * 4.0 + 400.0
+		elif alvo is Pessoa and not alvo.da_para_subornar():
 			distancia *= 0.1
 		# A geladeira fica colada na porta dos fundos
 		elif alvo is Geladeira and alvo.tem_pizza_para_montar():

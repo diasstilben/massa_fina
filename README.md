@@ -2,9 +2,9 @@
 
 Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
+![Tela inicial, com a pizzaria em cima e o bunker embaixo](prints/inicio.webp)
 
-O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, andar pelo bairro, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, andar pelo bairro, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo, e o botão Continuar fica apagado. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
 ## A casa e as roupas
 
@@ -22,6 +22,8 @@ Quando algo está dando errado, aparece um aviso vermelho com o que acontece se 
 
 ## A pizzaria funcionando
 
+![A pizzaria, com a porta dos fundos aberta](prints/pizzaria.webp)
+
 ![Pizzaria com clientes sentados, um policial na mesa e a barra de suspeita](prints/atendimento.webp)
 
 A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha quando quiser.
@@ -36,11 +38,28 @@ A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha q
 
 ![Conversa cara a cara no balcão, com duas respostas para escolher](prints/balcao.webp)
 
-Cada cliente puxa um assunto antes de pedir. Quem é bem tratado espera mais e dá gorjeta maior. Quem é maltratado não deixa nada. Com policial, a sua resposta muda a suspeita.
+Cada cliente puxa um assunto antes de pedir, e às vezes faz mais uma pergunta. Cada pessoa do bairro tem as próprias histórias. Quem é bem tratado espera mais e dá gorjeta maior. Quem é maltratado não deixa nada. Com policial, a sua resposta muda a suspeita.
 
 ![Seta verde em cima do cliente que pediu a pizza](prints/entrega.webp)
 
-Os ingredientes ficam na despensa da cozinha:
+### Popularidade
+
+As cinco estrelas no canto da tela mostram a popularidade da pizzaria. No começo, quase ninguém a conhece, e vem um cliente de cada vez. Com mais estrelas, vêm mais clientes, e mais de um ao mesmo tempo.
+
+| O que acontece | Popularidade |
+| --- | --- |
+| O cliente recebe a pizza | Sobe. Sobe mais se você foi simpático e rápido |
+| Você trata mal um cliente | Desce |
+| O cliente cansa de esperar e vai embora | Desce bastante, e a suspeita sobe |
+| A polícia lacra a pizzaria | Desce bastante |
+
+Também dá para conversar com quem passa na rua. Ser simpático deixa a pizzaria um pouco mais conhecida.
+
+![Conversa na calçada, com as casas do bairro atrás](prints/papo.webp)
+
+### Ingredientes
+
+Eles ficam na despensa da cozinha:
 
 ![Despensa aberta com farinha, molho, queijo e recheios](prints/despensa.webp)
 
@@ -53,7 +72,7 @@ Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a 
 O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizzaria continua: o canto da tela mostra quem espera no balcão e se a pizza está pronta.
 
 1. Encha o regador no tanque.
-2. Escolha uma semente e regue. A planta só cresce com a terra molhada, e morre se ficar seca por muito tempo.
+2. Escolha uma semente e regue. A planta só cresce com a terra molhada e a lâmpada acesa, e morre se ficar seca por muito tempo.
 3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
 4. Pegue o pacote na estante, ponha na mochila e abra a pizzaria.
 5. Espere o sujeito de capuz aparecer no balcão e fale com ele.
@@ -75,6 +94,15 @@ O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para cr
 | ![Tela com as três sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
 
 Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
+
+### A luz das plantas
+
+![O bunker no escuro, com o aviso de que as plantas pararam de crescer](prints/escuro.webp)
+
+Não entra sol no bunker, então cada canteiro tem uma lâmpada. Elas acendem e apagam na caixa de luz, ao lado do tanque.
+
+- **Conta de luz:** chega à meia-noite e sai do dinheiro limpo. Sem dinheiro, cortam a luz até você pagar.
+- **Disjuntor:** cai de vez em quando. As plantas param de crescer até você descer e religar.
 
 ## Lavar o dinheiro
 
@@ -187,7 +215,7 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 
 1. Baixe a [Godot 4.8](https://godotengine.org/download), versão padrão (não a .NET).
 2. Na tela inicial da Godot, clique em **Importar** e escolha o arquivo `project.godot` desta pasta.
-3. Aperte **F5**.
+3. Aperte **F5** e escolha **Novo jogo**.
 
 | Tecla | Ação |
 | --- | --- |
@@ -197,9 +225,16 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | C | Abrir e guardar o celular |
 | 1 a 6 | Usar o item da mochila |
 | H | Esconder e mostrar as dicas |
+| M | Ligar e desligar o som |
 | F11 | Ligar e desligar a tela cheia |
 | Esc | Voltar ou fechar o menu, sair da tela cheia |
 | F9 | Ganhar dinheiro para testar (só ao rodar pela Godot) |
+
+O jogo tem músicas diferentes para o dia, a noite, o bunker e a batida. O volume da música e dos efeitos muda em **Opções**, na tela inicial:
+
+![Tela de opções, com o volume da música e dos efeitos](prints/opcoes.webp)
+
+Para trocar um som, ponha em `audio/` um arquivo `.ogg` ou `.mp3` com o mesmo nome.
 
 Os números do canto mostram a vida, a fome, o dinheiro limpo (verde) e o dinheiro sujo (roxo).
 

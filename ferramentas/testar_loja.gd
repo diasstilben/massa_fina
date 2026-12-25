@@ -64,15 +64,15 @@ func _no_balcao(p: Node2D) -> void:
 	await _quadros(3)
 
 
-## A resposta que tem esse trecho.
-func _responder(trecho: String) -> void:
+## A resposta que tem esse trecho, ou a que esta nesse lugar da lista.
+func _responder(qual: Variant) -> void:
 	for i in tela._opcoes.size():
-		if trecho in tela._opcoes[i].texto:
+		if i == qual if qual is int else qual in tela._opcoes[i].texto:
 			tela._escolher(i)
 			tela._idade_da_fala = 1000.0
 			await _apertar(KEY_E)
 			return
-	_conferir("achar a resposta " + trecho, false, tela._opcoes)
+	_conferir("achar a resposta %s" % qual, false, tela._opcoes)
 
 
 func _civil() -> Node2D:
@@ -147,9 +147,12 @@ func _testar_cliente() -> void:
 	await _apertar(KEY_E)
 	_conferir("o primeiro toque so termina a fala", tela._opcoes.size() == 2 and tela._falou_tudo())
 	var boa: int = 0
-	for c: Array in load("res://scripts/falas.gd").CLIENTES:
-		for i in 2:
-			boa = i if tela._opcoes[i].texto == c[1][0] else boa
+	tela.chance_de_continuar = 0.0
+	var c: Array = load("res://scripts/falas.gd").CLIENTES[0]
+	tela._puxar_assunto(c)
+	tela._idade_da_fala = 1000.0
+	for i in 2:
+		boa = i if tela._opcoes[i].texto == c[1][0] else boa
 	tela._escolher(boa)
 	await _apertar(KEY_E)
 	_conferir("resposta simpatica agrada, e ele pede", p.humor == 1 and p.vontade in piz.CARDAPIO and piz.CARDAPIO[p.vontade].nome in tela._fala, tela._fala)
@@ -222,7 +225,7 @@ func _testar_suspeito() -> void:
 	await _ir(s.position.x / T, 13.9)
 	_conferir("da para falar com ele", _dica() == "E: falar com ele", _dica())
 	await _apertar(KEY_E)
-	await _responder("Sei do que")
+	await _responder(0)
 	_conferir("ele faz uma oferta", "Quero" in tela._fala and tela._opcoes.size() == 3 and s.quantos >= 1 and s.quantos <= 3, tela._fala)
 	var quantos: int = s.quantos
 	await _responder("Fechado")
@@ -237,7 +240,7 @@ func _testar_suspeito() -> void:
 		est.guardar("pacote_braba", est.estante)
 	s = await _suspeito()
 	s.interagir()
-	await _responder("Sei do que")
+	await _responder(0)
 	quantos = s.quantos
 	tela._combinar(tela._preco_maior(), "Cadê?")
 	_conferir("sem o pacote na mochila, so da para mandar sentar", tela._opcoes.size() == 1)
@@ -259,7 +262,7 @@ func _testar_suspeito() -> void:
 	s.interagir()
 	_conferir("a tela sabe do policial no salao", piz.policial_no_salao())
 	est.suspeita = 0.0
-	await _responder("Sei do que")
+	await _responder(0)
 	est._esvaziar(est.mochila, 6)
 	for i in 3:
 		est.guardar("pacote_braba")
@@ -270,7 +273,7 @@ func _testar_suspeito() -> void:
 	s = await _suspeito()
 	var sujo: int = est.dinheiro_sujo
 	s.interagir()
-	await _responder("só vende pizza")
+	await _responder(1)
 	_conferir("da para mandar embora", s.fase == 6 and est.dinheiro_sujo == sujo and not tela.visible)
 	est._esvaziar(est.mochila, 6)
 	for i in 3:

@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 		_criar(PONTAS.pick_random(), false)
 	elif civis.size() > certo:
 		for p: Pessoa in civis:
-			if p.fase == Pessoa.Fase.PASSEANDO:
+			if p.fase == Pessoa.Fase.PASSEANDO and not p.conversando:
 				p.ir_embora(PONTAS.pick_random())
 				break
 
