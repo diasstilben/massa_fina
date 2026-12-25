@@ -13,7 +13,7 @@ const PASSOS := [
 	{"texto": "Anote um pedido", "dica": "Aperte E perto de quem parou no balcão e converse. Ser simpático dá mais gorjeta.", "icone": "pedido", "conta": "anotar", "quanto": 1, "premio": 0},
 	{"texto": "Asse a pizza", "dica": "Pegue a massa e o recheio na geladeira e leve ao forno. Tire com a barra verde.", "icone": "forno", "conta": "tirar", "quanto": 1, "premio": 0},
 	{"texto": "Entregue na mesa", "dica": "Leve até o cliente com a seta verde e aperte E. Ele paga na hora.", "icone": "pizza", "conta": "entregar", "quanto": 1, "premio": 10_00},
-	{"texto": "Venda 3 pizzas", "dica": "Anote, asse e entregue. Cada pizza gasta ingredientes da despensa.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
+	{"texto": "Venda 3 pizzas", "dica": "Anote, asse e entregue. Os ingredientes saem da despensa ou da mochila.", "icone": "pizza", "conta": "pizza", "quanto": 3, "premio": 20_00},
 	{"texto": "Colha uma planta", "dica": "Ela só cresce com terra molhada e luz. O quadro da direita brilha quando está no ponto.", "icone": "folha", "conta": "colher", "quanto": 1, "premio": 20_00},
 	{"texto": "Embale as folhas", "dica": "Na mesa do bunker, 2 folhas iguais viram 1 pacote, que vai para a estante.", "icone": "pacote", "conta": "embalar", "quanto": 1, "premio": 20_00},
 	{"texto": "Venda uma especial", "dica": "Leve um pacote na mochila e abra a pizzaria. Um sujeito de capuz vem comprar no balcão.", "icone": "pacote", "conta": "especial", "quanto": 1, "premio": 30_00},

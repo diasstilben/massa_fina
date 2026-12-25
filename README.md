@@ -59,7 +59,7 @@ Também dá para conversar com quem passa na rua. Ser simpático deixa a pizzari
 
 ### Ingredientes
 
-Eles ficam na despensa da cozinha:
+Eles ficam na despensa da cozinha. Os que você levar na mochila também servem para a pizza:
 
 ![Despensa aberta com farinha, molho, queijo e recheios](prints/despensa.webp)
 

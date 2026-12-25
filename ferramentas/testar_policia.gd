@@ -137,8 +137,15 @@ func _rodar() -> void:
 	await _apertar(KEY_Q)
 	_conferir("despensa nao aumenta", est.despensa.size() == 12 and est.bau.size() == 6)
 	await _apertar(KEY_ESCAPE)
+	_conferir("ingrediente na mochila tambem serve", piz.falta_para("calabresa") == "")
+	piz.pedidos.append("calabresa")
+	await _ir(17.5, 12.7)
+	await _apertar(KEY_E)
+	_conferir("e sai de la quando a despensa nao tem", j.ingredientes == "calabresa" and est.quantos_tem("farinha") == farinha - 1, est.quantos_tem("farinha"))
+	j.ingredientes = ""
 	for i in farinha:
 		est.gastar("farinha")
+	_conferir("sem nos dois lugares, falta", piz.falta_para("calabresa") == "farinha")
 	_conferir("despensa so aceita ingrediente", not est.guardar("coxinha", est.despensa) and est.guardar("molho", est.despensa))
 
 	# --- visita ---

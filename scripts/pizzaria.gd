@@ -229,17 +229,20 @@ func _por_cadeado(item: String) -> void:
 		Estado.resposta = "Fundos trancados!"
 
 
-## O primeiro ingrediente que falta para esse sabor, ou vazio.
+## O primeiro ingrediente que falta para esse sabor, ou vazio. Vale o que está na
+## despensa e o que ele leva na mochila.
 func falta_para(sabor: String) -> String:
 	for item: String in CARDAPIO[sabor].leva:
-		if not Estado.tem(item, Estado.despensa):
+		if not Estado.tem(item, Estado.despensa) and not Estado.tem(item):
 			return item
 	return ""
 
 
+## Primeiro os da despensa, depois os da mochila.
 func gastar_ingredientes(sabor: String) -> void:
 	for item: String in CARDAPIO[sabor].leva:
-		Estado.gastar(item, Estado.despensa)
+		if not Estado.gastar(item, Estado.despensa):
+			Estado.gastar(item)
 
 
 func clientes() -> Array[Pessoa]:
