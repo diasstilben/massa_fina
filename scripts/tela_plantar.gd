@@ -83,7 +83,7 @@ func _desenhar_linha(i: int) -> void:
 	_redondo(Rect2(area.position + Vector2(6, 6), Vector2(40, 40)), Color(0, 0, 0, 0.28), 7)
 	_item(_sementes[i], Rect2(area.position + Vector2(10, 10), Vector2(32, 32)), Color(1, 1, 1, forca))
 	_quantos(tem, Rect2(area.position + Vector2(6, 6), Vector2(41, 41)))
-	_escrever(dados.nome, area.position + Vector2(56, 22), 180, 14, Color(COR_TEXTO, forca), HORIZONTAL_ALIGNMENT_LEFT, false)
+	_escrever(dados.nome.trim_prefix("Semente de "), area.position + Vector2(56, 22), 180, 14, Color(COR_TEXTO, forca), HORIZONTAL_ALIGNMENT_LEFT, false)
 	# Reloginho com o tempo
 	var relogio := area.position + Vector2(62, 36)
 	draw_circle(relogio, 5.5, Color(COR_TEXTO, forca))

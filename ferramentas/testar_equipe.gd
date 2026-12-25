@@ -207,7 +207,7 @@ func _testar_jardineiro() -> void:
 	var cs: Array = bunker.canteiros()
 	for i: int in [0, 6]:
 		cs[i].fase = 2
-		cs[i].semente = "semente_dourada"
+		cs[i].semente = "semente_gringa"
 		cs[i].agua = 0.0
 	cs[6].pegar_praga()
 	_conferir("rega e mata a praga", await _ate(func() -> bool: return cs[0].agua > 50.0 and cs[6].agua > 50.0 and not cs[6].com_praga(), 30), [cs[0].agua, cs[6].agua])

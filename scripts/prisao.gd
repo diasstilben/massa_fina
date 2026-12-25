@@ -46,6 +46,7 @@ const MOTIVOS := {
 	"mochila": "Tudo isso na mochila, e você me vem com papo de pizzaiolo.",
 	"mentira": "\"Orégano\". Eu cozinho, viu? Aquilo não era orégano.",
 	"suborno": "Quis comprar um policial, é? E ainda ofereceu mixaria.",
+	"paisana": "Vendeu pro meu investigador! E ele ainda pediu desconto.",
 	"flagrante": "Uma estufa inteira, rapaz! Nem o meu tomate cresce daquele jeito.",
 }
 

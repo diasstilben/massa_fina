@@ -168,10 +168,10 @@ func _testar_dias() -> void:
 	rel.minutos = 6 * 1440.0 + 15 * 60
 	await _quadros(3)
 	_conferir("de tarde ela vai embora", _dica() == "" and not cena.get_node("Bairro").visible, _dica())
-	var preco: int = est.preco_do_pacote("pacote_dourada")
+	var preco: int = est.preco_do_pacote("pacote_gringa")
 	rel.minutos = 12 * 1440.0 + 18 * 60
 	await _quadros(3)
-	_conferir("na festa o pacote vale mais", est.preco_do_pacote("pacote_dourada") > preco and cena.get_node("LuzDaFogueira").visible, est.preco_do_pacote("pacote_dourada"))
+	_conferir("na festa o pacote vale mais", est.preco_do_pacote("pacote_gringa") > preco and cena.get_node("LuzDaFogueira").visible, est.preco_do_pacote("pacote_gringa"))
 	rel.minutos = 9 * 1440.0 + 17 * 60
 	await _quadros(3)
 	_conferir("no jogo, a policia nao olha", cal.olho_da_policia() == 0.0 and gente._quantos_agora() <= 4 and not cena.get_node("LuzDaFogueira").visible, gente._quantos_agora())

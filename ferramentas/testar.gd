@@ -397,7 +397,7 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	est.dinheiro_sujo = 500_00
 	await _segurar(KEY_D, 1)
 	await _segurar(KEY_E, 2)
-	_conferir("celular: semente boa so com respeito", _contar(est.sementes, "semente_braba") == 0 and "respeito" in tela.recado, tela.recado)
+	_conferir("celular: semente boa so com respeito", _contar(est.sementes, "semente_flor") == 0 and "respeito" in tela.recado, tela.recado)
 	est.dinheiro_sujo = 5_00
 	_conferir("banco: dinheiro sujo nao deixa rastro", est.extrato.size() == extrato)
 	await _segurar(KEY_ESCAPE, 2)

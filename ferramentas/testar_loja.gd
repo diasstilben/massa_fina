@@ -252,7 +252,7 @@ func _testar_suspeito() -> void:
 
 	est._esvaziar(est.mochila, 6)
 	for i in 3:
-		est.guardar("pacote_braba", est.estante)
+		est.guardar("pacote_flor", est.estante)
 	s = await _suspeito()
 	s.interagir()
 	await _responder(0)
@@ -260,16 +260,16 @@ func _testar_suspeito() -> void:
 	tela._combinar(tela._preco_maior(), "Cadê?")
 	_conferir("sem o pacote na mochila, so da para mandar sentar", tela._opcoes.size() == 1)
 	await _responder("Espera na mesa")
-	_conferir("ele vai para a mesa", s.fase == 3 and s.pedido == "pacote_braba" and piz.pedidos.is_empty())
+	_conferir("ele vai para a mesa", s.fase == 3 and s.pedido == "pacote_flor" and piz.pedidos.is_empty())
 	s._caminho.clear()
 	s._sentar()
 	s._esperar(4, 90.0)
 	_conferir("espera o pacote", not s.disponivel())
 	for i in 3:
-		est.guardar("pacote_braba")
+		est.guardar("pacote_flor")
 	est.dinheiro_sujo = 0
 	s.interagir()
-	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(115 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
+	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(125 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
 	s.sair()
 
 	s = await _suspeito()
@@ -280,7 +280,7 @@ func _testar_suspeito() -> void:
 	await _responder(0)
 	est._esvaziar(est.mochila, 6)
 	for i in 3:
-		est.guardar("pacote_braba")
+		est.guardar("pacote_flor")
 	await _responder("Fechado")
 	await _responder("por baixo")
 	_conferir("na frente do policial, a suspeita dispara", est.suspeita > 20.0, est.suspeita)
@@ -292,7 +292,7 @@ func _testar_suspeito() -> void:
 	_conferir("da para mandar embora", s.fase == 6 and est.dinheiro_sujo == sujo and not tela.visible)
 	est._esvaziar(est.mochila, 6)
 	for i in 3:
-		est.gastar("pacote_braba", est.estante)
+		est.gastar("pacote_flor", est.estante)
 	est.suspeita = 0.0
 	for g in gente.policiais():
 		g._pausa = 1.0

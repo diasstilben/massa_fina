@@ -177,12 +177,11 @@ func _inicio() -> Control:
 	raiz.name = "Inicio"
 	raiz.set_script(load("res://scripts/tela_inicial.gd"))
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
-	raiz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	raiz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	raiz.icones = load("res://arte/itens.png")
-	raiz.fundo = load("res://arte/inicio.png")
+	raiz.fundo = load("res://arte/inicio.webp")
 	raiz.logo = load("res://arte/logo.png")
 	raiz.pizzas = load("res://arte/pizzas.png")
-	raiz.carro = load("res://arte/besouro.png")
 	raiz.dinheiro = load("res://arte/hud.png")
 	return raiz
 

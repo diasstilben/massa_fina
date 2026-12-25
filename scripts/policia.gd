@@ -219,6 +219,11 @@ func _perder_tudo(policial: Pessoa, suspeita: float, motivo: String) -> void:
 	_pizzaria.avisou.emit("Levaram tudo o que era ilegal. Você perdeu respeito.", 5.0, "policia", "ruim")
 
 
+## Vendeu para um policial à paisana: não tem conversa, vai preso.
+func prender_na_venda(policial: Pessoa) -> void:
+	_perder_tudo(policial, 0.0, "paisana")
+
+
 ## Diz que é orégano. Sorte vai de 0 a 1. Devolve se colou.
 func enganar(policial: Pessoa, sorte: float) -> bool:
 	if sorte >= chance_de_enganar():

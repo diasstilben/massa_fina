@@ -148,7 +148,9 @@ func _contar_a_historia() -> void:
 	$Historia.avisou.connect($Tela/Avisos.avisar)
 	$Historia.quer_conversar.connect(_conversar)
 	$Encomendas.gente = $Gente
+	$Encomendas.policia = $Policia
 	$Encomendas.avisou.connect($Tela/Avisos.avisar)
+	$Encomendas.quer_conversar.connect(_conversar)
 	for quem: Node in [$Historia, $Encomendas]:
 		quem.mandou_mensagem.connect(_celular.mandar)
 	_celular.encomendas = $Encomendas
@@ -204,7 +206,7 @@ func _contar_a_historia() -> void:
 	$Guia.barra = $Tela/BarraDicas
 	Estado.ganhou_respeito.connect(func(nivel: int) -> void:
 		var libera := Itens.a_venda("semente").filter(func(s: String) -> bool: return Itens.LISTA[s].get("respeito", 0) == nivel)
-		$Tela/Avisos.avisar("Respeito na rua: %s!%s" % [Estado.NIVEIS[nivel][1], "\nO Zé liberou a %s." % Itens.LISTA[libera[0]].nome if libera else ""], 6.0, libera[0] if libera else "pacote", "sujo"))
+		$Tela/Avisos.avisar("Respeito na rua: %s!%s" % [Estado.NIVEIS[nivel][1], "\nO Zé liberou: %s." % Itens.LISTA[libera[0]].nome if libera else ""], 6.0, libera[0] if libera else "pacote", "sujo"))
 
 
 ## Conversa que começa sozinha: o que estiver aberto sai da frente.

@@ -3,22 +3,27 @@ extends MenuDeLinhas
 ## A primeira tela: novo jogo, continuar um dos jogos salvos, opções e sair.
 
 const JOGO := "res://cenas/cidade.tscn"
-## O desenho tem 456x256 e aparece com o dobro do tamanho. Tudo aqui usa essa medida.
+## O desenho tem o dobro disto, para ficar nítido em tela cheia. Tudo aqui usa essa medida.
 const DESENHO := Vector2(912, 512)
 const CAIXA := Rect2(20, 352, 372, 148)
-const NEON := Rect2(778, 186, 42, 42)
-const CHAMINE := Vector2(780, 94)
+## Onde ficou cada coisa no desenho. Quem diz é ferramentas/arte_inicio_3d.gd.
+const NEON := Vector2(732, 217)
+const CHAMINE := Vector2(717, 92)
+const POSTE := Vector2(430, 115)
+const LAMPADAS: Array[Vector2] = [Vector2(656, 400), Vector2(714, 400), Vector2(773, 400), Vector2(831, 400)]
+const LETREIRO := Vector2(8, 2)
+## A ponta acesa do baseado, a partir do canto do letreiro. Quem diz é arte_logo_3d.gd.
+const BRASA := Vector2(93.4, 87.2)
 const SAIDA := 0.7 # segundos até escurecer tudo
-const VOLTA_DO_CARRO := 13.0 # segundos
 
 @export var fundo: Texture2D
 @export var logo: Texture2D
-@export var carro: Texture2D
 
 var _saindo := -1.0
 ## A página dos jogos salvos é para continuar, e não para começar um novo?
 var _continuando := false
 var _tem_jogo := false
+var _macio := _nuvem()
 
 
 func _ready() -> void:
@@ -161,10 +166,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#15163a"))
 	draw_set_transform(_origem(), 0.0, Vector2.ONE * _escala())
 	draw_texture_rect(fundo, Rect2(Vector2.ZERO, DESENHO), false)
-	_desenhar_ceu()
-	_desenhar_neon()
-	_desenhar_carro()
-	draw_texture_rect(logo, Rect2(Vector2(30, 22 + roundf(sin(_idade * 1.6) * 3.0)), logo.get_size() * 2.0), false)
+	_desenhar_fumaca(CHAMINE, 84.0, 9, 17.0, false, Color(0.62, 0.58, 0.70, 0.30))
+	_desenhar_luzes()
+	_desenhar_letreiro()
 	_desenhar_menu()
 	draw_set_transform(Vector2.ZERO)
 	# Entra e sai escurecendo
@@ -175,44 +179,54 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, escuro))
 
 
-## Estrelas piscando e a fumaça da chaminé.
-func _desenhar_ceu() -> void:
-	for i in 14:
-		var onde := Vector2(fmod(i * 197.0, 900.0), 12.0 + fmod(i * 53.0, 96.0))
-		var brilho := maxf(sin(_idade * (0.7 + i % 5 * 0.22) + i * 1.9), 0.0)
-		if onde.x < 370.0 or onde.x > 850.0:
-			continue
-		draw_rect(Rect2((onde / 2.0).floor() * 2.0, Vector2(2, 2)), Color(1, 1, 1, brilho))
-		if brilho > 0.9:
-			draw_rect(Rect2((onde / 2.0).floor() * 2.0 - Vector2(2, 0), Vector2(6, 2)), Color(1, 1, 1, 0.5))
-			draw_rect(Rect2((onde / 2.0).floor() * 2.0 - Vector2(0, 2), Vector2(2, 6)), Color(1, 1, 1, 0.5))
-	for i in 5:
-		var idade := fmod(_idade * 0.24 + i / 5.0, 1.0)
-		var lado := 10.0 + idade * 22.0
-		var onde := CHAMINE + Vector2(sin(idade * 5.0 + i) * 8.0 + idade * 34.0, -idade * 82.0)
-		draw_rect(Rect2(((onde - Vector2.ONE * lado / 2.0) / 2.0).round() * 2.0, Vector2.ONE * roundf(lado / 2.0) * 2.0), Color(0.86, 0.82, 0.9, 0.38 * (1.0 - idade)))
+## Uma nuvenzinha macia, para a fumaça e o brilho das luzes.
+static func _nuvem() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 64
+	t.height = 64
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
 
 
-## A placa de pizza na parede. De vez em quando ela falha, como todo neon.
-func _desenhar_neon() -> void:
-	var falha := fmod(_idade, 7.0) > 6.6 and int(_idade * 22.0) % 2 == 0
-	if falha:
-		return
-	draw_rect(NEON.grow(8), Color(1.0, 0.45, 0.3, 0.1 + 0.03 * sin(_idade * 5.0)))
-	draw_texture_rect_region(pizzas, NEON.grow(-2), Rect2(32, 0, 32, 32))
-	draw_rect(NEON.grow(-1), Color("#ff7a5a"), false, 2.0)
+func _brilho(onde: Vector2, raio: float, cor: Color) -> void:
+	draw_texture_rect(_macio, Rect2(onde - Vector2.ONE * raio, Vector2.ONE * raio * 2.0), false, cor)
 
 
-## Um carro passa na rua de tempos em tempos.
-func _desenhar_carro() -> void:
-	var parte := fmod(_idade, VOLTA_DO_CARRO) / 5.0
-	if parte > 1.0:
-		return
-	var quadro := carro.get_size() / 4.0
-	var tamanho := quadro * 1.15
-	var x := lerpf(-tamanho.x, DESENHO.x + 20.0, parte)
-	# Só acima do asfalto: o que passar disso está dentro da terra
-	draw_texture_rect_region(carro, Rect2(Vector2(roundf(x / 2.0) * 2.0, 338.0 - tamanho.y * 0.86), tamanho), Rect2(Vector2(quadro.x * (int(_idade * 8.0) % 4), quadro.y * 3.0), quadro))
+## Sobe fazendo curva, abre e some. fino: começa como um fio, como a de cigarro.
+func _desenhar_fumaca(de: Vector2, alto: float, quantas: int, raio: float, fino: bool, cor: Color) -> void:
+	for i in quantas:
+		var idade := fmod(_idade * (0.16 if fino else 0.12) + float(i) / quantas, 1.0)
+		var abre := idade * idade if fino else idade
+		var lado := sin(idade * 7.0 - _idade * 0.9) * 16.0 * abre + sin(idade * 15.0 - _idade * 1.7) * 5.0 * abre
+		var forca := smoothstep(0.0, 0.06, idade) * pow(1.0 - idade, 1.4)
+		_brilho(de + Vector2(lado + idade * alto * 0.22, -idade * alto), lerpf(raio * (0.22 if fino else 0.5), raio * 1.9, abre), Color(cor, cor.a * forca))
+
+
+## O neon zumbe e, de vez em quando, falha. O poste também treme um pouco.
+func _desenhar_luzes() -> void:
+	if fmod(_idade, 7.0) > 6.6 and int(_idade * 22.0) % 2 == 0:
+		draw_circle(NEON, 24.0, Color(0.05, 0.02, 0.05, 0.72))
+	else:
+		_brilho(NEON, 62.0, Color(1.0, 0.3, 0.16, 0.16 + 0.03 * sin(_idade * 9.0)))
+	_brilho(POSTE, 34.0, Color(1.0, 0.72, 0.36, 0.22 + 0.02 * sin(_idade * 13.0)))
+	for i in LAMPADAS.size():
+		_brilho(LAMPADAS[i], 44.0, Color(0.78, 0.38, 1.0, 0.10 + 0.02 * sin(_idade * 2.0 + i)))
+
+
+## O letreiro balança devagar, com o baseado aceso: a brasa respira e a fumaça sobe.
+func _desenhar_letreiro() -> void:
+	var onde := LETREIRO + Vector2(0, sin(_idade * 1.1) * 2.0)
+	draw_texture_rect(logo, Rect2(onde, logo.get_size() / 2.0), false)
+	var puxou := pow(maxf(sin(_idade * 0.9), 0.0), 3.0)
+	_brilho(onde + BRASA, 9.0 + puxou * 5.0, Color(1.0, 0.42, 0.08, 0.35 + puxou * 0.55))
+	_brilho(onde + BRASA, 30.0, Color(1.0, 0.35, 0.10, 0.10 + puxou * 0.16))
+	_desenhar_fumaca(onde + BRASA + Vector2(0, -3), 96.0, 46, 11.0, true, Color(0.90, 0.90, 0.96, 0.34))
 
 
 func _desenhar_menu() -> void:

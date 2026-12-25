@@ -245,7 +245,7 @@ func _plantacao() -> bool:
 	for c in bunker.canteiros():
 		if c.com_praga() or c.fase == 3 or c.fase == 2 and c.agua < 8.0 or c.fase == 1 and _semente():
 			trabalho.append(c)
-	var folhas: bool = ["folha", "folha_braba", "folha_dourada"].any(func(f: String) -> bool: return est.quantos_tem(f) >= 2)
+	var folhas: bool = ["folha", "folha_soltinho", "folha_flor", "folha_gringa", "folha_gorila"].any(func(f: String) -> bool: return est.quantos_tem(f) >= 2)
 	var maquina: Node = bunker.lavadora()
 	var lavar: int = mini(mini(est.dinheiro_sujo - 200_00, est.espaco_no_caixa), maquina.capacidade()) / 10_00 * 10_00
 	if not bunker.quadro_de_luz().ligado:
@@ -290,7 +290,7 @@ func _plantacao() -> bool:
 func _semente() -> String:
 	if est.tem("muda"):
 		return "muda"
-	for s: String in ["semente_dourada", "semente_braba", "semente"]:
+	for s: String in ["semente_gorila", "semente_gringa", "semente_flor", "semente_soltinho", "semente"]:
 		if est.tem(s, est.sementes) or est.liberado(s) and est.dinheiro_sujo >= itens.LISTA[s].preco + (200_00 if s != "semente" else 0):
 			return s
 	return ""

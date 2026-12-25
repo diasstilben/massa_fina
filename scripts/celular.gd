@@ -98,6 +98,8 @@ const MENSAGENS_DO_ZE := [
 		[["Genial.", "Eu sei, eu sei. Sou brabo.", 0], ["E se me pararem?", "Mete o pé. Ou fala que é orégano, sei lá.", 0]]],
 	["lavar", 2, "Não vai com muita sede na lavagem, não. Quanto mais pizza tu vender, mais dá pra lavar sem ninguém crescer o olho.",
 		[["Botar na máquina ainda me assusta.", "Relaxa, sai até cheirosinho.", 0], ["E se eu lavar demais?", "Aí o caixa não explica, os cana brota e babou.", 0]]],
+	["encomenda", 3, "Atividade, hein: tem cana à paisana fazendo pedido na rua. Repara no papo do cara. Falou bonito demais, some.",
+		[["Como eu vou saber?", "Pergunta quem mandou ele. Cana não sabe mentir, só sabe multar.", 0], ["E se eu já tiver mostrado?", "Aí é correr ou rodar, cria.", 0]]],
 ]
 const AJUDA := [
 	["WASD", "Andar e escolher"], ["E", "Usar, abrir e comer"], ["Q", "Levar, trocar de aba"], ["1 a 6", "Usar item da mochila"],

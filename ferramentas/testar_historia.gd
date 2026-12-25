@@ -161,12 +161,12 @@ func _testar_tutorial() -> void:
 	bunker.canteiros()[0].interagir()
 	var plantar: Control = cena.get_node("Tela/TelaPlantar")
 	await _quadros(3)
-	_conferir("a muda e a primeira da lista", plantar.visible and plantar._sementes[plantar.escolhido] == "muda" and plantar._sementes.size() == 4, plantar._sementes)
+	_conferir("a muda e a primeira da lista", plantar.visible and plantar._sementes[plantar.escolhido] == "muda" and plantar._sementes.size() == 6, plantar._sementes)
 	await _apertar(KEY_E)
 	var planta: Node2D = bunker.canteiros()[0]
-	_conferir("a muda ja vem crescida e segue como Verdinha", planta.fase == 2 and planta.semente == "semente" and is_equal_approx(planta.tempo_para_crescer() - planta.crescimento, 150.0) and not est.tem("muda"), planta.crescimento)
+	_conferir("a muda ja vem crescida e segue como Prensado", planta.fase == 2 and planta.semente == "semente" and is_equal_approx(planta.tempo_para_crescer() - planta.crescimento, 150.0) and not est.tem("muda"), planta.crescimento)
 	bunker.canteiros()[1].interagir()
-	_conferir("sem muda, ela sai da lista", plantar._sementes.size() == 3, plantar._sementes)
+	_conferir("sem muda, ela sai da lista", plantar._sementes.size() == 5, plantar._sementes)
 	plantar.fechar()
 	await _quadros(110)
 	_conferir("plantou: encher o regador", metas.atual().conta == "encher" and metas.alvo() == bunker.get_node("Tanque").global_position)
@@ -240,7 +240,7 @@ func _testar_encomendas() -> void:
 	await _quadros(3)
 	_conferir("atrasar custa respeito", not encomendas.tem() and est.respeito == 0, est.respeito)
 	est.respeito = 0
-	_conferir("sem respeito, so a Verdinha", encomendas.tipos() == ["pacote"], encomendas.tipos())
+	_conferir("sem respeito, so o Prensado", encomendas.tipos() == ["pacote"], encomendas.tipos())
 	est.respeitar(20)
 	_conferir("com respeito, todas, e a rua paga mais", encomendas.tipos().size() == 3 and est.preco_do_pacote("pacote") > Itens.LISTA.pacote.venda and est.nivel_de_respeito() == 2, est.preco_do_pacote("pacote"))
 	est.contadores.oferta = 1

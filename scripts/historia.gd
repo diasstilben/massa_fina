@@ -91,7 +91,7 @@ func aceitar(com_tutorial: bool) -> void:
 	var na_mao := Estado.guardar("muda")
 	if not na_mao:
 		Estado.guardar("muda", Estado.sementes)
-	avisou.emit("+1 muda de Verdinha%s" % (" na mochila" if na_mao else ".\nMochila cheia: ele deixou no bunker"), 5.0, "muda", "sujo")
+	avisou.emit("+1 muda de Prensado%s" % (" na mochila" if na_mao else ".\nMochila cheia: ele deixou no bunker"), 5.0, "muda", "sujo")
 	if not com_tutorial:
 		Metas.pular_tutorial()
 	Som.tocar("certo")

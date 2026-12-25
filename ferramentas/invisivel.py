@@ -1,5 +1,5 @@
 """Roda a Godot em outra area de trabalho do Windows, que nunca aparece na tela.
-Uso: python invisivel.py <godot.exe> <projeto> <script.gd> <log>"""
+Uso: python invisivel.py <godot.exe> <projeto> <script.gd> <log> [mais argumentos da Godot]"""
 import ctypes
 import subprocess
 import sys
@@ -27,13 +27,13 @@ k.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
 k.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
 k.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
 
-godot, projeto, script, log = sys.argv[1:]
+godot, projeto, script, log, *mais = sys.argv[1:]
 desk = u.CreateDesktopW("massafina_prints", None, None, 0, 0x10000000, None)
 if not desk:
     sys.exit(f"nao criou a area de trabalho: {ctypes.get_last_error()}")
 si = SI(cb=ctypes.sizeof(SI), lpDesktop="massafina_prints")
 pi = PI()
-cmd = ctypes.create_unicode_buffer(subprocess.list2cmdline([godot, "--audio-driver", "Dummy", "--path", projeto, "--log-file", log, "-s", script]))
+cmd = ctypes.create_unicode_buffer(subprocess.list2cmdline([godot, "--audio-driver", "Dummy", "--path", projeto, "--log-file", log, "-s", script, *mais]))
 if not k.CreateProcessW(None, cmd, None, None, False, 0x08000000, None, None, ctypes.byref(si), ctypes.byref(pi)):
     sys.exit(f"nao abriu: {ctypes.get_last_error()}")
 if k.WaitForSingleObject(pi.proc, 75000) != 0:

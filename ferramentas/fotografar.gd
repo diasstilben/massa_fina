@@ -1,5 +1,6 @@
 extends SceneTree
 # Tira prints do jogo de verdade, com a placa de video. Usado em area de trabalho invisivel.
+# Com nomes depois de --, tira so aquelas fotos: ... -- bunker plantar
 
 const PRINTS := "res://prints/"
 
@@ -57,9 +58,13 @@ func _rodar() -> void:
 	for item: String in ["coxinha", "coxinha", "guarana", "marmita", "lanterna"]:
 		estado.guardar(item)
 	estado.no_esquema = true # a conversa do Zé só fecha depois do acordo
-	await _fotos_do_save(saves, estado)
+	if OS.get_cmdline_user_args().is_empty():
+		await _fotos_do_save(saves, estado)
 	var somado := 0.0
+	var so := OS.get_cmdline_user_args()
 	for f: Array in FOTOS:
+		if so and f[0] not in so:
+			continue
 		root.get_node("Relogio").minutos = f[2] * 60
 		await process_frame
 		if f[0] != "rua":
@@ -271,9 +276,9 @@ func _preparar(foto: String, estado: Node) -> void:
 			if foto == "corre":
 				estado.respeito = 13
 				estado.contadores["especial"] = 5
-				estado.encomenda = {"item": "pacote_braba", "quantos": 2, "ponto": "na praça", "fechada": false, "ate": root.get_node("Relogio").minutos + 90.0, "paga": 350_00}
-				estado.guardar("pacote_braba")
-				estado.guardar("pacote_braba")
+				estado.encomenda = {"item": "pacote_flor", "quantos": 2, "ponto": "na praça", "fechada": false, "ate": root.get_node("Relogio").minutos + 90.0, "paga": 350_00}
+				estado.guardar("pacote_flor")
+				estado.guardar("pacote_flor")
 				cena.get_node("Tela/Celular").mostrar()
 				cena.get_node("Tela/Celular").abrir_em(3)
 			else:
@@ -471,6 +476,7 @@ func _preparar(foto: String, estado: Node) -> void:
 				cena.get_node(f[0]).sabor = f[1]
 				cena.get_node(f[0]).tempo = f[2]
 		"bunker_maior":
+			cena.get_node("Bunker").quadro_de_luz().ligado = true
 			var onde := j.position
 			cena.trocar_de_andar(true)
 			j.position = onde
@@ -481,7 +487,7 @@ func _preparar(foto: String, estado: Node) -> void:
 			var cs: Array = cena.get_node("Bunker").canteiros()
 			for i in range(7, 15):
 				cs[i].fase = [3, 2, 2, 3, 2, 1, 2, 3][i - 7]
-				cs[i].semente = ["semente_dourada", "semente", "semente_braba"][i % 3]
+				cs[i].semente = ["semente_gringa", "semente", "semente_flor"][i % 3]
 				cs[i].crescimento = [360, 130, 200, 300, 60, 0, 170, 240][i - 7]
 				cs[i].agua = 60.0
 		"espaco":
@@ -664,10 +670,10 @@ func _encher_o_bunker(estado: Node) -> void:
 	j.position = onde
 	estado.suspeita = 20.0
 	estado.dinheiro_sujo = 340_00
-	for item: String in ["pacote", "pacote", "pacote_braba"]:
+	for item: String in ["pacote", "pacote", "pacote_flor"]:
 		estado.guardar(item, estado.estante)
-	estado.guardar("semente_braba", estado.sementes)
-	estado.guardar("semente_dourada", estado.sementes)
+	estado.guardar("semente_flor", estado.sementes)
+	estado.guardar("semente_gringa", estado.sementes)
 	estado.agua = 3
 	j.carregando = ""
 	estado.guardar("folha")
@@ -675,7 +681,7 @@ func _encher_o_bunker(estado: Node) -> void:
 	var cs: Array = cena.get_node("Bunker").canteiros()
 	for i in 7:
 		cs[i].fase = [3, 3, 2, 2, 2, 1, 2][i]
-		cs[i].semente = ["semente", "semente_braba", "semente_dourada"][i % 3]
+		cs[i].semente = ["semente", "semente_flor", "semente_gringa"][i % 3]
 		cs[i].crescimento = [240, 270, 190, 60, 10, 0, 170][i]
 		cs[i].agua = [40, 60, 0, 70, 50, 0, 30][i]
 

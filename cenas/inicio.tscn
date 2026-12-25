@@ -1,15 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/tela_inicial.gd" id="1_57iaj"]
-[ext_resource type="Texture2D" path="res://arte/inicio.png" id="2_i3cic"]
+[ext_resource type="Texture2D" path="res://arte/inicio.webp" id="2_i3cic"]
 [ext_resource type="Texture2D" path="res://arte/logo.png" id="3_os1v8"]
-[ext_resource type="Texture2D" path="res://arte/besouro.png" id="4_rr1gy"]
 [ext_resource type="Texture2D" path="res://arte/pizzas.png" id="5_wsdnk"]
 [ext_resource type="Texture2D" path="res://arte/hud.png" id="6_lssxa"]
 [ext_resource type="Texture2D" path="res://arte/itens.png" id="7_xqd2y"]
 
 [node name="Inicio" type="Control" unique_id=135274569]
-texture_filter = 1
+texture_filter = 2
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
@@ -17,7 +16,6 @@ anchor_bottom = 1.0
 script = ExtResource("1_57iaj")
 fundo = ExtResource("2_i3cic")
 logo = ExtResource("3_os1v8")
-carro = ExtResource("4_rr1gy")
 pizzas = ExtResource("5_wsdnk")
 dinheiro = ExtResource("6_lssxa")
 icones = ExtResource("7_xqd2y")

@@ -177,6 +177,36 @@ const SUSPEITOS: Array[String] = [
 	"Me vê uma pizza sem massa, sem molho e sem queijo. Pegou a visão?",
 	"Já é a terceira pizzaria que eu entro. Nas outra me deram orégano, mó vacilo.",
 ]
+## Quem espera a encomenda na rua. O policial à paisana tenta falar igual, e quase consegue.
+const FREGUES_DA_RUA: Array[String] = [
+	"Coé. Tu que é o do Zé, né? Trouxe o bagulho?",
+	"Demorou, hein. Tô aqui faz mó cota.",
+	"Fala baixo, pô. Tá contigo?",
+	"Até que enfim, cria. Já ia meter o pé.",
+	"Anda logo que a minha mina tá me esperando.",
+]
+const PAISANA: Array[String] = [
+	"E aí, meu chapa! Trouxe a... substância?",
+	"Câmbio. Digo: coé! Tudo sussa, mano jovem?",
+	"Saudações, cidadão. Quer dizer, parceiro. Está com o entorpecente?",
+	"Eu adoro usar drogas. Você tem drogas aí, brother?",
+	"Fala perto do botão da minha camisa, por gentileza.",
+]
+## Quando ele pergunta quem mandou.
+const FREGUES_RESPONDE: Array[String] = [
+	"O Zé, ué. Aquele que só anda de roxo. Vai enrolar?",
+	"Zé do Beco, pô. Ele falou que tu ia fazer charme.",
+	"Que pergunta é essa? Foi o Zé. Tá devendo até pra minha tia.",
+]
+const PAISANA_RESPONDE: Array[String] = [
+	"O senhor José. Do... logradouro. Do beco!",
+	"Foi o... aquele elemento lá. O suspeito. O Zé!",
+	"Ninguém me mandou! Eu vim por livre e espontânea vontade, sem mandado.",
+]
+const PAISANA_PRENDE: Array[String] = [
+	"Perdeu, pizzaiolo! Polícia Civil!\nMão na cabeça e larga essa mochila.",
+	"Aqui é polícia! Três semanas de capuz nesse calor,\nmas valeu cada minuto.",
+]
 ## A proposta do Zé, na primeira vez que ele aparece.
 const ZE := {
 	"chegada": "Coé, do chapéu! Zé do Beco, satisfação. Tô ligado que tu tá quebrado.\nTodo dia eu passo aí, e nunca tem ninguém. Quer sair dessa lama?",

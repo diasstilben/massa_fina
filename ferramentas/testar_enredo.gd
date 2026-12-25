@@ -214,11 +214,11 @@ func _testar_rival() -> void:
 	est.contadores["especial"] = 8
 	est.respeito = 0
 	est.suspeita = 0.0
-	var preco: int = est.preco_do_pacote("pacote_dourada")
+	var preco: int = est.preco_do_pacote("pacote_gringa")
 	rel.minutos = 5 * 1440.0 - 1
 	rel.avancar(2)
 	_conferir("depois de 8 vendas, aparece o Marreco", est.rival == 40.0, est.rival)
-	_conferir("e o preco cai", est.preco_do_pacote("pacote_dourada") < preco and rival.na_espera() > 1.3, [preco, est.preco_do_pacote("pacote_dourada")])
+	_conferir("e o preco cai", est.preco_do_pacote("pacote_gringa") < preco and rival.na_espera() > 1.3, [preco, est.preco_do_pacote("pacote_gringa")])
 	rel.minutos = 5 * 1440.0 + 15 * 60
 	_conferir("de tarde ele esta na praca", await _ate(func() -> bool: return rival.onde() != Vector2.INF, 2) and cena.lugar_em(rival.onde()) == "Praça", rival.onde() / T)
 	rel.minutos = 6 * 1440.0 - 1
@@ -382,7 +382,7 @@ func _testar_missoes() -> void:
 		await _responder("Tá na mão")
 		await _responder("Tamo junto")
 	_conferir("a historia vai ate a sociedade", est.missao == 6 and est.contadores.has("socio") and missoes.atual().is_empty(), est.missao)
-	_conferir("socio vende mais caro", est.preco_do_pacote("pacote_dourada") >= 240_00, est.preco_do_pacote("pacote_dourada"))
+	_conferir("socio vende mais caro", est.preco_do_pacote("pacote_gringa") >= 240_00, est.preco_do_pacote("pacote_gringa"))
 	await _quadros(30)
 	_conferir("e depois dela, nada quebra", not est.missao_ativa)
 

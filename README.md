@@ -1,8 +1,8 @@
 # Massa Fina
 
-Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
+Jogo 2D feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-![Tela inicial, com a pizzaria em cima e o bunker embaixo](prints/inicio.webp)
+![Tela inicial à noite: a pizzaria acesa na rua, o bunker com quatro plantas embaixo e um baseado aceso no lugar do I de Fina](prints/inicio.webp)
 
 O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e ir preso. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 
@@ -159,17 +159,19 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 
 Ele diz quantos pacotes quer e quanto paga. Dá para fechar, pedir mais caro ou mandar embora. Com o pacote na mochila, a entrega é ali mesmo. Sem ele, o sujeito espera na mesa enquanto você busca. O pagamento é em dinheiro sujo.
 
-O Zé do Beco vende três sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro. A Braba e a Dourada só são vendidas para quem tem respeito.
+O Zé do Beco vende cinco sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro. Cada nível de respeito libera a próxima.
 
 | Semente | Preço | Tempo | Pacote |
 | --- | --- | --- | --- |
-| Verdinha | R$ 25 | 4 min | R$ 60 |
-| Braba | R$ 70 | 5 min | R$ 115 |
-| Dourada | R$ 170 | 6 min | R$ 220 |
+| Prensado | R$ 25 | 4 min | R$ 60 |
+| Soltinho | R$ 45 | 4,5 min | R$ 85 |
+| Flor | R$ 80 | 5 min | R$ 125 |
+| Gringa | R$ 170 | 6 min | R$ 220 |
+| Gorila Roxo | R$ 320 | 7 min | R$ 380 |
 
 | Escolher a semente | Loja do Zé |
 | --- | --- |
-| ![Tela com as três sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
+| ![Tela com as cinco sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
 
 Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 
@@ -197,6 +199,14 @@ Depois das primeiras colheitas, pode aparecer praga. A planta doente para de cre
 O Zé manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera.
 
 Vender e entregar na hora dá respeito. Cada nível libera encomendas maiores, e a rua paga 8% a mais por pacote. Os primeiros níveis também liberam as sementes melhores. Atrasar uma encomenda ou perder a mercadoria tira respeito.
+
+### Polícia à paisana
+
+Depois das três primeiras entregas, quem espera pode ser um policial disfarçado. A chance é de 15%, e chega a 45% com a suspeita no máximo. Antes de mostrar a mercadoria, repare no jeito de falar dele:
+
+- **Perguntar quem mandou:** a resposta entrega quem é policial e quem é cliente.
+- **Dizer que só vende pizza:** você vai embora com tudo. Se era polícia, ganha 1 de respeito. Se era cliente, perde 2.
+- **Mostrar a mercadoria:** se era polícia, é voz de prisão. Dá para se entregar ou tentar correr, com 35% de chance. Quem escapa larga os pacotes e a suspeita sobe.
 
 ## A revista
 
@@ -447,7 +457,7 @@ Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma 
 
 ## Itens e baú
 
-São 69 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
+São 75 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
 
 | Baú | Loja do celular |
 | --- | --- |

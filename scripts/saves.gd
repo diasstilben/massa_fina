@@ -7,8 +7,10 @@ class_name Saves
 ## em DA_CENA.
 
 const VAGAS := 3
-const VERSAO := 1
+const VERSAO := 2
 const MARCA := "MASSAFINA"
+## Na versão 1 eram três plantas, e estas duas tinham outro nome.
+const TROCADOS := {"_braba": "_flor", "_dourada": "_gringa"}
 ## O que cada nó da cidade precisa lembrar.
 const DA_CENA := {
 	"Pizzaria": ["aberta", "interditada_ate", "_proximo_comprador"],
@@ -135,11 +137,29 @@ static func abrir(qual: int) -> bool:
 	var dados := ler(qual)
 	if dados.is_empty():
 		return false
+	if dados.versao < 2:
+		dados = _atualizar(dados)
 	novo(qual)
 	Estado.devolver(dados.estado)
 	Relogio.minutos = dados.minutos
 	_cena = dados.cena
 	return true
+
+
+## Troca os nomes antigos das plantas em tudo o que foi salvo.
+static func _atualizar(o_que: Variant) -> Variant:
+	if o_que is Dictionary:
+		for chave: Variant in o_que:
+			o_que[chave] = _atualizar(o_que[chave])
+	elif o_que is Array:
+		for i in o_que.size():
+			o_que[i] = _atualizar(o_que[i])
+	elif o_que is String:
+		for coisa: String in ["semente", "folha", "pacote"]:
+			for antigo: String in TROCADOS:
+				if o_que == coisa + antigo:
+					return coisa + TROCADOS[antigo]
+	return o_que
 
 
 # --- a cidade ---

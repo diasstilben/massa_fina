@@ -127,6 +127,11 @@ func caminho(de: Vector2, ate: Vector2i) -> PackedVector2Array:
 	return _mapa.get_point_path(Vector2i((de / LADO).floor()).clamp(_mapa.region.position, _mapa.region.end - Vector2i.ONE), ate)
 
 
+## Onde está o personagem.
+func jogador_em() -> Vector2:
+	return _pizzaria.jogador.position
+
+
 ## Quem está mais perto e com vontade de comer, ou null.
 func quem_quer_pizza() -> Pessoa:
 	var porta := _pizzaria.porta_da_frente.position

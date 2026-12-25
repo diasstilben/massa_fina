@@ -177,22 +177,26 @@ func _rodar() -> void:
 	_conferir("sem a semente, nao planta", plantar.visible and seca.fase == 1, plantar.recado)
 	var celular: Control = cena.get_node("Tela/Celular")
 	celular.abrir_em(3)
-	est.dinheiro_sujo = 70_00
-	est.respeito = 6
-	celular._comprar("semente_braba")
+	est.dinheiro_sujo = 80_00
+	est.respeito = 18
+	celular._comprar("semente_flor")
 	est.respeito = 0
-	_conferir("o Ze entrega no bunker", est.quantos_tem("semente_braba", est.sementes) == 1 and est.dinheiro_sujo == 0, celular.recado)
+	_conferir("o Ze entrega no bunker", est.quantos_tem("semente_flor", est.sementes) == 1 and est.dinheiro_sujo == 0, celular.recado)
+	_tecla(KEY_S, true)
+	await _quadros(3)
+	_tecla(KEY_S, false)
+	await _quadros(3)
 	await _apertar_e()
-	_conferir("planta a Braba", seca.semente == "semente_braba" and seca.fase == 2 and seca.tempo_para_crescer() > c.tempo_para_crescer())
+	_conferir("planta a Flor", seca.semente == "semente_flor" and seca.fase == 2 and seca.tempo_para_crescer() > c.tempo_para_crescer())
 	seca.fase = 3
 	seca.chance_de_semente = 0.0
 	await _apertar_e()
-	_conferir("Braba da outra folha", est.quantos_tem("folha_braba") == 3)
+	_conferir("Flor da outra folha", est.quantos_tem("folha_flor") == 3)
 	var lucro := []
 	for s: String in Itens.a_venda("semente"):
 		var pacote: Dictionary = Itens.LISTA[Itens.LISTA[Itens.LISTA[s].folha].pacote]
 		lucro.append((pacote.venda * 1.5 - Itens.LISTA[s].preco) / Itens.LISTA[s].crescer)
-	_conferir("a mais cara da mais lucro por minuto", lucro.size() == 3 and lucro[0] < lucro[1] and lucro[1] < lucro[2], lucro)
+	_conferir("a mais cara da mais lucro por minuto", lucro.size() == 5 and range(4).all(func(i: int) -> bool: return lucro[i] < lucro[i + 1]), lucro)
 	est.dinheiro_sujo = 200_00
 	await _na_frente(cs[2])
 	await _apertar_e()
@@ -204,7 +208,7 @@ func _rodar() -> void:
 	# --- pacotes ---
 	await _na_frente(bunker.get_node("Mesa"))
 	await _apertar_e()
-	_conferir("embalar cada tipo", est.quantos_tem("pacote", est.estante) == 4 and est.quantos_tem("pacote_braba", est.estante) == 1 and not est.tem("folha") and est.quantos_tem("folha_braba") == 1, est.estante)
+	_conferir("embalar cada tipo", est.quantos_tem("pacote", est.estante) == 4 and est.quantos_tem("pacote_flor", est.estante) == 1 and not est.tem("folha") and est.quantos_tem("folha_flor") == 1, est.estante)
 	await _na_frente(bunker.get_node("Estante"))
 	await _apertar_e()
 	await _apertar_e()
@@ -212,7 +216,7 @@ func _rodar() -> void:
 	_tecla(KEY_ESCAPE, true)
 	await _quadros(3)
 	_tecla(KEY_ESCAPE, false)
-	est.gastar("pacote_braba", est.estante)
+	est.gastar("pacote_flor", est.estante)
 	await _na_frente(bunker.get_node("BauDeSementes"))
 	_conferir("bau de sementes", _dica() == "E: abrir o baú de sementes" and not est.guardar("bola", est.sementes), _dica())
 

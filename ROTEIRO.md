@@ -24,6 +24,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence toda segunda-feira e sempre sobe.
 - Uma coisa de cada vez: depois de um cliente, uma mensagem, uma visita da polícia ou o disjuntor cair, as outras esperam 20 segundos.
 - O Zé manda encomendas para entregar no bairro, com hora marcada. Elas pagam mais que o balcão.
+- Às vezes o freguês da encomenda é um policial à paisana. O jeito de falar entrega quem é.
 - O personagem tem respeito na rua, em cinco níveis. Ele libera sementes, encomendas maiores e preço melhor.
 - Policial na rua pode parar e revistar quem carrega coisa ilegal. Dá para correr, mentir, pagar ou mostrar um RG falso. A caixa de pizza disfarça.
 - A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
@@ -46,7 +47,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - Quem chega ao balcão conversa cara a cara com o personagem. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
 - A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno. A crua pode voltar para a geladeira ou trocar de lugar com a que está pronta.
 - A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
-- O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro. As duas melhores exigem respeito.
+- O Zé do Beco vende cinco sementes: Prensado, Soltinho, Flor, Gringa e Gorila Roxo. A mais cara demora mais e dá mais lucro. Cada nível de respeito libera a próxima.
 - O bunker tem um baú de sementes e uma estante para os pacotes.
 - São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados e vazios, e os outros custam dinheiro sujo.
 - Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
