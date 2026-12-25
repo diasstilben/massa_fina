@@ -15,6 +15,7 @@ const LISTA := {
 	"forno2": {"preco": 800_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
 	"geladeira2": {"preco": 600_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
 	"bunker_maior": {"preco": 900_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
+	"reforma": {"preco": 700_00, "sobe": 2.2, "maximo": 3, "espaco": true, "precisa_da_faxina": true, "nome": "Reforma da casa", "texto": "Conserta a goteira, pinta e mobilia. O bairro respeita."},
 	"contador": {"preco": 350_00, "sobe": 1.6, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
 	"irrigacao": {"preco": 250_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
 	"estufa": {"preco": 350_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
@@ -26,7 +27,7 @@ const LISTA := {
 ## Na ordem de arte/obras.png: obras, veículos e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
 	"bicicleta", "moto", "besouro", "picape", "carrao", "caixa", "pedido", "meta", "perigo", "dica", "contador", "lavadora",
-	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior", "cozinheiro", "garconete", "jardineiro"]
+	"salao", "cozinha", "forno2", "geladeira2", "bunker_maior", "cozinheiro", "garconete", "jardineiro", "reforma"]
 ## Quantas obras para o negócio ganhar cada nome.
 const TITULOS := [[0, "Portinha do bairro"], [3, "Pizzaria de esquina"], [8, "Point da rua"], [15, "Casa famosa"],
 	[25, "Rainha do quarteirão"], [40, "Império da massa"]]
@@ -59,6 +60,8 @@ static func secao(obra: String) -> int:
 
 ## O nome da obra que precisa vir antes, ou vazio se já dá para fazer.
 static func falta_antes(obra: String) -> String:
+	if LISTA[obra].has("precisa_da_faxina") and not Casa.limpa():
+		return "a faxina de casa"
 	var antes: String = LISTA[obra].get("precisa", "")
 	return LISTA[antes].nome if antes and nivel(antes) == 0 else ""
 
@@ -99,6 +102,7 @@ static func efeito(obra: String) -> String:
 		"estufa": return "+%d%% de pressa (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
 		"contador": return "+%d%% de espaço (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
 		"lavadora": return "Lava %s (hoje %s)" % [Estado.em_reais(roundi(Lavadora.CAPACIDADE * depois / 10_00) * 10_00).trim_suffix(",00"), Estado.em_reais(Lavadora.capacidade()).trim_suffix(",00")]
+		"reforma": return "Suspeita cai +%d%% (hoje +%d%%)" % [roundi(Casa.ESQUECE * mini(n + 1, 3) * 100), roundi(Casa.ESQUECE * n * 100)] if Casa.limpa() else "Antes: " + falta_antes(obra)
 		"varanda": return "%d de %d mesas" % [n, LISTA[obra].maximo]
 		"salao": return "%d mesas no salão (hoje %d)" % [4 + n * 2 if n < 3 else 8, 2 + n * 2]
 		"geladeira2": return "+%s por pizza" % Estado.em_reais(Pizzaria.BEBIDA) if falta_antes(obra) == "" else "Antes: " + falta_antes(obra)

@@ -484,6 +484,19 @@ func _cidade(ts: TileSet) -> Node:
 	varanda.material = _sem_luz()
 	varanda.z_index = 3
 	_filho(raiz, varanda, "Varanda")
+	var a_casa := Node2D.new()
+	a_casa.set_script(load("res://scripts/casa.gd"))
+	_filho(raiz, a_casa, "Casa")
+	var baguncas := _filho(a_casa, Node2D.new(), "Baguncas")
+	# nome, tipo, lugar e o que esconde
+	for b: Array in [["Caixas", 0, Vector2(18.6, 36.4), "raspadinha"], ["Roupa", 1, Vector2(17.2, 41.5), ""], ["Latas", 2, Vector2(17.6, 34.5), "1200"], ["Jornal", 3, Vector2(14.6, 35.2), ""],
+		["Poeira", 4, Vector2(23.4, 35.0), "fita"], ["Caixas2", 0, Vector2(21.5, 34.6), ""], ["Roupa2", 1, Vector2(19.4, 40.4), "800"]]:
+		var bagunca := _coisa(baguncas, b[0], "bagunca", "", b[2] * T, Vector2(36, 36))
+		bagunca.tipo = b[1]
+		bagunca.esconde = b[3]
+	var usos := Node.new()
+	usos.set_script(load("res://scripts/usos.gd"))
+	_filho(raiz, usos, "Usos")
 	var veiculos := _filho(raiz, Node2D.new(), "Veiculos")
 	# tipo, folha com ele em cima, desenho parado ("" = a mesma), lugar e corpo
 	for v: Array in [

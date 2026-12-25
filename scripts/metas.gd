@@ -57,6 +57,7 @@ const DICAS: Array[String] = [
 	"O aluguel vence toda segunda-feira. O valor está no app do Banco.",
 	"Freguês bem tratado vira amigo. E amigo não viu nada, não sabe de nada.",
 	"O telefone do balcão tocou? É entrega: paga a pizza, a taxa e a gorjeta.",
+	"Casa bagunçada estraga o sono. Com uma vassoura, você varre tudo de uma vez.",
 	"Dorme de noite. Quem vira a noite sem café apaga onde estiver.",
 ]
 const DICAS_DO_CRIME: Array[String] = [
@@ -85,6 +86,9 @@ const DICAS_DO_CRIME: Array[String] = [
 	"Toda sexta tem o cafezinho do Cabo Nunes. Pagou, ninguém te revista por uma semana.",
 	"Adubo na planta: cresce mais rápido e dá 2 folhas a mais. Tem no Feirão, em Coisas.",
 	"Entregando pizza, a polícia quase não olha a mochila. Pensa nisso.",
+	"O radinho pega a frequência da polícia. Eles aparecem no mapa.",
+	"Bola na rua, e até o guarda larga o serviço para jogar.",
+	"Chave de fenda na caixa de luz: gato feito, conta zero. Só não se empolga.",
 	"Praga de planta se mata com chinelo. Aprendi com a minha mãe.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.

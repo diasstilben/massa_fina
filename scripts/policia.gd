@@ -138,7 +138,7 @@ func _vigiar_a_rua(delta: float) -> void:
 		return
 	var perto: Pessoa = null
 	for p in _gente.policiais():
-		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA * Calendario.olho_da_policia():
+		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA * Calendario.olho_da_policia() * (BIGODE if Usos.de_bigode() else 1.0):
 			perto = p
 	if perto == null:
 		_reparou = maxf(_reparou - delta, 0.0)
@@ -172,7 +172,11 @@ func _liberar(policial: Pessoa) -> void:
 
 
 static func chance_de_enganar() -> float:
-	return clampf(0.4 + (0.35 if disfarcado() else 0.0) - 0.3 * Estado.suspeita / Estado.MAXIMO, 0.05, 0.95)
+	return clampf(0.4 + (0.35 if disfarcado() else 0.0) + (0.15 if Usos.de_bigode() else 0.0) - 0.3 * Estado.suspeita / Estado.MAXIMO, 0.05, 0.95)
+
+
+## Quanto o bigode falso encurta a vista da polícia.
+const BIGODE := 0.55
 
 
 ## Deixa olhar a mochila: perde tudo o que é ilegal.

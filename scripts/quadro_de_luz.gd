@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 
 
 func gastar(segundos: float) -> void:
-	if ligado:
+	if ligado and not Estado.gato:
 		gasto += segundos * GASTO_POR_FILEIRA * ceili(bunker.canteiros().size() / 4.0)
 
 

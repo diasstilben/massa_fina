@@ -347,7 +347,7 @@ func _testar_cozinha() -> void:
 	celular.abrir_em(8)
 	celular._abrir_secao(2)
 	var ids: Array = celular._ofertas().map(func(o: Dictionary) -> String: return o.id)
-	_conferir("aba Espaco no celular", ids == ["varanda", "salao", "cozinha", "forno2", "geladeira2", "bunker_maior"], ids)
+	_conferir("aba Espaco no celular", ids == ["varanda", "salao", "cozinha", "forno2", "geladeira2", "bunker_maior", "reforma"], ids)
 	celular._escolher(3)
 	celular._usar()
 	_conferir("forno antes da cozinha: explica", "Cozinha maior" in celular.recado and obras.nivel("forno2") == 0, celular.recado)

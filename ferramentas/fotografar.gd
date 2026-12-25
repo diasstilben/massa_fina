@@ -22,6 +22,7 @@ const FOTOS := [
 	["rival", Vector2(50, 33), 17.0], ["dona_cida", Vector2(8, 44), 11.0], ["missao", Vector2(18.5, 35), 17.2], ["praga", Vector2(18.6, 85.3), 11.0],
 	["equipe", Vector2(21.6, 13.6), 12.5], ["contratar", Vector2(18.5, 35), 12.5], ["mercadinho", Vector2(68.5, 20.4), 10.0], ["chuva", Vector2(26.5, 21.2), 15.0], ["feira", Vector2(48, 34), 9.0], ["festa", Vector2(49.6, 38.4), 19.5],
 	["telefone", Vector2(18.6, 13.6), 19.0], ["tele_entrega", Vector2(8.4, 21.2), 16.0], ["fregues", Vector2(18.6, 13.6), 13.0],
+	["casa", Vector2(18.6, 38.2), 9.0], ["casa_nova", Vector2(18.6, 38.2), 9.1], ["pelada", Vector2(32.0, 27.6), 15.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -241,7 +242,8 @@ func _preparar(foto: String, estado: Node) -> void:
 			_encher_a_pizzaria(estado)
 			metas.pular_ate("pizza")
 		"papo":
-			var p: Node2D = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return q.da_para_conversar() and q.aparencia() in [0, 2, 4, 6, 8])[0]
+			var p: Node2D = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return q.da_para_conversar())[0]
+			p._aparencia = 2
 			var tela: Control = cena.get_node("Tela/TelaConversa")
 			p.position = Vector2(27.6, 21.0) * 32
 			p._caminho.clear()
@@ -289,7 +291,8 @@ func _preparar(foto: String, estado: Node) -> void:
 				p.vontade = "pacote"
 				p.quantos = 2
 			else:
-				p = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return not q.policial and q.aparencia() in [1, 3, 5, 7])[0]
+				p = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return not q.policial and not q.suspeito)[0]
+				p._aparencia = 5
 			p.virar_cliente(0, 0)
 			p.position = (Vector2(piz.BALCAO[0]) + Vector2(0.5, 0.7)) * 32
 			p._caminho.clear()
@@ -476,6 +479,25 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.get_node("Tela/TelaConversa").chance_de_lembrar = 1.0
 			cena.get_node("Tela/TelaConversa").abrir(p)
 			cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
+		"casa", "casa_nova":
+			estado.obras["reforma"] = 3 if foto == "casa_nova" else 0
+			cena.get_node("Casa").queue_redraw()
+			for b: Node2D in cena.get_node("Casa/Baguncas").get_children():
+				b.visible = foto == "casa"
+			j.vestir("casa")
+			j.position = Vector2(17.5, 35.6) * 32
+		"pelada":
+			estado.usou.emit("bola")
+			var i := 0
+			for p: Node2D in cena.get_node("Gente").pessoas():
+				if (p.policial and p.fase == 0 or p.da_para_conversar()) and i < 7:
+					p.position = Vector2(29.0 + i * 1.1 + (1.0 if i > 2 else 0.0), 26.4 + i % 3 * 0.8) * 32
+					p._caminho.clear()
+					p._pausa = 9.0
+					i += 1
+			estado.radio_ate = root.get_node("Relogio").minutos + 100
+			cena.get_node("Usos")._dia_da_bola = 0
+			estado.usou.emit("bola")
 		"batida":
 			estado.rival = 0.0
 			metas.process_mode = Node.PROCESS_MODE_DISABLED

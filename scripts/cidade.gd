@@ -25,6 +25,7 @@ const COCHILO := 240.0 # minutos do jogo
 
 const COZINHA_NOVA := Rect2i(16, 5, 9, 4)
 const AVISO_DA_OBRA := {
+	"reforma": "A casa está outra! A vizinhança nem lembra da goteira.",
 	"varanda": "Mesa nova na varanda!", "salao": "A parede caiu: o salão cresceu!", "cozinha": "A cozinha ganhou uma sala nova!",
 	"forno2": "O segundo forno chegou!", "geladeira2": "A segunda geladeira chegou!", "bunker_maior": "O bunker cresceu!",
 }
@@ -141,6 +142,12 @@ func _contar_a_historia() -> void:
 	$Equipe.fundos = _porta_dos_fundos
 	$Equipe.fornos.assign([$Forno, $Forno2])
 	$Missoes.raiz = self
+	$Casa.avisou.connect($Tela/Avisos.avisar)
+	$Usos.jogador = _jogador
+	$Usos.bunker = _bunker
+	$Usos.gente = $Gente
+	$Usos.na_rua = $Policia.na_rua
+	$Usos.avisou.connect($Tela/Avisos.avisar)
 	$Entregas.pizzaria = $Pizzaria
 	$Entregas.gente = $Gente
 	$Entregas.avisou.connect($Tela/Avisos.avisar)
@@ -183,7 +190,10 @@ func _dormir() -> void:
 		$Pizzaria.alternar()
 	var a_noite := Cama.de_noite()
 	_passar_dormindo(Relogio.ate_as(Relogio.INICIO) if a_noite else COCHILO)
+	Casa.acordar()
 	$Tela/Avisos.avisar("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto(), 4.0, "cafezinho", "bom")
+	if a_noite and not Casa.limpa():
+		$Tela/Avisos.avisar("Dormir no meio da bagunça cansa. Que tal uma faxina?", 5.0, "vassoura")
 
 
 func _passar_dormindo(minutos: float) -> void:
@@ -283,7 +293,7 @@ func _physics_process(_delta: float) -> void:
 	_ambientar(lugar)
 	$Tela/Chuva.na_rua = lugar in ["Rua", "Praça"]
 	_minimapa.encomenda = $Encomendas.onde()
-	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")], [$Entregas.onde(), Color("#5fd0ff")]]
+	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")], [$Entregas.onde(), Color("#5fd0ff")]] + $Usos.escuta()
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])

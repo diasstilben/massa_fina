@@ -404,6 +404,15 @@ def i_bunker_maior(d):
     d.arc((16, 3, 31, 17), 190, 330, fill="#d5dbe2", width=3)
 
 
+def i_reforma(d):
+    d.polygon([(16, 3), (30, 15), (2, 15)], fill="#c9402f")
+    d.rectangle((5, 15, 26, 28), fill="#f0d9a8")
+    d.rectangle((9, 19, 14, 28), fill="#7a4a2a")
+    d.rectangle((18, 18, 23, 23), fill="#7fc4e0")
+    d.rectangle((17, 4, 29, 8), fill="#4f9bff")
+    d.line((23, 8, 23, 14), fill="#59616e", width=2)
+
+
 icones = []
 for desenhar in (i_forno, i_receita, i_fama, i_varanda, i_irrigacao, i_estufa):
     im, d = novo(32, 32)
@@ -426,6 +435,9 @@ for quem in (17, 18, 19):
     q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     q.paste(gente.crop((quem * 128, 0, quem * 128 + 32, 30)), (0, 2))
     icones.append(q)
+im, d = novo(32, 32)
+i_reforma(d)
+icones.append(contornar(im))
 folha = Image.new("RGBA", (32 * len(icones), 32), (0, 0, 0, 0))
 for n, im in enumerate(icones):
     folha.paste(im, (n * 32, 0))

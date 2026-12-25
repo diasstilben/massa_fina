@@ -137,7 +137,7 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Terceira fase, pronta:** o crime do bairro, com o rival da praça, a propina da semana, a vizinha que espia, a praga nas plantas e as missões do Zé até a sociedade com a Madrinha.
 
-**Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho que vende sem nota, a chuva, a feira, o jogo do Brasil e a festa junina, as entregas por telefone, os sabores que vão chegando e os fregueses que lembram de como foram tratados.
+**Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho que vende sem nota, a chuva, a feira, o jogo do Brasil e a festa junina, as entregas por telefone, os sabores que vão chegando e os fregueses que lembram de como foram tratados, a casa que começa bagunçada e o uso de cada ferramenta.
 
 **Mais para frente:** save, outras lojas e o final da história.
 

@@ -318,6 +318,32 @@ Um dia no jogo dura 20 minutos.
 
 O Grupo da Família avisa na véspera. Quem trata bem os vizinhos na rua também ouve boatos: o que a Dona Cida anda dizendo, quanto da praça é do Marreco e quando vai chover.
 
+### A casa
+
+| | |
+| --- | --- |
+| ![A casa bagunçada do começo, com caixas, roupa suja e goteira](prints/casa.webp) | ![A mesma casa depois da faxina e da reforma, com tapetes, quadros e aquário](prints/casa_nova.webp) |
+
+A casa começa uma zona: caixa de pizza velha, roupa suja, lata e goteira. Dá para catar canto por canto ou varrer tudo com uma vassoura, e embaixo da bagunça tem coisa perdida. Dormir na casa suja descansa menos.
+
+Depois da faxina, o aplicativo Obras libera três níveis de reforma. Casa arrumada recupera mais vida durante o sono, e o bairro desconfia menos: a suspeita cai mais rápido.
+
+### Para que serve cada coisa
+
+![Bola na rua: os vizinhos e um policial entram na pelada](prints/pelada.webp)
+
+| Coisa | Para que serve |
+| --- | --- |
+| Radinho | Pega a frequência da polícia: os policiais aparecem no mapa até a pilha acabar |
+| Bola | Na rua, uma vez por dia, junta os vizinhos e distrai a polícia por um minuto |
+| Bigode falso | A polícia demora mais a reconhecer você |
+| Chave de fenda | Na caixa de luz do bunker, faz um gato: a conta some, mas a companhia pode descobrir |
+| Fita isolante | Segura o disjuntor do bunker por um bom tempo |
+| Vassoura | Varre a casa toda e espanta a Dona Cida |
+| Chinelo | Mata a praga das plantas |
+| Pé de cabra | Abre a gaveta certa em uma das missões do Zé |
+| Camisa amarela | No dia do jogo do Brasil, aumenta a popularidade |
+
 ### Sono
 
 A lua no canto da tela mostra a energia. Quem levanta às 9h aguenta até umas 5h da manhã.

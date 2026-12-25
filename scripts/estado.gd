@@ -46,8 +46,11 @@ const PRECO_DO_RIVAL := 0.25
 const PRECO_DE_SOCIO := 1.1
 ## O que o personagem diz ao usar uma coisa fora de hora. Quem dá função a ela muda a resposta.
 const FORA_DE_HORA := {
-	"adubo": "Use perto de uma planta crescendo.", "chinelo": "Guarda para a praga das plantas.", "vassoura": "Serve para espantar visita curiosa.",
-	"pe_de_cabra": "Não tem nada trancado por aqui.",
+	"adubo": "Use perto de uma planta crescendo.", "chinelo": "Guarda para a praga das plantas.", "vassoura": "Serve para a faxina de casa e para visita curiosa.",
+	"pe_de_cabra": "Não tem nada trancado por aqui.", "fita": "Use perto da caixa de luz do bunker.",
+	"chave_de_fenda": "Use perto da caixa de luz do bunker.", "bola": "Aqui dentro vai quebrar tudo. Use na rua.",
+	"camisa": "Guarda para o dia do jogo do Brasil.",
+	"radinho": "Só chiado aqui.", "bigode": "Coça demais aqui dentro.",
 }
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
@@ -106,6 +109,13 @@ var encomenda: Dictionary = {}
 var entrega: Dictionary = {}
 ## O que cada morador acha da casa, em pontos. Ver fregues.gd.
 var fregueses: Dictionary = {}
+## Os cantos da casa que ainda estão bagunçados. Ver casa.gd.
+var bagunca: Array[String] = []
+## Até que minuto do Relogio duram a pilha do radinho e o bigode falso, e se tem gato na
+## luz do bunker. Ver usos.gd.
+var radio_ate: float
+var bigode_ate: float
+var gato: bool
 ## Quantos aluguéis já venceram, e o que ficou devendo, em centavos.
 var alugueis: int
 var divida: int
@@ -156,6 +166,10 @@ func recomecar() -> void:
 	encomenda = {}
 	entrega = {}
 	fregueses = {}
+	bagunca = Casa.BAGUNCAS.duplicate()
+	radio_ate = 0.0
+	bigode_ate = 0.0
+	gato = false
 	alugueis = 0
 	divida = 0
 	protegido_ate = 0.0

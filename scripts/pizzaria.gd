@@ -515,7 +515,7 @@ func _vigiar(delta: float) -> void:
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
 			sobe += POLICIAL_PERTO_DE_ILEGAL * (0.5 if Policia.disfarcado() else 1.0)
 			motivo = motivo if motivo else "Policial perto, e você com coisa ilegal!"
-	Estado.suspeitar((sobe if sobe > 0.0 else -ESQUECIMENTO) * delta)
+	Estado.suspeitar((sobe if sobe > 0.0 else -ESQUECIMENTO * Casa.esquecimento()) * delta)
 	_silencio -= delta
 	if motivo and _silencio <= 0.0:
 		_silencio = 5.0

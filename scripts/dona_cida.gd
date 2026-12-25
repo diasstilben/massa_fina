@@ -47,7 +47,8 @@ func _physics_process(delta: float) -> void:
 	elif Estado.curiosidade >= VEM_ESPIAR and _folga <= 0.0 and _entre(10.0, 22.0) and not Calendario.chovendo() and Relogio.sossegado() and not policia.em_batida and not _conversando():
 		espiar()
 	elif _entre(DAS, ATE) and not Calendario.chovendo():
-		if not _aqui(_ela):
+		# Espera a de antes sumir na esquina: Dona Cida só tem uma
+		if not _aqui(_ela) and not gente.pessoas().any(func(p: Pessoa) -> bool: return p.aparencia() == Gente.CIDA):
 			var portao := gente.livre_perto(PORTAO)
 			_ela = _receber(Gente.CIDA, portao, [portao] as Array[Vector2i], _no_portao, "E: falar com a Dona Cida")
 	elif _aqui(_ela) and not _ela.conversando:
