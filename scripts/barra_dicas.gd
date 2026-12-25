@@ -79,11 +79,12 @@ func _draw() -> void:
 		_escrever("mostrar dicas", Vector2(size.x / 2.0 - 14, 12), 90, 10, Color(COR_TEXTO, 0.8))
 		y = 24.0
 	else:
-		var meta := metas.atual()
+		var meta := metas.da_vez()
+		var fez: int = meta.quanto if metas.festejando() else metas.feito()
 		var do_ze := Metas.no_tutorial()
 		var cor := COR_FEITO if metas.festejando() else COR_DO_ZE if do_ze else COR_META
 		var cartao := {"texto": "Feito! " + meta.texto if metas.festejando() else meta.texto, "dica": meta.dica, "icone": meta.icone, "cor": cor,
-			"rotulo": "%d/%d" % [metas.feito(), meta.quanto], "parte": float(metas.feito()) / meta.quanto, "premio": meta.premio}
+			"rotulo": "%d/%d" % [fez, meta.quanto], "parte": float(fez) / meta.quanto, "premio": meta.premio}
 		if do_ze:
 			cartao.icone = "ze"
 		y = _cartao(cartao, 0.0, 1.0) + 6.0

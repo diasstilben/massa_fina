@@ -39,7 +39,7 @@ func interagir() -> void:
 
 func dica() -> String:
 	if trancada:
-		return "E: tirar o cadeado"
+		return "E: tirar o cadeado" if Estado.quantos_cabem("cadeado") else "Abra espaço na mochila para o cadeado"
 	return "E: fechar a porta" if aberta else "E: abrir a porta"
 
 

@@ -96,6 +96,12 @@ func _testar_arquivos() -> void:
 
 
 func _testar_inicio() -> void:
+	# Uma pasta so dele, para nao mexer nos jogos de verdade
+	var saves: GDScript = load("res://scripts/saves.gd")
+	saves.pasta = "user://saves_do_teste_de_som"
+	if DirAccess.dir_exists_absolute(saves.pasta):
+		for f in DirAccess.get_files_at(saves.pasta):
+			DirAccess.remove_absolute(saves.pasta + "/" + f)
 	_conferir("o jogo abre na tela inicial", ProjectSettings.get_setting("application/run/main_scene") == "res://cenas/inicio.tscn")
 	tela = load("res://cenas/inicio.tscn").instantiate()
 	root.add_child(tela)
@@ -106,7 +112,7 @@ func _testar_inicio() -> void:
 	_conferir("quatro opcoes", nomes == ["Novo jogo", "Continuar", "Opções", "Sair"], nomes)
 	await _toca("mudar de linha", "tique", _apertar.bind(KEY_S))
 	await _toca("continuar", "errado", _apertar.bind(KEY_E))
-	_conferir("continuar ainda nao faz nada", current_scene == tela and "ainda não salva" in tela.recado, tela.recado)
+	_conferir("sem jogo salvo, continuar nao faz nada", current_scene == tela and "Nenhum jogo salvo" in tela.recado, tela.recado)
 	await _apertar(KEY_S)
 	await _apertar(KEY_ENTER)
 	_conferir("Enter abre as opcoes", tela.linhas()[0][0] == "Música")
@@ -135,6 +141,8 @@ func _testar_inicio() -> void:
 	var est: Node = root.get_node("Estado")
 	est.dinheiro_limpo = 5
 	root.get_node("Relogio").minutos = 900.0
+	await _apertar(KEY_E)
+	_conferir("novo jogo pergunta em qual espaco", tela.linhas().size() == 4)
 	await _toca("novo jogo", "novo_jogo", _apertar.bind(KEY_E))
 	for i in 240:
 		if current_scene != tela and current_scene != null:
@@ -259,6 +267,8 @@ func _testar_jogo() -> void:
 	await _toca("flagrante", "flagrante", func() -> void: cena._ao_ser_pego())
 	await _quadros(3)
 	_conferir("no flagrante a musica para", som.qual_musica() == "")
+	cena.get_node("Tela/TelaFlagrante")._escolher(1)
+	cena.get_node("Tela/TelaFlagrante")._usar()
 	cena.get_node("Tela/TelaFlagrante")._usar()
 	await _quadros(10)
 	_conferir("recomecar volta para a cidade com musica", current_scene != null and current_scene.name == "Cidade" and som.qual_musica() == "dia", som.qual_musica())

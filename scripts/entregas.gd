@@ -72,6 +72,7 @@ func _process(delta: float) -> void:
 	if tem():
 		Estado.entrega.na_mao = pizzaria.jogador.carregando == Estado.entrega.sabor
 		if pizzaria.policia.em_batida:
+			avisou.emit("Com a batida, a entrega foi cancelada.", 4.0, "pizza:" + Estado.entrega.sabor, "ruim")
 			_encerrar()
 		elif Relogio.minutos > Estado.entrega.ate:
 			_atrasou()
@@ -84,6 +85,30 @@ func _process(delta: float) -> void:
 	_pausa -= delta / (PRESSA_NA_CHUVA if Calendario.chovendo() or Calendario.agora() == "jogo" else 1.0)
 	if _pausa <= 0.0 and Relogio.sossegado() and pizzaria.para_atender() <= 1:
 		ligar()
+
+
+## Abriu um jogo salvo no meio de uma entrega: quem pediu volta para a porta, e a pizza que
+## estava no forno precisa ser feita de novo.
+func retomar() -> void:
+	if not tem():
+		return
+	Estado.entrega.na_mao = false
+	_chamar_a_porta(Estado.entrega.quem)
+	_esperar_a_pizza()
+	pizzaria.acertar_pedidos(Estado.entrega.sabor)
+
+
+func _chamar_a_porta(quem: int) -> void:
+	_quem = gente.criar_visita(gente.livre_perto(FREGUESES[quem][1]), quem)
+	_quem.fase = Pessoa.Fase.VISITA
+	# Quem é do bairro volta a passear no fim
+	_quem.suspeito = quem == Gente.CABO + 1
+
+
+func _esperar_a_pizza() -> void:
+	_quem.conversa = Callable()
+	_quem.ao_falar = entregar
+	_quem.dica_da_visita = "E: entregar a pizza"
 
 
 func ligar() -> void:
@@ -113,10 +138,7 @@ func atender(aparencia := -1) -> void:
 	_descansar()
 	var quem: int = aparencia if aparencia >= 0 else FREGUESES.keys().pick_random()
 	var da_lei := quem == Gente.CABO + 1
-	_quem = gente.criar_visita(gente.livre_perto(FREGUESES[quem][1]), quem)
-	_quem.fase = Pessoa.Fase.VISITA
-	# Quem é do bairro volta a passear no fim
-	_quem.suspeito = da_lei
+	_chamar_a_porta(quem)
 	var sabores := pizzaria.sabores_possiveis()
 	var sabor: String = Fregues.de_sempre(quem) if Fregues.de_sempre(quem) in sabores else sabores.pick_random()
 	var pacotes := pizzaria.pacotes_a_venda()
@@ -127,6 +149,8 @@ func atender(aparencia := -1) -> void:
 
 func _ligacao(tela: TelaConversa, quem: int, sabor: String, borda: String) -> void:
 	tela.no_telefone = true
+	# Desligar na cara também é não
+	tela.ao_desistir = _recusar
 	var onde_mora: String = FREGUESES[quem][0]
 	var pizza: String = Pizzaria.CARDAPIO[sabor].nome
 	var nao := ["Hoje não estou entregando.", tela.encerrar.bind(_recusar)]
@@ -150,10 +174,9 @@ func _recusar() -> void:
 
 func _aceitar(quem: int, sabor: String, borda: String) -> void:
 	Estado.entrega = {"quem": quem, "sabor": sabor, "borda": borda, "ponto": FREGUESES[quem][0], "comecou": Relogio.minutos, "ate": Relogio.minutos + PARA_ENTREGAR, "na_mao": false}
-	pizzaria.pedidos.append(sabor)
-	_quem.conversa = Callable()
-	_quem.ao_falar = entregar
-	_quem.dica_da_visita = "E: entregar a pizza"
+	if pizzaria.pedidos.count(sabor) + pizzaria.em_preparo(sabor) < pizzaria.esperando(sabor):
+		pizzaria.pedidos.append(sabor)
+	_esperar_a_pizza()
 	avisou.emit("Entrega: uma de %s, %s, %s." % [Pizzaria.CARDAPIO[sabor].nome, Estado.entrega.ponto, prazo()], 6.0, "pizza:" + sabor, "")
 
 
@@ -168,12 +191,12 @@ func entregar(quem: Pessoa) -> void:
 	var no_prazo := clampf((e.ate - Relogio.minutos) / (e.ate - e.comecou) * 2.0, 0.0, 1.0)
 	var gorjeta := roundi(preco * GORJETA * no_prazo / 50.0) * 50
 	Estado.ganhar(preco + gorjeta, false, "Entrega de %s" % Pizzaria.CARDAPIO[e.sabor].nome)
-	pizzaria.registrar_venda(e.sabor, preco)
+	var ficou := pizzaria.registrar_venda(e.sabor, preco)
 	pizzaria.mudar_popularidade(BEM_ENTREGUE)
 	Fregues.lembrar(e.quem, Fregues.MUITO_BEM_SERVIDO)
 	Estado.contar("entrega")
 	quem.mostrar_pagamento(preco + gorjeta)
-	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 4.0, "limpo", "bom")
+	pizzaria.avisar_venda(preco + gorjeta, gorjeta > 0, ficou)
 	quem.falar(["Chegou quentinha!", "Que cheiro bom!", "Salvou a minha noite!"].pick_random())
 	if e.quem == Gente.CABO + 1:
 		_na_delegacia(quem)
@@ -215,11 +238,9 @@ func _atrasou() -> void:
 
 
 func _encerrar() -> void:
-	# Só o pedido que ainda não foi para o forno
 	var sabor: String = Estado.entrega.sabor
 	Estado.entrega = {}
-	if not pizzaria.alguem_espera(sabor):
-		pizzaria.pedidos.erase(sabor)
+	pizzaria.acertar_pedidos(sabor)
 	_descansar()
 	if is_instance_valid(_quem):
 		_quem.sair()

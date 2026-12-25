@@ -45,6 +45,9 @@ func avisar(texto: String, tempo := TEMPO_DO_RECADO) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Escondida, no meio de uma conversa, ninguém come sem ver
+	if not visible:
+		return
 	for i in Estado.ESPACOS:
 		if event.is_action_pressed("item_%d" % (i + 1)):
 			avisar(Estado.usar(i))

@@ -134,12 +134,14 @@ func _agradar(tela: TelaConversa, item: String) -> void:
 	Estado.bisbilhotar(-40.0)
 	Estado.contar("agrado")
 	Som.tocar("certo")
+	tela.ao_desistir = _ir_se_espiava
 	tela.dizer("Para mim? Que menino de ouro!\nDeve ser orégano mesmo, aquele cheiro. Eu que sou implicante.", [["Bom apetite!", tela.encerrar.bind(_ir_se_espiava)]])
 
 
 func _prosear(tela: TelaConversa) -> void:
 	_papo_do_dia = Relogio.dia()
 	Estado.bisbilhotar(-12.0)
+	tela.ao_desistir = _ir_se_espiava
 	tela.dizer("Menino, a Soraia fugiu com o padeiro! E o padeiro é casado!\nAh, é bom ter com quem conversar.", [["Que babado! Até mais.", tela.encerrar.bind(_ir_se_espiava)]])
 
 

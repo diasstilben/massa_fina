@@ -59,6 +59,9 @@ var em_batida := false
 ## Responde se o jogador está na rua, onde dá para ser revistado.
 var na_rua := func() -> bool: return false
 
+## Na visita de agora, ele deu com a porta dos fundos aberta. Quem repara é a pizzaria.
+var viu_os_fundos := false
+
 var _gente: Gente
 var _pizzaria: Pizzaria
 var _fundos: Porta
@@ -80,6 +83,10 @@ func _physics_process(delta: float) -> void:
 	if _gente == null or em_batida:
 		return
 	_folga -= delta
+	if _visitante != null and (not is_instance_valid(_visitante) or _visitante.fase != Pessoa.Fase.INVESTIGANDO):
+		# Foi chamado para outra coisa no meio do caminho
+		_visitante = null
+		_folga = FOLGA
 	_vigiar_a_rua(delta)
 	if Estado.suspeita >= SUSPEITA_DA_BATIDA:
 		comecar_batida()
@@ -97,6 +104,7 @@ func _comecar_visita() -> void:
 				or p.position.distance_squared_to(porta) < _visitante.position.distance_squared_to(porta)):
 			_visitante = p
 	if _visitante:
+		viu_os_fundos = false
 		_visitante.mandar(Pessoa.Fase.INVESTIGANDO, RONDA, 2.0, _fim_da_visita)
 		_pizzaria.avisou.emit("Um policial vem dar uma olhada. Feche os fundos!", 5.0, "policia", "ruim")
 
@@ -104,8 +112,11 @@ func _comecar_visita() -> void:
 func _fim_da_visita(policial: Pessoa) -> void:
 	_visitante = null
 	_folga = FOLGA
-	Estado.suspeitar(ALIVIO_DA_VISITA)
-	_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"", 4.0, "policia", "bom")
+	if viu_os_fundos:
+		_pizzaria.avisou.emit("\"Interessante, essa sala dos fundos...\"\nEle saiu mais desconfiado do que entrou.", 5.0, "policia", "ruim")
+	else:
+		Estado.suspeitar(ALIVIO_DA_VISITA)
+		_pizzaria.avisou.emit("\"Tudo certo por aqui... por enquanto.\"\nA suspeita desceu.", 4.0, "policia", "bom")
 	policial.sair()
 
 
@@ -253,7 +264,19 @@ func comecar_batida() -> void:
 	_pizzaria.esvaziar()
 	for p in _gente.policiais():
 		p.mandar(Pessoa.Fase.BATIDA, NA_PORTA, 0.5, _chegou_na_porta, PRESSA)
-	_pizzaria.avisou.emit("BATIDA! Tranque os fundos ou pague o suborno!", 6.0, "policia", "ruim")
+	_pizzaria.avisou.emit("BATIDA! " + conselho(), 6.0, "policia", "ruim")
+
+
+## O que dá para fazer na batida, com o que ele tem.
+func conselho() -> String:
+	if _fundos.trancada:
+		return "O cadeado segura, mas vão lacrar a pizzaria e levar o que for ilegal na mochila."
+	var paga := Estado.dinheiro_sujo >= SUBORNO
+	if Estado.tem("cadeado"):
+		return "Feche os fundos e use o cadeado%s!" % (", ou pague o suborno a um policial" if paga else "")
+	if paga:
+		return "Fale com um policial e pague %s de suborno!" % Estado.em_reais(SUBORNO).trim_suffix(",00")
+	return "Sem cadeado e sem %s do dinheiro sujo, eles vão achar tudo!" % Estado.em_reais(SUBORNO).trim_suffix(",00")
 
 
 func dica_do_suborno() -> String:
@@ -279,10 +302,10 @@ func _chegou_na_porta(policial: Pessoa) -> void:
 ## O cadeado segurou: não viram a plantação, mas levam a mercadoria.
 func _apreender() -> void:
 	_fundos.trancada = false
-	Estado.perder_ilegais()
+	var levaram := Estado.perder_ilegais()
 	_pizzaria.interditar(INTERDICAO)
 	_encerrar(SUSPEITA_DEPOIS_DA_BATIDA)
-	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 4 horas.", 6.0, "cadeado", "ruim")
+	_pizzaria.avisou.emit("O cadeado segurou! Mas lacraram a pizzaria por 4 horas%s." % (" e levaram o que era ilegal da mochila" if levaram else ""), 6.0, "cadeado", "ruim")
 
 
 func _achou(policial: Pessoa) -> void:

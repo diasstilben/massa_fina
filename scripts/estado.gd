@@ -51,6 +51,9 @@ const FORA_DE_HORA := {
 	"chave_de_fenda": "Use perto da caixa de luz do bunker.", "bola": "Aqui dentro vai quebrar tudo. Use na rua.",
 	"camisa": "Guarda para o dia do jogo do Brasil.",
 	"radinho": "Só chiado aqui.", "bigode": "Coça demais aqui dentro.",
+	"caixa_pizza": "Já disfarça os pacotes só de estar na mochila.", "regador": "Já vale na mochila: cabe o dobro de água.",
+	"rg_falso": "Guarda para quando a polícia te parar.", "nota_falsa": "Tente passar perto do mercadinho.",
+	"relogio_falso": "Ofereça na rua, perto de alguém.", "gatonet": "Ligue na TV da pizzaria.",
 }
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
@@ -197,6 +200,20 @@ func recomecar() -> void:
 			guardar(item, despensa)
 	for item: String in ["chinelo", "raspadinha", "raspadinha", "camisa"]:
 		guardar(item, bau)
+
+
+## O que está nestas variáveis, para Saves guardar. As novas entram sozinhas.
+func para_salvar() -> Dictionary:
+	var dados := {}
+	for v in get_property_list():
+		if v.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and v.name != "resposta":
+			dados[v.name] = get(v.name)
+	return dados
+
+
+func devolver(dados: Dictionary) -> void:
+	Saves.por_em(self, dados)
+	mudou.emit()
 
 
 func entrar_no_esquema() -> void:
@@ -375,7 +392,14 @@ func usar(i: int) -> String:
 		resposta = FORA_DE_HORA[item]
 		usou.emit(item)
 		return resposta
-	return "Ainda não dá para usar isso."
+	var dados: Dictionary = Itens.LISTA[item]
+	if dados.has("porcoes"):
+		return "Isso vai na pizza: a geladeira pega daqui."
+	if dados.tipo == "semente":
+		return "Plante em um canteiro vazio do bunker."
+	if dados.has("pacote"):
+		return "Embale na mesa do bunker."
+	return "Venda no balcão ou em uma encomenda do Zé." if dados.has("venda") else "Isso é só para guardar."
 
 
 func _raspar(sorte: float) -> String:
@@ -461,11 +485,14 @@ func gastar(item: String, onde: Array[Dictionary] = mochila) -> bool:
 	return false
 
 
-## A polícia leva da mochila o que não podia estar lá.
-func perder_ilegais() -> void:
+## A polícia leva da mochila o que não podia estar lá. Devolve quantas unidades.
+func perder_ilegais() -> int:
+	var total := 0
 	for espaco in mochila:
 		if not espaco.is_empty() and Itens.LISTA[espaco.item].has("ilegal"):
+			total += espaco.quantos
 			espaco.clear()
+	return total
 
 
 ## Levaram da mochila tudo o que veio da plantação. Devolve quantas unidades.

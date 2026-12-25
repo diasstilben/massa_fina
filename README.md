@@ -4,7 +4,21 @@ Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, n
 
 ![Tela inicial, com a pizzaria em cima e o bunker embaixo](prints/inicio.webp)
 
-O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e dirigir. O jogo ainda não salva: ao fechar, começa de novo, e o botão Continuar fica apagado. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e dirigir. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
+
+## Salvar e continuar
+
+![Tela inicial com os três espaços: dois jogos salvos, com dia, hora e dinheiro, e um vazio](prints/continuar.webp)
+
+São três espaços, um para cada jogo. Cada um mostra o dia, a hora, o tamanho do negócio e o dinheiro. Em Novo jogo, você escolhe o espaço. Em Continuar, o cursor já fica no jogo salvo por último.
+
+O jogo salva sozinho no espaço em uso quando você dorme e quando sai. Para salvar na hora, aperte Esc e escolha Salvar. Dá para guardar uma cópia em outro espaço, e o jogo pergunta antes de apagar o que já estava lá.
+
+![Menu do Esc com a lista de espaços para salvar](prints/salvar.webp)
+
+Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clientes que estão na pizzaria não ficam guardados, nem a pizza na mão ou no forno. Se a polícia achar a plantação, você pode voltar ao último save ou começar do zero.
+
+![Fim de jogo com duas saídas: voltar ao save ou começar do zero](prints/flagrante.webp)
 
 ## A casa e as roupas
 
@@ -344,6 +358,9 @@ Depois da faxina, o aplicativo Obras libera três níveis de reforma. Casa arrum
 | Chinelo | Mata a praga das plantas |
 | Pé de cabra | Abre a gaveta certa em uma das missões do Zé |
 | Camisa amarela | No dia do jogo do Brasil, aumenta a popularidade |
+| Nota de três reais | No mercadinho, uma por dia: ou vem troco em dinheiro limpo, ou a suspeita sobe |
+| Relógio falso | Na rua, perto de alguém: ou a pessoa compra, ou a suspeita sobe |
+| Gatonet | Na TV da pizzaria, os clientes esperam mais pela pizza |
 
 ### Sono
 
@@ -398,7 +415,7 @@ São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | P | Pular o tutorial (duas vezes) |
 | M | Ligar e desligar o som |
 | F11 | Ligar e desligar a tela cheia |
-| Esc | Voltar ou fechar o menu, sair da tela cheia |
+| Esc | Voltar ou fechar o menu. Sem menu aberto, para o jogo: salvar, opções e sair |
 | F9 | Ganhar dinheiro para testar (só ao rodar pela Godot) |
 
 O jogo tem músicas diferentes para o dia, a noite, o bunker e a batida. O volume da música e dos efeitos muda em **Opções**, na tela inicial:

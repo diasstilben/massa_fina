@@ -110,8 +110,9 @@ func fazer_tregua() -> void:
 func assustar(sorte: float) -> void:
 	if sorte < chance_de_assustar():
 		Estado.respeitar(3)
-		avisou.emit("\"Calma, calma! Já estou indo!\"", 4.0, "gente:%d" % Gente.MARRECO, "bom")
 		mexer(-35.0)
+		if Estado.rival > 0.0:
+			avisou.emit("\"Calma, calma! Vou ali para o outro lado.\"\nAgora ele tem %d%% da praça." % roundi(Estado.rival), 5.0, "gente:%d" % Gente.MARRECO, "bom")
 	else:
 		Som.tocar("pancada")
 		Estado.machucar(DANO)
@@ -126,7 +127,7 @@ func entregar() -> void:
 	Estado.respeitar(-8)
 	Estado.suspeitar(10.0)
 	Som.tocar("sirene", -8.0)
-	avisou.emit("A polícia levou metade da turma dele. A rua está falando de você.", 6.0, "policia", "ruim")
+	avisou.emit("A polícia levou parte da turma dele.\nVocê perdeu respeito, e a suspeita subiu.", 6.0, "policia", "ruim")
 	mexer(-50.0)
 	_acabou_por_hoje()
 

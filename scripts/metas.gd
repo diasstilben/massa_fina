@@ -37,7 +37,7 @@ const SEM_FIM := [
 	{"texto": "Entregue mais %d encomendas", "dica": "Aparecem no app do Zé, em Corres. Dão dinheiro e respeito.", "icone": "pacote", "conta": "encomenda", "comeca": 2, "soma": 1, "crime": true},
 	{"texto": "Faça mais %d entregas", "dica": "Atenda o telefone do balcão. Pizza na mão é o melhor disfarce.", "icone": "moto", "conta": "entrega", "comeca": 2, "soma": 1},
 	{"texto": "Faça mais %d obras", "dica": "Sempre tem um próximo nível, no celular, em Obras.", "icone": "receita", "conta": "obra", "comeca": 2, "soma": 1},
-	{"texto": "Venda mais %d especiais", "dica": "Ande com pacotes na mochila, longe dos policiais.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2, "crime": true},
+	{"texto": "Venda mais %d especiais", "dica": "O sujeito de capuz vem ao balcão com a pizzaria aberta. Tenha pacotes na estante.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2, "crime": true},
 	{"texto": "Lave dinheiro mais %d vezes", "dica": "Contador e lavadora maior, em Obras, deixam lavar mais de cada vez.", "icone": "lavadora", "conta": "lavar", "comeca": 2, "soma": 1, "crime": true},
 ]
 const PREMIO_SEM_FIM := 40_00
@@ -112,6 +112,8 @@ var dona_cida: DonaCida
 var lugares: Dictionary[String, Node2D] = {}
 
 var _festa := 0.0
+## A que ele acabou de cumprir, enquanto dura a festa.
+var _feita := {}
 var _tempo := 0.0
 
 
@@ -119,10 +121,13 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	if _festa > 0.0:
 		_festa -= delta
-		if _festa <= 0.0:
+		# Pulou o tutorial: a festa da que ele pulou acaba na hora
+		if _festa <= 0.0 or _feita.get("conta", "") != atual().conta:
+			_festa = 0.0
 			_avancar()
 	elif feito() >= atual().quanto:
 		_festa = FESTA
+		_feita = atual()
 		Som.tocar("meta")
 
 
@@ -143,10 +148,6 @@ static func atual() -> Dictionary:
 	return meta
 
 
-static func _nos_passos() -> bool:
-	return not atual().has("comeca")
-
-
 ## Os passos aproveitam o que ele já fez; as metas sem fim contam a partir de quando vieram.
 static func feito() -> int:
 	var meta := atual()
@@ -158,15 +159,24 @@ func festejando() -> bool:
 	return _festa > 0.0
 
 
+## A meta que a barra mostra.
+func da_vez() -> Dictionary:
+	return _feita if festejando() and _feita else atual()
+
+
 func _avancar() -> void:
-	var meta := atual()
+	var meta := _feita if _feita else atual()
+	_feita = {}
 	if meta.premio:
 		Estado.ganhar(meta.premio, false, "Meta cumprida")
 		avisou.emit("Meta cumprida!\n+%s" % Estado.em_reais(meta.premio), 4.0, "limpo", "bom")
-	if _nos_passos():
-		Estado.passos.append(meta.conta)
-	else:
+	if meta.conta != atual().conta:
+		# Pulou o tutorial no meio da festa: a próxima já está valendo
+		return
+	if meta.has("comeca"):
 		Estado.meta += 1
+	else:
+		Estado.passos.append(meta.conta)
 	Estado.meta_comecou_em = Estado.contadores.get(atual().conta, 0)
 
 
@@ -272,13 +282,21 @@ func agora() -> Dictionary:
 		return _aviso("Chegou alguém!", "Vá até o balcão e fale com ele.", "pedido")
 	var na_mao := pizzaria.jogador.carregando
 	if Entregas.levando():
+		if pizzaria.alguem_na_mesa(na_mao):
+			return _aviso("Dois esperam essa pizza", "Leve até a mesa da seta verde, ou %s, %s." % [Estado.entrega.ponto, Entregas.prazo()], "pizza")
 		return _aviso("Leve a pizza da entrega", "Esperam %s, %s. É o ponto azul no mapa." % [Estado.entrega.ponto, Entregas.prazo()], "pizza")
 	if na_mao and pizzaria.alguem_espera(na_mao):
 		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
 	if pizzaria.jogador.ingredientes:
 		return _aviso("Ponha a pizza no forno", "Aperte E no forno e fique de olho para não queimar.", "forno")
+	if pizzaria.jogador.maos_livres():
+		for sabor in pizzaria.prontas:
+			if pizzaria.alguem_na_mesa(sabor) and not Equipe.tem("garconete") or Estado.entrega.get("sabor", "") == sabor and not pizzaria.alguem_na_mesa(sabor):
+				return _aviso("Pegue a pizza no balcão", "A de %s está pronta. Aperte E no canto do balcão e leve." % Pizzaria.CARDAPIO[sabor].nome, "pizza")
 	for p in pizzaria.clientes():
 		if p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO] and Pizzaria.e_especial(p.pedido):
+			if pizzaria.quantos_pacotes(p.pedido) < p.quantos:
+				return _aviso("Faltam pacotes para ele", "Ele quer %d × %s. Embale mais no bunker, ou ele vai embora." % [p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
 			if Estado.quantos_tem(p.pedido) >= p.quantos:
 				return _aviso("Entregue a especial", "Siga a seta verde e aperte E. Só não entregue com policial no salão.", p.pedido)
 			return _aviso("Busque a especial no bunker", "Pegue %s: %d × %s. Depois, leve até a mesa." % ["na estante" if Estado.tem(p.pedido, Estado.estante) else "no baú de casa", p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
@@ -287,6 +305,8 @@ func agora() -> Dictionary:
 	if Entregas.tem():
 		if Estado.entrega.borda and not Estado.tem(Estado.entrega.borda):
 			return _aviso("Prepare a entrega caprichada", "Asse a de %s e ponha 1 %s na mochila." % [Pizzaria.CARDAPIO[Estado.entrega.sabor].nome, Itens.LISTA[Estado.entrega.borda].nome], Estado.entrega.borda)
+		if fornos.any(func(f: Forno) -> bool: return f.sabor == Estado.entrega.sabor and not f.queimada()):
+			return _aviso("A pizza da entrega está no forno", "Depois, leve %s, %s. É o ponto azul no mapa." % [Estado.entrega.ponto, Entregas.prazo()], "forno")
 		return _aviso("Prepare a entrega", "Uma de %s, %s, %s." % [Pizzaria.CARDAPIO[Estado.entrega.sabor].nome, Estado.entrega.ponto, Entregas.prazo()], "pizza")
 	if Encomendas.fechada():
 		if Encomendas.na_mochila():
@@ -300,6 +320,8 @@ func agora() -> Dictionary:
 	if Estado.missao_ativa:
 		return _aviso("Missão: " + Missoes.atual().nome, Missoes.dica(), Missoes.atual().icone)
 	if not pizzaria.aberta and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
+		if pizzaria.interditada():
+			return _aviso("A pizzaria está lacrada", "O comprador só volta quando a polícia liberar. Até lá, cuide das plantas.", "pacote")
 		if Pizzaria.no_horario():
 			return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: um sujeito de capuz vai aparecer no balcão.", "pacote")
 		return _aviso("O comprador só vem com a casa aberta", "A pizzaria abre das 10h às 23h. Até lá, cuide das plantas ou durma.", "pacote")
@@ -311,9 +333,7 @@ func agora() -> Dictionary:
 func perigo() -> Dictionary:
 	var jogador := pizzaria.jogador
 	if pizzaria.policia.em_batida:
-		if fundos.trancada:
-			return _aviso("Batida! O cadeado está segurando.", "Vão lacrar a pizzaria e levar o que for ilegal na mochila.", "cadeado")
-		return _aviso("Batida! Tranque os fundos!", "Ou pague o suborno. Se acharem a plantação, você perde tudo.", "perigo")
+		return _aviso("Batida! O cadeado está segurando." if fundos.trancada else "Batida na pizzaria!", pizzaria.policia.conselho(), "cadeado" if fundos.trancada else "perigo")
 	if pizzaria.policia.perseguindo():
 		return _aviso("Corra! Querem revistar você!", "Entre em casa ou na pizzaria. De bicicleta eles não alcançam.", "perigo")
 	if assaltantes and assaltantes.assaltando():
@@ -325,10 +345,14 @@ func perigo() -> Dictionary:
 		return _aviso("A Dona Cida vem espiar!", "Feche os fundos, use uma vassoura ou leve um doce para ela.", "vassoura")
 	if fundos.aberta and pizzaria.clientes():
 		return _aviso("Feche a porta dos fundos!", "Tem cliente. Quem vê lá dentro levanta suspeita.", "perigo")
+	if fundos.aberta and pizzaria.equipe and pizzaria.equipe.quem_pode_ver():
+		return _aviso("Feche a porta dos fundos!", "%s trabalha aí e não sabe do bunker." % pizzaria.equipe.quem_pode_ver(), "perigo")
 	if Estado.carrega_ilegal() and _policial_perto(jogador.position):
 		return _aviso("Policial por perto!", "Você está com coisa ilegal. Saia de perto dele.", "perigo")
 	for p in pizzaria.clientes():
 		if p.fase in [Pessoa.Fase.QUER_PEDIR, Pessoa.Fase.ESPERANDO] and p.paciencia < p.paciencia_total * 0.3:
+			if p.suspeito:
+				return _aviso("O comprador vai embora!", "Se ele desistir, você perde a venda e a suspeita sobe.", "pacote")
 			return _aviso("Um cliente vai embora!", "Se ele desistir, a popularidade cai e a suspeita sobe.", "pedido")
 	if bunker.no_escuro():
 		return _aviso("As plantas estão no escuro!", "Sem luz, elas não crescem. Acenda na caixa de luz do bunker.", "estufa")
@@ -337,9 +361,9 @@ func perigo() -> Dictionary:
 	if bunker.canteiros().any(func(c: Canteiro) -> bool: return c.sede > Canteiro.SECA_MATA * 0.5):
 		return _aviso("Regue as plantas!", "Tem planta quase morrendo de sede.", "regador")
 	if Estado.suspeita >= 75.0:
-		return _aviso("A suspeita está muito alta!", "Com a barra cheia, vem a batida. Feche os fundos e atenda bem.", "perigo")
+		return _aviso("A suspeita está muito alta!", "Com a barra cheia, vem a batida. Tenha um cadeado ou R$ 200 do dinheiro sujo.", "perigo")
 	if Estado.com_sono():
-		return _aviso("Você está caindo de sono!", "Tome um cafezinho ou vá para a cama. Se apagar na rua, levam tudo.", "cafezinho")
+		return _aviso("Você está caindo de sono!", "Tome um cafezinho ou vá para a cama. Se apagar na rua, levam os pacotes.", "cafezinho")
 	if Estado.com_fome():
 		return _aviso("Você está com fome!", "De barriga vazia, a vida cai. Tem comida na geladeira.", "marmita")
 	if pizzaria.aberta and Pizzaria.cardapio().all(func(s: String) -> bool: return pizzaria.falta_para(s) != ""):

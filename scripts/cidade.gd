@@ -58,7 +58,7 @@ func _ready() -> void:
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaFlagrante, $Tela/TelaPausa]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -88,6 +88,10 @@ func _ready() -> void:
 	$Policia.quer_subornar.connect($Tela/TelaSuborno.abrir)
 	$Policia.flagrante.connect(_ao_ser_pego)
 	$Tela/TelaFlagrante.recomecar.connect(_recomecar)
+	$Tela/TelaFlagrante.voltar_ao_save.connect(_voltar_ao_save)
+	$Tela/TelaPausa.cidade = self
+	$Pizzaria.fornos.assign([$Forno, $Forno2])
+	$Pizzaria.equipe = $Equipe
 	$Pizzaria.avisou.connect($Tela/Avisos.avisar)
 	$Gente.preparar($Chao, $ParedesEMoveis, $Pizzaria)
 	_metas.pizzaria = $Pizzaria
@@ -102,7 +106,44 @@ func _ready() -> void:
 		$Tela/Avisos.avisar("Som desligado. M liga de novo." if mudo else "Som ligado", 2.5, "radinho"))
 	for obra: String in AVISO_DA_OBRA:
 		_erguer(obra)
+	_continuar()
 	_atualizar_cobertura()
+
+
+# --- save ---
+
+## Se é um jogo salvo, põe cada coisa onde estava. Se é novo, já guarda o começo.
+func _continuar() -> void:
+	if Saves.devolver(self):
+		_porta_dos_fundos._aplicar()
+		for v: Veiculo in $Veiculos.get_children():
+			if v.lado >= 0 and v.tipo in Estado.veiculos:
+				v.largar(v.position, v.lado)
+		_mudar_de_andar(Bunker.fica_em(_jogador.position))
+		$Encomendas.chamar_o_fregues()
+		$Entregas.retomar()
+		$Pizzaria.queue_redraw()
+		_escurecer(0.8)
+	elif Saves.vaga:
+		Saves.gravar(Saves.vaga, self)
+
+
+## No espaço em que ele está jogando. Devolve se salvou.
+func _salvar_sozinho() -> bool:
+	return Saves.vaga > 0 and not $Tela/TelaFlagrante.visible and Saves.impede(self) == "" and Saves.gravar(Saves.vaga, self)
+
+
+## Fechou a janela no X.
+func _notification(o_que: int) -> void:
+	if o_que == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		_salvar_sozinho()
+
+
+func _voltar_ao_save() -> void:
+	if Saves.abrir(Saves.vaga):
+		get_tree().reload_current_scene.call_deferred()
+	else:
+		_recomecar()
 
 
 ## O Zé, o aluguel, as encomendas e a seta do tutorial.
@@ -146,6 +187,8 @@ func _contar_a_historia() -> void:
 	$Usos.jogador = _jogador
 	$Usos.bunker = _bunker
 	$Usos.gente = $Gente
+	$Usos.pizzaria = $Pizzaria
+	$Usos.mercadinho = $Mercadinho
 	$Usos.na_rua = $Policia.na_rua
 	$Usos.avisou.connect($Tela/Avisos.avisar)
 	$Entregas.pizzaria = $Pizzaria
@@ -184,14 +227,15 @@ func _conversar(quem: Pessoa) -> void:
 ## Pula para a manhã. A plantação e a conta de luz andam junto.
 func _dormir() -> void:
 	if $Policia.em_batida or $Pizzaria.clientes():
-		$Tela/Avisos.avisar("Agora não dá para dormir!", 3.0, "cliente", "ruim")
+		$Tela/Avisos.avisar("Dormir com a polícia na porta? Nem pensar!" if $Policia.em_batida else "Ainda tem cliente na pizzaria. Atenda antes de dormir.", 4.0, "policia" if $Policia.em_batida else "cliente", "ruim")
 		return
 	if $Pizzaria.aberta:
 		$Pizzaria.alternar()
 	var a_noite := Cama.de_noite()
 	_passar_dormindo(Relogio.ate_as(Relogio.INICIO) if a_noite else COCHILO)
 	Casa.acordar()
-	$Tela/Avisos.avisar("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto(), 4.0, "cafezinho", "bom")
+	var salvou := "\nJogo salvo." if _salvar_sozinho() else ""
+	$Tela/Avisos.avisar(("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto()) + salvou, 4.0, "cafezinho", "bom")
 	if a_noite and not Casa.limpa():
 		$Tela/Avisos.avisar("Dormir no meio da bagunça cansa. Que tal uma faxina?", 5.0, "vassoura")
 
@@ -215,15 +259,16 @@ func _apagar() -> void:
 	if Bunker.fica_em(_jogador.position):
 		trocar_de_andar(false)
 	$Assaltantes.encerrar()
-	$Pizzaria.esvaziar()
 	_jogador.carregando = ""
 	_jogador.ingredientes = ""
+	$Pizzaria.esvaziar()
 	_jogador.position = AO_LADO_DA_CAMA
 	_camera.reset_smoothing()
 	var levaram := Estado.perder_pacotes() if na_rua else 0
 	_passar_dormindo(maxf(Relogio.ate_as(ACORDA_TARDE), COCHILO))
 	Estado.energia = ENERGIA_DE_QUEM_APAGOU
 	Estado.machucar(DANO_DE_APAGAR)
+	_salvar_sozinho()
 	$Tela/Avisos.avisar("Você apagou de sono%s\nAcordou em casa, às %s." % [" na rua, e levaram os pacotes!" if levaram else ".", Relogio.texto()], 7.0, "cafezinho", "ruim")
 
 
@@ -335,10 +380,15 @@ static func luz_do_dia_apagada() -> bool:
 ## Desce para o bunker ou sobe para a sala dos fundos.
 func trocar_de_andar(desce: bool) -> void:
 	_jogador.position = _bunker.position + Bunker.CHEGADA if desce else $Alcapao.position
-	$Ambiente.no_bunker = desce
 	Som.tocar("escada")
 	if desce:
 		Estado.contar("descer")
+	_mudar_de_andar(desce)
+	_escurecer(0.35)
+
+
+func _mudar_de_andar(desce: bool) -> void:
+	$Ambiente.no_bunker = desce
 	# Lá embaixo a câmera não pode ficar presa na beira do bairro
 	const LONGE := 10000000
 	var limites: Array = [-LONGE, -LONGE, LONGE, LONGE] if desce else _limites_da_camera
@@ -347,7 +397,6 @@ func trocar_de_andar(desce: bool) -> void:
 	_camera.limit_right = limites[2]
 	_camera.limit_bottom = limites[3]
 	_camera.reset_smoothing()
-	_escurecer(0.35)
 
 
 func _escurecer(segundos: float) -> void:
@@ -363,12 +412,11 @@ func _fechar_tudo() -> void:
 
 func _ao_ser_pego() -> void:
 	_fechar_tudo()
-	$Tela/TelaFlagrante.mostrar_fim($Pizzaria.atendidos)
+	$Tela/TelaFlagrante.mostrar_fim(Estado.contadores.get("pizza", 0))
 
 
 func _recomecar() -> void:
-	Estado.recomecar()
-	Relogio.minutos = Relogio.INICIO
+	Saves.novo(Saves.vaga)
 	# Só depois que a tecla apertada terminar de ser tratada
 	get_tree().reload_current_scene.call_deferred()
 

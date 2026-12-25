@@ -192,7 +192,12 @@ func entregar_tudo() -> void:
 	var parte := mini(Estado.dinheiro_sujo, maxi(MINIMO, int(Estado.dinheiro_sujo * PARTE)) / 1_00 * 1_00)
 	if parte > 0:
 		Estado.pagar(parte, true)
-	avisou.emit("Levaram %s%s." % ["%d da mercadoria e " % levou if levou else "", Estado.em_reais(parte)], 5.0, "sujo", "ruim")
+	var o_que := []
+	if levou:
+		o_que.append("%d da mercadoria" % levou)
+	if parte:
+		o_que.append("%s do dinheiro sujo" % Estado.em_reais(parte))
+	avisou.emit("Levaram %s." % " e ".join(o_que) if o_que else "Não tinha nada para levar. Ele saiu bravo.", 5.0, "sujo", "ruim")
 	encerrar()
 
 

@@ -184,6 +184,7 @@ func _inicio() -> Control:
 	raiz.logo = load("res://arte/logo.png")
 	raiz.pizzas = load("res://arte/pizzas.png")
 	raiz.carro = load("res://arte/besouro.png")
+	raiz.dinheiro = load("res://arte/hud.png")
 	return raiz
 
 
@@ -760,6 +761,15 @@ func _cidade(ts: TileSet) -> Node:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, hud, "Hud")
 	# Por cima de tudo
+	var pausa := Control.new()
+	pausa.set_script(load("res://scripts/tela_pausa.gd"))
+	pausa.icones = load("res://arte/itens.png")
+	pausa.pizzas = load("res://arte/pizzas.png")
+	pausa.dinheiro = load("res://arte/hud.png")
+	pausa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pausa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pausa.visible = false
+	_filho(tela, pausa, "TelaPausa")
 	var fim := Control.new()
 	fim.set_script(load("res://scripts/tela_flagrante.gd"))
 	fim.set_anchors_preset(Control.PRESET_FULL_RECT)

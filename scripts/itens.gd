@@ -74,9 +74,9 @@ const LISTA := {
 	"pacote": {"tipo": "ilegal", "ilegal": true, "venda": 60_00, "nome": "Pacote de Verdinha", "texto": "Muito bem embrulhado para ser orégano."},
 	"pacote_braba": {"tipo": "ilegal", "ilegal": true, "venda": 115_00, "nome": "Pacote de Braba", "texto": "Tem freguês que só pede desse."},
 	"pacote_dourada": {"tipo": "ilegal", "ilegal": true, "venda": 220_00, "nome": "Pacote de Dourada", "texto": "Vale mais que o seu forno."},
-	"nota_falsa": {"tipo": "ilegal", "preco": 30_00, "ilegal": true, "nome": "Nota de três reais", "texto": "Quase perfeita."},
-	"relogio_falso": {"tipo": "ilegal", "preco": 50_00, "ilegal": true, "nome": "Relógio do Paraguai", "texto": "Original de fábrica. De outra fábrica."},
-	"gatonet": {"tipo": "ilegal", "preco": 90_00, "ilegal": true, "nome": "Gatonet", "texto": "Todos os canais, nenhuma conta."},
+	"nota_falsa": {"tipo": "ilegal", "preco": 30_00, "ilegal": true, "nome": "Nota de três reais", "texto": "Quase perfeita. Tente passar no mercadinho."},
+	"relogio_falso": {"tipo": "ilegal", "preco": 50_00, "ilegal": true, "nome": "Relógio do Paraguai", "texto": "Original de outra fábrica. Vende na calçada."},
+	"gatonet": {"tipo": "ilegal", "preco": 90_00, "ilegal": true, "nome": "Gatonet", "texto": "Para a TV da pizzaria. O cliente espera mais."},
 	"rg_falso": {"tipo": "ilegal", "preco": 150_00, "ilegal": true, "nome": "RG falso", "texto": "Livra você de uma revista. Só uma."},
 
 	"estilingue": {"tipo": "arma", "preco": 15_00, "acerta": 0.5, "alcance": 220.0, "nome": "Estilingue", "texto": "Acerta de longe, quando acerta."},

@@ -24,6 +24,9 @@ const TIPOS := {
 ## Carro parado usa a mesma folha, virado para onde estava indo.
 @export var e_carro := false
 
+## Para que lado ficou virado ao parar, ou -1 se ninguém mexeu nele.
+var lado := -1
+
 @onready var _uso: Area2D = $AreaDeUso
 @onready var _sprite: Sprite2D = $Sprite2D
 
@@ -53,8 +56,9 @@ func guardar() -> void:
 	_uso.monitorable = false
 
 
-func largar(onde: Vector2, lado: Jogador.Lado) -> void:
+func largar(onde: Vector2, virado: Jogador.Lado) -> void:
 	position = onde
+	lado = virado
 	if e_carro:
 		_sprite.frame_coords = Vector2i(0, lado)
 	show()

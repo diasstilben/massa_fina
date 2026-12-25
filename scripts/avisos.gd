@@ -10,6 +10,10 @@ const MAXIMO := 2
 const FILA := 6
 ## Mais tempo para ler do que cada aviso pede.
 const CALMA := 1.3
+## Com gente na fila, os da frente passam mais depressa. E o que esperou tantos segundos já
+## não é mais verdade: não aparece.
+const PRESSA := 2.0
+const VENCE := 9.0
 const LINHAS_DA_MENSAGEM := 2
 const ENTRADA := 0.18
 const SAIDA := 0.3
@@ -62,11 +66,17 @@ func mensagem(de: String, texto: String) -> void:
 
 func _por(cartao: Dictionary) -> void:
 	cartao.idade = 0.0
+	cartao.espera = 0.0
 	var linhas := _tamanho_do_texto(cartao.texto).y
 	cartao.altura = maxf(38.0, linhas + 14.0 + (20.0 if cartao.fileira else 0.0) + (15.0 if cartao.de else 0.0))
-	_cartoes.append(cartao)
+	# Perigo passa na frente do que ainda não apareceu
+	var vez := _cartoes.size()
+	while cartao.tom == "ruim" and vez > MAXIMO and _cartoes[vez - 1].tom != "ruim":
+		vez -= 1
+	_cartoes.insert(vez, cartao)
 	if _cartoes.size() > FILA:
-		_cartoes.remove_at(MAXIMO)
+		var sai := _cartoes.rfind_custom(func(c: Dictionary) -> bool: return c.tom != "ruim" and c != cartao)
+		_cartoes.remove_at(sai if sai >= MAXIMO else MAXIMO)
 
 
 func _tamanho_do_texto(texto: String) -> Vector2:
@@ -76,10 +86,14 @@ func _tamanho_do_texto(texto: String) -> Vector2:
 func _process(delta: float) -> void:
 	if _cartoes.is_empty():
 		return
-	for c in _cartoes.slice(0, MAXIMO):
-		c.idade += delta
-		c.tempo -= delta
-	_cartoes = _cartoes.filter(func(c: Dictionary) -> bool: return c.tempo > 0.0)
+	var pressa := PRESSA if _cartoes.size() > MAXIMO else 1.0
+	for i in _cartoes.size():
+		if i < MAXIMO:
+			_cartoes[i].idade += delta
+			_cartoes[i].tempo -= delta * pressa
+		else:
+			_cartoes[i].espera += delta
+	_cartoes = _cartoes.filter(func(c: Dictionary) -> bool: return c.tempo > 0.0 and c.espera < VENCE)
 	queue_redraw()
 
 

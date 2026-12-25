@@ -28,6 +28,8 @@ var historia: Historia
 var assaltantes: Assaltantes
 ## Falando pelo telefone, ninguém está na frente dele.
 var no_telefone := false
+## O que acontece se ele sair com Esc, sem escolher uma resposta. Vazio: a pessoa espera.
+var ao_desistir := Callable()
 var _respondeu := false
 ## A mochila e o dinheiro, que ficariam por cima da conversa.
 var na_frente: Control
@@ -48,8 +50,14 @@ var chance_de_lembrar := 0.7
 
 
 func abrir(cliente: Pessoa) -> void:
+	if visible and _cliente != cliente:
+		# Quem está abordando ele não larga a vez, e os outros não ficam parados para sempre
+		if _presa():
+			return
+		fechar()
 	_respondeu = false
 	no_telefone = false
+	ao_desistir = Callable()
 	_cliente = cliente
 	_cliente.conversando = true
 	_fase = _cliente.fase
@@ -128,6 +136,10 @@ func fechar() -> void:
 	_cliente = null
 	na_frente.show()
 	super()
+	if ao_desistir.is_valid() and not _respondeu:
+		var fazer := ao_desistir
+		ao_desistir = Callable()
+		fazer.call()
 
 
 func _process(delta: float) -> void:
@@ -406,7 +418,7 @@ func _draw() -> void:
 		if marcada:
 			_escrever(">", area.position + Vector2(10, 16), 12, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_LEFT, false)
 		_escrever(_opcoes[i].texto, area.position + Vector2(26, 16), area.size.x - 34, 13, COR_TEXTO if _falou_tudo() else COR_FRACO, HORIZONTAL_ALIGNMENT_LEFT, false)
-	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"]] + ([] if _presa() else [["Esc", "já volto"]]), Vector2(painel.get_center().x, painel.end.y - 23))
+	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"]] + ([] if _presa() else [["Esc", "desligar" if no_telefone else "já volto"]]), Vector2(painel.get_center().x, painel.end.y - 23))
 
 
 ## Três corações ao lado do nome, ou uma nuvenzinha para quem está bravo.
@@ -533,7 +545,7 @@ func _desenhar_gente(canto: Vector2) -> void:
 		_desenhar_ligacao(canto)
 	else:
 		draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(50, CENA - 138), Vector2(192, 138)), Rect2(0, 44, 32, 23))
-	if _cliente.suspeito and pizzaria.policial_no_salao():
+	if _fase == Pessoa.Fase.QUER_PEDIR and _cliente.suspeito and pizzaria.policial_no_salao():
 		var aviso := Rect2(canto + Vector2(270, 12), Vector2(320, 22))
 		_redondo(aviso, Color("#b8372b"), 7)
 		_escrever("Tem policial no salão! Ele vai ver a entrega.", aviso.position + Vector2(0, 15), aviso.size.x, 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, false)

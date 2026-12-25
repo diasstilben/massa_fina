@@ -1,14 +1,10 @@
 class_name TelaInicial
-extends Menu
-## A primeira tela: novo jogo, continuar, opções e sair. Continuar fica apagado até o
-## jogo ter como salvar.
-
-enum Pagina { PRINCIPAL, OPCOES }
+extends MenuDeLinhas
+## A primeira tela: novo jogo, continuar um dos jogos salvos, opções e sair.
 
 const JOGO := "res://cenas/cidade.tscn"
 ## O desenho tem 456x256 e aparece com o dobro do tamanho. Tudo aqui usa essa medida.
 const DESENHO := Vector2(912, 512)
-const LINHA := 33.0
 const CAIXA := Rect2(20, 352, 372, 148)
 const NEON := Rect2(778, 186, 42, 42)
 const CHAMINE := Vector2(780, 94)
@@ -17,15 +13,20 @@ const VOLTA_DO_CARRO := 13.0 # segundos
 
 @export var fundo: Texture2D
 @export var logo: Texture2D
-@export var pizzas: Texture2D
 @export var carro: Texture2D
 
-var _pagina := Pagina.PRINCIPAL
 var _saindo := -1.0
+## A página dos jogos salvos é para continuar, e não para começar um novo?
+var _continuando := false
+var _tem_jogo := false
 
 
 func _ready() -> void:
 	Som.musica("tema")
+	_vagas = Saves.resumos()
+	_tem_jogo = _vagas.any(func(v: Dictionary) -> bool: return not v.is_empty())
+	if _tem_jogo:
+		escolhido = 1
 
 
 ## Troca a pergunta do Menu: aqui não tem personagem para deixar parado.
@@ -33,11 +34,20 @@ func fechar() -> void:
 	pass
 
 
-## O nome de cada linha e o valor dela, nas opções.
-func linhas() -> Array:
-	if _pagina == Pagina.PRINCIPAL:
-		return [["Novo jogo", ""], ["Continuar", "em breve"], ["Opções", ""], ["Sair", ""]]
-	return [["Música", Som.volume_da_musica], ["Efeitos", Som.volume_dos_efeitos], ["Tela cheia", "sim" if Janela.tela_cheia() else "não"], ["Voltar", ""]]
+func _principais() -> Array:
+	return [["Novo jogo", ""], ["Continuar", "" if _tem_jogo else "nenhum jogo salvo"], ["Opções", ""], ["Sair", ""]]
+
+
+func _apagada(i: int) -> bool:
+	return i == 1 and not _tem_jogo
+
+
+func _vaga_serve(qual: int) -> bool:
+	return not _continuando or not _vagas[qual - 1].is_empty()
+
+
+func _de_onde_veio() -> int:
+	return 2 if _pagina == Pagina.OPCOES else 1 if _continuando else 0
 
 
 func _process(delta: float) -> void:
@@ -46,8 +56,15 @@ func _process(delta: float) -> void:
 		_saindo += delta
 		if _saindo >= SAIDA:
 			set_process(false)
-			Estado.recomecar()
-			Relogio.minutos = Relogio.INICIO
+			if not _continuando:
+				Saves.novo(escolhido + 1)
+			elif not Saves.abrir(escolhido + 1):
+				# O arquivo sumiu ou estragou bem agora
+				_saindo = -1.0
+				set_process(true)
+				_abrir(Pagina.VAGAS)
+				recado = "Não deu para abrir esse jogo."
+				return
 			get_tree().change_scene_to_file(JOGO)
 
 
@@ -69,56 +86,43 @@ func _gui_input(event: InputEvent) -> void:
 		super(event)
 
 
-func _mover(x: int, y: int) -> void:
-	if y != 0:
-		_escolher(posmod(escolhido + y, linhas().size()))
-	elif _pagina == Pagina.OPCOES:
-		_mudar(x)
-
-
-func _voltar() -> void:
-	_abrir(Pagina.PRINCIPAL, 2)
-
-
-func _abrir(pagina: Pagina, linha: int) -> void:
-	_pagina = pagina
-	escolhido = linha
-	recado = ""
-
-
-func _usar() -> void:
-	if _pagina == Pagina.OPCOES:
-		if escolhido == 3:
-			Som.tocar("fechar")
-			_voltar()
-		else:
-			_mudar(1)
-		return
-	match escolhido:
-		0:
-			_saindo = 0.0
-			Som.tocar("novo_jogo")
-			Som.musica("")
-		1:
-			recado = "O jogo ainda não salva. Vem aí!"
-			Som.tocar("errado")
+func _fazer(i: int) -> void:
+	match i:
+		0, 1:
+			if _apagada(i):
+				recado = "Nenhum jogo salvo ainda. Comece um novo!"
+				Som.tocar("errado")
+				return
+			Som.tocar("abrir")
+			_continuando = i == 1
+			_abrir(Pagina.VAGAS, _primeira_vaga())
 		2:
 			Som.tocar("abrir")
-			_abrir(Pagina.OPCOES, 0)
+			_abrir(Pagina.OPCOES)
 		3:
 			get_tree().quit()
 
 
-## Aumenta ou diminui a opção. Passando do máximo, volta para o zero.
-func _mudar(quanto: int) -> void:
-	match escolhido:
-		0: Som.volume_da_musica = posmod(Som.volume_da_musica + quanto, Som.MAXIMO + 1)
-		1: Som.volume_dos_efeitos = posmod(Som.volume_dos_efeitos + quanto, Som.MAXIMO + 1)
-		2: Janela.usar_tela_cheia(not Janela.tela_cheia())
-		_: return
-	Som.mudo = false
-	Som.guardar_opcoes()
-	Som.tocar("clique")
+## Para continuar, o jogo salvo por último; para começar, o primeiro espaço vazio.
+func _primeira_vaga() -> int:
+	var qual := 0
+	for i in _vagas.size():
+		if _continuando:
+			if _vagas[i] and (_vagas[qual].is_empty() or _vagas[i].quando > _vagas[qual].quando):
+				qual = i
+		elif _vagas[i].is_empty():
+			return i
+	return qual
+
+
+func _usar_vaga(qual: int) -> void:
+	if not _vaga_serve(qual):
+		recado = "Esse espaço está vazio."
+		Som.tocar("errado")
+	elif _continuando or _confirmou(qual):
+		_saindo = 0.0
+		Som.tocar("novo_jogo")
+		Som.musica("")
 
 
 # --- onde fica cada coisa ---
@@ -136,15 +140,12 @@ func _painel() -> Rect2:
 	return Rect2(Vector2.ZERO, size)
 
 
-func _linha(i: int) -> Rect2:
-	return Rect2(CAIXA.position + Vector2(6, 6 + i * LINHA), Vector2(CAIXA.size.x - 12, LINHA - 3))
+func _caixa() -> Rect2:
+	return CAIXA
 
 
-func _indice_em(ponto: Vector2) -> int:
-	for i in linhas().size():
-		if _linha(i).has_point((ponto - _origem()) / _escala()):
-			return i
-	return -1
+func _no_desenho(ponto: Vector2) -> Vector2:
+	return (ponto - _origem()) / _escala()
 
 
 # --- desenho ---
@@ -210,34 +211,5 @@ func _desenhar_carro() -> void:
 func _desenhar_menu() -> void:
 	_redondo(CAIXA.grow(3), Color(COR_ESCURO, 0.9), 12)
 	_redondo(CAIXA, Color(0.14, 0.1, 0.13, 0.92), 10)
-	var todas := linhas()
-	for i in todas.size():
-		var area := _linha(i)
-		var marcada := i == escolhido
-		var apagada: bool = _pagina == Pagina.PRINCIPAL and i == 1
-		if marcada:
-			_redondo(area, Color("#5a4a48") if apagada else Color("#a8442f"), 7)
-			var pulo := roundf(absf(sin(_idade * 4.0)) * 3.0)
-			draw_texture_rect_region(pizzas, Rect2(area.position + Vector2(5, 2 - pulo / 2.0), Vector2(26, 26)), Rect2(0, 0, 32, 32))
-		_escrever(todas[i][0], area.position + Vector2(40, 21), 180, 17, COR_FRACO if apagada else COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, marcada and not apagada)
-		if todas[i][1] is int:
-			_desenhar_volume(todas[i][1], area)
-		elif todas[i][1]:
-			_escrever(todas[i][1], area.position + Vector2(180, 20), area.size.x - 192, 13, COR_FRACO if apagada else COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_RIGHT, false)
-	var embaixo := Vector2(CAIXA.get_center().x, CAIXA.position.y - 24)
-	if recado:
-		var largura := _largura(recado, 13) + 24.0
-		_redondo(Rect2(embaixo.x - largura / 2.0, embaixo.y - 4, largura, 22), Color(COR_ESCURO, 0.92), 8)
-		_escrever(recado, Vector2(embaixo.x - largura / 2.0, embaixo.y + 12), largura, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_CENTER, false)
-	else:
-		var teclas := [["W", ""], ["S", "escolher"], ["E", "entrar"], ["M", "ligar o som" if Som.mudo else "sem som"]]
-		if _pagina == Pagina.OPCOES:
-			teclas = [["A", ""], ["D", "mudar"], ["Esc", "voltar"], ["M", "ligar o som" if Som.mudo else "sem som"]]
-		_redondo(Rect2(CAIXA.position.x, embaixo.y - 4, CAIXA.size.x, 23), Color(COR_ESCURO, 0.7), 8)
-		_teclas(teclas, embaixo, COR_TEXTO)
-
-
-func _desenhar_volume(valor: int, area: Rect2) -> void:
-	for i in Som.MAXIMO:
-		var ponto := Rect2(area.end.x - 142 + i * 13, area.position.y + 9, 9, 12)
-		draw_rect(ponto, COR_ESCOLHIDO if i < valor else Color(1, 1, 1, 0.16))
+	_desenhar_linhas()
+	_desenhar_teclas(Vector2(CAIXA.get_center().x, CAIXA.position.y - 24))

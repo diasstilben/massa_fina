@@ -16,6 +16,7 @@ const NAO_PAGOU := 25.0
 const SEM_DINHEIRO := 12.0
 const IRRITOU := 8.0
 
+## Já é dia de cobrar, e ninguém resolveu ainda.
 var _devida := false
 var _cabo: Pessoa
 var _esperando := 0.0
@@ -52,13 +53,12 @@ func _physics_process(delta: float) -> void:
 
 
 func chegar() -> void:
-	_devida = false
 	_esperando = 0.0
 	Relogio.aconteceu()
 	_cabo = _receber(Gente.CABO, Historia.RUA, NO_BALCAO, _cobrar, "E: falar com o Cabo Nunes", func(p: Pessoa) -> void:
 		p.olhar_para_cima()
 		Som.tocar("campainha")
-		avisou.emit("O Cabo Nunes está no balcão. Hoje é sexta...", 5.0, "policia", "ruim"))
+		avisou.emit("O Cabo Nunes está no balcão, atrás do cafezinho da semana.", 5.0, "policia", "ruim"))
 
 
 func _cobrar(tela: TelaConversa) -> void:
@@ -108,6 +108,7 @@ func _recusar(motivo: String) -> void:
 
 
 func _ir() -> void:
+	_devida = false
 	if is_instance_valid(_cabo):
 		_cabo.sair()
 	_cabo = null

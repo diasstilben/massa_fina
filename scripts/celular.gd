@@ -103,7 +103,7 @@ const MENSAGENS_DO_ZE := [
 ]
 const AJUDA := [
 	["WASD", "Andar e escolher"], ["E", "Usar, abrir e comer"], ["Q", "Levar, trocar de aba"], ["1 a 6", "Usar item da mochila"],
-	["C", "Celular"], ["H", "Esconder as dicas"], ["P", "Pular o tutorial"], ["F11", "Tela cheia"], ["Esc", "Voltar"],
+	["C", "Celular"], ["H", "Esconder as dicas"], ["P", "Pular o tutorial"], ["F11", "Tela cheia"], ["Esc", "Voltar, pausa e salvar"],
 ]
 
 @export var apps: Texture2D

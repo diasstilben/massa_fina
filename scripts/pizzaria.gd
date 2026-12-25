@@ -95,8 +95,10 @@ var pedidos: Array[String] = []
 var prontas: Array[String] = []
 var jogador: Jogador
 var policia: Policia
+## Onde mais pode ter pizza sendo feita, para acertar_pedidos().
+var fornos: Array[Forno] = []
+var equipe: Equipe
 var porta_da_frente: Porta
-var atendidos := 0
 var salao_novo := Rect2i()
 ## Lacrada pela polícia até este minuto do Relogio.
 var interditada_ate := 0.0
@@ -116,9 +118,12 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	_porta_dos_fundos = fundos
 	Estado.usou.connect(_por_cadeado)
 	Relogio.mudou_hora.connect(_ao_mudar_hora)
-	Relogio.novo_dia.connect(func(_dia: int) -> void:
-		if Estado.popularidade > FAMA_QUE_FICA:
-			Estado.agradar(ESFRIA))
+	Relogio.novo_dia.connect(_esfriar.unbind(1))
+
+
+func _esfriar() -> void:
+	if Estado.popularidade > FAMA_QUE_FICA:
+		Estado.agradar(ESFRIA)
 
 
 ## Os sabores que a casa já sabe fazer.
@@ -226,7 +231,7 @@ func fechar(motivo: String) -> void:
 	for p in clientes():
 		if p.fase == Pessoa.Fase.INDO_PEDIR:
 			p.sair()
-	avisou.emit(motivo + (" Falta servir quem já entrou." if clientes() else ""), 4.0, "pizza:mucarela")
+	avisou.emit(motivo + (" Falta servir quem já entrou." if para_atender() else ""), 4.0, "pizza:mucarela")
 	queue_redraw()
 
 
@@ -255,6 +260,9 @@ func esvaziar() -> void:
 		p.sair()
 	pedidos.clear()
 	prontas.clear()
+	# A entrega por telefone continua valendo
+	if Entregas.tem():
+		acertar_pedidos(Estado.entrega.sabor)
 	queue_redraw()
 
 
@@ -397,21 +405,26 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 	var parte := (0.1 if rapidez > 0.5 else 0.0) + (0.1 if cliente.humor > 0 else 0.0) + (Fregues.GORJETA if Fregues.nivel(cliente.aparencia()) >= Fregues.Nivel.FREGUES else 0.0)
 	var gorjeta := roundi(preco * parte) if cliente.humor >= 0 else 0
 	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
-	registrar_venda(cliente.pedido, preco)
-	atendidos += 1
+	var ficou := registrar_venda(cliente.pedido, preco)
 	Estado.contar("entregar")
 	_lembrar(cliente, Fregues.MAL_TRATADO if cliente.humor < 0 else Fregues.MUITO_BEM_SERVIDO if cliente.humor > 0 and rapidez > 0.5 else Fregues.BEM_SERVIDO)
 	_proximo_cliente = maxf(_proximo_cliente, RESPIRO)
 	mudar_popularidade(MAL_TRATADO if cliente.humor < 0 else BEM_SERVIDO + BEM_TRATADO * cliente.humor + (SERVIDO_RAPIDO if rapidez > 0.5 else 0.0))
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)
-	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
+	avisar_venda(preco + gorjeta, gorjeta > 0, ficou)
 	return preco + gorjeta
 
 
-## Uma pizza a mais vendida, no balcão ou por telefone.
-func registrar_venda(sabor: String, preco: int) -> void:
-	_descontar_divida(preco / 2)
+## Quanto entrou e, com aluguel atrasado, quanto o seu Oswaldo já levou.
+func avisar_venda(valor: int, com_gorjeta: bool, ficou: int) -> void:
+	avisou.emit("+%s%s%s" % [Estado.em_reais(valor), " com gorjeta" if com_gorjeta else "", "\nSeu Oswaldo ficou com %s pelo aluguel." % Estado.em_reais(ficou) if ficou else ""], 5.0 if ficou else 3.0, "limpo", "bom")
+
+
+## Uma pizza a mais vendida, no balcão ou por telefone. Devolve quanto foi para o aluguel
+## atrasado.
+func registrar_venda(sabor: String, preco: int) -> int:
+	var ficou := _descontar_divida(preco / 2)
 	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
 	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
 	Estado.contar("pizza")
@@ -420,6 +433,7 @@ func registrar_venda(sabor: String, preco: int) -> void:
 	for novo: String in CARDAPIO:
 		if CARDAPIO[novo].get("libera", -1) == Estado.contadores.pizza:
 			avisou.emit("Sabor novo no cardápio: %s!%s" % [CARDAPIO[novo].nome, "\nOs ingredientes estão no Feirão, em Cozinha." if falta_para(novo) else ""], 6.0, "pizza:" + novo, "bom", CARDAPIO[novo].leva)
+	return ficou
 
 
 ## O morador guarda como foi tratado.
@@ -435,12 +449,14 @@ func _lembrar(cliente: Pessoa, quanto: int) -> void:
 
 
 ## Com aluguel atrasado, o seu Oswaldo fica com uma parte de cada pizza.
-func _descontar_divida(ate: int) -> void:
+func _descontar_divida(ate: int) -> int:
 	var parte := mini(Estado.divida, ate)
-	if parte > 0 and Estado.pagar(parte, false, "Aluguel atrasado"):
-		Estado.divida -= parte
-		if Estado.divida == 0:
-			avisou.emit("Aluguel em dia de novo!", 4.0, "limpo", "bom")
+	if parte <= 0 or not Estado.pagar(parte, false, "Aluguel atrasado"):
+		return 0
+	Estado.divida -= parte
+	if Estado.divida == 0:
+		avisou.emit("Aluguel em dia de novo!", 4.0, "limpo", "bom")
+	return parte
 
 
 ## Entrega os pacotes, no balcão ou na mesa. Se tiver policial no salão, ele repara.
@@ -471,15 +487,37 @@ func mudar_popularidade(quanto: float) -> void:
 
 ## Cansou de esperar: sai falando mal, e isso chama atenção.
 func perder_cliente(cliente: Pessoa) -> void:
-	pedidos.erase(cliente.pedido)
+	var pedido := cliente.pedido
 	Estado.suspeitar(CLIENTE_IRRITADO)
 	if not cliente.suspeito:
 		mudar_popularidade(CLIENTE_PERDIDO)
 		_lembrar(cliente, Fregues.NAO_FOI_SERVIDO)
 	cliente.falar(Falas.DESISTIU.pick_random(), 3.5)
 	cliente.estrela(-1)
-	avisou.emit("Um cliente cansou de esperar!", 3.0, "cliente", "ruim")
+	avisou.emit("O comprador cansou de esperar e foi embora!" if cliente.suspeito else "Um cliente cansou de esperar!", 3.0, "cliente", "ruim")
 	cliente.sair()
+	if CARDAPIO.has(pedido):
+		acertar_pedidos(pedido)
+
+
+## Quantos esperam esse sabor, na mesa e no telefone.
+func esperando(sabor: String) -> int:
+	return clientes().filter(func(p: Pessoa) -> bool: return p.pedido == sabor and p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO]).size() + int(Estado.entrega.get("sabor", "") == sabor)
+
+
+## Quantas desse sabor já saíram da geladeira: na mão de alguém, no forno ou no balcão.
+func em_preparo(sabor: String) -> int:
+	return prontas.count(sabor) + int(jogador.carregando == sabor) + int(jogador.ingredientes == sabor) \
+		+ fornos.filter(func(f: Forno) -> bool: return f.sabor == sabor and not f.queimada()).size() + (equipe.na_mao(sabor) if equipe else 0)
+
+
+## Alguém desistiu ou uma pizza se perdeu: na lista fica só o que ainda falta fazer.
+func acertar_pedidos(sabor: String) -> void:
+	var falta := maxi(esperando(sabor) - em_preparo(sabor), 0)
+	while pedidos.count(sabor) > falta:
+		pedidos.remove_at(pedidos.rfind(sabor))
+	while pedidos.count(sabor) < falta:
+		pedidos.push_front(sabor)
 
 
 ## Alguém na mesa ou no telefone ainda espera esse sabor?
@@ -517,6 +555,8 @@ func _vigiar(delta: float) -> void:
 		var onde := Vector2i(p.position / 32.0)
 		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)) and (p.policial or Fregues.nivel(p.aparencia()) < Fregues.Nivel.AMIGO):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
+			if p.fase == Pessoa.Fase.INVESTIGANDO:
+				policia.viu_os_fundos = true
 			motivo = "O policial está vendo os fundos!" if p.policial else motivo if motivo else "Tem cliente olhando para os fundos!"
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:
 			sobe += POLICIAL_PERTO_DE_ILEGAL * (0.5 if Policia.disfarcado() else 1.0)

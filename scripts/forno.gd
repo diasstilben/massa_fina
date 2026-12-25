@@ -119,10 +119,10 @@ func tirar() -> String:
 
 ## Queimou. Quem pediu continua esperando: assa outra.
 func jogar_fora() -> void:
-	if pizzaria.alguem_espera(sabor):
-		pizzaria.pedidos.push_front(sabor)
+	var era := sabor
 	sabor = ""
 	_limpar_tempo()
+	pizzaria.acertar_pedidos(era)
 
 
 func _limpar_tempo() -> void:

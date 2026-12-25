@@ -73,9 +73,16 @@ func _rodar() -> void:
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	est.no_esquema = true
 	await _quadros(5)
-	await _testar_comprador()
-	await _testar_sono()
-	await _testar_armas()
+	# Da para rodar uma parte so, com -- comprador, volta, sono ou armas: as duas primeiras demoram
+	var partes := OS.get_cmdline_user_args()
+	if partes.is_empty() or "comprador" in partes:
+		await _testar_comprador()
+	if partes.is_empty() or "volta" in partes:
+		await _testar_a_volta()
+	if partes.is_empty() or "sono" in partes:
+		await _testar_sono()
+	if partes.is_empty() or "armas" in partes:
+		await _testar_armas()
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
 
@@ -97,6 +104,20 @@ func _testar_comprador() -> void:
 	_conferir("com pacote na estante, ele vem logo", await _ate(func() -> bool: return _comprador() != null, 40))
 	_conferir("e chega ao balcao", await _ate(func() -> bool: return _comprador().fase == 2, 30))
 	_comprador().sair()
+	est.gastar("pacote", est.estante)
+	est.guardar("pacote", est.bau)
+	_conferir("pacote no bau de casa tambem conta", piz.tem_pacote())
+	est.gastar("pacote", est.bau)
+	piz.esvaziar()
+	piz.aberta = false
+
+
+func _testar_a_volta() -> void:
+	rel.minutos = 11 * 60.0
+	await _ir(19.5, 13.4)
+	piz.alternar()
+	piz._proximo_cliente = 9999.0
+	est.guardar("pacote", est.estante)
 	est.contadores["especial"] = 10
 	for i in 3:
 		var veio := await _ate(func() -> bool: return _comprador() != null, 125)
@@ -104,9 +125,6 @@ func _testar_comprador() -> void:
 		if veio:
 			_comprador().sair()
 	est.gastar("pacote", est.estante)
-	est.guardar("pacote", est.bau)
-	_conferir("pacote no bau de casa tambem conta", piz.tem_pacote())
-	est.gastar("pacote", est.bau)
 	piz.esvaziar()
 
 

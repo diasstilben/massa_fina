@@ -133,9 +133,14 @@ func _entregar(tela: TelaConversa) -> void:
 	var m := atual()
 	for i in m.quantos:
 		Estado.gastar(m.item)
-	tela.dizer(m.recebe, [["Foi um prazer.", tela.encerrar.bind(func() -> void:
-		_ir()
-		concluir())]])
+	# Já entregou: sair com Esc também conclui
+	tela.ao_desistir = _acabou
+	tela.dizer(m.recebe, [["Foi um prazer.", tela.encerrar.bind(_acabou)]])
+
+
+func _acabou() -> void:
+	_ir()
+	concluir()
 
 
 func concluir() -> void:

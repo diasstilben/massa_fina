@@ -29,6 +29,10 @@ var _avisou_da_chuva := false
 func _ready() -> void:
 	Relogio.novo_dia.connect(_ao_virar_o_dia)
 	Relogio.mudou_hora.connect(_ao_mudar_hora)
+	# Em um jogo salvo, o que já tinha começado não começa de novo
+	_agora = Calendario.agora()
+	_chovia = Calendario.chovendo()
+	_avisou_da_chuva = Relogio.minutos >= Estado.chuva_de - AVISA_ANTES
 
 
 ## Sorteia se chove hoje, de que horas a que horas.

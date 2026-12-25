@@ -121,6 +121,13 @@ func aceitar() -> void:
 		return
 	Estado.encomenda.fechada = true
 	Estado.encomenda.ate = Relogio.minutos + PARA_ENTREGAR
+	chamar_o_fregues()
+
+
+## Quem vai receber já fica esperando no ponto. Também ao abrir um jogo salvo.
+func chamar_o_fregues() -> void:
+	if not fechada():
+		return
 	_fregues = gente.criar_visita(gente.livre_perto(PONTOS[Estado.encomenda.ponto][0]), Gente.SUSPEITO)
 	_fregues.fase = Pessoa.Fase.VISITA
 	_fregues.ao_falar = entregar

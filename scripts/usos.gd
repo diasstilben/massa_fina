@@ -22,21 +22,35 @@ const FAMA_DA_CAMISA := 3.0
 const GATO_SUSPEITA := 3.0
 const GATO_ACHADO := 0.12
 const MULTA := 80_00
+## A nota de três no mercadinho, uma por dia: a chance de colar, o troco e o que dá errado.
+const NOTA_COLA := 0.6
+const TROCO := 50_00
+const NOTA_SUSPEITA := 8.0
+## O relógio falso, para quem passa na calçada.
+const RELOGIO_VENDE := 0.65
+const PRECO_DO_RELOGIO := 90_00
+const RELOGIO_SUSPEITA := 4.0
+## Com todos os canais na TV, o cliente espera este tanto a mais na mesa.
+const COM_TV := 1.2
 
 var jogador: Jogador
 var bunker: Bunker
 var gente: Gente
+var pizzaria: Pizzaria
+var mercadinho: Mercado
 ## Devolve se ele está ao ar livre.
 var na_rua := Callable()
 
 var _dia_da_bola := 0
 var _dia_da_camisa := 0
+var _dia_da_nota := 0
 var _radio_ligado := false
 
 
 func _ready() -> void:
 	Estado.usou.connect(_usar)
 	Relogio.novo_dia.connect(_ao_virar_o_dia)
+	_radio_ligado = com_radio()
 
 
 func _process(_delta: float) -> void:
@@ -78,6 +92,9 @@ func _usar(item: String) -> void:
 		"bigode": _bigode()
 		"bola": _bola()
 		"camisa": _camisa()
+		"nota_falsa": passar_a_nota(randf())
+		"relogio_falso": oferecer_o_relogio(randf())
+		"gatonet": _gatonet()
 
 
 func _fita() -> void:
@@ -167,6 +184,60 @@ func _bola() -> void:
 			p.falar(["Toca aqui!", "Golaço!", "É minha! É minha!", "Vai no gol, vai!"].pick_random(), 3.0)
 	_responder("Rolou a pelada!")
 	avisou.emit("Pelada na rua! O bairro gostou%s." % (", e a polícia foi jogar.\nVocê tem um minuto" if jogando else ""), 5.0, "bola", "bom")
+
+
+## Sorte vai de 0 a 1, aqui e no relógio.
+func passar_a_nota(sorte: float) -> void:
+	if mercadinho == null or jogador.position.distance_to(mercadinho.position) > PERTO * 1.5:
+		return
+	if not mercadinho.aberto():
+		_responder("O mercadinho está fechado.")
+	elif _dia_da_nota == Relogio.dia():
+		_responder("Duas no mesmo dia ele percebe. Amanhã.")
+	else:
+		_dia_da_nota = Relogio.dia()
+		Estado.gastar("nota_falsa")
+		if sorte < NOTA_COLA:
+			Estado.ganhar(TROCO, false, "Troco do mercadinho")
+			_responder("Colou!")
+			avisou.emit("Seu Manoel deu %s de troco para uma nota de três." % Estado.em_reais(TROCO), 5.0, "nota_falsa", "bom")
+		else:
+			Estado.suspeitar(NOTA_SUSPEITA)
+			_responder("Não colou.")
+			avisou.emit("\"Nota de três? Está de brincadeira?\"\nEle rasgou a nota. A suspeita subiu.", 5.0, "nota_falsa", "ruim")
+
+
+func oferecer_o_relogio(sorte: float) -> void:
+	if not na_rua.call():
+		return
+	for p in gente.pessoas():
+		if not p.da_para_conversar() or p.position.distance_to(jogador.position) > PERTO:
+			continue
+		p.sem_conversa = Pessoa.DESCANSO_DA_CONVERSA
+		if sorte < RELOGIO_VENDE:
+			Estado.gastar("relogio_falso")
+			Estado.ganhar(PRECO_DO_RELOGIO, true)
+			p.falar("Que bonito! E ainda brilha!", 3.0)
+			_responder("Vendido!")
+			avisou.emit("Relógio vendido: +%s em dinheiro sujo" % Estado.em_reais(PRECO_DO_RELOGIO), 4.0, "relogio_falso", "sujo")
+		else:
+			Estado.suspeitar(RELOGIO_SUSPEITA)
+			p.falar("Aqui está escrito 'Relójio'...", 3.0)
+			_responder("Não quis. Ofereça para outro.")
+		return
+
+
+func _gatonet() -> void:
+	if pizzaria == null or not pizzaria.dentro(Vector2i(jogador.position / 32.0)):
+		return
+	if Estado.contadores.has("gatonet"):
+		_responder("A TV já pega tudo. Até o que não devia.")
+		return
+	Estado.gastar("gatonet")
+	Estado.contar("gatonet")
+	Som.tocar("aviso")
+	_responder("Todos os canais!")
+	avisou.emit("Gatonet na TV: agora o cliente espera mais pela pizza.", 5.0, "gatonet", "bom")
 
 
 func _camisa() -> void:

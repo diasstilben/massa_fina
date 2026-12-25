@@ -47,6 +47,9 @@ func _limpar(uma: Bagunca) -> void:
 	var achou: Array[String] = []
 	var icone := "vassoura"
 	for b: Bagunca in todas:
+		if b.esconde in Itens.LISTA and Estado.quantos_cabem(b.esconde) + Estado.quantos_cabem(b.esconde, Estado.bau) == 0:
+			avisou.emit("Tem coisa perdida ali, mas a mochila e o baú estão cheios.", 4.0, "vassoura", "ruim")
+			continue
 		b.hide()
 		Estado.bagunca.erase(String(b.name))
 		Estado.contar("faxina")

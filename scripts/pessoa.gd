@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 			if not andando:
 				_sentar()
 				# Quem foi bem tratado espera mais
-				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA * (1.0 + 0.25 * humor))
+				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA * (1.0 + 0.25 * humor) * (Usos.COM_TV if Estado.contadores.has("gatonet") else 1.0))
 		Fase.QUER_PEDIR, Fase.ESPERANDO:
 			paciencia -= delta
 			if paciencia <= 0.0:

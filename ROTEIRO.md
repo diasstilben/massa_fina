@@ -54,7 +54,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - A pizzaria tem popularidade, em cinco estrelas. No começo vem um cliente de cada vez. Atender bem aumenta, e cliente que vai embora diminui e levanta suspeita.
 - Dá para conversar com quem passa na rua, e cada pessoa do bairro tem os próprios assuntos.
 - As plantas crescem com lâmpadas, porque o bunker não tem sol. A luz tem conta todo dia, e às vezes o disjuntor cai.
-- O jogo tem som e uma tela inicial. O save vem depois, quando o resto estiver funcionando bem.
+- O jogo tem som, uma tela inicial e três espaços para salvar. Salva sozinho ao dormir e ao sair, e à mão pelo Esc.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
 - O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.
@@ -139,7 +139,7 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho que vende sem nota, a chuva, a feira, o jogo do Brasil e a festa junina, as entregas por telefone, os sabores que vão chegando e os fregueses que lembram de como foram tratados, a casa que começa bagunçada e o uso de cada ferramenta.
 
-**Mais para frente:** save, outras lojas e o final da história.
+**Mais para frente:** outras lojas e o final da história.
 
 ## Ideias para o quarteirão
 

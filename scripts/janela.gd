@@ -1,5 +1,11 @@
 extends Node
-## Carregado sempre que o jogo abre. F11 liga e desliga a tela cheia; Esc sai dela.
+## Carregado sempre que o jogo abre. F11 liga e desliga a tela cheia. Na tela inicial, Esc
+## sai dela; no jogo, o Esc é da tela_pausa.gd.
+
+
+func _ready() -> void:
+	# Com o jogo parado também
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

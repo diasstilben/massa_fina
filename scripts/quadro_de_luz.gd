@@ -58,7 +58,8 @@ func conta() -> int:
 
 ## Todo dia, à meia-noite. Sem dinheiro para pagar, cortam a luz.
 func _cobrar() -> void:
-	if conta() == 0:
+	# Com o gato feito não chega conta nenhuma; o que já devia fica para quando desfizer
+	if conta() == 0 or Estado.gato:
 		return
 	if _pagar():
 		return

@@ -36,6 +36,9 @@ func _initialize() -> void:
 
 func _rodar() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# Uma pasta so dele, para nao mexer nos jogos de verdade
+	var saves: GDScript = load("res://scripts/saves.gd")
+	saves.pasta = "user://saves_dos_prints"
 	var abertura: Control = load("res://cenas/inicio.tscn").instantiate()
 	root.add_child(abertura)
 	await create_timer(3.4).timeout
@@ -54,6 +57,7 @@ func _rodar() -> void:
 	for item: String in ["coxinha", "coxinha", "guarana", "marmita", "lanterna"]:
 		estado.guardar(item)
 	estado.no_esquema = true # a conversa do Zé só fecha depois do acordo
+	await _fotos_do_save(saves, estado)
 	var somado := 0.0
 	for f: Array in FOTOS:
 		root.get_node("Relogio").minutos = f[2] * 60
@@ -85,6 +89,48 @@ func _guardar(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var erro := root.get_texture().get_image().save_webp(ProjectSettings.globalize_path(PRINTS + nome + ".webp"), true, 0.9)
 	print("%s: erro %d" % [nome, erro])
+
+
+## Dois jogos salvos, o menu do Esc e o fim com as duas saidas.
+func _fotos_do_save(saves: GDScript, estado: Node) -> void:
+	var relogio: Node = root.get_node("Relogio")
+	var limpo: int = estado.dinheiro_limpo
+	var sujo: int = estado.dinheiro_sujo
+	for v: Array in [[2, 2, 640_00, 0, false], [1, 9, 4870_50, 2310_00, true]]:
+		relogio.minutos = (v[1] - 1) * 1440.0 + 15 * 60.0 + 20.0
+		estado.dinheiro_limpo = v[2]
+		estado.dinheiro_sujo = v[3]
+		estado.no_esquema = v[4]
+		saves.gravar(v[0], cena)
+	estado.no_esquema = true
+	saves.vaga = 1
+	j.position = Vector2(20.5, 13) * 32
+	var pausa: Control = cena.get_node("Tela/TelaPausa")
+	pausa.mostrar()
+	pausa._fazer(1)
+	await create_timer(0.4).timeout
+	await _guardar("salvar")
+	pausa.fechar()
+	cena.get_node("Tela/TelaFlagrante").mostrar_fim(38)
+	await create_timer(0.4).timeout
+	await _guardar("flagrante")
+	cena.get_node("Tela/TelaFlagrante").fechar()
+	var camada := CanvasLayer.new()
+	camada.layer = 50
+	root.add_child(camada)
+	var abertura: Control = load("res://cenas/inicio.tscn").instantiate()
+	camada.add_child(abertura)
+	await create_timer(0.4).timeout
+	abertura._fazer(1)
+	await create_timer(3.0).timeout
+	await _guardar("continuar")
+	camada.free()
+	saves.vaga = 0
+	for f in DirAccess.get_files_at(saves.pasta):
+		DirAccess.remove_absolute(saves.pasta + "/" + f)
+	DirAccess.remove_absolute(saves.pasta)
+	estado.dinheiro_limpo = limpo
+	estado.dinheiro_sujo = sujo
 
 
 func _preparar(foto: String, estado: Node) -> void:

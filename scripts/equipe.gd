@@ -48,6 +48,19 @@ func trabalhando(funcao: String) -> Pessoa:
 	return _turno[funcao].quem if _turno.has(funcao) else null
 
 
+## Quantas pizzas desse sabor eles estão levando agora.
+func na_mao(sabor: String) -> int:
+	return _turno.values().filter(func(t: Dictionary) -> bool: return t.passo in ["assar", "servir", "levar", "devolver"] and t.sabor == sabor).size()
+
+
+## Tem funcionário que ainda não sabe de nada, e que veria os fundos?
+func quem_pode_ver() -> String:
+	for funcao: String in ["cozinheiro", "garconete"]:
+		if _turno.has(funcao) and not Estado.calados.has(funcao) and pizzaria.dentro(Vector2i(_turno[funcao].quem.position / 32.0)):
+			return NOMES[funcao]
+	return ""
+
+
 func _pagar_salarios() -> void:
 	var total := 0
 	for funcao: String in APARENCIA:
