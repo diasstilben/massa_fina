@@ -85,6 +85,8 @@ var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
 ## Os ingredientes, na cozinha da pizzaria.
 var despensa: Array[Dictionary] = []
+## Pizzas já montadas que ele devolveu à geladeira, por sabor.
+var montadas: Array[String] = []
 ## No bunker: o baú das sementes e a estante dos pacotes.
 var sementes: Array[Dictionary] = []
 var estante: Array[Dictionary] = []
@@ -163,6 +165,7 @@ func recomecar() -> void:
 	extrato.clear()
 	obras.clear()
 	contadores.clear()
+	montadas.clear()
 	passos.clear()
 	meta = 0
 	meta_comecou_em = 0
@@ -458,7 +461,7 @@ func aceita(item: String, onde: Array[Dictionary]) -> bool:
 	return Itens.LISTA[item].tipo == "semente" if is_same(onde, sementes) else true
 
 
-## Onde o entregador deixa o que foi comprado no celular.
+## Onde o entregador deixa o que foi comprado no celular. Com o baú cheio, ver celular.gd.
 func destino(item: String) -> Array[Dictionary]:
 	for onde: Array[Dictionary] in [despensa, sementes]:
 		if aceita(item, onde):

@@ -6,7 +6,7 @@ const PRINTS := "res://prints/"
 # nome, posicao do jogador, hora
 const FOTOS := [
 	["proposta", Vector2(19.5, 16.4), 9.5], ["tutorial", Vector2(16.2, 83.6), 9.8],
-	["rua", Vector2(30.5, 21.6), 10.0], ["pizzaria", Vector2(20.5, 13), 10.0], ["delegacia", Vector2(54.5, 15.5), 10.0],
+	["rua", Vector2(30.5, 21.6), 10.0], ["pizzaria", Vector2(20.5, 13), 10.0], ["troca", Vector2(20.2, 12.7), 10.2], ["delegacia", Vector2(54.5, 15.5), 10.0],
 	["casa", Vector2(18.5, 35), 10.0], ["praca", Vector2(50.7, 38), 17.8], ["geladeira", Vector2(22.5, 34.4), 10.0],
 	["bau", Vector2(20.5, 40.6), 10.0], ["celular", Vector2(18.5, 35), 12.5], ["loja", Vector2(18.5, 35), 12.5],
 	["noite", Vector2(23.5, 21.6), 21.0],
@@ -211,6 +211,9 @@ func _preparar(foto: String, estado: Node) -> void:
 	var metas: Node = cena.get_node("Metas")
 	estado.no_esquema = foto != "proposta"
 	j.carregando = ""
+	if j.ingredientes:
+		j.ingredientes = ""
+		cena.get_node("Forno").sabor = ""
 	j._lado = 0
 	var portas: Node = cena.get_node("Portas")
 	match foto:
@@ -224,6 +227,11 @@ func _preparar(foto: String, estado: Node) -> void:
 			ze._caminho.clear()
 			cena.get_node("Tela/TelaConversa").abrir(ze)
 			cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
+		"troca":
+			j.ingredientes = "mucarela"
+			j._lado = 1
+			cena.get_node("Forno").por("calabresa")
+			cena.get_node("Forno").tempo = 11.0
 		"tutorial":
 			cena.get_node("Historia").ze().queue_free()
 			metas.pular_ate("plantar")

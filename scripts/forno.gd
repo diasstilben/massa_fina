@@ -79,11 +79,12 @@ func dica() -> String:
 		if pizzaria.qual_da_para_fazer() < 0:
 			return "Falta " + Itens.LISTA[pizzaria.falta_para(pizzaria.pedidos[0])].nome.to_lower()
 		return "Pegue os ingredientes na geladeira"
+	var com_crua := pizzaria.jogador.ingredientes != ""
 	if queimada():
-		return "E: jogar a queimada fora"
+		return "E: jogar a queimada fora e assar a sua" if com_crua else "E: jogar a queimada fora"
 	if pronta():
-		return "E: tirar do forno" if pizzaria.jogador.maos_livres() else "Mãos ocupadas"
-	return "Assando..."
+		return "Mãos ocupadas" if pizzaria.jogador.carregando else "E: tirar a pronta e assar a sua" if com_crua else "E: tirar do forno"
+	return "Assando... a crua pode voltar para a geladeira" if com_crua and pizzaria.forno_livre() == null else "Assando..."
 
 
 func interagir() -> void:
@@ -92,15 +93,23 @@ func interagir() -> void:
 		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0, "pizza")
 	elif sabor == "":
 		if pizzaria.jogador.ingredientes:
-			por(pizzaria.jogador.ingredientes)
-			pizzaria.jogador.ingredientes = ""
+			_por_a_da_mao()
 		elif pizzaria.pedidos and pizzaria.qual_da_para_fazer() < 0:
 			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
 	elif queimada():
 		jogar_fora()
-	elif pronta() and pizzaria.jogador.maos_livres():
+		_por_a_da_mao()
+	elif pronta() and pizzaria.jogador.carregando == "":
 		pizzaria.jogador.carregando = tirar()
 		Estado.contar("tirar")
+		_por_a_da_mao()
+
+
+## Com uma crua na mão, ela entra no lugar da que saiu.
+func _por_a_da_mao() -> void:
+	if pizzaria.jogador.ingredientes:
+		por(pizzaria.jogador.ingredientes)
+		pizzaria.jogador.ingredientes = ""
 
 
 func por(qual: String) -> void:

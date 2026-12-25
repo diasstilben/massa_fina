@@ -55,8 +55,10 @@ A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha q
 1. Abra a pizzaria no caixa.
 2. Converse com quem chega ao balcão e anote o pedido.
 3. Pegue a massa e o recheio na geladeira. Cada pizza gasta ingredientes, que você compra no celular.
-4. Asse no forno e tire antes de queimar.
+4. Asse no forno e tire antes de queimar. Com outra crua na mão, você troca as duas de uma vez. Se o forno estiver ocupado, a crua também pode voltar para a geladeira, sem perder nada.
 5. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
+
+![Pizza crua na mão e a outra pronta no forno, com a opção de trocar as duas](prints/troca.webp)
 
 ### A equipe
 
@@ -432,7 +434,7 @@ Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma 
 
 ## Itens e baú
 
-São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24.
+São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
 
 | Baú | Loja do celular |
 | --- | --- |

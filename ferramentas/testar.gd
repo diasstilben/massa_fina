@@ -332,6 +332,29 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	var extrato: int = est.extrato.size()
 	await _segurar(KEY_E, 2)
 	_conferir("celular: sem dinheiro nao compra", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
+	# bau cheio: a compra do Feirao vai para a mochila, e so para quando nao cabe em nenhum
+	var bau_de_antes: Array = est.bau.duplicate(true)
+	var mochila_de_antes: Array = est.mochila.duplicate(true)
+	var limpo_de_antes: int = est.dinheiro_limpo
+	var extrato_de_antes: Array = est.extrato.duplicate(true)
+	est.dinheiro_limpo = 100_00
+	for espaco: Dictionary in est.bau:
+		espaco.item = "chinelo"
+		espaco.quantos = 5
+	for espaco: Dictionary in est.mochila:
+		espaco.clear()
+	tela._comprar("cafezinho")
+	_conferir("celular: com o bau cheio, o cafe vai para a mochila", _na_mochila("cafezinho") == 1 and est.dinheiro_limpo == 98_00 and "mochila" in tela.recado, tela.recado)
+	_conferir("celular: a loja conta o que esta na mochila", tela._oferta_de_item("cafezinho").tem == "tem 1")
+	for espaco: Dictionary in est.mochila:
+		espaco.item = "chinelo"
+		espaco.quantos = 5
+	tela._comprar("cafezinho")
+	_conferir("celular: tudo cheio, diz onde e nao cobra", tela.recado == "O baú e a mochila estão cheios!" and est.dinheiro_limpo == 98_00, tela.recado)
+	est.bau.assign(bau_de_antes)
+	est.mochila.assign(mochila_de_antes)
+	est.dinheiro_limpo = limpo_de_antes
+	est.extrato.assign(extrato_de_antes)
 	# A grade: D vai para o lado, S desce uma fileira
 	await _segurar(KEY_D, 1)
 	await _segurar(KEY_S, 1)

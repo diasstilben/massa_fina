@@ -158,13 +158,6 @@ func _frente(forno: Forno) -> Vector2i:
 	return Vector2i(forno.position / 32.0)
 
 
-func _forno_livre() -> Forno:
-	for f in fornos:
-		if f.ligado and f.sabor == "":
-			return f
-	return null
-
-
 func _cozinhar(p: Pessoa, t: Dictionary) -> void:
 	match t.passo:
 		"":
@@ -174,7 +167,7 @@ func _cozinhar(p: Pessoa, t: Dictionary) -> void:
 					_passar_para(t, "tirar", _frente(f))
 					return
 			# Com ingredientes na mão do dono, o forno é dele
-			if _forno_livre() and pizzaria.jogador.ingredientes == "" and pizzaria.qual_da_para_fazer() >= 0:
+			if pizzaria.forno_livre() and pizzaria.jogador.ingredientes == "" and pizzaria.qual_da_para_fazer() >= 0:
 				_passar_para(t, "pegar", GELADEIRA)
 			elif Vector2i(p.position / 32.0) != POSTO.cozinheiro:
 				p.ir_para(POSTO.cozinheiro)
@@ -183,9 +176,9 @@ func _cozinhar(p: Pessoa, t: Dictionary) -> void:
 			if pizzaria.qual_da_para_fazer() >= 0:
 				t.sabor = pizzaria.separar_ingredientes()
 				p.carregando = "crua"
-				_passar_para(t, "assar", _frente(_forno_livre() if _forno_livre() else fornos[0]))
+				_passar_para(t, "assar", _frente(pizzaria.forno_livre() if pizzaria.forno_livre() else fornos[0]))
 		"assar":
-			var f := _forno_livre()
+			var f := pizzaria.forno_livre()
 			if f == null:
 				return
 			if _frente(f) != Vector2i(p.position / 32.0):

@@ -1,7 +1,7 @@
 class_name Geladeira
 extends Node2D
 ## Geladeira que abre na tela para o personagem escolher o que comer. Nas da pizzaria,
-## com pedido esperando, ela dá os ingredientes da próxima pizza.
+## com pedido esperando, ela dá os ingredientes da próxima pizza, e guarda de volta a crua.
 
 signal abriu(geladeira: Geladeira)
 
@@ -43,15 +43,23 @@ func tem_pizza_para_montar() -> bool:
 	return pizzaria != null and pizzaria.jogador.maos_livres() and pizzaria.qual_da_para_fazer() >= 0
 
 
+func recebe_crua() -> bool:
+	return pizzaria != null and pizzaria.jogador.ingredientes != ""
+
+
 func interagir() -> void:
 	Som.tocar("geladeira")
-	if tem_pizza_para_montar():
+	if recebe_crua():
+		pizzaria.guardar_crua()
+	elif tem_pizza_para_montar():
 		pizzaria.jogador.ingredientes = pizzaria.separar_ingredientes()
 	else:
 		abriu.emit(self)
 
 
 func dica() -> String:
+	if recebe_crua():
+		return "E: guardar a pizza crua"
 	if tem_pizza_para_montar():
 		return "E: pegar a massa e o recheio (%s)" % Pizzaria.CARDAPIO[pizzaria.pedidos[pizzaria.qual_da_para_fazer()]].nome
 	return "E: abrir geladeira"

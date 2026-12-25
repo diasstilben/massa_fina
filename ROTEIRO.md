@@ -43,7 +43,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O que sai do bunker é vendido no balcão, para um sujeito de capuz. Ele tem tempo próprio para aparecer, sempre que a casa está aberta e há pacote. É assim que entra dinheiro sujo.
 - A pizzaria funciona das 10h às 23h.
 - Quem chega ao balcão conversa cara a cara com o personagem. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
-- A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno.
+- A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno. A crua pode voltar para a geladeira ou trocar de lugar com a que está pronta.
 - A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
 - O Zé do Beco vende três sementes: Verdinha, Braba e Dourada. A mais cara demora mais e dá mais lucro. As duas melhores exigem respeito.
 - O bunker tem um baú de sementes e uma estante para os pacotes.

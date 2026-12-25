@@ -279,16 +279,21 @@ func _por_cadeado(item: String) -> void:
 
 
 ## O primeiro ingrediente que falta para esse sabor, ou vazio. Vale o que está na
-## despensa e o que ele leva na mochila.
+## despensa e o que ele leva na mochila. A que já está montada na geladeira não gasta nada.
 func falta_para(sabor: String) -> String:
+	if sabor in Estado.montadas:
+		return ""
 	for item: String in CARDAPIO[sabor].leva:
 		if not Estado.tem(item, Estado.despensa) and not Estado.tem(item):
 			return item
 	return ""
 
 
-## Primeiro os da despensa, depois os da mochila.
+## Primeiro a pizza já montada, depois o que tem na despensa e por último na mochila.
 func gastar_ingredientes(sabor: String) -> void:
+	if sabor in Estado.montadas:
+		Estado.montadas.erase(sabor)
+		return
 	for item: String in CARDAPIO[sabor].leva:
 		if not Estado.gastar(item, Estado.despensa):
 			Estado.gastar(item)
@@ -390,6 +395,23 @@ func separar_ingredientes() -> String:
 	var sabor: String = pedidos.pop_at(qual_da_para_fazer())
 	gastar_ingredientes(sabor)
 	return sabor
+
+
+## A pizza crua sai da mão e fica montada na geladeira. Se ainda esperam por ela, volta
+## para a lista.
+func guardar_crua() -> void:
+	var sabor := jogador.ingredientes
+	jogador.ingredientes = ""
+	Estado.montadas.append(sabor)
+	acertar_pedidos(sabor)
+
+
+## Um forno vazio, ou null.
+func forno_livre() -> Forno:
+	for f in fornos:
+		if f.ligado and f.sabor == "":
+			return f
+	return null
 
 
 ## O cliente recebeu o pedido e paga na hora. Rapidez vai de 0 a 1: ser rápido dá

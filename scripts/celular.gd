@@ -320,7 +320,8 @@ func _ofertas() -> Array:
 
 func _oferta_de_item(item: String) -> Dictionary:
 	var dados: Dictionary = Itens.LISTA[item]
-	var tem := Estado.quantos_tem(item, Estado.destino(item))
+	var destino := Estado.destino(item)
+	var tem := Estado.quantos_tem(item, destino) + (Estado.quantos_tem(item) if is_same(destino, Estado.bau) else 0)
 	var nota := Itens.efeito(item)
 	if dados.has("porcoes"):
 		nota = "vem %d" % dados.porcoes
@@ -487,17 +488,31 @@ func _comprar(item: String) -> void:
 		return
 	var onde := Estado.destino(item)
 	var quantos: int = Itens.LISTA[item].get("porcoes", 1)
+	# Com o baú cheio, o entregador põe na mochila. O que é do Zé, não: a polícia pode ver
+	if is_same(onde, Estado.bau) and not sujo and Estado.quantos_cabem(item, onde) < quantos:
+		onde = Estado.mochila
 	if Estado.quantos_cabem(item, onde) < quantos:
-		recado = "Não cabe mais lá!"
+		recado = _onde_lotou(onde)
 		return
 	Estado.pagar(preco, sujo, Itens.LISTA[item].nome)
 	for i in quantos:
 		Estado.guardar(item, onde)
 	_deu_certo = true
 	if is_same(onde, Estado.bau):
-		recado = "Chegou no baú!"
+		recado = "Chegou no baú de casa!"
+	elif is_same(onde, Estado.mochila):
+		recado = "Baú cheio: foi para a mochila!"
 	else:
 		recado = "Chegou na despensa!" if is_same(onde, Estado.despensa) else "Chegou no bunker!"
+
+
+## Por que a compra não coube, com o nome do lugar cheio.
+static func _onde_lotou(onde: Array[Dictionary]) -> String:
+	if is_same(onde, Estado.despensa):
+		return "A despensa está cheia!"
+	if is_same(onde, Estado.sementes):
+		return "O baú de sementes está cheio!"
+	return "O baú e a mochila estão cheios!" if is_same(onde, Estado.mochila) else "O baú de casa está cheio!"
 
 
 # --- onde fica cada coisa ---

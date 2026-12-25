@@ -291,6 +291,10 @@ func agora() -> Dictionary:
 		return _aviso("Leve a pizza da entrega", "Esperam %s, %s. É o ponto azul no mapa." % [Estado.entrega.ponto, Entregas.prazo()], "pizza")
 	if na_mao and pizzaria.alguem_espera(na_mao):
 		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
+	if pizzaria.jogador.ingredientes and pizzaria.forno_livre() == null:
+		if fornos.any(func(f: Forno) -> bool: return f.pronta()):
+			return _aviso("Troque as pizzas no forno", "Aperte E no forno: sai a que está lá e entra a sua.", "forno")
+		return _aviso("O forno está ocupado", "Espere a outra assar, ou guarde a crua na geladeira.", "forno")
 	if pizzaria.jogador.ingredientes:
 		return _aviso("Ponha a pizza no forno", "Aperte E no forno e fique de olho para não queimar.", "forno")
 	if pizzaria.jogador.maos_livres():

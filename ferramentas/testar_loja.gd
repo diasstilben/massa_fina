@@ -389,6 +389,43 @@ func _testar_cozinha() -> void:
 	_conferir("duas pizzas ao mesmo tempo", forno2.sabor == "calabresa" and forno.sabor == "frango", [forno2.sabor, forno.sabor])
 	await _quadros(5)
 	_conferir("os dois assam", forno.tempo > 0.0 and forno2.tempo > 0.0)
+	# crua na mao com os fornos ocupados
+	var metas: Node = cena.get_node("Metas")
+	for cliente in piz.clientes():
+		cliente.pedido = ""
+	piz.pedidos.clear()
+	j.ingredientes = "mucarela"
+	await _quadros(3)
+	_conferir("forno ocupado: sugere a geladeira", "geladeira" in _dica() and metas.agora().get("texto", "") == "O forno está ocupado", [_dica(), metas.agora()])
+	await _apertar(KEY_E)
+	_conferir("assando, a crua continua na mao", j.ingredientes == "mucarela" and forno.sabor == "frango")
+	await _ir(23.5, 12.7)
+	_conferir("a geladeira recebe a crua", _dica() == "E: guardar a pizza crua", _dica())
+	var farinha: int = est.quantos_tem("farinha", est.despensa)
+	await _apertar(KEY_E)
+	_conferir("guardou, maos livres e ninguem esperando", j.maos_livres() and not j.get_node("NaMao").visible and est.montadas == ["mucarela"] and piz.pedidos.is_empty())
+	piz.pedidos.append("mucarela")
+	await _quadros(3)
+	await _apertar(KEY_E)
+	_conferir("a mesma pizza sai sem gastar de novo", j.ingredientes == "mucarela" and est.montadas.is_empty() and est.quantos_tem("farinha", est.despensa) == farinha, [j.ingredientes, est.montadas])
+	est.entrega = {"sabor": "mucarela", "quem": 0, "ponto": "", "ate": rel.minutos + 500.0, "borda": ""}
+	await _apertar(KEY_E)
+	_conferir("com alguem esperando, volta para a lista", j.maos_livres() and piz.pedidos == ["mucarela"], piz.pedidos)
+	await _apertar(KEY_E)
+	est.entrega = {}
+	await _ir(20.2, 12.7)
+	forno.tempo = forno.tempo_para_assar() + 1.0
+	await _quadros(3)
+	_conferir("pronta: oferece a troca", _dica() == "E: tirar a pronta e assar a sua" and metas.agora().get("texto", "") == "Troque as pizzas no forno", [_dica(), metas.agora()])
+	await _apertar(KEY_E)
+	_conferir("troca de uma vez", j.carregando == "frango" and j.ingredientes == "" and forno.sabor == "mucarela" and forno.tempo < 1.0, [j.carregando, forno.sabor, forno.tempo])
+	j.carregando = ""
+	j.ingredientes = "calabresa"
+	forno.tempo = 999.0
+	await _quadros(3)
+	await _apertar(KEY_E)
+	_conferir("a queimada sai e a crua entra", j.maos_livres() and forno.sabor == "calabresa" and not forno.queimada(), [forno.sabor, forno.tempo])
+	piz.pedidos.clear()
 	forno.sabor = ""
 	forno2.sabor = ""
 	piz.pedidos.clear()
