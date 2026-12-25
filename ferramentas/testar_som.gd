@@ -150,6 +150,9 @@ func _testar_inicio() -> void:
 		await physics_frame
 	await _quadros(5)
 	_conferir("novo jogo entra na cidade, do zero", current_scene != null and current_scene.name == "Cidade" and est.dinheiro_limpo == 100_00 and root.get_node("Relogio").hora() < 9.2, current_scene)
+	_conferir("a abertura tem a musica da tela inicial", som.qual_musica() == "tema", som.qual_musica())
+	current_scene.get_node("Tela/TelaAbertura").fechar()
+	await _quadros(3)
 
 
 func _testar_jogo() -> void:

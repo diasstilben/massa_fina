@@ -179,12 +179,12 @@ const SUSPEITOS: Array[String] = [
 ]
 ## A proposta do Zé, na primeira vez que ele aparece.
 const ZE := {
-	"chegada": "Coé, do chapéu! Zé do Beco, satisfação. Lojinha maneira... e às moscas.\nTô com um bagulho bom aí, se tu quiser sair do sufoco.",
-	"explica": "Papo reto: tem um bunker debaixo da tua cozinha. Tu planta lá.\nEu arrumo a semente e mando os cria comprar. O resto é contigo.",
+	"chegada": "Coé, do chapéu! Zé do Beco, satisfação. Tô ligado que tu tá quebrado.\nTodo dia eu passo aí, e nunca tem ninguém. Quer sair dessa lama?",
+	"explica": "Papo reto: tem um bunker debaixo da tua cozinha. Tu planta lá.\nEu te dou a primeira muda e mando os cria comprar. O resto é contigo.",
 	"medo": "Só se te pegarem, né, pô. Tranca os fundos e fica na encolha.\nE outra: preso no aluguel tu já tá.",
 	"ganho": "Um pacote dá mais grana que quatro pizza, mermão. E o aluguel tá aí, né?\nQuem vai desconfiar de pizzaria? É o disfarce brabo.",
-	"fechou": "Aí, moleque! Sabia que tu era ligeiro. Tem duas sementes no baú do bunker.\nVai pelos fundos da cozinha, que eu vou te dando a visão.",
-	"ja_sabe": "Ih, alá, o cara já é do corre! Formou então.\nTem duas sementes no baú do bunker. Agora é contigo, cria.",
+	"fechou": "Aí, moleque! Toma essa muda aqui: a primeira é por minha conta.\nVai pelos fundos da cozinha, que eu vou te dando a visão.",
+	"ja_sabe": "Ih, alá, o cara já é do corre! Formou então.\nToma essa muda aqui, por minha conta. Agora é contigo, cria.",
 }
 const ASSALTO: Array[String] = ["Perdeu, perdeu! Passa a mercadoria, anda!\nE sem gracinha, que eu tô nervosão.", "Boa noite, chefe. É assalto, tá? Nada pessoal.\nVai passando tudo que tem nessa mochila aí."]
 const REVISTA := "Encosta aí, cidadão! Mochila no chão.\nQue que tu tá levando aí dentro, hein?"

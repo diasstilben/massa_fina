@@ -114,6 +114,7 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	await create_timer(0.4).timeout
 	await _guardar("salvar")
 	pausa.fechar()
+	await _fotos_da_abertura()
 	await _fotos_da_prisao(estado)
 	var camada := CanvasLayer.new()
 	camada.layer = 50
@@ -131,6 +132,19 @@ func _fotos_do_save(saves: GDScript, estado: Node) -> void:
 	DirAccess.remove_absolute(saves.pasta)
 	estado.dinheiro_limpo = limpo
 	estado.dinheiro_sujo = sujo
+
+
+## As quatro cenas de quem comeca um jogo novo.
+func _fotos_da_abertura() -> void:
+	var abre: Control = cena.get_node("Tela/TelaAbertura")
+	var limpo: int = root.get_node("Estado").dinheiro_limpo
+	root.get_node("Estado").dinheiro_limpo = 100_00
+	abre.passar()
+	for i in 4:
+		await create_timer(3.2).timeout
+		await _guardar("abertura_%d" % (i + 1))
+		abre._usar()
+	root.get_node("Estado").dinheiro_limpo = limpo
 
 
 ## A viagem, a foto da ficha, a cela e o balcao da delegacia.
@@ -211,6 +225,7 @@ func _preparar(foto: String, estado: Node) -> void:
 	var metas: Node = cena.get_node("Metas")
 	estado.no_esquema = foto != "proposta"
 	j.carregando = ""
+	estado.gastar("muda")
 	if j.ingredientes:
 		j.ingredientes = ""
 		cena.get_node("Forno").sabor = ""
@@ -235,6 +250,7 @@ func _preparar(foto: String, estado: Node) -> void:
 		"tutorial":
 			cena.get_node("Historia").ze().queue_free()
 			metas.pular_ate("plantar")
+			estado.guardar("muda")
 			var onde := j.position
 			cena.trocar_de_andar(true)
 			j.position = onde

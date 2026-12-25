@@ -8,11 +8,15 @@ const LINHA := 58.0
 const RODAPE := 36.0
 
 var _canteiro: Canteiro
-var _sementes := Itens.a_venda("semente")
+## As que o Zé vende e, se ele tiver uma, a muda.
+var _sementes: Array[String] = []
 
 
 func abrir(canteiro: Canteiro) -> void:
 	_canteiro = canteiro
+	_sementes = Itens.a_venda("semente")
+	if Estado.tem("muda") or Estado.tem("muda", Estado.sementes):
+		_sementes.push_front("muda")
 	mostrar()
 	# Já começa em uma que ele tenha
 	for i in _sementes.size():

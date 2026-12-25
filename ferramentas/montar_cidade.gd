@@ -739,6 +739,15 @@ func _cidade(ts: TileSet) -> Node:
 	preso.set_anchors_preset(Control.PRESET_FULL_RECT)
 	preso.visible = false
 	_filho(tela, preso, "TelaPrisao")
+	var abertura := Control.new()
+	abertura.set_script(load("res://scripts/tela_abertura.gd"))
+	abertura.icones = load("res://arte/itens.png")
+	abertura.desenhos = load("res://arte/abertura.png")
+	abertura.gente = load("res://arte/gente.png")
+	abertura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	abertura.set_anchors_preset(Control.PRESET_FULL_RECT)
+	abertura.visible = false
+	_filho(tela, abertura, "TelaAbertura")
 	raiz.etapas = _etapas_da_pizzaria(ts)
 	return raiz
 

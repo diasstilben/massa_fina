@@ -142,7 +142,7 @@ func _testar_chegada() -> void:
 	await _responder("ganho")
 	_conferir("no fim, as duas respostas fecham negocio", tela._opcoes.size() == 2 and tela._opcoes.all(func(o: Dictionary) -> bool: return "Fechado" in o.texto), tela._opcoes)
 	await _responder("ensina")
-	_conferir("fechou: duas sementes no bau do bunker", est.no_esquema and est.quantos_tem("semente", est.sementes) == 2 and "sementes" in tela._fala, tela._fala)
+	_conferir("fechou: ele entrega uma muda, e so ela", est.no_esquema and est.quantos_tem("muda") == 1 and est.sementes.all(func(e: Dictionary) -> bool: return e.is_empty()) and "muda" in tela._fala, tela._fala)
 	await _responder("Bora")
 	_conferir("e ele sai", not tela.visible and await _ate(func() -> bool: return historia.ze() == null, 30))
 
@@ -158,15 +158,22 @@ func _testar_tutorial() -> void:
 	cena.trocar_de_andar(true)
 	await _quadros(110)
 	_conferir("desceu: agora e plantar", metas.atual().conta == "plantar" and metas.alvo() == bunker.canteiros()[0].global_position, metas.atual().texto)
-	for i in 2:
-		bunker.canteiros()[i].plantar("semente")
+	bunker.canteiros()[0].interagir()
+	var plantar: Control = cena.get_node("Tela/TelaPlantar")
+	await _quadros(3)
+	_conferir("a muda e a primeira da lista", plantar.visible and plantar._sementes[plantar.escolhido] == "muda" and plantar._sementes.size() == 4, plantar._sementes)
+	await _apertar(KEY_E)
+	var planta: Node2D = bunker.canteiros()[0]
+	_conferir("a muda ja vem crescida e segue como Verdinha", planta.fase == 2 and planta.semente == "semente" and is_equal_approx(planta.tempo_para_crescer() - planta.crescimento, 150.0) and not est.tem("muda"), planta.crescimento)
+	bunker.canteiros()[1].interagir()
+	_conferir("sem muda, ela sai da lista", plantar._sementes.size() == 3, plantar._sementes)
+	plantar.fechar()
 	await _quadros(110)
 	_conferir("plantou: encher o regador", metas.atual().conta == "encher" and metas.alvo() == bunker.get_node("Tanque").global_position)
 	bunker.get_node("Tanque").interagir()
 	await _quadros(110)
 	_conferir("encheu: regar", metas.atual().conta == "regar" and metas.alvo() == bunker.canteiros()[0].global_position)
-	for i in 2:
-		bunker.canteiros()[i].interagir()
+	planta.interagir()
 	await _quadros(110)
 	_conferir("regou: abrir a pizzaria", metas.atual().conta == "abrir")
 	rel.minutos = 1440.0 + 11 * 60

@@ -26,13 +26,22 @@ Não dá para salvar no meio da batida, da perseguição ou do assalto. Os clien
 
 O jogo começa em casa, de frente para a pizzaria: é só atravessar a rua. O personagem troca de roupa sozinho: roupa normal em casa, uniforme de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
 
+## Como tudo começa
+
+Todo jogo novo abre com quatro cenas curtas: o sonho da pizzaria própria, o salão às moscas, as contas na mesa e alguém reparando na loja vazia. E passa as cenas, e Esc pula.
+
+| | |
+| --- | --- |
+| ![A inauguração da Massa Fina, com bandeirinhas e balões](prints/abertura_1.webp) | ![O salão vazio, com uma mosca voando e o dono atrás do balcão](prints/abertura_2.webp) |
+| ![O aluguel, a conta de luz e o extrato em cima da mesa](prints/abertura_3.webp) | ![De noite, alguém parado na esquina olhando para a pizzaria fechada](prints/abertura_4.webp) |
+
 ## A proposta do Zé
 
 ![Zé do Beco no balcão, de capuz roxo e óculos escuros, com duas respostas para escolher](prints/proposta.webp)
 
-O personagem começa honesto, só com a pizzaria. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar.
+O personagem começa quebrado e honesto, só com a pizzaria e sem planta nenhuma. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar.
 
-Ele deixa duas sementes e começa um tutorial. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
+Ele entrega uma muda na mão, já um pouco crescida, e começa um tutorial. Daí em diante, semente se compra com ele. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
 
 ![O bunker no tutorial, com a seta amarela em cima do canteiro vazio](prints/tutorial.webp)
 
@@ -434,7 +443,7 @@ Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma 
 
 ## Itens e baú
 
-São 63 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
+São 69 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
 
 | Baú | Loja do celular |
 | --- | --- |

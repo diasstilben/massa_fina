@@ -62,7 +62,7 @@ const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 const MENSAGENS := [
 	[1, 9.3, "Mãe", "Bom dia meu amor! Já comeu? Deixei marmita na tua geladeira",
 		[["Comi sim, mãe!", "Que orgulho! Agora come mais um pouquinho", 0], ["Tô sem tempo, mãe.", "Sem tempo pra comer? Ah tá. Tá bom. TÁ BOM.", 0]]],
-	[1, 15.0, "Seu Oswaldo", "Ó, o aluguel vence toda segunda: R$ 450. E toda vez que vence, sobe mais R$ 100. Já tô avisando pra não ter chororô.",
+	[1, 15.0, "Seu Oswaldo", "Ó, segunda que vem vence o aluguel: R$ 450. E toda vez que vence, sobe mais R$ 100. Já tô avisando pra não ter chororô.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Tô zoando, quero é dinheiro.", 0]]],
 	[2, 11.0, "Dona Cida", "Vizinho do céu, que cheiro é esse aí nos teus fundos? É orégano?",
 		[["É orégano da pizza, ué!", "Ah bom! Guarda uma fatia pra mim então", -4], ["A senhora tá sonhando.", "Sonhando o quê! Tô de olho, viu?", 4]]],

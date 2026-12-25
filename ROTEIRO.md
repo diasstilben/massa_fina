@@ -17,7 +17,8 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
 - Ser pego não acaba com o jogo: dá para pagar suborno, e o pior caso é perder a plantação, ficar 3 minutos preso e sair devendo multa.
-- O personagem começa honesto. Na primeira vez que ele entra na pizzaria, o jogo manda esperar um cliente. Quem chega, andando pela rua, é o Zé do Beco, com a proposta do bunker. É o começo da história, e não dá para recusar.
+- O jogo novo abre com quatro cenas curtas, que mostram o personagem quebrado: a inauguração, o salão vazio, as contas e o Zé reparando de longe.
+- O personagem começa honesto e sem nenhuma planta. O Zé entrega a primeira muda na mão, e é uma só. Na primeira vez que ele entra na pizzaria, o jogo manda esperar um cliente. Quem chega, andando pela rua, é o Zé do Beco, com a proposta do bunker. É o começo da história, e não dá para recusar.
 - O Zé do Beco é o mentor. O tutorial, as dicas e os avisos de perigo vêm dele, com o rosto dele. O tutorial dá para pular.
 - O centro do jogo é o crime. A pizzaria é a fachada, e toda novidade precisa mexer com a plantação, o dinheiro sujo ou o disfarce.
 - O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence toda segunda-feira e sempre sobe.

@@ -266,11 +266,14 @@ func _plantacao() -> bool:
 				c._colher()
 			if c.fase == 1 and _semente():
 				var s := _semente()
-				if not est.tem(s, est.sementes):
+				if s == "muda":
+					_somar("mudas")
+				elif not est.tem(s, est.sementes):
 					est.pagar(itens.LISTA[s].preco, true)
 				else:
 					est.gastar(s, est.sementes)
-				est.guardar(s, est.sementes)
+				if s != "muda":
+					est.guardar(s, est.sementes)
 				c.plantar(s)
 			if c.fase == 2:
 				c.agua = c.agua_dura()
@@ -285,6 +288,8 @@ func _plantacao() -> bool:
 
 ## A melhor semente que ele tem ou consegue comprar.
 func _semente() -> String:
+	if est.tem("muda"):
+		return "muda"
 	for s: String in ["semente_dourada", "semente_braba", "semente"]:
 		if est.tem(s, est.sementes) or est.liberado(s) and est.dinheiro_sujo >= itens.LISTA[s].preco + (200_00 if s != "semente" else 0):
 			return s

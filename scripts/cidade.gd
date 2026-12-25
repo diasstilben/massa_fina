@@ -57,7 +57,7 @@ func _ready() -> void:
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
-	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaPausa, $Tela/TelaPrisao]:
+	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaPausa, $Tela/TelaPrisao, $Tela/TelaAbertura]:
 		menu.preparar(_jogador)
 	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
 		bau.abriu.connect(_tela_bau.abrir)
@@ -111,7 +111,8 @@ func _ready() -> void:
 
 # --- save ---
 
-## Se é um jogo salvo, põe cada coisa onde estava. Se é novo, já guarda o começo.
+## Se é um jogo salvo, põe cada coisa onde estava. Se é novo, já guarda o começo e conta
+## como ele chegou aqui.
 func _continuar() -> void:
 	if Saves.devolver(self):
 		_porta_dos_fundos._aplicar()
@@ -123,6 +124,8 @@ func _continuar() -> void:
 		_escurecer(0.8)
 	elif Saves.vaga:
 		Saves.gravar(Saves.vaga, self)
+		$Tela/TelaAbertura.acabou.connect(_escurecer.bind(1.2))
+		$Tela/TelaAbertura.passar()
 
 
 ## No espaço em que ele está jogando. Devolve se salvou.

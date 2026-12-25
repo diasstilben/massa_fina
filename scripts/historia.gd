@@ -14,7 +14,6 @@ const RUA := Vector2i(0, 20)
 const BALCAO: Array[Vector2i] = [Vector2i(21, 15)]
 ## A esta distância ele puxa conversa sozinho.
 const PERTO := 170.0
-const SEMENTES := 2
 ## Segundos esperando o primeiro cliente até o Zé apontar na rua.
 const ESPERA := 6.0
 
@@ -85,12 +84,14 @@ func _chegar() -> void:
 		Som.tocar("campainha"))
 
 
-## Fechou com o Zé. Ele deixa as primeiras sementes no bunker.
+## Fechou com o Zé. Ele entrega a primeira muda na mão. Sem espaço, deixa no bunker.
 func aceitar(com_tutorial: bool) -> void:
 	Estado.contar("ze")
 	Estado.entrar_no_esquema()
-	for i in SEMENTES:
-		Estado.guardar("semente", Estado.sementes)
+	var na_mao := Estado.guardar("muda")
+	if not na_mao:
+		Estado.guardar("muda", Estado.sementes)
+	avisou.emit("+1 muda de Verdinha%s" % (" na mochila" if na_mao else ".\nMochila cheia: ele deixou no bunker"), 5.0, "muda", "sujo")
 	if not com_tutorial:
 		Metas.pular_tutorial()
 	Som.tocar("certo")

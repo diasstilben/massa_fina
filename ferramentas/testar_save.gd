@@ -90,11 +90,40 @@ func _rodar() -> void:
 	quit(falhas)
 
 
+## So no jogo novo: quatro cenas, com o jogo parado.
+func _testar_abertura() -> void:
+	var abre: Control = cena.get_node("Tela/TelaAbertura")
+	var hora: float = rel.minutos
+	await _quadros(30)
+	_conferir("jogo novo comeca com a abertura, e o relogio espera", abre.visible and paused and j.ocupado and rel.minutos == hora)
+	var fonte: Font = ThemeDB.fallback_font
+	var grandes := []
+	var cenas := 0
+	while abre.visible and cenas < 9:
+		cenas += 1
+		for linha: String in abre.texto().split("\n"):
+			if fonte.get_string_size(linha, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > 860.0:
+				grandes.append(linha)
+		if cenas == 3:
+			_conferir("as contas sao as de verdade", "R$ 450 " in abre.texto() and "R$ 100." in abre.texto(), abre.texto())
+		await _apertar(KEY_E)
+		_conferir("o primeiro E termina de escrever a cena %d" % cenas, abre.visible and abre._escreveu_tudo())
+		await _apertar(KEY_E)
+	_conferir("sao quatro cenas, e os textos cabem", cenas == 4 and grandes.is_empty(), [cenas, grandes])
+	_conferir("acabou: o jogo anda", not paused and not j.ocupado)
+	await _quadros(5)
+	_conferir("e o relogio tambem", rel.minutos > hora)
+	abre.passar()
+	await _apertar(KEY_ESCAPE)
+	_conferir("Esc pula a abertura toda, sem abrir a pausa", not abre.visible and not paused and not cena.get_node("Tela/TelaPausa").visible)
+
+
 func _testar_ida_e_volta() -> void:
 	_conferir("sem jogo salvo, nada para continuar", not saves.abrir(1) and saves.resumos() == [{}, {}, {}])
 	saves.novo(1)
 	await _abrir_cidade()
 	_conferir("jogo novo ja guarda o comeco", not saves.ler(1).is_empty() and saves.ler(2).is_empty())
+	await _testar_abertura()
 	est.entrar_no_esquema()
 	est.dinheiro_limpo = 1234_56
 	est.dinheiro_sujo = 789_00
@@ -191,6 +220,7 @@ func _testar_arquivos() -> void:
 func _testar_menu() -> void:
 	saves.novo(1)
 	await _abrir_cidade()
+	cena.get_node("Tela/TelaAbertura").fechar()
 	var tela: Control = cena.get_node("Tela/TelaPausa")
 	await _apertar(KEY_ESCAPE)
 	_conferir("Esc para o jogo", tela.visible and paused)
@@ -258,7 +288,7 @@ func _testar_menu() -> void:
 		await physics_frame
 	await _quadros(3)
 	_achar()
-	_conferir("continuar abre a cidade com o dinheiro", current_scene.name == "Cidade" and est.dinheiro_limpo == 600_00 and saves.vaga == 1, est.dinheiro_limpo)
+	_conferir("continuar abre a cidade com o dinheiro", not cena.get_node("Tela/TelaAbertura").visible and not paused and current_scene.name == "Cidade" and est.dinheiro_limpo == 600_00 and saves.vaga == 1, est.dinheiro_limpo)
 
 
 ## O que a tela diz precisa ser o que acontece.

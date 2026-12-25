@@ -490,6 +490,20 @@ def semente_dourada(d):
     sementes(d, "#d9a62e", "#fff0a0", "#8a6414")
 
 
+def muda(d):
+    # Saquinho preto de viveiro, com a planta ainda pequena
+    d.polygon([(10, 19), (22, 19), (21, 29), (11, 29)], fill="#2f3340")
+    d.line((12, 21, 13, 27), fill="#596078")
+    d.rectangle((10, 18, 22, 20), fill="#5a3a26")
+    d.line((12, 18, 20, 18), fill="#7c5236")
+    d.line((16, 18, 16, 8), fill="#3f7a2f")
+    for pontas, tom in ((((16, 15), (7, 13), (5, 9), (12, 10)), "#4c9a3c"), (((16, 15), (25, 13), (27, 9), (20, 10)), "#4c9a3c"),
+            (((16, 11), (10, 7), (10, 3), (15, 6)), "#7cc95a"), (((16, 11), (22, 7), (22, 3), (17, 6)), "#6abb4c")):
+        d.polygon(pontas, fill=tom)
+    d.line((16, 14, 8, 10), fill="#a5e07c")
+    d.line((16, 14, 24, 10), fill="#a5e07c")
+
+
 def folha(d):
     d.line((16, 31, 16, 22), fill="#3c6b2c", width=2)
     d.polygon([(16, 1), (24, 8), (27, 16), (23, 23), (16, 26), (9, 23), (5, 16), (8, 8)], fill="#4f9a3a")

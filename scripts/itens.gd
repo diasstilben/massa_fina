@@ -10,6 +10,7 @@ class_name Itens
 ## Semente: folha que dá, segundos para crescer e qual planta de arte/plantas.png.
 ## Arma: a chance de espantar um assaltante e a que distância. gasta: só um uso. barulho:
 ## levanta suspeita.
+## vira: a muda, plantada, segue como esta semente, e só precisa do tempo que falta.
 ## sabor: ingrediente que só aparece quando a casa já faz essa pizza.
 ## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo. respeito: o nível que o
 ## Zé exige para vender.
@@ -68,6 +69,7 @@ const LISTA := {
 	"semente": {"tipo": "semente", "preco": 25_00, "ilegal": true, "folha": "folha", "crescer": 240.0, "planta": 0, "nome": "Semente de Verdinha", "texto": "Barata e sem frescura. Boa para começar."},
 	"semente_braba": {"tipo": "semente", "respeito": 1, "preco": 70_00, "ilegal": true, "folha": "folha_braba", "crescer": 300.0, "planta": 1, "nome": "Semente de Braba", "texto": "Custa mais, demora mais e vende bem mais."},
 	"semente_dourada": {"tipo": "semente", "respeito": 2, "preco": 170_00, "ilegal": true, "folha": "folha_dourada", "crescer": 360.0, "planta": 2, "nome": "Semente de Dourada", "texto": "A melhor que o Zé tem. Não deixe secar."},
+	"muda": {"tipo": "semente", "vira": "semente", "ilegal": true, "folha": "folha", "crescer": 150.0, "planta": 0, "nome": "Muda de Verdinha", "texto": "Presente do Zé. Já vem crescidinha."},
 	"folha": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote", "nome": "Folha de Verdinha", "texto": "Duas dessas fazem um pacote."},
 	"folha_braba": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_braba", "nome": "Folha de Braba", "texto": "O cheiro chega antes dela."},
 	"folha_dourada": {"tipo": "ilegal", "ilegal": true, "pacote": "pacote_dourada", "nome": "Folha de Dourada", "texto": "Brilha até no escuro do bunker."},

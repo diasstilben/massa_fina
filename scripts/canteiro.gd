@@ -166,7 +166,7 @@ func dica() -> String:
 		Fase.SEM_CANTEIRO:
 			return "E: montar canteiro (%s sujo)" % Estado.em_reais(PRECO)
 		Fase.VAZIO:
-			return "E: escolher semente"
+			return "E: plantar"
 		Fase.CRESCENDO:
 			if com_praga():
 				return "E: dar uma chinelada na praga" if Estado.tem("chinelo") else "E: catar a praga na mão (%d de %d)" % [_catadas, CATADAS]
@@ -206,11 +206,13 @@ func cuidar() -> void:
 	Som.tocar_perto("regar", global_position)
 
 
-## Usa uma semente do baú do bunker ou da mochila. Devolve se tinha.
+## Usa uma semente do baú do bunker ou da mochila. A muda já começa no meio do caminho.
+## Devolve se tinha.
 func plantar(qual: String) -> bool:
 	if fase != Fase.VAZIO or not (Estado.gastar(qual, Estado.sementes) or Estado.gastar(qual)):
 		return false
-	semente = qual
+	semente = Itens.LISTA[qual].get("vira", qual)
+	crescimento = tempo_para_crescer() - tempo_de(qual)
 	Estado.contar("plantar")
 	Som.tocar("plantar")
 	adubado = Estado.gastar("adubo")

@@ -469,15 +469,19 @@ func destino(item: String) -> Array[Dictionary]:
 	return bau
 
 
-## Sobrou semente, folha ou pacote em algum lugar?
+## Sobrou semente, pacote ou folha que dê para embalar em algum lugar?
 func tem_da_plantacao() -> bool:
+	var folhas := {}
 	for onde: Array[Dictionary] in [mochila, bau, sementes, estante]:
 		for espaco in onde:
 			if not espaco.is_empty():
 				var dados: Dictionary = Itens.LISTA[espaco.item]
-				if dados.tipo == "semente" or dados.has("pacote") or dados.has("venda"):
+				if dados.has("pacote"):
+					folhas[espaco.item] = folhas.get(espaco.item, 0) + espaco.quantos
+				elif dados.tipo == "semente" or dados.has("venda"):
 					return true
-	return false
+	# Uma folha sozinha não vira nada
+	return folhas.values().any(func(n: int) -> bool: return n >= 2)
 
 
 ## Com o regador do Feirão na mochila cabe o dobro.
