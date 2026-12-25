@@ -19,10 +19,10 @@ const CARDAPIO := {
 	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 24_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
 	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 26_00, "leva": ["farinha", "molho", "queijo", "calabresa"]},
 	"portuguesa": {"libera": 5, "quadro": 2, "nome": "portuguesa", "preco": 28_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
-	"frango": {"libera": 12, "quadro": 3, "nome": "frango com catupiry", "preco": 30_00, "leva": ["farinha", "molho", "queijo", "frango"]},
-	"quatro_queijos": {"libera": 25, "quadro": 6, "nome": "quatro queijos", "preco": 34_00, "leva": ["farinha", "molho", "queijo", "requeijao"]},
-	"romeu": {"libera": 40, "quadro": 7, "nome": "Romeu e Julieta", "preco": 32_00, "leva": ["farinha", "queijo", "goiabada"]},
-	"verde": {"libera": 60, "quadro": 8, "nome": "verde da casa", "preco": 38_00, "leva": ["farinha", "molho", "queijo", "rucula"]},
+	"frango": {"libera": 15, "quadro": 3, "nome": "frango com catupiry", "preco": 30_00, "leva": ["farinha", "molho", "queijo", "frango"]},
+	"quatro_queijos": {"libera": 35, "quadro": 6, "nome": "quatro queijos", "preco": 34_00, "leva": ["farinha", "molho", "queijo", "requeijao"]},
+	"romeu": {"libera": 60, "quadro": 7, "nome": "Romeu e Julieta", "preco": 32_00, "leva": ["farinha", "queijo", "goiabada"]},
+	"verde": {"libera": 90, "quadro": 8, "nome": "verde da casa", "preco": 38_00, "leva": ["farinha", "molho", "queijo", "rucula"]},
 }
 ## O cheiro da pizza verde disfarça o da plantação: a Dona Cida esquece um pouco.
 const CHEIRO_DA_VERDE := -4.0
@@ -61,18 +61,21 @@ const ALCANCE_DO_POLICIAL := 100.0
 const POLICIAL_VE_OS_FUNDOS := 8.0
 const CLIENTE_VE_OS_FUNDOS := 1.0
 const POLICIAL_PERTO_DE_ILEGAL := 3.0
-const ESQUECIMENTO := 0.1
+const ESQUECIMENTO := 0.06
 # Suspeita, de uma vez
 const CLIENTE_IRRITADO := 5.0
 const POLICIAL_SATISFEITO := -5.0
 const POLICIAL_VE_A_ENTREGA := 25.0
 # Popularidade, de uma vez
-const BEM_SERVIDO := 1.2
-const SERVIDO_RAPIDO := 0.4
-const BEM_TRATADO := 0.8
+const BEM_SERVIDO := 0.7
+const SERVIDO_RAPIDO := 0.3
+const BEM_TRATADO := 0.5
 const MAL_TRATADO := -1.5
 const CLIENTE_PERDIDO := -5.0
 const LACRADA := -10.0
+## Todo dia a fama esfria um pouco, até este ponto.
+const ESFRIA := -1.5
+const FAMA_QUE_FICA := 20.0
 ## De quanto em quanto a popularidade traz mais um cliente ao mesmo tempo.
 const POPULARIDADE_POR_CLIENTE := 25.0
 ## Segundos de descanso depois que a casa enche ou alguém é servido.
@@ -113,6 +116,9 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	_porta_dos_fundos = fundos
 	Estado.usou.connect(_por_cadeado)
 	Relogio.mudou_hora.connect(_ao_mudar_hora)
+	Relogio.novo_dia.connect(func(_dia: int) -> void:
+		if Estado.popularidade > FAMA_QUE_FICA:
+			Estado.agradar(ESFRIA))
 
 
 ## Os sabores que a casa já sabe fazer.

@@ -114,10 +114,10 @@ func _testar_sabores() -> void:
 	for i in 5:
 		piz.registrar_venda("mucarela", 24_00)
 	_conferir("com 5 pizzas, vem a portuguesa", "portuguesa" in piz.cardapio() and not "frango" in piz.cardapio())
-	est.contadores.pizza = 59
+	est.contadores.pizza = 89
 	est.curiosidade = 20.0
 	piz.registrar_venda("verde", 38_00)
-	_conferir("com 60, sabe todos", piz.cardapio().size() == 7 and piz.ja_usa("rucula"))
+	_conferir("com 90, sabe todos", piz.cardapio().size() == 7 and piz.ja_usa("rucula"))
 	_conferir("a verde disfarca o cheiro", is_equal_approx(est.curiosidade, 16.0), est.curiosidade)
 	for s: String in piz.CARDAPIO:
 		for i: String in piz.CARDAPIO[s].leva:
@@ -216,10 +216,10 @@ func _testar_fregueses() -> void:
 	var fr: GDScript = load("res://scripts/fregues.gd")
 	est.fregueses = {}
 	_conferir("ninguem conhecido no comeco", fr.nivel(2) == 0 and fr.pontos(2) == 0)
-	fr.lembrar(2, 2)
-	_conferir("vira fregues com 3 pontos", fr.lembrar(2, 1) == 1 and fr.nivel(2) == 1)
-	fr.lembrar(2, 4)
-	_conferir("e amigo com 7", fr.nivel(2) == 2)
+	fr.lembrar(2, 3)
+	_conferir("vira fregues com 4 pontos", fr.lembrar(2, 1) == 1 and fr.nivel(2) == 1)
+	fr.lembrar(2, 8)
+	_conferir("e amigo com 12", fr.nivel(2) == 2)
 	_conferir("policial nao entra na conta", fr.lembrar(9, 5) == 0 and not est.fregueses.has(9))
 	tela.chance_de_lembrar = 1.0
 	# O amigo no balcao

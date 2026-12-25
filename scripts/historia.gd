@@ -20,7 +20,7 @@ const ESPERA := 6.0
 
 ## Em centavos. Sobe um pouco a cada cobrança.
 const ALUGUEL := 450_00
-const SOBE := 50_00
+const SOBE := 100_00
 const DIAS_DO_ALUGUEL := 7
 
 var pizzaria: Pizzaria

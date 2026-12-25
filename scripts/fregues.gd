@@ -5,9 +5,9 @@ class_name Fregues
 
 enum Nivel { BRAVO = -1, COMUM, FREGUES, AMIGO }
 
-const PONTOS := {Nivel.BRAVO: -2, Nivel.FREGUES: 3, Nivel.AMIGO: 7}
+const PONTOS := {Nivel.BRAVO: -2, Nivel.FREGUES: 4, Nivel.AMIGO: 12}
 const MINIMO := -5
-const MAXIMO := 10
+const MAXIMO := 16
 const BEM_SERVIDO := 1
 const MUITO_BEM_SERVIDO := 2
 const MAL_TRATADO := -2

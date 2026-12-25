@@ -309,13 +309,13 @@ func _testar_aluguel() -> void:
 	_conferir("na vespera, so avisa", est.dinheiro_limpo == 1000_00)
 	historia._ao_virar_o_dia(8)
 	_conferir("na segunda cobra", est.dinheiro_limpo == 550_00 and est.alugueis == 1 and est.divida == 0, est.dinheiro_limpo)
-	_conferir("o proximo e mais caro", historia.aluguel() == 500_00, historia.aluguel())
+	_conferir("o proximo e mais caro", historia.aluguel() == 550_00, historia.aluguel())
 	est.dinheiro_limpo = 100_00
 	historia._ao_virar_o_dia(15)
-	_conferir("sem dinheiro, vira divida com juros", est.dinheiro_limpo == 0 and est.divida == 480_00, est.divida)
+	_conferir("sem dinheiro, vira divida com juros", est.dinheiro_limpo == 0 and est.divida == 540_00, est.divida)
 	est.dinheiro_limpo = 30_00
 	piz._descontar_divida(15_00)
-	_conferir("a pizza paga a divida aos poucos", est.divida == 465_00 and est.dinheiro_limpo == 15_00, [est.divida, est.dinheiro_limpo])
+	_conferir("a pizza paga a divida aos poucos", est.divida == 525_00 and est.dinheiro_limpo == 15_00, [est.divida, est.dinheiro_limpo])
 	est.divida = 0
 	var dia: int = rel.dia()
 	_conferir("o proximo dia de pagar e uma segunda e vem depois", historia.dia_do_aluguel() > dia and historia.dia_do_aluguel() % 7 == 1, [dia, historia.dia_do_aluguel()])

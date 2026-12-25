@@ -96,6 +96,7 @@ As cinco estrelas no canto da tela mostram a popularidade da pizzaria. No começ
 | Você trata mal um cliente | Desce |
 | O cliente cansa de esperar e vai embora | Desce bastante, e a suspeita sobe |
 | A polícia lacra a pizzaria | Desce bastante |
+| Vira o dia | Esfria um pouco |
 
 Também dá para conversar com quem passa na rua. Ser simpático deixa a pizzaria um pouco mais conhecida.
 
@@ -111,7 +112,7 @@ Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a 
 
 ### Aluguel
 
-O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 450 e sobe R$ 50 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
+O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 450 e sobe R$ 100 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
 
 ## O bunker
 

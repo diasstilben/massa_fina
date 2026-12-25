@@ -370,6 +370,10 @@ func _preparar(foto: String, estado: Node) -> void:
 		"dona_cida":
 			estado.guardar("pudim")
 			estado.curiosidade = 45.0
+			# A de um print antigo ainda pode estar indo embora
+			for p: Node in cena.get_node("Gente").pessoas():
+				if p.aparencia() == load("res://scripts/gente.gd").CIDA:
+					p.free()
 			cena.get_node("DonaCida")._physics_process(0.0)
 			_puxar_conversa(cena.get_node("DonaCida")._ela)
 		"missao":
