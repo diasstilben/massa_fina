@@ -20,7 +20,7 @@ func abrir(mercado: Mercado) -> void:
 
 
 func _itens() -> Array:
-	return Mercado.LOJAS[_mercado.loja].itens
+	return Mercado.LOJAS[_mercado.loja].itens.filter(Pizzaria.ja_usa)
 
 
 func _usar() -> void:

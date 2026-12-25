@@ -60,6 +60,24 @@ No aplicativo Obras, a aba Equipe contrata três pessoas, com salário descontad
 
 O Tonho é primo do Zé e fica de boca fechada. Os outros dois não sabem do bunker: se virem os fundos abertos por muito tempo, param de trabalhar e cobram pelo silêncio, em dinheiro sujo ou em aumento.
 
+### Entregas
+
+| | |
+| --- | --- |
+| ![Ligação da Neide pedindo uma pizza com a borda caprichada](prints/telefone.webp) | ![Chegando de moto na casa da Kelly com a pizza na mão](prints/tele_entrega.webp) |
+
+O telefone do balcão toca, alguém pede uma pizza e você leva até a porta, a pé, de bicicleta, de moto ou de carro. Paga a pizza, uma taxa e uma gorjeta que diminui com a demora. Com chuva ou jogo do Brasil, toca mais.
+
+Para o corre, é o melhor disfarce: com a pizza na mão, a polícia repara menos na mochila. E tem gente que pede a "borda caprichada", que é um pacote dentro da caixa, pago em dinheiro sujo. A delegacia também pede pizza. Essa, melhor levar sem nada na mochila.
+
+### Sabores e fregueses
+
+![Cláudia, amiga da casa, pedindo o de sempre](prints/fregues.webp)
+
+A casa começa com muçarela e calabresa, e aprende um sabor novo conforme vende: portuguesa, frango, quatro queijos, Romeu e Julieta e, por último, a verde da casa, com um cheiro que disfarça o da plantação.
+
+Cada morador lembra de como foi tratado. Quem é bem servido vira freguês, pede o de sempre e deixa mais gorjeta. Depois vira amigo da casa: conta o que ouviu e finge que não viu os fundos abertos. Quem ficou esperando à toa volta bravo, e dá para fazer as pazes com uma bebida.
+
 ### Cara a cara no balcão
 
 ![Conversa cara a cara no balcão, com duas respostas para escolher](prints/balcao.webp)

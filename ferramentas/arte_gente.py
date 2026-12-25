@@ -293,6 +293,25 @@ def queimada(d):
     pontos("#0f0b0b", "#4a4040", ((9, 12), (17, 11), (13, 17), (20, 16)))(d)
 
 
+def quatro_queijos(d):
+    pontos("#fffaf0", "#ffffff", ((9, 11), (19, 15)))(d)
+    pontos("#e0922e", "#f7c26a", ((17, 9), (11, 17)))(d)
+    pontos("#fbe38c", "#ffffff", ((13, 13), (21, 11)), 2)(d)
+
+
+def romeu(d):
+    for x, y in ((9, 11), (15, 9), (20, 13), (12, 16), (17, 18)):
+        d.rectangle((x, y, x + 3, y + 3), fill="#a8242c")
+        d.line((x, y, x + 2, y), fill="#e0606a")
+
+
+def verde(d):
+    for x, y in ((8, 11), (14, 9), (19, 11), (10, 16), (16, 15), (20, 17)):
+        d.ellipse((x, y, x + 5, y + 3), fill="#2f7a35")
+        d.line((x + 1, y + 1, x + 4, y + 2), fill="#7cc46a")
+    pontos("#c9372c", "#f08a7a", ((13, 13), (18, 14)), 2)(d)
+
+
 pizzas = [
     pizza("#c98a3f", "#f2cf5a", pontos("#fbe9a8", "#ffffff", ((9, 11), (17, 10), (13, 16), (20, 15)))),
     pizza("#c98a3f", "#efbe4e", pontos("#b8382c", "#e58070", ((9, 11), (17, 10), (13, 16), (20, 15), (13, 12)))),
@@ -300,6 +319,9 @@ pizzas = [
     pizza("#c98a3f", "#f0d48a", pontos("#fffaf0", "#e8c890", ((8, 12), (13, 10), (19, 12), (11, 17), (17, 17)), 4)),
     pizza("#2a1d1a", "#3a2a24", queimada),
     pizza("#f3e2bd", "#c9402f", pontos("#f7efd8", "#ffffff", ((9, 11), (17, 10), (13, 16), (20, 15), (13, 11)))),  # crua
+    pizza("#c98a3f", "#f0c850", quatro_queijos),
+    pizza("#d8a058", "#fbeecb", romeu),
+    pizza("#c98a3f", "#efbe4e", verde),
 ]
 folha_p = Image.new("RGBA", (32 * len(pizzas), 32), (0, 0, 0, 0))
 for n, q in enumerate(pizzas):

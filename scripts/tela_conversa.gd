@@ -17,6 +17,8 @@ const CHANCE_DE_PAGAR_MAIS := 0.55
 ## Quanto um papo na rua muda a popularidade.
 const CHANCE_DE_BOATO := 0.6
 const PAPO_NA_RUA := 0.8
+## O que custa fazer as pazes com quem saiu bravo.
+const CORTESIA := 6_00
 
 @export var gente: Texture2D
 @export var pizzas: Texture2D
@@ -24,6 +26,8 @@ const PAPO_NA_RUA := 0.8
 var pizzaria: Pizzaria
 var historia: Historia
 var assaltantes: Assaltantes
+## Falando pelo telefone, ninguém está na frente dele.
+var no_telefone := false
 var _respondeu := false
 ## A mochila e o dinheiro, que ficariam por cima da conversa.
 var na_frente: Control
@@ -39,10 +43,13 @@ var _fase := Pessoa.Fase.PASSEANDO
 ## De o cliente perguntar mais uma coisa antes de pedir. Só uma vez por conversa.
 var chance_de_continuar := 0.5
 var _continuou := false
+## De o morador falar da última vez, em vez de puxar um assunto qualquer.
+var chance_de_lembrar := 0.7
 
 
 func abrir(cliente: Pessoa) -> void:
 	_respondeu = false
+	no_telefone = false
 	_cliente = cliente
 	_cliente.conversando = true
 	_fase = _cliente.fase
@@ -65,8 +72,45 @@ func abrir(cliente: Pessoa) -> void:
 		_dizer(Falas.sortear("suspeito", Falas.SUSPEITOS), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
 	elif _cliente.conversou:
 		_pedir(Falas.VOLTANDO.pick_random())
+	elif not _cliente.policial and Fregues.nivel(_cliente.aparencia()) != Fregues.Nivel.COMUM and randf() < chance_de_lembrar:
+		_quem_lembra()
 	else:
 		_puxar_assunto(Falas.conversa(Falas.NOMES[_cliente.aparencia()], _cliente.policial, Estado.popularidade))
+
+
+## Já conhece a casa: o freguês pede o de sempre, o amigo conta o que ouviu, e quem foi
+## maltratado cobra.
+func _quem_lembra() -> void:
+	var quem := _cliente.aparencia()
+	var nivel := Fregues.nivel(quem)
+	if nivel == Fregues.Nivel.BRAVO:
+		var respostas := [["Foi um dia ruim. Me desculpa.", _fazer_as_pazes.bind(Falas.PAZES[0], 1, 0)], ["Reclamão. Vai querer ou não?", _fazer_as_pazes.bind(Falas.PAZES[2], -1, -1)]]
+		if Estado.dinheiro_limpo >= CORTESIA:
+			respostas.push_front(["Hoje a bebida é por minha conta. (%s)" % _em_reais(CORTESIA), _dar_cortesia])
+		_dizer(Falas.sortear("bravo", Falas.BRAVOS), respostas)
+		return
+	_cliente.humor = 1
+	_cliente.conversou = true
+	var de_sempre := Fregues.de_sempre(quem)
+	if pizzaria.falta_para(de_sempre) == "":
+		_cliente.vontade = de_sempre
+	var boato := Boatos.um() if nivel == Fregues.Nivel.AMIGO else ""
+	if boato:
+		_dizer("Chega mais, que eu ouvi uma coisa.\n" + boato, [["Valeu pelo aviso!", _pedir.bind("Amigo é para isso.")]])
+	else:
+		_pedir(Falas.sortear("fregues", Falas.FREGUESES))
+
+
+func _dar_cortesia() -> void:
+	Estado.pagar(CORTESIA, false, "Cortesia da casa")
+	_fazer_as_pazes(Falas.PAZES[1], 3, 1)
+
+
+func _fazer_as_pazes(reacao: String, pontos: int, humor: int) -> void:
+	Fregues.lembrar(_cliente.aparencia(), pontos)
+	_cliente.humor = humor
+	_cliente.conversou = true
+	_pedir(reacao)
 
 
 func _puxar_assunto(conversa: Array) -> void:
@@ -351,6 +395,8 @@ func _draw() -> void:
 	_redondo(placa.grow(2), COR_ESCURO, 8)
 	_redondo(placa, cor, 7)
 	_escrever(nome, placa.position + Vector2(0, 14), placa.size.x, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_CENTER, false)
+	if Gente.e_morador(_cliente.aparencia()) and not _cliente.policial:
+		_desenhar_amizade(Vector2(placa.end.x + 16, placa.get_center().y))
 	draw_multiline_string(ThemeDB.fallback_font, balao.position + Vector2(14, 26), _fala.left(int(_idade_da_fala * LETRAS_POR_SEGUNDO)), HORIZONTAL_ALIGNMENT_LEFT, balao.size.x - 28, 15, 2, COR_ESCURO)
 
 	for i in _opcoes.size():
@@ -361,6 +407,27 @@ func _draw() -> void:
 			_escrever(">", area.position + Vector2(10, 16), 12, 13, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_LEFT, false)
 		_escrever(_opcoes[i].texto, area.position + Vector2(26, 16), area.size.x - 34, 13, COR_TEXTO if _falou_tudo() else COR_FRACO, HORIZONTAL_ALIGNMENT_LEFT, false)
 	_teclas([["W", ""], ["S", "escolher"], ["E", "responder"]] + ([] if _presa() else [["Esc", "já volto"]]), Vector2(painel.get_center().x, painel.end.y - 23))
+
+
+## Três corações ao lado do nome, ou uma nuvenzinha para quem está bravo.
+func _desenhar_amizade(onde: Vector2) -> void:
+	var pontos := Fregues.pontos(_cliente.aparencia())
+	if pontos == 0:
+		return
+	if pontos < 0:
+		for c: Array in [[-5, 1, 5.0], [2, -1, 6.5], [9, 1, 5.0]]:
+			draw_circle(onde + Vector2(c[0], c[1]), c[2] + 1.5, COR_ESCURO)
+		for c: Array in [[-5, 1, 5.0], [2, -1, 6.5], [9, 1, 5.0]]:
+			draw_circle(onde + Vector2(c[0], c[1]), c[2], Color("#7d8494"))
+		return
+	for i in 3:
+		var cheio: bool = pontos >= [1, Fregues.PONTOS[Fregues.Nivel.FREGUES], Fregues.PONTOS[Fregues.Nivel.AMIGO]][i]
+		for camada: Array in [[1.6, COR_ESCURO], [0.0, Color("#e8434a") if cheio else Color("#5a5662")]]:
+			var c := onde + Vector2(i * 18, 0)
+			var g: float = camada[0]
+			draw_circle(c + Vector2(-3, -2), 3.6 + g, camada[1])
+			draw_circle(c + Vector2(3, -2), 3.6 + g, camada[1])
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-6.4 - g, -0.6), c + Vector2(6.4 + g, -0.6), c + Vector2(0, 7 + g * 1.3)]), camada[1])
 
 
 ## O céu da hora, as casas do outro lado e a calçada.
@@ -407,22 +474,45 @@ func _desenhar_parede(canto: Vector2) -> void:
 		for k in 2:
 			draw_rect(Rect2(canto + Vector2(i * 20, 146 + k * 20), Vector2(20, 20)), Color("#c94b3c") if (i + k) % 2 else Color("#f4ead2"))
 	draw_rect(Rect2(canto + Vector2(0, 140), Vector2(TAMANHO.x, 6)), Color("#8a4a34"))
-	var quadro := Rect2(canto + Vector2(24, 18), Vector2(214, 92))
+	var sabores := Pizzaria.cardapio()
+	# Com mais de quatro sabores, abre a segunda coluna
+	var duas := sabores.size() > 4
+	var largura := 160.0 if duas else 206.0
+	var quadro := Rect2(canto + Vector2(18, 18), Vector2(largura * (2 if duas else 1) + 8, 92))
 	draw_rect(quadro.grow(4), Color("#5a3a22"))
 	draw_rect(quadro, Color("#2b3a33"))
 	_escrever("CARDÁPIO", quadro.position + Vector2(0, 14), quadro.size.x, 11, Color("#f4f1e6"), HORIZONTAL_ALIGNMENT_CENTER, false)
-	var y := 17.0
-	for sabor: String in Pizzaria.CARDAPIO:
-		draw_texture_rect_region(pizzas, Rect2(quadro.position + Vector2(8, y - 1), Vector2(21, 21)), Rect2(Pizzaria.CARDAPIO[sabor].quadro * 32, 0, 32, 32))
-		_escrever(Pizzaria.CARDAPIO[sabor].nome, quadro.position + Vector2(34, y + 14), 120, 11, Color("#dfe8dc"), HORIZONTAL_ALIGNMENT_LEFT, false)
-		_escrever(_em_reais(Pizzaria.preco_de(sabor)), quadro.position + Vector2(130, y + 14), 78, 11, Color("#ffd35a"), HORIZONTAL_ALIGNMENT_RIGHT, false)
-		y += 18.0
+	for i in sabores.size():
+		var sabor: String = sabores[i]
+		var ponto := quadro.position + Vector2(8 + i / 4 * largura, 17 + i % 4 * 18)
+		draw_texture_rect_region(pizzas, Rect2(ponto + Vector2(0, -1), Vector2(21, 21)), Rect2(Pizzaria.CARDAPIO[sabor].quadro * 32, 0, 32, 32))
+		_escrever(Pizzaria.CARDAPIO[sabor].nome, ponto + Vector2(24, 14), 112, 11, Color("#dfe8dc"), HORIZONTAL_ALIGNMENT_LEFT, false)
+		_escrever(_em_reais(Pizzaria.preco_de(sabor)).trim_prefix("R$ " if duas else ""), ponto + Vector2(0, 14), largura - 8, 11, Color("#ffd35a"), HORIZONTAL_ALIGNMENT_RIGHT, false)
 	# O clima muda com quem chegou
 	if _cliente.suspeito:
 		draw_rect(Rect2(canto, Vector2(TAMANHO.x, CENA)), Color(0.12, 0.05, 0.22, 0.6))
 	elif _cliente.policial:
 		var pisca := absf(sin(_idade * 2.0)) * 0.12
 		draw_rect(Rect2(canto, Vector2(TAMANHO.x, CENA)), Color(0.1, 0.2, 0.6, 0.12 + pisca))
+
+
+## A tela partida ao meio: ele na pizzaria, com o fone, e quem ligou na rua.
+func _desenhar_ligacao(canto: Vector2) -> void:
+	var lado := PackedVector2Array([canto, canto + Vector2(290, 0), canto + Vector2(236, CENA), canto + Vector2(0, CENA)])
+	draw_colored_polygon(lado, Color("#e6cf9f"))
+	draw_colored_polygon(PackedVector2Array([canto + Vector2(0, 150), canto + Vector2(257, 150), canto + Vector2(236, CENA), canto + Vector2(0, CENA)]), Color("#c94b3c"))
+	draw_rect(Rect2(canto + Vector2(0, 146), Vector2(258, 6)), Color("#8a4a34"))
+	draw_line(canto + Vector2(290, 0), canto + Vector2(236, CENA), COR_ESCURO, 7.0)
+	draw_line(canto + Vector2(290, 0), canto + Vector2(236, CENA), Color("#f4f1e6"), 3.0)
+	draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(36, 70), Vector2(160, 180)), Rect2(0, 0, 32, 36))
+	# O fone no ouvido, com o fio
+	var fone := canto + Vector2(158, 116)
+	draw_arc(fone + Vector2(6, 74), 34.0, -PI * 0.6, PI * 0.5, 16, COR_ESCURO, 4.0)
+	draw_rect(Rect2(fone + Vector2(-3, -3), Vector2(18, 56)), COR_ESCURO)
+	draw_rect(Rect2(fone, Vector2(12, 50)), Color("#c9372c"))
+	for y: int in [0, 36]:
+		draw_rect(Rect2(fone + Vector2(-9, y - 2), Vector2(12, 18)), COR_ESCURO)
+		draw_rect(Rect2(fone + Vector2(-6, y + 1), Vector2(12, 12)), Color("#ec6a5a"))
 
 
 func _desenhar_gente(canto: Vector2) -> void:
@@ -439,7 +529,10 @@ func _desenhar_gente(canto: Vector2) -> void:
 		_item(_cliente.vontade, Rect2(canto + Vector2(530, BALCAO - 38), Vector2(48, 48)), Color(1, 1, 1, 0.95))
 	elif _cliente.vontade:
 		draw_texture_rect_region(pizzas, Rect2(canto + Vector2(526, BALCAO - 44), Vector2(64, 64)), Rect2(Pizzaria.CARDAPIO[_cliente.vontade].quadro * 32, 0, 32, 32))
-	draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(50, CENA - 138), Vector2(192, 138)), Rect2(0, 44, 32, 23))
+	if no_telefone:
+		_desenhar_ligacao(canto)
+	else:
+		draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(50, CENA - 138), Vector2(192, 138)), Rect2(0, 44, 32, 23))
 	if _cliente.suspeito and pizzaria.policial_no_salao():
 		var aviso := Rect2(canto + Vector2(270, 12), Vector2(320, 22))
 		_redondo(aviso, Color("#b8372b"), 7)

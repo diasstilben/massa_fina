@@ -19,6 +19,11 @@ func _draw() -> void:
 		draw_texture_rect_region(pizzas, Rect2(-13, -22 - i * 5, 26, 26), Rect2(Pizzaria.CARDAPIO[pizzaria.prontas[i]].quadro * 32, 0, 32, 32))
 
 
+## A da entrega por telefone vem primeiro: dessa, só o dono cuida.
+func _qual() -> int:
+	return maxi(pizzaria.prontas.find_custom(func(s: String) -> bool: return Estado.entrega.get("sabor", "") == s and not pizzaria.alguem_na_mesa(s)), 0)
+
+
 func _pode_deixar() -> bool:
 	return pizzaria.jogador.carregando != "" and Equipe.tem("garconete")
 
@@ -28,7 +33,7 @@ func disponivel() -> bool:
 
 
 func dica() -> String:
-	return "E: deixar para a Jéssica levar" if _pode_deixar() else "E: pegar a pizza de " + Pizzaria.CARDAPIO[pizzaria.prontas[0]].nome
+	return "E: deixar para a Jéssica levar" if _pode_deixar() else "E: pegar a pizza de " + Pizzaria.CARDAPIO[pizzaria.prontas[_qual()]].nome
 
 
 func interagir() -> void:
@@ -37,4 +42,4 @@ func interagir() -> void:
 		pizzaria.prontas.append(pizzaria.jogador.carregando)
 		pizzaria.jogador.carregando = ""
 	else:
-		pizzaria.jogador.carregando = pizzaria.prontas.pop_front()
+		pizzaria.jogador.carregando = pizzaria.prontas.pop_at(_qual())

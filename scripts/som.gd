@@ -15,7 +15,7 @@ const INTERVALO := 0.04
 const VOLUME_COMUM := -9.0
 const VOLUMES := {
 	"passo": -22.0, "tique": -20.0, "clique": -16.0, "abrir": -15.0, "fechar": -15.0, "voz": -17.0, "aviso": -14.0, "roupa": -14.0,
-	"sirene": -12.0, "meta": -10.0, "flagrante": -4.0,
+	"sirene": -12.0, "telefone": -15.0, "meta": -10.0, "flagrante": -4.0,
 	"musica_tema": -13.0, "musica_dia": -19.0, "musica_noite": -18.0, "musica_bunker": -17.0, "musica_tensa": -14.0,
 	"laco_fogo": -8.0, "laco_moto": -21.0, "laco_carro": -19.0, "laco_lavadora": -17.0, "laco_passaros": -22.0, "laco_grilos": -26.0, "laco_chuva": -17.0,
 }

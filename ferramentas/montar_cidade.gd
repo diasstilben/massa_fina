@@ -335,7 +335,7 @@ func _ajustar_camera() -> void:
 	_filho(j, luz, "Lanterna")
 	var na_mao := Sprite2D.new()
 	na_mao.texture = load("res://arte/pizzas.png")
-	na_mao.hframes = 6
+	na_mao.hframes = 9
 	na_mao.position = Vector2(0, -8)
 	na_mao.scale = Vector2(0.8, 0.8)
 	na_mao.visible = false
@@ -432,6 +432,12 @@ func _cidade(ts: TileSet) -> Node:
 	passa.pizzaria = pizzaria
 	passa.pizzas = load("res://arte/pizzas.png")
 	passa.z_index = 1
+	var entregas := Node.new()
+	entregas.set_script(load("res://scripts/entregas.gd"))
+	_filho(raiz, entregas, "Entregas")
+	var telefone := _coisa(raiz, "Telefone", "telefone", "", Vector2(18.6, 14.4) * T, Vector2(30, 76))
+	telefone.entregas = entregas
+	telefone.z_index = 1
 	var bunker: Node2D = load("res://cenas/bunker.tscn").instantiate()
 	bunker.position = bunker.POSICAO
 	_filho(raiz, bunker, "Bunker")

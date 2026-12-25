@@ -308,7 +308,7 @@ func _nos_corres() -> bool:
 
 ## O que está à venda na seção aberta.
 func _produtos() -> Array[String]:
-	return Itens.a_venda(SECOES[_tela][_secao][1])
+	return Itens.a_venda(SECOES[_tela][_secao][1]).filter(Pizzaria.ja_usa)
 
 
 ## O que aparece em cada quadro das lojas, das obras e da garagem. preco -1: já tem.

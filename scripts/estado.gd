@@ -102,6 +102,10 @@ var entrou_em: float
 var respeito: int
 ## A encomenda de agora, ou vazio. Quem cuida é encomendas.gd.
 var encomenda: Dictionary = {}
+## A pizza que pediram por telefone, ou vazio. Quem cuida é entregas.gd.
+var entrega: Dictionary = {}
+## O que cada morador acha da casa, em pontos. Ver fregues.gd.
+var fregueses: Dictionary = {}
 ## Quantos aluguéis já venceram, e o que ficou devendo, em centavos.
 var alugueis: int
 var divida: int
@@ -150,6 +154,8 @@ func recomecar() -> void:
 	entrou_em = 0.0
 	respeito = 0
 	encomenda = {}
+	entrega = {}
+	fregueses = {}
 	alugueis = 0
 	divida = 0
 	protegido_ate = 0.0

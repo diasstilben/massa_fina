@@ -8,10 +8,10 @@ signal abriu(mercado: Mercado)
 
 const LOJAS := {
 	"mercadinho": {"titulo": "Mercadinho do seu Manoel", "fator": 0.8, "das": 7.0, "ate": 21.0, "cor": Color("#2f7a5a"),
-		"itens": ["farinha", "molho", "queijo", "manjericao", "calabresa", "presunto", "frango", "caixa_pizza", "cafezinho", "guarana", "banana", "miojo",
+		"itens": ["farinha", "molho", "queijo", "manjericao", "calabresa", "presunto", "frango", "requeijao", "goiabada", "rucula", "caixa_pizza", "cafezinho", "guarana", "banana", "miojo",
 			"pao_de_queijo", "pudim", "agua_de_coco", "chinelo", "vassoura", "cadeado", "fita", "adubo"]},
 	"feira": {"titulo": "Barraca da feira", "fator": 0.5, "das": 0.0, "ate": 24.0, "cor": Color("#a8502e"),
-		"itens": ["queijo", "manjericao", "calabresa", "presunto", "frango", "molho", "pastel", "caldo_de_cana", "banana", "espetinho", "adubo", "agua_de_coco"]},
+		"itens": ["queijo", "manjericao", "calabresa", "presunto", "frango", "requeijao", "goiabada", "rucula", "molho", "pastel", "caldo_de_cana", "banana", "espetinho", "adubo", "agua_de_coco"]},
 }
 ## Sem nota: quanto sobe o preço, e a suspeita de cada compra.
 const SEM_NOTA := 1.3

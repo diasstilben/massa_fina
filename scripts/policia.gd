@@ -115,9 +115,9 @@ func perseguindo() -> bool:
 	return is_instance_valid(_atras) and _atras.fase == Pessoa.Fase.ABORDANDO
 
 
-## Com uma caixa de pizza na mochila, parece só uma entrega.
+## Com uma caixa de pizza na mochila, ou fazendo mesmo uma entrega, ninguém desconfia tanto.
 static func disfarcado() -> bool:
-	return Estado.tem("caixa_pizza")
+	return Estado.tem("caixa_pizza") or Entregas.levando()
 
 
 func _vigiar_a_rua(delta: float) -> void:

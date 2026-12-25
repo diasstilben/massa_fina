@@ -14,12 +14,18 @@ const FECHA := 23
 ## O que a segunda geladeira acrescenta em cada pizza.
 const BEBIDA := 5_00
 
+## libera: com quantas pizzas vendidas a casa aprende o sabor.
 const CARDAPIO := {
 	"mucarela": {"quadro": 0, "nome": "muçarela", "preco": 24_00, "leva": ["farinha", "molho", "queijo", "manjericao"]},
 	"calabresa": {"quadro": 1, "nome": "calabresa", "preco": 26_00, "leva": ["farinha", "molho", "queijo", "calabresa"]},
-	"portuguesa": {"quadro": 2, "nome": "portuguesa", "preco": 28_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
-	"frango": {"quadro": 3, "nome": "frango com catupiry", "preco": 30_00, "leva": ["farinha", "molho", "queijo", "frango"]},
+	"portuguesa": {"libera": 5, "quadro": 2, "nome": "portuguesa", "preco": 28_00, "leva": ["farinha", "molho", "queijo", "presunto"]},
+	"frango": {"libera": 12, "quadro": 3, "nome": "frango com catupiry", "preco": 30_00, "leva": ["farinha", "molho", "queijo", "frango"]},
+	"quatro_queijos": {"libera": 25, "quadro": 6, "nome": "quatro queijos", "preco": 34_00, "leva": ["farinha", "molho", "queijo", "requeijao"]},
+	"romeu": {"libera": 40, "quadro": 7, "nome": "Romeu e Julieta", "preco": 32_00, "leva": ["farinha", "queijo", "goiabada"]},
+	"verde": {"libera": 60, "quadro": 8, "nome": "verde da casa", "preco": 38_00, "leva": ["farinha", "molho", "queijo", "rucula"]},
 }
+## O cheiro da pizza verde disfarça o da plantação: a Dona Cida esquece um pouco.
+const CHEIRO_DA_VERDE := -4.0
 const QUADRO_QUEIMADA := 4
 const QUADRO_CRUA := 5
 
@@ -109,6 +115,16 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 	Relogio.mudou_hora.connect(_ao_mudar_hora)
 
 
+## Os sabores que a casa já sabe fazer.
+static func cardapio() -> Array:
+	return CARDAPIO.keys().filter(func(s: String) -> bool: return CARDAPIO[s].get("libera", 0) <= Estado.contadores.get("pizza", 0))
+
+
+## Ingrediente de sabor que ainda não chegou não aparece nas lojas.
+static func ja_usa(item: String) -> bool:
+	return not Itens.LISTA[item].has("sabor") or Itens.LISTA[item].sabor in cardapio()
+
+
 ## O pedido é um pacote do bunker? Esse se paga em dinheiro sujo.
 static func e_especial(pedido: String) -> bool:
 	return Itens.LISTA.has(pedido) and Itens.LISTA[pedido].has("venda")
@@ -164,7 +180,7 @@ func policiais() -> Array[Pessoa]:
 
 
 ## Os tipos de pacote que ele tem para vender, na estante, na mochila ou no baú de casa.
-func _pacotes_a_venda() -> Array:
+func pacotes_a_venda() -> Array:
 	return Itens.LISTA.keys().filter(func(item: String) -> bool:
 		return e_especial(item) and quantos_pacotes(item) > 0)
 
@@ -174,7 +190,7 @@ func quantos_pacotes(item: String) -> int:
 
 
 func tem_pacote() -> bool:
-	return not _pacotes_a_venda().is_empty()
+	return not pacotes_a_venda().is_empty()
 
 
 static func no_horario() -> bool:
@@ -325,10 +341,15 @@ func chamar_cliente(comprador := false) -> Pessoa:
 ## quando o suspeito chegou tarde e não sobrou nada.
 func sortear_vontade(cliente: Pessoa) -> String:
 	if cliente.suspeito:
-		return _pacotes_a_venda().pick_random() if tem_pacote() else ""
+		return pacotes_a_venda().pick_random() if tem_pacote() else ""
 	# De preferência, algo que ainda dá para fazer
-	var da := CARDAPIO.keys().filter(func(s: String) -> bool: return falta_para(s) == "")
-	return (da if da else CARDAPIO.keys()).pick_random()
+	return sabores_possiveis().pick_random()
+
+
+## Do cardápio, o que os ingredientes permitem. Se não der nenhum, todos.
+func sabores_possiveis() -> Array:
+	var da := cardapio().filter(func(s: String) -> bool: return falta_para(s) == "")
+	return da if da else cardapio()
 
 
 func anotar(cliente: Pessoa) -> void:
@@ -367,21 +388,44 @@ func cobrar(cliente: Pessoa, rapidez: float) -> int:
 		avisou.emit("+%s em dinheiro sujo" % Estado.em_reais(venda), 3.0, "sujo", "sujo")
 		return venda
 	var preco := preco_de(cliente.pedido) + (BEBIDA if Obras.nivel("geladeira2") else 0)
-	var parte := (0.1 if rapidez > 0.5 else 0.0) + (0.1 if cliente.humor > 0 else 0.0)
+	var parte := (0.1 if rapidez > 0.5 else 0.0) + (0.1 if cliente.humor > 0 else 0.0) + (Fregues.GORJETA if Fregues.nivel(cliente.aparencia()) >= Fregues.Nivel.FREGUES else 0.0)
 	var gorjeta := roundi(preco * parte) if cliente.humor >= 0 else 0
 	Estado.ganhar(preco + gorjeta, false, "Pizza de %s" % CARDAPIO[cliente.pedido].nome)
-	_descontar_divida(preco / 2)
-	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
-	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
+	registrar_venda(cliente.pedido, preco)
 	atendidos += 1
 	Estado.contar("entregar")
-	Estado.contar("pizza")
+	_lembrar(cliente, Fregues.MAL_TRATADO if cliente.humor < 0 else Fregues.MUITO_BEM_SERVIDO if cliente.humor > 0 and rapidez > 0.5 else Fregues.BEM_SERVIDO)
 	_proximo_cliente = maxf(_proximo_cliente, RESPIRO)
 	mudar_popularidade(MAL_TRATADO if cliente.humor < 0 else BEM_SERVIDO + BEM_TRATADO * cliente.humor + (SERVIDO_RAPIDO if rapidez > 0.5 else 0.0))
 	if cliente.policial:
 		Estado.suspeitar(POLICIAL_SATISFEITO)
 	avisou.emit("+%s%s" % [Estado.em_reais(preco + gorjeta), " com gorjeta" if gorjeta else ""], 3.0, "limpo", "bom")
 	return preco + gorjeta
+
+
+## Uma pizza a mais vendida, no balcão ou por telefone.
+func registrar_venda(sabor: String, preco: int) -> void:
+	_descontar_divida(preco / 2)
+	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
+	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
+	Estado.contar("pizza")
+	if sabor == "verde":
+		Estado.bisbilhotar(CHEIRO_DA_VERDE)
+	for novo: String in CARDAPIO:
+		if CARDAPIO[novo].get("libera", -1) == Estado.contadores.pizza:
+			avisou.emit("Sabor novo no cardápio: %s!%s" % [CARDAPIO[novo].nome, "\nOs ingredientes estão no Feirão, em Cozinha." if falta_para(novo) else ""], 6.0, "pizza:" + novo, "bom", CARDAPIO[novo].leva)
+
+
+## O morador guarda como foi tratado.
+func _lembrar(cliente: Pessoa, quanto: int) -> void:
+	if cliente.policial or cliente.suspeito:
+		return
+	var quem := cliente.aparencia()
+	match Fregues.lembrar(quem, quanto):
+		Fregues.Nivel.FREGUES:
+			avisou.emit("%s virou freguês da casa!" % Falas.NOMES[quem], 4.0, "gente:%d" % quem, "bom")
+		Fregues.Nivel.AMIGO:
+			avisou.emit("%s é amigo da casa:\nnão conta nada do que vê nos fundos." % Falas.NOMES[quem], 5.0, "gente:%d" % quem, "bom")
 
 
 ## Com aluguel atrasado, o seu Oswaldo fica com uma parte de cada pizza.
@@ -425,14 +469,19 @@ func perder_cliente(cliente: Pessoa) -> void:
 	Estado.suspeitar(CLIENTE_IRRITADO)
 	if not cliente.suspeito:
 		mudar_popularidade(CLIENTE_PERDIDO)
+		_lembrar(cliente, Fregues.NAO_FOI_SERVIDO)
 	cliente.falar(Falas.DESISTIU.pick_random(), 3.5)
 	cliente.estrela(-1)
 	avisou.emit("Um cliente cansou de esperar!", 3.0, "cliente", "ruim")
 	cliente.sair()
 
 
-## Alguém na mesa ainda espera esse sabor?
+## Alguém na mesa ou no telefone ainda espera esse sabor?
 func alguem_espera(sabor: String) -> bool:
+	return Estado.entrega.get("sabor", "") == sabor or alguem_na_mesa(sabor)
+
+
+func alguem_na_mesa(sabor: String) -> bool:
 	return clientes().any(func(p: Pessoa) -> bool: return p.pedido == sabor and p.fase in [Pessoa.Fase.INDO_SENTAR, Pessoa.Fase.ESPERANDO])
 
 
@@ -460,7 +509,7 @@ func _vigiar(delta: float) -> void:
 		if p.fase == Pessoa.Fase.TRABALHANDO or p.aparencia() in Equipe.APARENCIA.values():
 			continue
 		var onde := Vector2i(p.position / 32.0)
-		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)):
+		if _porta_dos_fundos.aberta and (no_salao(onde) or COZINHA.has_point(onde)) and (p.policial or Fregues.nivel(p.aparencia()) < Fregues.Nivel.AMIGO):
 			sobe += POLICIAL_VE_OS_FUNDOS if p.policial else CLIENTE_VE_OS_FUNDOS
 			motivo = "O policial está vendo os fundos!" if p.policial else motivo if motivo else "Tem cliente olhando para os fundos!"
 		if p.policial and com_ilegal and p.position.distance_to(jogador.position) < ALCANCE_DO_POLICIAL:

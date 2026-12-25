@@ -10,6 +10,7 @@ class_name Itens
 ## Semente: folha que dá, segundos para crescer e qual planta de arte/plantas.png.
 ## Arma: a chance de espantar um assaltante e a que distância. gasta: só um uso. barulho:
 ## levanta suspeita.
+## sabor: ingrediente que só aparece quando a casa já faz essa pizza.
 ## Folha: em que pacote vira. Pacote: venda, em dinheiro sujo. respeito: o nível que o
 ## Zé exige para vender.
 
@@ -44,6 +45,9 @@ const LISTA := {
 	"manjericao": {"tipo": "cozinha", "preco": 6_00, "porcoes": 5, "nome": "Manjericão", "texto": "Uma planta que dá para mostrar."},
 	"presunto": {"tipo": "cozinha", "preco": 20_00, "porcoes": 5, "nome": "Presunto e ovos", "texto": "Metade da portuguesa está aqui."},
 	"frango": {"tipo": "cozinha", "preco": 24_00, "porcoes": 5, "nome": "Frango com catupiry", "texto": "Já vem desfiado. Alguém sofreu por você."},
+	"requeijao": {"tipo": "cozinha", "sabor": "quatro_queijos", "preco": 28_00, "porcoes": 5, "nome": "Trio de queijos", "texto": "Provolone, parmesão e requeijão. Com a muçarela, quatro."},
+	"goiabada": {"tipo": "cozinha", "sabor": "romeu", "preco": 14_00, "porcoes": 5, "nome": "Goiabada cascão", "texto": "A Julieta que faltava para o queijo."},
+	"rucula": {"tipo": "cozinha", "sabor": "verde", "preco": 12_00, "porcoes": 5, "nome": "Rúcula", "texto": "Folha verde, cheirosa e, desta vez, permitida."},
 	"caixa_pizza": {"tipo": "cozinha", "preco": 2_00, "nome": "Caixa de pizza", "texto": "Na mochila, disfarça os pacotes da polícia."},
 
 	"lanterna": {"tipo": "coisa", "preco": 35_00, "nome": "Lanterna", "texto": "Use para acender e apagar."},

@@ -141,6 +141,12 @@ func _contar_a_historia() -> void:
 	$Equipe.fundos = _porta_dos_fundos
 	$Equipe.fornos.assign([$Forno, $Forno2])
 	$Missoes.raiz = self
+	$Entregas.pizzaria = $Pizzaria
+	$Entregas.gente = $Gente
+	$Entregas.avisou.connect($Tela/Avisos.avisar)
+	$Entregas.quer_conversar.connect(_conversar)
+	$Entregas.mandou_mensagem.connect(_celular.mandar)
+	_metas.entregas = $Entregas
 	$Bairro.luz = $LuzDaFogueira
 	$Bairro.avisou.connect($Tela/Avisos.avisar)
 	$Bairro.mandou_mensagem.connect(_celular.mandar)
@@ -277,7 +283,7 @@ func _physics_process(_delta: float) -> void:
 	_ambientar(lugar)
 	$Tela/Chuva.na_rua = lugar in ["Rua", "Praça"]
 	_minimapa.encomenda = $Encomendas.onde()
-	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")]]
+	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")], [$Entregas.onde(), Color("#5fd0ff")]]
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])

@@ -179,6 +179,10 @@ func por_onde_some() -> Vector2i:
 	return [PONTAS[0], PONTAS[2]].pick_random()
 
 
+static func e_morador(aparencia: int) -> bool:
+	return aparencia < CIVIS or aparencia >= NOVOS
+
+
 ## A aparência de um morador qualquer.
 static func morador() -> int:
 	var qual := randi() % (CIVIS + QUANTOS_NOVOS)

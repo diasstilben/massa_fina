@@ -21,6 +21,7 @@ const FOTOS := [
 	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["assalto", Vector2(28.6, 21.2), 21.5], ["revista", Vector2(30.5, 21.6), 20.0],
 	["rival", Vector2(50, 33), 17.0], ["dona_cida", Vector2(8, 44), 11.0], ["missao", Vector2(18.5, 35), 17.2], ["praga", Vector2(18.6, 85.3), 11.0],
 	["equipe", Vector2(21.6, 13.6), 12.5], ["contratar", Vector2(18.5, 35), 12.5], ["mercadinho", Vector2(68.5, 20.4), 10.0], ["chuva", Vector2(26.5, 21.2), 15.0], ["feira", Vector2(48, 34), 9.0], ["festa", Vector2(49.6, 38.4), 19.5],
+	["telefone", Vector2(18.6, 13.6), 19.0], ["tele_entrega", Vector2(8.4, 21.2), 16.0], ["fregues", Vector2(18.6, 13.6), 13.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -434,6 +435,47 @@ func _preparar(foto: String, estado: Node) -> void:
 			root.get_node("Relogio").minutos += 6 * 1440
 		"festa":
 			root.get_node("Relogio").minutos += 12 * 1440
+		"telefone":
+			metas.process_mode = Node.PROCESS_MODE_DISABLED
+			estado.contadores.pizza = 60
+			var e: Node = cena.get_node("Entregas")
+			for i in 60:
+				e.atender(22)
+				if "borda" in cena.get_node("Tela/TelaConversa")._fala:
+					break
+				cena.get_node("Tela/TelaConversa")._opcoes.back().faz.call()
+			cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
+		"tele_entrega":
+			cena.get_node("Assaltantes").process_mode = Node.PROCESS_MODE_DISABLED
+			cena.get_node("Pizzaria").esvaziar()
+			cena.get_node("Forno").jogar_fora()
+			cena.get_node("Forno2").jogar_fora()
+			var e: Node = cena.get_node("Entregas")
+			e.atender(20)
+			cena.get_node("Tela/TelaConversa")._opcoes[0].faz.call()
+			j.carregando = estado.entrega.sabor
+			estado.veiculos.append("moto")
+			j.montar(cena.get_node("Veiculos").get_children().filter(func(v: Node) -> bool: return v.tipo == "moto")[0])
+			j.position = Vector2(8.4, 21.2) * 32
+			j._lado = 2
+		"fregues":
+			if j.veiculo:
+				j.descer(j.position)
+				j.position = Vector2(18.6, 13.6) * 32
+			j.carregando = ""
+			estado.entrega = {}
+			estado.contadores.pizza = 60
+			estado.fregueses = {5: 8}
+			var p: Node2D = cena.get_node("Gente").pessoas().filter(func(q: Node) -> bool: return q.da_para_conversar())[0]
+			p._aparencia = 5
+			p.cadeira = 1
+			p.balcao = 0
+			p.position = Vector2(18.5, 15.5) * 32
+			p._caminho.clear()
+			p._esperar(2, 90.0)
+			cena.get_node("Tela/TelaConversa").chance_de_lembrar = 1.0
+			cena.get_node("Tela/TelaConversa").abrir(p)
+			cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
 		"batida":
 			estado.rival = 0.0
 			metas.process_mode = Node.PROCESS_MODE_DISABLED

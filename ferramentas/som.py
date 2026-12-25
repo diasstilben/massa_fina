@@ -467,6 +467,7 @@ def efeitos():
         "mensagem_sai": bordas(varredura(500, 1300, 0.11) * np.linspace(1, 0.2, int(SR * 0.11)), 0.01, 0.03),
         "dinheiro": moeda,
         "pagar": juntar((0, sopro(1500, 7000, 0.07, 30), 0.5), (0.05, sino(1319, 0.25, 14), 0.7), (0.02, golpe(260, 0.07, 45), 0.5)),
+        "telefone": juntar(*[(k * 0.42 + i * 0.045, bordas(blip(1320 if i % 2 else 1100, 0.05, 10), 0.002, 0.01), 0.8) for k in range(2) for i in range(7)]),
         "campainha": juntar((0, sino(1568, 0.9, 4.5), 1.0), (0.14, sino(1568, 1.1, 4.0), 0.9)),
         "caixa": juntar((0, golpe(330, 0.06, 50), 0.6), (0.05, golpe(240, 0.08, 40), 0.7), (0.11, sino(2093, 0.8, 5), 1.0)),
         "forno_poe": juntar((0, sopro(300, 2200, 0.25, 12), 0.6), (0.18, golpe(130, 0.2, 22), 1.0)),

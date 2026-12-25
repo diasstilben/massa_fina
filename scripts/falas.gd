@@ -212,6 +212,13 @@ const NA_RUA := [
 	["Me empresta cinco reais? Sexta eu devolvo.", ["Melhor: te dou um desconto na pizza!", "Também serve! Até sexta."], ["Sexta de que ano?", "Poxa, assim magoa."]],
 ]
 
+## Quem já é freguês não precisa nem pedir direito.
+const FREGUESES: Array[String] = ["Cheguei! O de sempre, por favor.", "Já sentiu saudade de mim, né?", "Fiquei a semana pensando nessa pizza.",
+	"Falei daqui para a família inteira.", "Meu lugar está livre? Aquele, do cantinho.", "Nem trouxe o cardápio, que eu já sei."]
+## E quem foi maltratado não esquece.
+const BRAVOS: Array[String] = ["Olha, só voltei porque o outro lugar estava fechado.", "Da última vez eu saí daqui com fome. E com raiva.",
+	"Vou te dar mais uma chance. UMA.", "Minha mãe falou para eu não voltar. Ela tem razão?"]
+const PAZES: Array[String] = ["Tá... todo mundo tem dia ruim.", "Opa! Assim a gente volta a ser amigo.", "Nossa. Anota aí logo, então."]
 ## Quando chove ou tem festa, o assunto é esse.
 const DO_MOMENTO := {
 	"chuva": [

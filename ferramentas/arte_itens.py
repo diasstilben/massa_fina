@@ -317,6 +317,30 @@ def frango(d):
         d.line((x + 2, y + 2, x + 6, y + 4), fill="#cda56a")
 
 
+def requeijao(d):
+    d.rounded_rectangle((3, 10, 14, 28), 2, fill="#f4f1e6")
+    d.rectangle((3, 8, 14, 11), fill="#3f7fb5")
+    d.rectangle((4, 16, 13, 22), fill="#e2473a")
+    d.polygon([(13, 21), (27, 13), (30, 17), (30, 28), (13, 28)], fill="#e0922e")
+    d.polygon([(13, 21), (27, 13), (30, 17), (30, 20)], fill="#f7c26a")
+    d.ellipse((19, 23, 22, 26), fill="#b06a1c")
+
+
+def goiabada(d):
+    d.polygon([(4, 15), (22, 9), (28, 13), (28, 23), (10, 29), (4, 25)], fill="#8f1d25")
+    d.polygon([(4, 15), (22, 9), (28, 13), (10, 19)], fill="#cf4450")
+    d.line((8, 15, 21, 11), fill="#ee8a90")
+    d.line((10, 20, 10, 28), fill="#6d141b")
+
+
+def rucula(d):
+    d.line((16, 29, 16, 12), fill="#8fbf6a", width=2)
+    for x, y in ((12, 3), (5, 8), (19, 8), (4, 15), (20, 15)):
+        d.ellipse((x, y, x + 8, y + 7), fill="#2f8a3a")
+        d.line((x + 2, y + 4, x + 6, y + 3), fill="#86cf74")
+    d.rectangle((13, 23, 19, 25), fill="#d8574a")
+
+
 def caixa_pizza(d):
     d.polygon([(2, 20), (16, 26), (30, 20), (30, 23), (16, 30), (2, 23)], fill="#a9743c")
     d.polygon([(16, 7), (30, 19), (16, 26), (2, 19)], fill="#e6d3ab")

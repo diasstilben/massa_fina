@@ -35,6 +35,7 @@ const SEM_FIM := [
 	{"texto": "Venda mais %d pizzas", "dica": "Receita e propaganda, em Obras, fazem render mais.", "icone": "pizza", "conta": "pizza", "comeca": 8, "soma": 4},
 	{"texto": "Colha mais %d plantas", "dica": "As sementes caras demoram mais, mas rendem mais.", "icone": "folha", "conta": "colher", "comeca": 3, "soma": 2, "crime": true},
 	{"texto": "Entregue mais %d encomendas", "dica": "Aparecem no app do Zé, em Corres. Dão dinheiro e respeito.", "icone": "pacote", "conta": "encomenda", "comeca": 2, "soma": 1, "crime": true},
+	{"texto": "Faça mais %d entregas", "dica": "Atenda o telefone do balcão. Pizza na mão é o melhor disfarce.", "icone": "moto", "conta": "entrega", "comeca": 2, "soma": 1},
 	{"texto": "Faça mais %d obras", "dica": "Sempre tem um próximo nível, no celular, em Obras.", "icone": "receita", "conta": "obra", "comeca": 2, "soma": 1},
 	{"texto": "Venda mais %d especiais", "dica": "Ande com pacotes na mochila, longe dos policiais.", "icone": "pacote", "conta": "especial", "comeca": 3, "soma": 2, "crime": true},
 	{"texto": "Lave dinheiro mais %d vezes", "dica": "Contador e lavadora maior, em Obras, deixam lavar mais de cada vez.", "icone": "lavadora", "conta": "lavar", "comeca": 2, "soma": 1, "crime": true},
@@ -54,6 +55,8 @@ const DICAS: Array[String] = [
 	"Cliente que desiste derruba a fama e ainda sai falando de você.",
 	"Para e conversa com o povo na rua. Pizzaria querida ninguém investiga.",
 	"O aluguel vence toda segunda-feira. O valor está no app do Banco.",
+	"Freguês bem tratado vira amigo. E amigo não viu nada, não sabe de nada.",
+	"O telefone do balcão tocou? É entrega: paga a pizza, a taxa e a gorjeta.",
 	"Dorme de noite. Quem vira a noite sem café apaga onde estiver.",
 ]
 const DICAS_DO_CRIME: Array[String] = [
@@ -81,6 +84,7 @@ const DICAS_DO_CRIME: Array[String] = [
 	"A Dona Cida sente cheiro de planta. Um pudim por semana e ela esquece tudo.",
 	"Toda sexta tem o cafezinho do Cabo Nunes. Pagou, ninguém te revista por uma semana.",
 	"Adubo na planta: cresce mais rápido e dá 2 folhas a mais. Tem no Feirão, em Coisas.",
+	"Entregando pizza, a polícia quase não olha a mochila. Pensa nisso.",
 	"Praga de planta se mata com chinelo. Aprendi com a minha mãe.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
@@ -96,6 +100,7 @@ var bunker: Bunker
 var fundos: Porta
 var historia: Historia
 var encomendas: Encomendas
+var entregas: Entregas
 var assaltantes: Assaltantes
 var missoes: Missoes
 var dona_cida: DonaCida
@@ -203,6 +208,8 @@ func alvo() -> Vector2:
 		if Encomendas.fechada() and not Encomendas.na_mochila():
 			return _caminho(bunker.get_node("Estante").global_position)
 		return _caminho(encomendas.onde())
+	if Entregas.levando() and entregas:
+		return _caminho(entregas.onde())
 	if passo.conta == "entrar":
 		return pizzaria.porta_da_frente.position
 	if passo.conta == "ze":
@@ -260,6 +267,8 @@ func agora() -> Dictionary:
 	if not Estado.no_esquema and historia and historia.chegou():
 		return _aviso("Chegou alguém!", "Vá até o balcão e fale com ele.", "pedido")
 	var na_mao := pizzaria.jogador.carregando
+	if Entregas.levando():
+		return _aviso("Leve a pizza da entrega", "Esperam %s, %s. É o ponto azul no mapa." % [Estado.entrega.ponto, Entregas.prazo()], "pizza")
 	if na_mao and pizzaria.alguem_espera(na_mao):
 		return _aviso("Leve a pizza até a mesa", "Siga a seta verde e aperte E. O cliente paga na hora.", "pizza")
 	if pizzaria.jogador.ingredientes:
@@ -271,6 +280,10 @@ func agora() -> Dictionary:
 			return _aviso("Busque a especial no bunker", "Pegue %s: %d × %s. Depois, leve até a mesa." % ["na estante" if Estado.tem(p.pedido, Estado.estante) else "no baú de casa", p.quantos, Itens.LISTA[p.pedido].nome], p.pedido)
 		if p.suspeito and p.fase == Pessoa.Fase.QUER_PEDIR:
 			return _aviso("Tem um sujeito de capuz no balcão", "Ele não veio pela pizza. Fale com ele antes que vá embora.", "pacote")
+	if Entregas.tem():
+		if Estado.entrega.borda and not Estado.tem(Estado.entrega.borda):
+			return _aviso("Prepare a entrega caprichada", "Asse a de %s e ponha 1 %s na mochila." % [Pizzaria.CARDAPIO[Estado.entrega.sabor].nome, Itens.LISTA[Estado.entrega.borda].nome], Estado.entrega.borda)
+		return _aviso("Prepare a entrega", "Uma de %s, %s, %s." % [Pizzaria.CARDAPIO[Estado.entrega.sabor].nome, Estado.entrega.ponto, Entregas.prazo()], "pizza")
 	if Encomendas.fechada():
 		if Encomendas.na_mochila():
 			return _aviso("Leve a encomenda", "O freguês espera %s, %s. É o ponto roxo no mapa." % [Estado.encomenda.ponto, Encomendas.prazo()], Estado.encomenda.item)
@@ -325,7 +338,7 @@ func perigo() -> Dictionary:
 		return _aviso("Você está caindo de sono!", "Tome um cafezinho ou vá para a cama. Se apagar na rua, levam tudo.", "cafezinho")
 	if Estado.com_fome():
 		return _aviso("Você está com fome!", "De barriga vazia, a vida cai. Tem comida na geladeira.", "marmita")
-	if pizzaria.aberta and Pizzaria.CARDAPIO.keys().all(func(s: String) -> bool: return pizzaria.falta_para(s) != ""):
+	if pizzaria.aberta and Pizzaria.cardapio().all(func(s: String) -> bool: return pizzaria.falta_para(s) != ""):
 		return _aviso("Acabaram os ingredientes!", "Compre no celular (C), no Feirão, em Cozinha.", "farinha")
 	return {}
 
