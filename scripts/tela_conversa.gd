@@ -49,7 +49,10 @@ func abrir(cliente: Pessoa) -> void:
 	_continuou = false
 	mostrar()
 	na_frente.hide()
-	if _fase == Pessoa.Fase.VISITA:
+	if _fase == Pessoa.Fase.VISITA and _cliente.conversa.is_valid():
+		_na_rua = not pizzaria.dentro(Vector2i(_cliente.position / 32.0))
+		_cliente.conversa.call(self)
+	elif _fase == Pessoa.Fase.VISITA:
 		_proposta_do_ze()
 	elif _fase == Pessoa.Fase.ABORDANDO and _cliente.policial:
 		_revista()
@@ -89,11 +92,25 @@ func _process(delta: float) -> void:
 	if visible and is_instance_valid(_cliente) and not _falou_tudo() and _proxima_silaba <= 0.0:
 		_proxima_silaba = SILABA
 		# Cada um tem a sua voz, e o suspeito fala grosso
-		var voz := 0.6 if _cliente.suspeito else 0.85 + _cliente.aparencia() * 37 % 10 * 0.07
+		var voz := 0.6 if _cliente.aparencia() in [Gente.SUSPEITO, Gente.ZE, Gente.LADRAO] else 0.85 + _cliente.aparencia() * 37 % 10 * 0.07
 		Som.tocar("voz", 0.0, voz * randf_range(0.93, 1.07))
 	# Cansou, foi embora ou começou uma batida
 	if visible and (not is_instance_valid(_cliente) or _cliente.fase != _fase or pizzaria.policia.em_batida):
 		fechar()
+
+
+## Para quem tem a própria conversa, como o rival e a Dona Cida: a fala e as respostas, cada
+## uma com o texto e o que fazer.
+func dizer(fala: String, respostas: Array) -> void:
+	_dizer(fala, respostas)
+
+
+## Acaba a conversa e, depois, faz isso.
+func encerrar(fazer := Callable()) -> void:
+	_respondeu = true
+	fechar()
+	if fazer.is_valid():
+		fazer.call()
 
 
 func _dizer(fala: String, respostas: Array) -> void:
@@ -160,20 +177,14 @@ func _na_revista(fazer: Callable) -> void:
 # --- o assalto ---
 
 func _assalto() -> void:
-	var respostas := [["Leva, moço, leva! (perde os pacotes e parte do dinheiro sujo)", _depois_de_fechar.bind(assaltantes.entregar_tudo)]]
+	var respostas := [["Leva, moço, leva! (perde os pacotes e parte do dinheiro sujo)", encerrar.bind(assaltantes.entregar_tudo)]]
 	var arma := Assaltantes.melhor_arma()
 	if arma:
 		respostas.append(["Mostrar: %s. (chance %d%%)" % [Itens.LISTA[arma].nome, roundi(Itens.LISTA[arma].acerta * 100)],
-			_depois_de_fechar.bind(func() -> void: assaltantes.mostrar_arma(arma, randf()))])
+			encerrar.bind(func() -> void: assaltantes.mostrar_arma(arma, randf()))])
 	respostas.append(["Você sabe quem eu sou? Sou do Zé do Beco! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
-		_depois_de_fechar.bind(func() -> void: assaltantes.blefar(randf()))])
+		encerrar.bind(func() -> void: assaltantes.blefar(randf()))])
 	_dizer(Falas.ASSALTO.pick_random(), respostas)
-
-
-func _depois_de_fechar(fazer: Callable) -> void:
-	_respondeu = true
-	fechar()
-	fazer.call()
 
 
 # --- cliente comum e policial ---
@@ -182,6 +193,7 @@ func _responder(reacao: String, humor: int) -> void:
 	if _na_rua:
 		_cliente.sem_conversa = Pessoa.DESCANSO_DA_CONVERSA
 		_cliente.estrela(humor)
+		Estado.contar("conversa")
 		pizzaria.mudar_popularidade(PAPO_NA_RUA * humor)
 		_dizer(reacao, [["Até mais!" if humor > 0 else "Tchau.", fechar]])
 		return
@@ -289,8 +301,10 @@ func _usar() -> void:
 		_opcoes[escolhido].faz.call()
 
 
+## Com quatro respostas, fica um pouco mais alto.
 func _painel() -> Rect2:
-	return Rect2(Vector2(ESQUERDA, roundf((size.y - TAMANHO.y) / 2.0)), TAMANHO)
+	var tamanho := TAMANHO + Vector2(0, maxi(_opcoes.size() - 3, 0) * OPCAO)
+	return Rect2(Vector2(ESQUERDA, roundf((size.y - tamanho.y) / 2.0)), tamanho)
 
 
 func _opcao(i: int) -> Rect2:
@@ -312,7 +326,8 @@ func _draw() -> void:
 	_escurecer()
 	var painel := _painel()
 	var canto := painel.position
-	var cor := Color("#5a3a78") if _cliente.suspeito else Color("#3a4d7a") if _cliente.policial else Color("#3f7a4a") if _na_rua else Color("#a8442f")
+	var da_lei := _cliente.policial or _cliente.aparencia() == Gente.CABO
+	var cor := Color("#3a4d7a") if da_lei else Color("#3f7a4a") if _cliente.aparencia() == Gente.CIDA else Color("#5a3a78") if _cliente.suspeito else Color("#3f7a4a") if _na_rua else Color("#a8442f")
 	_redondo(Rect2(canto + Vector2(0, 7), painel.size).grow(6), Color(0, 0, 0, 0.35), 12)
 	_redondo(painel.grow(5), COR_ESCURO, 8)
 	_redondo(painel.grow(3), cor.lightened(0.3), 6)

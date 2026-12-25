@@ -96,6 +96,8 @@ func _rodar() -> void:
 	est = root.get_node("Estado")
 	var frente: Node2D = cena.get_node("Portas/PortaDaPizzaria")
 	var fundos: Node2D = cena.get_node("Portas/PortaDosFundos")
+	# A Dona Cida tem os testes dela
+	cena.get_node("DonaCida").process_mode = Node.PROCESS_MODE_DISABLED
 	await _quadros(5)
 	# Ao meio-dia a pizzaria pode abrir
 	root.get_node("Relogio").minutos = 12 * 60.0
@@ -180,7 +182,7 @@ func _rodar() -> void:
 	c.paciencia = 0.1
 	await _quadros(15)
 	_conferir("cansou de esperar: nao paga", c.fase == 0 and est.dinheiro_limpo == limpo and est.suspeita > suspeita + 1.5, est.suspeita)
-	_conferir("sobra pode ser guardada", _dica() == "E: guardar a sobra", _dica())
+	_conferir("sobra pode ser guardada", _dica() == "E: guardar a sobra", [_dica(), j.carregando, piz.pedidos, forno.sabor, j.ocupado])
 	await _apertar_e()
 	_conferir("sobra vira pizza de ontem", j.carregando == "" and est.mochila[0].get("item") == "pizza")
 

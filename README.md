@@ -118,6 +118,12 @@ Não entra sol no bunker, então cada canteiro tem uma lâmpada. Elas acendem e 
 - **Conta de luz:** chega à meia-noite e sai do dinheiro limpo. Sem dinheiro, cortam a luz até você pagar.
 - **Disjuntor:** cai de vez em quando. As plantas param de crescer até você descer e religar.
 
+### Praga e adubo
+
+![Bunker com lagartas amarelas em duas plantas](prints/praga.webp)
+
+Depois das primeiras colheitas, pode aparecer praga. A planta doente para de crescer, passa a praga para outra e morre se ninguém cuidar. Com um chinelo na mochila, uma chinelada resolve; na mão, é preciso catar três vezes. O adubo faz a planta crescer mais rápido e dar duas folhas a mais: ele é usado sozinho ao plantar, ou pelo número dele perto de uma planta que já cresce.
+
 ## Encomendas e respeito
 
 | O corre no celular | A entrega |
@@ -161,6 +167,22 @@ Se der errado, você se machuca e perde os pacotes e parte do dinheiro sujo. Se 
 | Três-oitão | R$ 900 | 100% | Longe | Ilegal. O tiro é para o alto, mas a suspeita sobe 25 |
 
 As armas ficam no aplicativo do Zé, em Armas. Fora de um assalto, elas não fazem nada.
+
+## As missões do Zé
+
+![Aba do Zé no celular com a missão da Madrinha e quanto da praça é do Marreco](prints/missao.webp)
+
+Conforme você vende, o Zé conta a história do bairro em seis missões: o caderninho perdido na praça, a Madrinha, o dedo-duro, a pasta da delegacia, a carga da madrugada e o pudim que fecha a sociedade. Elas pagam em dinheiro sujo e em respeito. A meta mostra o que fazer, e o ponto amarelo do mapa, aonde ir.
+
+## Quem atrapalha
+
+| | |
+| --- | --- |
+| ![Conversa com o Marreco, de boné branco e corrente, com quatro respostas](prints/rival.webp) | ![Conversa com a Dona Cida, de bobes no cabelo, com a opção de dar um pudim](prints/dona_cida.webp) |
+
+- **Marreco:** vende na praça das 14h às 23h. Quanto mais da praça ele tem, menos pagam pelo seu pacote e mais o comprador demora. Vender bastante tira espaço dele. Dá também para pagar uma trégua, botar medo ou entregar ele para a polícia, o que custa respeito.
+- **Dona Cida:** a vizinha que vê tudo. A porta dos fundos aberta e o cheiro das plantas deixam ela curiosa, e curiosa ela vem espiar. Se achar a porta aberta, conta para todo mundo. Um doce, uma boa conversa ou uma vassoura resolvem.
+- **Cabo Nunes:** toda sexta ele passa na pizzaria para o cafezinho da semana. Quem paga fica sete dias sem revista e sem visita da polícia. O valor sobe R$ 50 por vez.
 
 ## Lavar o dinheiro
 

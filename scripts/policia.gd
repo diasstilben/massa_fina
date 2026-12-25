@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	_vigiar_a_rua(delta)
 	if Estado.suspeita >= SUSPEITA_DA_BATIDA:
 		comecar_batida()
-	elif Estado.suspeita >= SUSPEITA_DA_VISITA and _folga <= 0.0 and _visitante == null and (Relogio.sossegado() or _folga < -PACIENCIA):
+	elif Estado.suspeita >= SUSPEITA_DA_VISITA and not Estado.protegido() and _folga <= 0.0 and _visitante == null and (Relogio.sossegado() or _folga < -PACIENCIA):
 		Relogio.aconteceu()
 		_comecar_visita()
 
@@ -133,7 +133,7 @@ func _vigiar_a_rua(delta: float) -> void:
 		elif longe < ENCOSTOU:
 			quer_revistar.emit(_atras)
 		return
-	if _folga_da_revista > 0.0 or jogador.ocupado or not Estado.carrega_ilegal() or not na_rua.call():
+	if Estado.protegido() or _folga_da_revista > 0.0 or jogador.ocupado or not Estado.carrega_ilegal() or not na_rua.call():
 		_reparou = 0.0
 		return
 	var perto: Pessoa = null

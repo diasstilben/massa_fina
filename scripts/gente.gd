@@ -8,6 +8,10 @@ const POLICIAIS := 2
 const SUSPEITO := CIVIS + POLICIAIS
 const ZE := SUSPEITO + 1
 const LADRAO := ZE + 1
+const CIDA := LADRAO + 1
+const MARRECO := CIDA + 1
+const MADRINHA := MARRECO + 1
+const CABO := CIVIS
 const LADO := 32.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [

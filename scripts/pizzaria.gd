@@ -296,7 +296,7 @@ func _esperar_comprador(delta: float) -> void:
 		return
 	_proximo_comprador -= delta
 	if _proximo_comprador <= 0.0 and _pode_chegar() and chamar_cliente(true):
-		_proximo_comprador = PRIMEIROS_COMPRADORES if Estado.contadores.get("especial", 0) < APRENDENDO else randf_range(ESPERA_DO_COMPRADOR.x, ESPERA_DO_COMPRADOR.y)
+		_proximo_comprador = PRIMEIROS_COMPRADORES if Estado.contadores.get("especial", 0) < APRENDENDO else randf_range(ESPERA_DO_COMPRADOR.x, ESPERA_DO_COMPRADOR.y) * Rival.na_espera()
 		Relogio.aconteceu()
 
 

@@ -34,7 +34,8 @@ const SONS := {"cliente:ruim": "errado", "queimada:ruim": "queimou", "policia:ru
 var _cartoes: Array[Dictionary] = []
 
 
-## icone: um item, "pizza:sabor", "queimada", "limpo", "sujo", "policia" ou "cliente".
+## icone: um item, "pizza:sabor", "queimada", "limpo", "sujo", "policia", "cliente" ou
+## "gente:numero", o rosto de alguém.
 ## fileira: itens pequenos embaixo do texto.
 func avisar(texto: String, tempo := 3.0, icone := "", tom := "", fileira := []) -> void:
 	for c in _cartoes:
@@ -137,6 +138,8 @@ func _icone(icone: String, onde: Rect2, cor: Color) -> void:
 	elif icone in ["policia", "cliente"]:
 		# Só o rosto, do primeiro quadro da pessoa
 		draw_texture_rect_region(gente, onde, Rect2((Gente.CIVIS if icone == "policia" else 0) * 128 + 2, 2, 28, 28), cor)
+	elif icone.begins_with("gente:"):
+		draw_texture_rect_region(gente, onde, Rect2(int(icone.get_slice(":", 1)) * 128 + 2, 2, 28, 28), cor)
 	elif Itens.LISTA.has(icone):
 		draw_texture_rect_region(itens, onde, Itens.regiao(icone), cor)
 	else:

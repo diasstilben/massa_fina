@@ -63,6 +63,8 @@ func _do_bunker() -> void:
 		var borda := COR_CONTORNO
 		if c.fase == Canteiro.Fase.PRONTO:
 			borda = COR_PRONTO
+		elif c.com_praga() and _pisca():
+			borda = COR_RUIM
 		elif c.com_sede() and _pisca():
 			borda = COR_AGUA
 		_quadro(area, borda)
@@ -76,6 +78,8 @@ func _do_bunker() -> void:
 			_barra(area, c.quanto_cresceu(), COR_BOM)
 		if c.com_sede():
 			Canteiro.desenhar_gota(self, area.position + Vector2(30, 11), 4.0)
+		if c.com_praga():
+			Canteiro.desenhar_lagarta(self, area.position + Vector2(10, 10), 1.0)
 
 
 func _da_pizzaria() -> void:

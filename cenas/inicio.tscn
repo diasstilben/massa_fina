@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://arte/besouro.png" id="5_rr1gy"]
 [ext_resource type="Texture2D" path="res://arte/itens.png" id="6_wsdnk"]
 
-[node name="Inicio" type="Control" unique_id=2070975193]
+[node name="Inicio" type="Control" unique_id=556567052]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 0

@@ -11,6 +11,13 @@ const AGUA_DURA := 120.0
 const SECA_MATA := 360.0
 const FOLHAS := 3
 const FOLHAS_DO_ADUBO := 2
+## Quanto a planta adubada cresce mais rápido.
+const PRESSA_DO_ADUBO := 1.3
+## Segundos com praga até passar para a vizinha e até morrer. Com ela, não cresce.
+const PRAGA_ESPALHA := 120.0
+const PRAGA_MATA := 300.0
+## Quantas vezes é preciso catar na mão, sem chinelo.
+const CATADAS := 3
 
 @export var bunker: Bunker
 @export var fase := Fase.SEM_CANTEIRO
@@ -25,6 +32,10 @@ const FOLHAS_DO_ADUBO := 2
 var agua := 0.0
 var sede := 0.0
 var adubado := false
+## Há quantos segundos está com praga, ou -1.
+var praga := -1.0
+var espalhou := false
+var _catadas := 0
 ## De a colheita devolver uma semente igual.
 var chance_de_semente := 0.35
 
@@ -57,12 +68,42 @@ func quanto_cresceu() -> float:
 	return crescimento / tempo_para_crescer()
 
 
+func com_praga() -> bool:
+	return praga >= 0.0
+
+
+func pegar_praga() -> void:
+	praga = 0.0
+	espalhou = false
+	_catadas = 0
+
+
+## Chinelada resolve na hora. Na mão, demora.
+func _tirar_praga() -> void:
+	_catadas += 1
+	var com_chinelo := Estado.tem("chinelo")
+	Som.tocar("pancada" if com_chinelo else "plantar")
+	if com_chinelo or _catadas >= CATADAS:
+		praga = -1.0
+		Estado.contar("praga")
+		bunker.avisou.emit("Chinelada certeira! Praga resolvida." if com_chinelo else "Tirou a praga, uma por uma.", 3.0, "chinelo" if com_chinelo else _folha(), "bom")
+
+
+func _ritmo() -> float:
+	return 0.0 if com_praga() or not com_luz() else PRESSA_DO_ADUBO if adubado else 1.0
+
+
 func _crescer(delta: float) -> void:
+	if com_praga():
+		praga += delta
+		if praga >= PRAGA_MATA:
+			_esvaziar()
+			bunker.avisou.emit("A praga comeu uma planta inteira.", 4.0, _folha(), "ruim")
+			return
 	if agua > 0.0:
 		agua -= delta
 		sede = 0.0
-		if com_luz():
-			crescimento += delta
+		crescimento += delta * _ritmo()
 		if crescimento >= tempo_para_crescer():
 			fase = Fase.PRONTO
 			bunker.avisou.emit("Tem planta no ponto lá embaixo!", 4.0, _folha(), "bom")
@@ -81,8 +122,7 @@ func passar_a_noite(segundos: float) -> void:
 		return
 	var molhada := minf(agua, segundos)
 	agua -= molhada
-	if com_luz():
-		crescimento += molhada
+	crescimento += molhada * _ritmo()
 	if crescimento >= tempo_para_crescer():
 		fase = Fase.PRONTO
 
@@ -109,6 +149,15 @@ func _esvaziar() -> void:
 	agua = 0.0
 	sede = 0.0
 	adubado = false
+	praga = -1.0
+
+
+## Adubo da mochila, na planta que já está crescendo.
+func adubar() -> bool:
+	if fase != Fase.CRESCENDO or adubado:
+		return false
+	adubado = true
+	return true
 
 
 func dica() -> String:
@@ -118,6 +167,8 @@ func dica() -> String:
 		Fase.VAZIO:
 			return "E: escolher semente"
 		Fase.CRESCENDO:
+			if com_praga():
+				return "E: dar uma chinelada na praga" if Estado.tem("chinelo") else "E: catar a praga na mão (%d de %d)" % [_catadas, CATADAS]
 			var quanto := int(quanto_cresceu() * 100)
 			if agua > agua_dura() / 2.0:
 				return "Crescendo: %d%%" % quanto if com_luz() else "Sem luz, não cresce (%d%%)" % quanto
@@ -136,7 +187,9 @@ func interagir() -> void:
 		Fase.VAZIO:
 			bunker.quer_plantar.emit(self)
 		Fase.CRESCENDO:
-			if agua <= agua_dura() / 2.0 and Estado.agua > 0:
+			if com_praga():
+				_tirar_praga()
+			elif agua <= agua_dura() / 2.0 and Estado.agua > 0:
 				Estado.agua -= 1
 				agua = agua_dura()
 				Estado.contar("regar")
@@ -191,6 +244,10 @@ func _draw() -> void:
 		draw_texture_rect_region(desenhos, Rect2(-16, -32, 32, 48), Rect2(quadro * 32, 0, 32, 48), cor)
 	if com_sede():
 		desenhar_gota(self, Vector2(11, -20), 4.0)
+	if com_praga():
+		for i in 3:
+			var t := Time.get_ticks_msec() / 420.0 + i * 2.1
+			desenhar_lagarta(self, Vector2(-9 + i * 9 + sin(t) * 3.0, -14 + i * 7 % 13), 1.0)
 
 
 ## Uma lâmpada roxa em cima de cada canteiro, com o facho dela.
@@ -201,6 +258,14 @@ func _desenhar_lampada() -> void:
 	draw_rect(Rect2(-12, -40, 24, 3), Color("#f3c4ff") if com_luz() else Color("#565064"))
 	if com_luz():
 		draw_colored_polygon(PackedVector2Array([Vector2(-12, -36), Vector2(12, -36), Vector2(17, 12), Vector2(-17, 12)]), Color(0.82, 0.45, 1.0, 0.2))
+
+
+## Uma lagarta gordinha, de olho na planta.
+static func desenhar_lagarta(onde: CanvasItem, centro: Vector2, tamanho: float) -> void:
+	for camada: Array in [[3.6, Color("#14151b")], [2.5, Color("#e8d23a")]]:
+		for i in 3:
+			onde.draw_circle(centro + Vector2(i * 3.4 - 3.4, -absf(1 - i) * -1.2) * tamanho, camada[0] * tamanho, camada[1])
+	onde.draw_circle(centro + Vector2(4.4, 0.4) * tamanho, 0.9 * tamanho, Color("#14151b"))
 
 
 static func desenhar_gota(onde: CanvasItem, centro: Vector2, raio: float, cheia := true) -> void:

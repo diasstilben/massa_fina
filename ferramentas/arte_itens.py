@@ -613,6 +613,26 @@ def tres_oitao(d):
     d.rectangle((24, 6, 26, 9), fill="#59616e")
 
 
+def caderninho(d):
+    d.rounded_rectangle((7, 4, 25, 28), 2, fill="#5b3a86")
+    d.rectangle((7, 4, 10, 28), fill="#3a2358")
+    d.rectangle((13, 9, 22, 15), fill="#f4f1e6")
+    d.line((14, 11, 21, 11), fill="#8a5a44")
+    d.line((14, 13, 19, 13), fill="#8a5a44")
+    d.line((24, 3, 28, 12), fill="#ffd35a", width=2)
+    for y in (7, 13, 19, 25):
+        d.point((8, y), fill="#c98cf0")
+
+
+def pasta(d):
+    d.polygon([(3, 9), (12, 9), (15, 12), (29, 12), (29, 27), (3, 27)], fill="#c9a05a")
+    d.rectangle((6, 6, 26, 14), fill="#f4f1e6")
+    d.rectangle((3, 13, 29, 27), fill="#e2bd74")
+    d.line((3, 13, 29, 13), fill="#f5dba0")
+    d.rectangle((9, 17, 23, 22), outline="#b8302a")
+    d.line((11, 19, 21, 19), fill="#b8302a")
+
+
 texto = (Path(__file__).parent.parent / "scripts" / "itens.gd").read_text(encoding="utf-8")
 nomes = re.findall(r'^\t"(\w+)": \{"tipo"', texto, re.M)
 for nome in nomes:

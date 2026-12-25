@@ -20,6 +20,8 @@ var _jogador: Node2D
 var _lugares := {}
 ## Onde espera quem fez a encomenda, ou INF.
 var encomenda := Vector2.INF
+## Outros pontos que se mexem ou aparecem, como o rival e a missão: o lugar e a cor.
+var marcas: Array = []
 var _posicao_desenhada := Vector2.INF
 var _hora_desenhada := ""
 
@@ -59,7 +61,7 @@ static func nome_do_lugar(lugares: Dictionary, celula: Vector2i) -> String:
 
 
 func _process(_delta: float) -> void:
-	if _jogador and (encomenda != Vector2.INF or _jogador.global_position != _posicao_desenhada or Relogio.texto() != _hora_desenhada):
+	if _jogador and (encomenda != Vector2.INF or marcas or _jogador.global_position != _posicao_desenhada or Relogio.texto() != _hora_desenhada):
 		queue_redraw()
 
 
@@ -87,12 +89,14 @@ func _draw() -> void:
 		draw_rect(Rect2(ponto - Vector2(3.5, 3.5), Vector2(7, 7)), COR_CONTORNO)
 		draw_rect(Rect2(ponto - Vector2(2.5, 2.5), Vector2(5, 5)), _lugares[nome][1])
 
-	if encomenda != Vector2.INF:
+	for m: Array in marcas + [[encomenda, Color("#d28cf0")]]:
+		if m[0] == Vector2.INF:
+			continue
 		# Pisca, e na borda serve de guia
-		var ponto := (tela.position + (encomenda / _tamanho_quadro - _origem - canto) * CELULA).clamp(tela.position + Vector2(5, 5), tela.end - Vector2(5, 5))
+		var ponto: Vector2 = (tela.position + (m[0] / _tamanho_quadro - _origem - canto) * CELULA).clamp(tela.position + Vector2(5, 5), tela.end - Vector2(5, 5))
 		var raio := 4.0 + absf(sin(Time.get_ticks_msec() / 260.0)) * 1.6
 		draw_circle(ponto, raio + 1.5, COR_CONTORNO)
-		draw_circle(ponto, raio, Color("#d28cf0"))
+		draw_circle(ponto, raio, m[1])
 
 	var eu := tela.position + (celula - canto) * CELULA
 	draw_circle(eu, 4.5, COR_CONTORNO)

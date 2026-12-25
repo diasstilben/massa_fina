@@ -21,11 +21,52 @@ const LAMPADAS: Array[String] = ["LuzMesa", "LuzPlantasA", "LuzPlantasB", "LuzPl
 ## O que muda no mapa em cada nível da obra. Vem de ferramentas/montar_cidade.gd.
 @export var etapas: Array[Dictionary] = []
 
+## Segundos entre uma praga e outra, com planta crescendo, e a partir de quantas colheitas.
+const PRAGA_A_CADA := Vector2(420.0, 800.0)
+const COLHEITAS_SEM_PRAGA := 2
+const ALCANCE_DO_ADUBO := 70.0
+
 var jogador: Jogador
+var _praga_em := randf_range(PRAGA_A_CADA.x, PRAGA_A_CADA.y)
 
 
 func _ready() -> void:
 	Relogio.novo_dia.connect(_ajuda_do_ze.unbind(1))
+	Estado.usou.connect(_adubar)
+
+
+func _process(delta: float) -> void:
+	var crescendo := canteiros().filter(func(c: Canteiro) -> bool: return c.fase == Canteiro.Fase.CRESCENDO)
+	var sadias := crescendo.filter(func(c: Canteiro) -> bool: return not c.com_praga())
+	for c: Canteiro in crescendo:
+		if c.praga >= Canteiro.PRAGA_ESPALHA and not c.espalhou and sadias:
+			c.espalhou = true
+			sadias.pick_random().pegar_praga()
+			avisou.emit("A praga passou para outra planta!", 4.0, "folha", "ruim")
+			return
+	if crescendo.is_empty() or sadias.size() < crescendo.size() or Estado.contadores.get("colher", 0) < COLHEITAS_SEM_PRAGA:
+		return
+	_praga_em -= delta
+	if _praga_em <= 0.0 and Relogio.sossegado():
+		_praga_em = randf_range(PRAGA_A_CADA.x, PRAGA_A_CADA.y)
+		sadias.pick_random().pegar_praga()
+		Relogio.aconteceu()
+		avisou.emit("Praga no bunker! Desce lá com um chinelo.", 5.0, "chinelo", "ruim")
+
+
+func com_praga() -> bool:
+	return canteiros().any(func(c: Canteiro) -> bool: return c.com_praga())
+
+
+func _adubar(item: String) -> void:
+	if item != "adubo" or jogador == null:
+		return
+	for c in canteiros():
+		if c.global_position.distance_to(jogador.global_position) < ALCANCE_DO_ADUBO and c.adubar():
+			Estado.gastar("adubo")
+			Som.tocar("plantar")
+			Estado.resposta = "Adubada! Cresce mais rápido e dá 2 folhas a mais."
+			return
 
 
 static func fica_em(posicao: Vector2) -> bool:

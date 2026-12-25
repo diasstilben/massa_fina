@@ -19,6 +19,7 @@ const FOTOS := [
 	["balcao", Vector2(18.5, 13.9), 15.0], ["suspeito", Vector2(18.5, 13.9), 20.0], ["ampliada", Vector2(11.6, 13.6), 15.0], ["cozinha", Vector2(20.9, 9.3), 15.2],
 	["bunker_maior", Vector2(24.5, 85.4), 11.0], ["espaco", Vector2(18.5, 35), 12.5],
 	["corre", Vector2(18.5, 35), 20.3], ["entrega_na_rua", Vector2(47.2, 38.6), 20.6], ["assalto", Vector2(28.6, 21.2), 21.5], ["revista", Vector2(30.5, 21.6), 20.0],
+	["rival", Vector2(50, 33), 17.0], ["dona_cida", Vector2(8, 44), 11.0], ["missao", Vector2(18.5, 35), 17.2], ["praga", Vector2(18.6, 85.3), 11.0],
 	["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
@@ -59,7 +60,7 @@ func _rodar() -> void:
 			cena.get_node("Tela/Avisos").queue_redraw()
 		j.position = f[1] * 32
 		_preparar(f[0], estado)
-		if f[0] in ["balcao", "suspeito", "ampliada", "cozinha", "bunker_maior", "espaco"]:
+		if f[0] in ["balcao", "suspeito", "ampliada", "cozinha", "bunker_maior", "espaco", "rival", "dona_cida", "praga"]:
 			cena.get_node("Tela/Avisos")._cartoes.clear()
 			cena.get_node("Tela/Avisos").queue_redraw()
 		j.get_node("Camera2D").reset_smoothing()
@@ -353,7 +354,42 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.get_node("Tela/Celular").abrir_em(8)
 			cena.get_node("Tela/Celular")._abrir_secao(2)
 			cena.get_node("Tela/Celular")._escolher(1)
+		"rival":
+			cena.get_node("Policia")._atras = null
+			for p in cena.get_node("Gente").policiais():
+				p.sair()
+			estado.rival = 55.0
+			estado.dinheiro_sujo = 340_00
+			cena.get_node("Rival")._physics_process(0.0)
+			_puxar_conversa(cena.get_node("Rival")._ele)
+		"dona_cida":
+			estado.guardar("pudim")
+			estado.curiosidade = 45.0
+			cena.get_node("DonaCida")._physics_process(0.0)
+			_puxar_conversa(cena.get_node("DonaCida")._ela)
+		"missao":
+			estado.missao = 1
+			estado.missao_ativa = true
+			j.position = Vector2(18.5, 35) * 32
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em(3)
+		"praga":
+			estado.missao_ativa = false
+			estado.guardar("chinelo")
+			var onde := j.position
+			cena.trocar_de_andar(true)
+			j.position = onde
+			var cs: Array = cena.get_node("Bunker").canteiros()
+			for i in 4:
+				cs[i].fase = 2
+				cs[i].crescimento = 170.0
+				cs[i].agua = 60.0
+			cs[1].pegar_praga()
+			cs[2].pegar_praga()
+			metas.process_mode = Node.PROCESS_MODE_INHERIT
 		"batida":
+			estado.rival = 0.0
+			metas.process_mode = Node.PROCESS_MODE_DISABLED
 			cena.get_node("Pizzaria").esvaziar()
 			cena.trocar_de_andar(false)
 			j.position = Vector2(20.4, 13.0) * 32
@@ -369,6 +405,12 @@ func _preparar(foto: String, estado: Node) -> void:
 			for p in cena.get_node("Gente").policiais():
 				p.position = onde.pop_back() * 32
 				p._pausa = 9999.0
+
+
+func _puxar_conversa(p: Node2D) -> void:
+	j.position = p.position + Vector2(34, 10)
+	cena.get_node("Tela/TelaConversa").abrir(p)
+	cena.get_node("Tela/TelaConversa")._idade_da_fala = 1000.0
 
 
 ## Plantas de todas as idades, pacotes na estante e gente esperando la em cima.

@@ -135,7 +135,9 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Segunda fase, pronta:** vida no bairro, com encomendas, revista e suborno.
 
-**Mais para frente:** save, outras lojas, funcionários e o final da história.
+**Terceira fase, pronta:** o crime do bairro, com o rival da praça, a propina da semana, a vizinha que espia, a praga nas plantas e as missões do Zé até a sociedade com a Madrinha.
+
+**Mais para frente:** save, outras lojas e o final da história.
 
 ## Ideias para o quarteirão
 

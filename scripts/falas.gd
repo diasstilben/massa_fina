@@ -4,9 +4,11 @@ class_name Falas
 ## Cada conversa tem a fala da pessoa, depois a resposta simpática com a reação dela, e
 ## por último a grosseira com a reação.
 
-## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito e o Zé.
+## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito, o Zé e quem
+## mais aparece na história.
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
-	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante"]
+	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante",
+	"Dona Cida", "Marreco", "Madrinha"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [

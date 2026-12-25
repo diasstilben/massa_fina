@@ -80,6 +80,10 @@ const MENSAGENS := [
 ## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
 ## respostas.
 const MENSAGENS_DO_ZE := [
+	["colher", 2, "Colheita boa! Só fica de olho em praga: ela para a planta e passa para as outras. Chinelo resolve.",
+		[["Chinelo?!", "Minha mãe resolvia tudo com ele.", 0], ["Anotado.", "Tem um no seu baú, que eu vi.", 0]]],
+	["especial", 6, "A Dona Cida é boazinha, mas vê tudo. Fecha os fundos e leva um doce para ela de vez em quando.",
+		[["Qual doce?", "Pudim. Sempre pudim.", 0], ["Ela me adora.", "Ela me adorava também.", 0]]],
 	["especial", 1, "Primeira venda, hein! Agora cuidado com a polícia: nada de andar de bobeira com pacote na mochila.",
 		[["Pode deixar.", "É isso. Fica esperto.", 0], ["E se me pararem?", "Corre para casa ou para a pizzaria. Lá eles não entram à toa.", 0]]],
 	["especial", 3, "De noite tem gente assaltando quem anda com pacote. Compra um taco de bete no meu app, em Armas.",
@@ -236,6 +240,8 @@ func _responder(i: int) -> void:
 	escolhido = 0
 	_anotar(_aberta, opcao[0], true, Relogio.dia(), Relogio.hora())
 	Estado.suspeitar(opcao[2])
+	if _aberta == "Dona Cida":
+		Estado.bisbilhotar(opcao[2] * 4.0)
 	_digitando.append({"de": _aberta, "texto": opcao[1], "falta": DEMORA_DA_RESPOSTA})
 
 
@@ -986,6 +992,22 @@ func _desenhar_detalhe(oferta: Dictionary, tema: Dictionary) -> void:
 		_tecla("E", botao.position + Vector2(botao.size.x - 25, 7))
 
 
+## Sem encomenda, a ficha mostra a missão de agora e quanto da praça é do rival.
+func _desenhar_missao(ficha: Rect2, tema: Dictionary) -> void:
+	var missao := Missoes.atual() if Estado.missao_ativa else {}
+	var icone: String = missao.get("icone", "pacote")
+	_item(icone if Itens.LISTA.has(icone) else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 22), Vector2(64, 64)), Color.WHITE if missao else Color(1, 1, 1, 0.4))
+	_forte("Missão: " + missao.nome if missao else "Nenhum corre agora", ficha.position + Vector2(0, 112), ficha.size.x, 15, tema.marca if missao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_multiline_string(ThemeDB.fallback_font, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Zé avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
+	if Estado.rival <= 0.0:
+		return
+	var barra := Rect2(ficha.position + Vector2(16, 232), Vector2(ficha.size.x - 32, 10))
+	_letra("A praça", barra.position + Vector2(0, -8), 120, 12, tema.fraco)
+	_letra("Marreco: %d%%" % roundi(Estado.rival), barra.position + Vector2(0, -8), barra.size.x, 12, Color("#ff9a5c"), HORIZONTAL_ALIGNMENT_RIGHT)
+	_redondo(barra, tema.cor, 5)
+	_redondo(Rect2(barra.end.x - maxf(barra.size.x * Estado.rival / Estado.MAXIMO, 10.0), barra.position.y, maxf(barra.size.x * Estado.rival / Estado.MAXIMO, 10.0), 10), Color("#ff7a3c"), 5)
+
+
 ## O respeito na rua e a encomenda de agora.
 func _desenhar_corres(tema: Dictionary) -> void:
 	var area := _conteudo()
@@ -1005,12 +1027,10 @@ func _desenhar_corres(tema: Dictionary) -> void:
 		_redondo(Rect2(barra.position, Vector2(maxf(barra.size.x * parte, 8.0), 8)), tema.marca, 4)
 	_letra("Ninguém está acima de você." if ultimo else "Faltam %d de respeito para %s" % [ate - Estado.respeito, Estado.NIVEIS[nivel + 1][1]], topo + Vector2(0, 63), largura, 11, tema.texto)
 
-	var ficha := Rect2(area.position + Vector2(10, 152), Vector2(area.size.x - 20, 264))
+	var ficha := Rect2(area.position + Vector2(10, 157), Vector2(area.size.x - 20, 259))
 	_redondo(ficha, tema.cartao, 10)
 	if not Encomendas.tem():
-		_item("celular" if Itens.LISTA.has("celular") else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 56), Vector2(64, 64)), Color(1, 1, 1, 0.4))
-		_forte("Nenhum corre agora", ficha.position + Vector2(0, 150), ficha.size.x, 15, tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
-		_letra("O Zé avisa no Zipzop quando aparecer um.", ficha.position + Vector2(0, 170), ficha.size.x, 12, tema.fraco, HORIZONTAL_ALIGNMENT_CENTER)
+		_desenhar_missao(ficha, tema)
 		return
 	var e := Estado.encomenda
 	_item(e.item, Rect2(ficha.position + Vector2(12, 12), Vector2(64, 64)))

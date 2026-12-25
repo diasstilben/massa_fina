@@ -49,13 +49,13 @@ const LISTA := {
 	"lanterna": {"tipo": "coisa", "preco": 35_00, "nome": "Lanterna", "texto": "Use para acender e apagar."},
 	"chave_de_fenda": {"tipo": "coisa", "preco": 12_00, "nome": "Chave de fenda", "texto": "Resolve metade dos problemas."},
 	"fita": {"tipo": "coisa", "preco": 8_00, "nome": "Fita isolante", "texto": "Resolve a outra metade."},
-	"pe_de_cabra": {"tipo": "coisa", "preco": 45_00, "nome": "Pé de cabra", "texto": "Para abrir caixotes. Só caixotes."},
+	"pe_de_cabra": {"tipo": "coisa", "preco": 45_00, "nome": "Pé de cabra", "texto": "Abre caixote, gaveta e problema."},
 	"cadeado": {"tipo": "coisa", "preco": 20_00, "nome": "Cadeado", "texto": "Para o que ninguém pode abrir."},
-	"vassoura": {"tipo": "coisa", "preco": 15_00, "nome": "Vassoura", "texto": "Atrás da porta, espanta visita."},
+	"vassoura": {"tipo": "coisa", "preco": 15_00, "nome": "Vassoura", "texto": "Atrás da porta, espanta vizinha curiosa."},
 	"regador": {"tipo": "coisa", "preco": 18_00, "nome": "Regador", "texto": "Para o manjericão, claro."},
-	"adubo": {"tipo": "coisa", "preco": 22_00, "nome": "Adubo", "texto": "Cheira mal, mas funciona."},
+	"adubo": {"tipo": "coisa", "preco": 22_00, "nome": "Adubo", "texto": "A planta cresce mais rápido e dá mais folha."},
 	"radinho": {"tipo": "coisa", "preco": 40_00, "nome": "Radinho de pilha", "texto": "Pega só futebol e pagode."},
-	"chinelo": {"tipo": "coisa", "preco": 25_00, "nome": "Chinelo", "texto": "Calçado e míssil de mãe."},
+	"chinelo": {"tipo": "coisa", "preco": 25_00, "nome": "Chinelo", "texto": "Míssil de mãe. Mata praga na hora."},
 	"bola": {"tipo": "coisa", "preco": 30_00, "nome": "Bola de futebol", "texto": "Quem é dono da bola joga."},
 	"camisa": {"tipo": "coisa", "preco": 60_00, "nome": "Camisa amarela", "texto": "Usada de quatro em quatro anos."},
 	"raspadinha": {"tipo": "coisa", "preco": 5_00, "nome": "Raspadinha", "texto": "Use para raspar. Vai que dá."},
@@ -81,6 +81,9 @@ const LISTA := {
 	"soco_ingles": {"tipo": "arma", "preco": 80_00, "ilegal": true, "acerta": 0.85, "alcance": 50.0, "nome": "Soco inglês", "texto": "De inglês não tem nada."},
 	"spray": {"tipo": "arma", "preco": 70_00, "ilegal": true, "acerta": 1.0, "alcance": 95.0, "gasta": true, "nome": "Spray de pimenta", "texto": "Mais ardido que vatapá. Só dá um uso."},
 	"tres_oitao": {"tipo": "arma", "preco": 900_00, "ilegal": true, "acerta": 1.0, "alcance": 320.0, "barulho": true, "nome": "Três-oitão", "texto": "Um tiro para o alto resolve. E a rua toda ouve."},
+
+	"caderninho": {"tipo": "coisa", "nome": "Caderninho do Zé", "texto": "Metade do bairro está aqui."},
+	"pasta": {"tipo": "coisa", "nome": "Pasta da polícia", "texto": "Tem o seu nome na capa."},
 }
 
 

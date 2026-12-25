@@ -252,7 +252,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 56
+	s.hframes = 68
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -443,9 +443,9 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
-	for n: String in ["Historia", "Encomendas", "Assaltantes"]:
+	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes"]:
 		var no := Node.new()
-		no.set_script(load("res://scripts/%s.gd" % n.to_lower()))
+		no.set_script(load("res://scripts/%s.gd" % n.to_snake_case()))
 		_filho(raiz, no, n)
 	_coisa(raiz, "Cama", "cama", "", Vector2(14.5, 40.3) * T, Vector2(56, 64))
 	var guia := Node2D.new()

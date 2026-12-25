@@ -125,6 +125,18 @@ func _contar_a_historia() -> void:
 	$Assaltantes.quer_assaltar.connect(_conversar)
 	$Tela/TelaConversa.assaltantes = $Assaltantes
 	_metas.assaltantes = $Assaltantes
+	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes]:
+		quem.gente = $Gente
+		quem.pizzaria = $Pizzaria
+		quem.policia = $Policia
+		quem.avisou.connect($Tela/Avisos.avisar)
+		quem.quer_conversar.connect(_conversar)
+		quem.mandou_mensagem.connect(_celular.mandar)
+	$DonaCida.fundos = _porta_dos_fundos
+	$DonaCida.bunker = _bunker
+	$Missoes.raiz = self
+	_metas.missoes = $Missoes
+	_metas.dona_cida = $DonaCida
 	_metas.historia = $Historia
 	_metas.encomendas = $Encomendas
 	_metas.lugares.assign({"caixa": $Caixa, "geladeira": $Geladeiras/DaPizzaria, "alcapao": $Alcapao})
@@ -253,6 +265,7 @@ func _physics_process(_delta: float) -> void:
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
 	_minimapa.encomenda = $Encomendas.onde()
+	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")]]
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])

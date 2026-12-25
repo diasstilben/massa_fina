@@ -47,6 +47,8 @@ var sem_conversa := 0.0
 ## De quem veio falar com ele ou espera uma encomenda: o que fazer e o que a dica diz.
 var ao_falar := Callable()
 var dica_da_visita := ""
+## O que ele tem a dizer cara a cara: recebe a TelaConversa.
+var conversa := Callable()
 ## Posições reservadas na pizzaria, ou -1.
 var balcao := -1
 var cadeira := -1
@@ -312,6 +314,7 @@ func sair() -> void:
 	humor = 0
 	conversou = false
 	ao_falar = Callable()
+	conversa = Callable()
 	_pressa = 1.0
 	if suspeito:
 		ir_embora(_gente.por_onde_some())

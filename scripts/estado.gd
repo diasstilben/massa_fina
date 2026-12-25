@@ -41,6 +41,14 @@ const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 8, "molho": 8, "qu
 const NIVEIS := [[0, "Zé Ninguém"], [6, "Avião"], [18, "Fornecedor"], [40, "Braço direito"], [80, "Dono da rua"]]
 ## Quanto cada nível aumenta o preço do pacote.
 const PRECO_POR_NIVEL := 0.08
+## Quanto o rival derruba o preço, com a praça toda, e quanto a sociedade com a Madrinha aumenta.
+const PRECO_DO_RIVAL := 0.25
+const PRECO_DE_SOCIO := 1.1
+## O que o personagem diz ao usar uma coisa fora de hora. Quem dá função a ela muda a resposta.
+const FORA_DE_HORA := {
+	"adubo": "Use perto de uma planta crescendo.", "chinelo": "Guarda para a praga das plantas.", "vassoura": "Serve para espantar visita curiosa.",
+	"pe_de_cabra": "Não tem nada trancado por aqui.",
+}
 ## Prêmio da raspadinha em centavos e a chance de cada um. No fim, a casa ganha.
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
@@ -97,6 +105,18 @@ var encomenda: Dictionary = {}
 ## Quantos aluguéis já venceram, e o que ficou devendo, em centavos.
 var alugueis: int
 var divida: int
+## Até que minuto do Relogio a polícia não mexe com ele, porque pagou o cafezinho.
+var protegido_ate: float
+## Quanto da praça é do rival, de 0 a 100, em que dia ele volta e até que dia vale a trégua.
+var rival: float
+var rival_volta: int
+var tregua_ate: int
+## O quanto a Dona Cida está desconfiada, de 0 a 100.
+var curiosidade: float
+## Em qual missão do Zé ele está, se já começou, e o que o contador dela marcava.
+var missao: int
+var missao_ativa: bool
+var missao_desde: int
 ## Recado de quem atendeu o sinal usou, para aparecer na tela.
 var resposta := ""
 
@@ -126,6 +146,14 @@ func recomecar() -> void:
 	encomenda = {}
 	alugueis = 0
 	divida = 0
+	protegido_ate = 0.0
+	rival = 0.0
+	rival_volta = 0
+	tregua_ate = 0
+	curiosidade = 0.0
+	missao = 0
+	missao_ativa = false
+	missao_desde = 0
 	suspeita = 0.0
 	popularidade = POPULARIDADE_INICIAL
 	agua = 0
@@ -168,7 +196,8 @@ func liberado(item: String) -> bool:
 
 ## Quanto a rua paga por um pacote. O respeito aumenta.
 func preco_do_pacote(item: String) -> int:
-	return roundi(Itens.LISTA[item].venda * (1.0 + PRECO_POR_NIVEL * nivel_de_respeito()) / 5_00) * 5_00
+	var fator := (1.0 + PRECO_POR_NIVEL * nivel_de_respeito()) * (1.0 - PRECO_DO_RIVAL * rival / MAXIMO) * (PRECO_DE_SOCIO if contadores.has("socio") else 1.0)
+	return roundi(Itens.LISTA[item].venda * fator / 5_00) * 5_00
 
 
 func contar(o_que: String, quantos := 1) -> void:
@@ -312,6 +341,10 @@ func usar(i: int) -> String:
 		resposta = "Guarda isso! Ninguém está te ameaçando."
 		usou.emit(item)
 		return resposta
+	if FORA_DE_HORA.has(item):
+		resposta = FORA_DE_HORA[item]
+		usou.emit(item)
+		return resposta
 	return "Ainda não dá para usar isso."
 
 
@@ -413,6 +446,15 @@ func perder_pacotes() -> int:
 			total += espaco.quantos
 			espaco.clear()
 	return total
+
+
+## Pagou o cafezinho da semana?
+func protegido() -> bool:
+	return Relogio.minutos < protegido_ate
+
+
+func bisbilhotar(quanto: float) -> void:
+	curiosidade = clampf(curiosidade + quanto, 0.0, MAXIMO)
 
 
 func suspeitar(quanto: float) -> void:

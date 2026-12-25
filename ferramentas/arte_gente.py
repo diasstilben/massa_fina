@@ -3,7 +3,8 @@ Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
-vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco e o assaltante."""
+vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco, o assaltante, a
+Dona Cida, o Marreco e a Madrinha."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -29,6 +30,9 @@ PESSOAS = [
     (P1, "#3a2620", "#565b68", "#3e424d", "#2f3440", "#21252e", "capuz"),
     (P1, "#1b1026", "#5b3a86", "#3a2358", "#2f3440", "#21252e", "capuz"),
     (P1, "#2a2326", "#2f6b4f", "#1f4a37", "#3a3f52", "#2a2e3d", "touca"),
+    (("#c98d62", "#a56d45"), "#d9d4e6", "#3f8fa8", "#2c6a80", "#8a5a94", "#68406f", "bobes"),
+    (P2, "#1d1614", "#e8772e", "#b3551a", "#2f3440", "#21252e", "corrente"),
+    (P3, "#2a1420", "#b3203a", "#7e1428", "#4a1524", "#34101a", "madame"),
 ]
 
 
@@ -159,6 +163,37 @@ def pessoa(cores, lado, passo):
         d.line((10, 8 - b, 16, 8 - b), fill=tuple(min(255, int(cab[i:i + 2], 16) + 40) for i in (1, 3, 5)))
     if estilo == "coque":
         d.ellipse((11, 1 - b, 20, 9 - b) if lado != "lado" else (4, 2 - b, 13, 10 - b), fill=cab)
+    if estilo == "bobes":
+        for i, x in enumerate((5, 11, 17, 22)):
+            d.ellipse((x, 5 - b + (i in (0, 3)) * 3, x + 6, 11 - b + (i in (0, 3)) * 3), fill="#d9d4e6")
+            d.rectangle((x + 2, 7 - b + (i in (0, 3)) * 3, x + 4, 9 - b + (i in (0, 3)) * 3), fill="#e87fb0")
+        if lado == "baixo":
+            for x in (9, 17):
+                d.rectangle((x, 14 - b, x + 5, 18 - b), outline="#7a2f8a")
+        elif lado == "lado":
+            d.rectangle((19, 14 - b, 23, 18 - b), outline="#7a2f8a")
+    if estilo == "corrente":
+        d.rounded_rectangle((5, 4 - b, 26, 12 - b), 4, fill="#f4f1e6")
+        d.line((9, 5 - b, 20, 5 - b), fill="#ffffff")
+        # Bone virado para tras
+        if lado == "cima":
+            d.rectangle((8, 12 - b, 23, 14 - b), fill="#c4bba4")
+        elif lado == "lado":
+            d.rectangle((2, 10 - b, 8, 12 - b), fill="#c4bba4")
+        if lado != "cima":
+            d.line((11, 26 - b, 15, 29 - b), fill="#ffd35a")
+            d.line((20, 26 - b, 16, 29 - b), fill="#ffd35a")
+            d.rectangle((14, 29 - b, 17, 31 - b), fill="#ffd35a")
+    if estilo == "madame":
+        d.ellipse((8, 0, 23, 10 - b), fill=cab)
+        d.line((12, 2, 18, 2), fill="#6a3a50")
+        if lado != "cima":
+            x = 9 if lado == "baixo" else 17
+            d.rectangle((x, 14 - b, 23 if lado == "baixo" else 25, 17 - b), fill="#15151a")
+            d.point((x + 2, 15 - b), fill="#8fa0b8")
+            d.line((13 if lado == "baixo" else 21, 22 - b, 18 if lado == "baixo" else 24, 22 - b), fill="#d8283f")
+            for px in (10, 13, 16, 19, 22):
+                d.point((px, 26 - b), fill="#f4f1e6")
     if estilo in ("bone", "quepe"):
         base, luz = ("#2c3950", "#4a5f82") if policia else (cam_s, cam)
         d.rounded_rectangle((5, 4 - b, 26, 12 - b), 4, fill=base)

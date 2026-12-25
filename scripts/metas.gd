@@ -77,12 +77,18 @@ const DICAS_DO_CRIME: Array[String] = [
 	"De noite tem assaltante. Leva um taco de bete: a polícia nem liga.",
 	"Assaltante chegou perto? Aperta o número da arma na mochila.",
 	"Assaltante corre de policial. Só que o policial também olha a sua mochila.",
+	"O Marreco derruba o preço do pacote. Quanto mais você vende, menos praça ele tem.",
+	"A Dona Cida sente cheiro de planta. Um pudim por semana e ela esquece tudo.",
+	"Toda sexta tem o cafezinho do Cabo Nunes. Pagou, ninguém te revista por uma semana.",
+	"Adubo na planta: cresce mais rápido e dá 2 folhas a mais. Tem no Feirão, em Coisas.",
+	"Praga de planta se mata com chinelo. Aprendi com a minha mãe.",
 ]
 ## Quanto tempo cada dica fica, e o intervalo entre uma e outra.
 const DICA_NA_TELA := 10.0
 const DICA_A_CADA := 45.0
 const FESTA := 1.4
 const PERTO := 200.0
+const PERTO_DA_MISSAO := 480.0
 
 var pizzaria: Pizzaria
 var fornos: Array[Forno] = []
@@ -91,6 +97,8 @@ var fundos: Porta
 var historia: Historia
 var encomendas: Encomendas
 var assaltantes: Assaltantes
+var missoes: Missoes
+var dona_cida: DonaCida
 ## Para a seta: "caixa", "geladeira" e "alcapao".
 var lugares: Dictionary[String, Node2D] = {}
 
@@ -200,7 +208,9 @@ func alvo() -> Vector2:
 	if passo.conta == "ze":
 		return historia.ze().position if historia.chegou() else Vector2.INF
 	if not no_tutorial():
-		return Vector2.INF
+		# De perto, a seta mostra o ponto da missão; de longe, o mapa já mostra
+		var dela := missoes.onde() if missoes else Vector2.INF
+		return dela if dela.distance_to(pizzaria.jogador.position) < PERTO_DA_MISSAO else Vector2.INF
 	match passo.conta:
 		"descer": return _caminho(bunker.get_node("Escada").global_position) if not Bunker.fica_em(pizzaria.jogador.position) else Vector2.INF
 		"plantar": return _canteiro(func(c: Canteiro) -> bool: return c.fase == Canteiro.Fase.VAZIO)
@@ -270,6 +280,8 @@ func agora() -> Dictionary:
 	# Só enquanto ele está aprendendo
 	if Estado.contadores.get("pizza", 0) < 5 and pizzaria.jogador.maos_livres() and pizzaria.qual_da_para_fazer() >= 0:
 		return _aviso("Monte a pizza", "Na geladeira da cozinha, aperte E para pegar a massa e o recheio.", "queijo")
+	if Estado.missao_ativa:
+		return _aviso("Missão: " + Missoes.atual().nome, Missoes.dica(), Missoes.atual().icone)
 	if not pizzaria.aberta and pizzaria.tem_pacote() and Estado.contadores.get("especial", 0) < 3:
 		if Pizzaria.no_horario():
 			return _aviso("Venda os pacotes na pizzaria", "Abra a pizzaria: um sujeito de capuz vai aparecer no balcão.", "pacote")
@@ -292,6 +304,8 @@ func perigo() -> Dictionary:
 	for forno in fornos:
 		if forno.pronta() and not forno.queimada() and forno.falta_para_queimar() < 0.6:
 			return _aviso("Tire a pizza do forno!", "Se queimar, a fumaça levanta suspeita.", "forno")
+	if dona_cida and dona_cida.espiando():
+		return _aviso("A Dona Cida vem espiar!", "Feche os fundos, use uma vassoura ou leve um doce para ela.", "vassoura")
 	if fundos.aberta and pizzaria.clientes():
 		return _aviso("Feche a porta dos fundos!", "Tem cliente. Quem vê lá dentro levanta suspeita.", "perigo")
 	if Estado.carrega_ilegal() and _policial_perto(jogador.position):
@@ -301,6 +315,8 @@ func perigo() -> Dictionary:
 			return _aviso("Um cliente vai embora!", "Se ele desistir, a popularidade cai e a suspeita sobe.", "pedido")
 	if bunker.no_escuro():
 		return _aviso("As plantas estão no escuro!", "Sem luz, elas não crescem. Acenda na caixa de luz do bunker.", "estufa")
+	if bunker.com_praga():
+		return _aviso("Praga nas plantas!", "Desce no bunker e mata com o chinelo. Sem ele, dá para catar na mão.", "chinelo")
 	if bunker.canteiros().any(func(c: Canteiro) -> bool: return c.sede > Canteiro.SECA_MATA * 0.5):
 		return _aviso("Regue as plantas!", "Tem planta quase morrendo de sede.", "regador")
 	if Estado.suspeita >= 75.0:
