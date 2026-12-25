@@ -788,7 +788,7 @@ func _contador(quantas: int, centro: Vector2) -> void:
 
 
 func _foto(de: String, onde: Rect2) -> void:
-	draw_texture_rect_region(contatos, onde, Rect2(CONTATOS.find(de) * 32, 0, 32, 32))
+	draw_texture_rect_region(contatos, onde, Rect2(CONTATOS.find(de) * 96, 0, 96, 96))
 
 
 func _desenho(icone: String, onde: Rect2) -> void:

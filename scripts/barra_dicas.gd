@@ -129,7 +129,7 @@ func _cartao(c: Dictionary, y: float, forca: float) -> float:
 
 func _icone(icone: String, onde: Rect2, forca: float) -> void:
 	if icone == "ze":
-		draw_texture_rect_region(contatos, onde.grow(2), Rect2(32, 0, 32, 32), Color(1, 1, 1, forca))
+		draw_texture_rect_region(contatos, onde.grow(2), Rect2(96, 0, 96, 96), Color(1, 1, 1, forca))
 	elif Obras.ICONES.has(icone):
 		draw_texture_rect_region(obras, onde, Obras.regiao(icone), Color(1, 1, 1, forca))
 	else:

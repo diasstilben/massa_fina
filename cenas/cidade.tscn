@@ -2216,7 +2216,7 @@ color = Color(0, 0, 0, 0)
 
 [node name="TelaGeladeira" type="Control" parent="Tela" unique_id=1354745443]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2226,7 +2226,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaBau" type="Control" parent="Tela" unique_id=691734007]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2236,7 +2236,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="Celular" type="Control" parent="Tela" unique_id=3549920]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2251,7 +2251,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaPlantar" type="Control" parent="Tela" unique_id=1057783189]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2261,7 +2261,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaLavar" type="Control" parent="Tela" unique_id=1943948465]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2272,31 +2272,29 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaSuborno" type="Control" parent="Tela" unique_id=103532151]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("61_exdfr")
 dinheiro = ExtResource("60_omm57")
-gente = ExtResource("62_yk1sb")
 icones = ExtResource("50_kvlm4")
 
 [node name="TelaConversa" type="Control" parent="Tela" unique_id=1020443999]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("63_tjbsc")
-gente = ExtResource("62_yk1sb")
 pizzas = ExtResource("11_q47as")
 icones = ExtResource("50_kvlm4")
 
 [node name="TelaMercado" type="Control" parent="Tela" unique_id=723688422]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2305,7 +2303,7 @@ script = ExtResource("64_rv05n")
 icones = ExtResource("50_kvlm4")
 
 [node name="Minimapa" type="Control" parent="Tela" unique_id=1298847235]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
@@ -2350,7 +2348,7 @@ mouse_filter = 2
 script = ExtResource("68_oydcx")
 
 [node name="PainelAndar" type="Control" parent="Tela" unique_id=307226859]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
@@ -2366,7 +2364,7 @@ pizzas = ExtResource("11_q47as")
 plantas = ExtResource("70_qxc4g")
 
 [node name="Avisos" type="Control" parent="Tela" unique_id=422864707]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 0
 offset_left = 14.0
@@ -2378,11 +2376,10 @@ script = ExtResource("71_tcdbd")
 itens = ExtResource("50_kvlm4")
 pizzas = ExtResource("11_q47as")
 dinheiro = ExtResource("60_omm57")
-gente = ExtResource("62_yk1sb")
 contatos = ExtResource("54_resi7")
 
 [node name="BarraDicas" type="Control" parent="Tela" unique_id=1201354491]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 5
 anchor_left = 0.5
@@ -2413,7 +2410,7 @@ itens = ExtResource("50_kvlm4")
 
 [node name="TelaPausa" type="Control" parent="Tela" unique_id=1619433388]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2425,7 +2422,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaPrisao" type="Control" parent="Tela" unique_id=899063956]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -2436,7 +2433,7 @@ icones = ExtResource("50_kvlm4")
 
 [node name="TelaAbertura" type="Control" parent="Tela" unique_id=853438842]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -20,6 +20,15 @@ const QUANTOS_NOVOS := 4
 const DELEGADA := NOVOS + QUANTOS_NOVOS
 const CABO := CIVIS
 const LADO := 32.0
+## Um quadro de arte/gente.png e das roupas do personagem. Aparece com um terço do tamanho.
+const QUADRO := Vector2(96, 132)
+## Retratos de frente, 8 por linha: as aparências, o personagem em cada roupa, a mãe e o Seu
+## Oswaldo e, no fim, o personagem de costas.
+const RETRATOS := preload("res://arte/retratos.webp")
+const RETRATO := Vector2(320, 360)
+const ROUPAS: Array[String] = ["pizzaria", "casa", "bunker"]
+const PERSONAGEM := 25
+const DE_COSTAS := 30
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [
 	Vector2i(0, 20), Vector2i(75, 21), Vector2i(0, 27), Vector2i(75, 28), Vector2i(0, 44),
@@ -203,3 +212,17 @@ func _criar(onde: Vector2i, policial: bool, aparencia := -1) -> Pessoa:
 	p.position = (Vector2(onde) + Vector2(0.5, 0.5)) * LADO
 	add_child(p)
 	return p
+
+
+## Onde fica o retrato em RETRATOS, da cintura para cima.
+static func retrato(qual: int) -> Rect2:
+	return Rect2(Vector2(qual % 8, qual / 8) * RETRATO, RETRATO)
+
+
+## Só o rosto, num quadrado.
+static func rosto(qual: int) -> Rect2:
+	return Rect2(retrato(qual).position + Vector2(56, 28), Vector2(208, 208))
+
+
+static func do_personagem(roupa: String, costas := false) -> Rect2:
+	return retrato((DE_COSTAS if costas else PERSONAGEM) + ROUPAS.find(roupa))

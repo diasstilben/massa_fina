@@ -172,4 +172,4 @@ func _ze_na_esquina() -> void:
 	var andando := x < 66.0
 	var passo := int(_idade * 7.0) % 4 if andando else 0
 	var claro := clampf((x - 30.0) / 50.0, 0.0, 1.0)
-	draw_texture_rect_region(gente, Rect2(roundf(x), 68, 32, 44), Rect2((Gente.ZE * 4 + passo) * 32, Jogador.Lado.DIREITA * 44, 32, 44), Color("#2a2444").lerp(Color("#d8cde0"), claro))
+	draw_texture_rect_region(gente, Rect2(roundf(x), 68, 32, 44), Rect2(Vector2(Gente.ZE * 4 + passo, Jogador.Lado.DIREITA) * Gente.QUADRO, Gente.QUADRO), Color("#2a2444").lerp(Color("#d8cde0"), claro))

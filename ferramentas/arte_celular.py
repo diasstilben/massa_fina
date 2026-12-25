@@ -1,9 +1,8 @@
 """Desenhos do celular. Uso: python arte_celular.py <pasta_arte> [copia ampliada]
 
-apps.png: 9 icones de 24x24. contatos.png: 5 fotos de 32x32, na ordem de
-Celular.CONTATOS. papel_de_parede.png: dia, tarde e noite, 124x230 cada.
+apps.png: 9 icones de 24x24. papel_de_parede.png: dia, tarde e noite, 124x230 cada.
 cartao.png: o cartao do banco, 116x62. No jogo tudo aparece no dobro do tamanho,
-menos as fotos."""
+e as fotos dos contatos vem de arte_gente.py."""
 import random
 import sys
 from pathlib import Path
@@ -117,81 +116,6 @@ def obras():
     return im
 
 
-# --- fotos dos contatos ---
-
-def foto(cima, baixo, desenhar):
-    im, d = degrade(32, 32, cima, baixo, 15)
-    recorte = im.getchannel("A")
-    desenhar(d)
-    im.putalpha(recorte)
-    return im
-
-
-def rosto(d, pele, sombra, x=10, y=9, w=11, h=13):
-    d.rectangle((x + 3, y + h - 2, x + w - 3, y + h + 4), fill=sombra)
-    d.rounded_rectangle((x, y, x + w, y + h), 4, fill=pele)
-    for olho in (x + 3, x + w - 4):
-        d.rectangle((olho, y + 6, olho + 1, y + 7), fill="#2a1c1c")
-
-
-def mae(d):
-    d.ellipse((11, 1, 20, 9), fill="#4a2c1e")
-    d.ellipse((7, 5, 24, 24), fill="#4a2c1e")
-    rosto(d, "#e0a87c", "#c08a60")
-    d.rectangle((10, 9, 21, 11), fill="#4a2c1e")
-    d.line((13, 19, 18, 19), fill="#c0392b")
-    for x in (9, 22):
-        d.rectangle((x, 18, x, 19), fill="#ffd35a")
-    d.ellipse((5, 25, 26, 40), fill="#e05a8a")
-
-
-def ze(d):
-    d.ellipse((6, 4, 25, 26), fill="#33204a")
-    rosto(d, "#f0c8a4", "#cfa07c")
-    d.rectangle((10, 9, 21, 11), fill="#1b1026")
-    d.rectangle((11, 14, 14, 16), fill="#14151b")
-    d.rectangle((17, 14, 20, 16), fill="#14151b")
-    d.line((14, 14, 17, 14), fill="#14151b")
-    d.point([(12, 14), (18, 14)], fill="#8fa8c8")
-    d.line((14, 20, 18, 19), fill="#a8604a")
-    d.ellipse((4, 25, 27, 42), fill="#33204a")
-    d.line((13, 25, 13, 29), fill="#d9a6e8")
-    d.line((18, 25, 18, 29), fill="#d9a6e8")
-
-
-def oswaldo(d):
-    rosto(d, "#f0c39c", "#d09a70", y=7, h=15)
-    d.rectangle((9, 11, 10, 16), fill="#c9ccd0")
-    d.rectangle((21, 11, 22, 16), fill="#c9ccd0")
-    d.line((13, 8, 16, 8), fill="#ffe6cc")
-    for x in (11, 17):
-        d.rectangle((x, 12, x + 4, 15), outline="#3a3f4c")
-    d.rectangle((12, 18, 19, 19), fill="#dfe2e6")
-    d.ellipse((4, 25, 27, 42), fill="#f4f1e6")
-    d.polygon([(14, 25), (18, 25), (17, 31), (15, 31)], fill="#b03a2e")
-
-
-def cida(d):
-    for x, y in ((7, 6), (12, 3), (17, 3), (21, 7), (6, 12), (22, 12)):
-        d.ellipse((x, y, x + 6, y + 6), fill="#d9d4e6")
-        d.rectangle((x + 2, y + 2, x + 4, y + 4), fill="#e87fb0")
-    rosto(d, "#c98d62", "#a56d45")
-    for x in (11, 17):
-        d.rectangle((x, 14, x + 4, 17), outline="#7a2f8a")
-    d.line((14, 20, 18, 20), fill="#8a2f2a")
-    d.ellipse((5, 25, 26, 42), fill="#3f8fa8")
-    for x in (10, 16, 21):
-        d.point([(x, 28), (x + 1, 30)], fill="#ffd35a")
-
-
-def familia(d):
-    for x, y, pele, cabelo, roupa in ((3, 9, "#e0a87c", "#4a2c1e", "#e05a8a"), (19, 9, "#a86f48", "#1f1512", "#3f8fc4"), (11, 14, "#f0c39c", "#c98a2c", "#5cba5a")):
-        d.ellipse((x - 1, y + 9, x + 10, y + 26), fill=roupa)
-        d.ellipse((x, y - 1, x + 9, y + 8), fill=cabelo)
-        d.rounded_rectangle((x + 1, y + 2, x + 8, y + 10), 3, fill=pele)
-        d.point([(x + 3, y + 6), (x + 6, y + 6)], fill="#2a1c1c")
-
-
 # --- papel de parede: o morro visto da pizzaria ---
 
 CEUS = [
@@ -289,8 +213,6 @@ def fileira(quadros):
 
 tudo = {
     "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda(), metas(), obras()]),
-    "contatos": fileira([foto("#ffd0a8", "#e88a6a", mae), foto("#8a5ab8", "#4a2a70", ze), foto("#a8c8d8", "#5a8298", oswaldo),
-                         foto("#f0d890", "#c89a4a", cida), foto("#b8e0a0", "#6aa860", familia)]),
     "papel_de_parede": fileira([papel(i) for i in range(3)]),
     "cartao": cartao(),
 }
@@ -301,7 +223,7 @@ print(len(tudo), "desenhos do celular")
 if len(sys.argv) > 2:
     ver = Image.new("RGB", (450, 310), "#6a6070")
     x = 2
-    for nome in ("apps", "contatos"):
+    for nome in ("apps",):
         ver.paste(tudo[nome], (x, 4), tudo[nome])
         x += tudo[nome].width + 6
     ver.paste(tudo["cartao"], (2, 244), tudo["cartao"])

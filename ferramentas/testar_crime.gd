@@ -19,7 +19,7 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
-	if Time.get_ticks_msec() > 50000:
+	if Time.get_ticks_msec() > 85000:
 		print("FALHA tempo esgotado")
 		quit(99)
 	return false

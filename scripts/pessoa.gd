@@ -185,9 +185,9 @@ func aparencia() -> int:
 	return _aparencia
 
 
-## Onde fica o rosto desta pessoa em arte/gente.png.
+## Onde fica o rosto desta pessoa em Gente.RETRATOS.
 func rosto() -> Rect2:
-	return Rect2(_aparencia * 128 + 2, 2, 28, 28)
+	return Gente.rosto(_aparencia)
 
 
 # --- andar ---

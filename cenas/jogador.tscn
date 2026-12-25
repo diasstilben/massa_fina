@@ -49,7 +49,8 @@ roupas = Dictionary[String, Texture2D]({
 })
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1495081419]
-position = Vector2(0, -18)
+position = Vector2(0, -22)
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("2_w41yl")
 hframes = 4
 vframes = 4
@@ -75,9 +76,9 @@ limit_bottom = 1760
 visible = false
 z_index = 10
 material = SubResource("CanvasItemMaterial_qqe4b")
-offset_top = -46.0
+offset_top = -73.0
 offset_right = 1.0
-offset_bottom = -23.0
+offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_6j1qs")

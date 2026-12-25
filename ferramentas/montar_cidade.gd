@@ -253,7 +253,8 @@ func _pessoa() -> Node:
 	s.texture = load("res://arte/gente.png")
 	s.hframes = 100
 	s.vframes = 4
-	s.position = Vector2(0, -18)
+	s.position = Vector2(0, -22)
+	s.scale = Vector2(0.4, 0.4)
 	_filho(p, s, "Sprite2D")
 	var uso := Area2D.new()
 	_filho(p, uso, "AreaDeUso")
@@ -261,6 +262,7 @@ func _pessoa() -> Node:
 	_forma(uso, Vector2(44, 84), Vector2(0, -14))
 	var balao := Node2D.new()
 	balao.z_index = 5
+	balao.position = Vector2(0, -8)
 	balao.material = _sem_luz()
 	_filho(p, balao, "Balao")
 	return p
@@ -623,13 +625,11 @@ func _cidade(ts: TileSet) -> Node:
 		var menu := Control.new()
 		menu.set_script(load("res://scripts/%s.gd" % m[1]))
 		menu.icones = load("res://arte/itens.png")
-		menu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		menu.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 		menu.visible = false
 		if m[0] in ["TelaLavar", "TelaSuborno"]:
 			menu.dinheiro = load("res://arte/hud.png")
-		if m[0] in ["TelaSuborno", "TelaConversa"]:
-			menu.gente = load("res://arte/gente.png")
 		if m[0] == "TelaConversa":
 			menu.pizzas = load("res://arte/pizzas.png")
 		if m[0] == "Celular":
@@ -641,7 +641,7 @@ func _cidade(ts: TileSet) -> Node:
 		_filho(tela, menu, m[0])
 	var minimapa := Control.new()
 	minimapa.set_script(load("res://scripts/minimapa.gd"))
-	minimapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	minimapa.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	minimapa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	minimapa.offset_left = -188
 	minimapa.offset_right = -14
@@ -674,7 +674,7 @@ func _cidade(ts: TileSet) -> Node:
 	andar.offset_right = -14
 	andar.offset_top = 223
 	andar.offset_bottom = 353
-	andar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	andar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	andar.itens = load("res://arte/itens.png")
 	andar.pizzas = load("res://arte/pizzas.png")
 	andar.plantas = load("res://arte/plantas.png")
@@ -690,9 +690,8 @@ func _cidade(ts: TileSet) -> Node:
 	avisos.itens = load("res://arte/itens.png")
 	avisos.pizzas = load("res://arte/pizzas.png")
 	avisos.dinheiro = load("res://arte/hud.png")
-	avisos.gente = load("res://arte/gente.png")
 	avisos.contatos = load("res://arte/contatos.png")
-	avisos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	avisos.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	avisos.position = Vector2(14, 14)
 	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_filho(tela, avisos, "Avisos")
@@ -701,7 +700,7 @@ func _cidade(ts: TileSet) -> Node:
 	dicas.itens = load("res://arte/itens.png")
 	dicas.obras = load("res://arte/obras.png")
 	dicas.contatos = load("res://arte/contatos.png")
-	dicas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	dicas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	dicas.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	dicas.offset_left = -214
 	dicas.offset_right = 214
@@ -726,7 +725,7 @@ func _cidade(ts: TileSet) -> Node:
 	pausa.icones = load("res://arte/itens.png")
 	pausa.pizzas = load("res://arte/pizzas.png")
 	pausa.dinheiro = load("res://arte/hud.png")
-	pausa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pausa.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	pausa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pausa.visible = false
 	_filho(tela, pausa, "TelaPausa")
@@ -734,7 +733,7 @@ func _cidade(ts: TileSet) -> Node:
 	preso.set_script(load("res://scripts/tela_prisao.gd"))
 	preso.icones = load("res://arte/itens.png")
 	preso.camburao = load("res://arte/camburao.png")
-	preso.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preso.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	preso.set_anchors_preset(Control.PRESET_FULL_RECT)
 	preso.visible = false
 	_filho(tela, preso, "TelaPrisao")
@@ -743,7 +742,7 @@ func _cidade(ts: TileSet) -> Node:
 	abertura.icones = load("res://arte/itens.png")
 	abertura.desenhos = load("res://arte/abertura.png")
 	abertura.gente = load("res://arte/gente.png")
-	abertura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	abertura.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	abertura.set_anchors_preset(Control.PRESET_FULL_RECT)
 	abertura.visible = false
 	_filho(tela, abertura, "TelaAbertura")
