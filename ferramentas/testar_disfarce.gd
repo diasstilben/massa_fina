@@ -215,7 +215,7 @@ func _testar_plantas() -> void:
 		_conferir("%s vende por mais" % Itens.LISTA[s].nome, venda > antes and Itens.regiao(s) != Itens.regiao(Itens.LISTA[s].folha), venda)
 		antes = venda
 	var plantas: Texture2D = load("res://arte/plantas.png")
-	_conferir("todas tem desenho no canteiro", plantas.get_size() == Vector2(23 * 64, 96), plantas.get_size())
+	_conferir("todas tem desenho no canteiro", plantas.get_size() == Vector2(23 * 32, 48), plantas.get_size())
 	est.respeito = 0
 	_conferir("sem respeito, so o Prensado", encomendas.tipos() == ["pacote"])
 	est.respeito = 80

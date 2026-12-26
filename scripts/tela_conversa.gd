@@ -20,6 +20,7 @@ const PAPO_NA_RUA := 0.8
 ## O que custa fazer as pazes com quem saiu bravo.
 const CORTESIA := 6_00
 
+@export var gente: Texture2D
 @export var pizzas: Texture2D
 
 var pizzaria: Pizzaria
@@ -526,7 +527,7 @@ func _desenhar_delegacia(canto: Vector2) -> void:
 	for i in rostos.size():
 		var papel := Rect2(quadro.position + Vector2(12 + i * 60, 22 + i % 2 * 3), Vector2(50, 60))
 		draw_rect(papel, Color("#f4f1e6"))
-		draw_texture_rect_region(Gente.RETRATOS, Rect2(papel.position + Vector2(5, 3), Vector2(40, 40)), Gente.rosto(rostos[i]))
+		draw_texture_rect_region(gente, Rect2(papel.position + Vector2(5, 3), Vector2(40, 40)), Rect2(rostos[i] * 128 + 2, 2, 28, 28))
 		_escrever(["R$ 50", "R$ 20", "R$ 5"][i], papel.position + Vector2(0, 56), 50, 10, Color("#a8442f"), HORIZONTAL_ALIGNMENT_CENTER, false)
 	var relogio := canto + Vector2(292, 56)
 	draw_circle(relogio, 25, COR_ESCURO)
@@ -561,7 +562,7 @@ func _desenhar_ligacao(canto: Vector2) -> void:
 	draw_rect(Rect2(canto + Vector2(0, 146), Vector2(258, 6)), Color("#8a4a34"))
 	draw_line(canto + Vector2(290, 0), canto + Vector2(236, CENA), COR_ESCURO, 7.0)
 	draw_line(canto + Vector2(290, 0), canto + Vector2(236, CENA), Color("#f4f1e6"), 3.0)
-	draw_texture_rect_region(Gente.RETRATOS, Rect2(canto + Vector2(10, 32), Vector2(194, 218)), Gente.do_personagem(jogador.roupa))
+	draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(36, 70), Vector2(160, 180)), Rect2(0, 0, 32, 36))
 	# O fone no ouvido, com o fio
 	var fone := canto + Vector2(158, 116)
 	draw_arc(fone + Vector2(6, 74), 34.0, -PI * 0.6, PI * 0.5, 16, COR_ESCURO, 4.0)
@@ -575,7 +576,7 @@ func _desenhar_ligacao(canto: Vector2) -> void:
 func _desenhar_gente(canto: Vector2) -> void:
 	# Quem está falando balança um pouco
 	var balanca := 0.0 if _falou_tudo() else roundf(sin(_idade * 16.0)) * 2.0
-	draw_texture_rect_region(Gente.RETRATOS, Rect2(canto + Vector2(322, 6 + balanca), Vector2(217, 244)), Gente.retrato(_cliente.aparencia()))
+	draw_texture_rect_region(gente, Rect2(canto + Vector2(350, 22 + balanca), Vector2(160, 180)), Rect2(_cliente.aparencia() * 128, 0, 32, 36))
 	if not _na_rua and not Prisao.preso():
 		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, CENA - BALCAO)), Color("#7a4a2a"))
 		draw_rect(Rect2(canto + Vector2(0, BALCAO), Vector2(TAMANHO.x, 14)), Color("#b9793f"))
@@ -589,8 +590,7 @@ func _desenhar_gente(canto: Vector2) -> void:
 	if no_telefone:
 		_desenhar_ligacao(canto)
 	else:
-		var dele := Gente.do_personagem(jogador.roupa, true)
-		draw_texture_rect_region(Gente.RETRATOS, Rect2(canto + Vector2(18, CENA - 178), Vector2(248, 178)), Rect2(dele.position, Vector2(dele.size.x, 230)))
+		draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(canto + Vector2(50, CENA - 138), Vector2(192, 138)), Rect2(0, 44, 32, 23))
 	if _na_delegacia and Prisao.preso():
 		_desenhar_grade(canto)
 	if _fase == Pessoa.Fase.QUER_PEDIR and _cliente.suspeito and pizzaria.policial_no_salao():

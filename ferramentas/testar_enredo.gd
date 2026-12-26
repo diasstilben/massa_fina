@@ -398,4 +398,4 @@ func _testar_textos() -> void:
 		if fonte.get_multiline_string_size(m.dica + " (4 de 4)", HORIZONTAL_ALIGNMENT_LEFT, 300, 11).y > 34:
 			tortas.append(m.dica)
 	_conferir("textos das missoes cabem", tortas.is_empty(), tortas)
-	_conferir("todo mundo tem nome e desenho", load("res://scripts/falas.gd").NOMES.size() * 384 == load("res://arte/gente.png").get_width())
+	_conferir("todo mundo tem nome e desenho", load("res://scripts/falas.gd").NOMES.size() * 128 == load("res://arte/gente.png").get_width())

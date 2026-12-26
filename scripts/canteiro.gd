@@ -40,11 +40,6 @@ var _catadas := 0
 var chance_de_semente := 0.35
 
 
-func _ready() -> void:
-	# O desenho tem o dobro do tamanho em que aparece
-	texture_filter = TEXTURE_FILTER_LINEAR
-
-
 func _process(delta: float) -> void:
 	if fase == Fase.CRESCENDO:
 		_crescer(delta)
@@ -256,7 +251,7 @@ func _draw() -> void:
 	for quadro in quadros():
 		# Com sede, a planta vai perdendo a cor
 		var cor := Color.WHITE.lerp(Color("#b08a4a"), sede / SECA_MATA) if quadro > 2 else Color.WHITE
-		draw_texture_rect_region(desenhos, Rect2(-16, -32, 32, 48), Rect2(quadro * 64, 0, 64, 96), cor)
+		draw_texture_rect_region(desenhos, Rect2(-16, -32, 32, 48), Rect2(quadro * 32, 0, 32, 48), cor)
 	if com_sede():
 		desenhar_gota(self, Vector2(11, -20), 4.0)
 	if com_praga():

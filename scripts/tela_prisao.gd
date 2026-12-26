@@ -135,8 +135,7 @@ func _desenhar_camburao() -> void:
 	# Ele vai atrás da grade, olhando a rua
 	var janela := Rect2(onde.position + JANELA.position * ESCALA, JANELA.size * ESCALA)
 	draw_rect(janela, Color("#1d2230"))
-	var rosto := Gente.do_personagem(jogador.roupa)
-	draw_texture_rect_region(Gente.RETRATOS, Rect2(janela.position + Vector2(4, 2 + pulo), Vector2(80, 70)), Rect2(rosto.position + Vector2(32, 10), Vector2(256, 224)))
+	draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(janela.position + Vector2(8, 2 + pulo), Vector2(75, 70)), Rect2(3, 0, 27, 25))
 	draw_texture_rect_region(camburao, onde, Rect2(Vector2(quadro.x * (int(_idade * 12.0) % 4), 0), quadro))
 	# O giroflex pinta a rua
 	var vermelho := int(_idade * 7.0) % 2 == 0
@@ -157,7 +156,7 @@ func _desenhar_foto() -> void:
 			for x: float in [40.0, size.x - 110.0]:
 				_escrever("1,%d0" % (9 - i), Vector2(x, y - 5), 70, 17, Color("#59616e"), HORIZONTAL_ALIGNMENT_LEFT, false)
 	var meio := size.x / 2.0
-	draw_texture_rect_region(Gente.RETRATOS, Rect2(meio - 180, 74, 360, 405), Gente.do_personagem(jogador.roupa))
+	draw_texture_rect_region(jogador.roupas[jogador.roupa], Rect2(meio - 160, 96, 320, 440), Rect2(0, 0, 32, 44))
 	var placa := Rect2(meio - 128, 344, 256, 108)
 	_redondo(placa.grow(4), COR_ESCURO, 5)
 	_redondo(placa, Color("#23262f"), 4)

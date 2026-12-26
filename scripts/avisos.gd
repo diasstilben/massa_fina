@@ -31,6 +31,7 @@ const SONS := {"cliente:ruim": "errado", "queimada:ruim": "queimou", "policia:ru
 @export var itens: Texture2D
 @export var pizzas: Texture2D
 @export var dinheiro: Texture2D
+@export var gente: Texture2D
 @export var contatos: Texture2D
 
 ## Cada um: texto, icone, tom, fileira, de, tempo (quanto falta), idade e altura.
@@ -117,7 +118,7 @@ func _cartao(c: Dictionary, forca: float) -> void:
 	var x := 44.0
 	var y := 7.0
 	if c.de:
-		draw_texture_rect_region(contatos, Rect2(9, 7, 30, 30), Rect2(Celular.CONTATOS.find(c.de) * 96, 0, 96, 96), branco)
+		draw_texture_rect_region(contatos, Rect2(9, 7, 30, 30), Rect2(Celular.CONTATOS.find(c.de) * 32, 0, 32, 32), branco)
 		_escrever(c.de, Vector2(x, 17), LARGURA - 96, 12, Color(tom.lightened(0.35), forca))
 		_tecla("C", "ler", forca)
 		y = 21.0
@@ -149,10 +150,10 @@ func _icone(icone: String, onde: Rect2, cor: Color) -> void:
 	elif icone in ["limpo", "sujo"]:
 		draw_texture_rect_region(dinheiro, onde.grow(-3), Rect2(48 if icone == "limpo" else 72, 0, 24, 24), cor)
 	elif icone in ["policia", "cliente"]:
-		# Só o rosto
-		draw_texture_rect_region(Gente.RETRATOS, onde, Gente.rosto(Gente.CIVIS if icone == "policia" else 0), cor)
+		# Só o rosto, do primeiro quadro da pessoa
+		draw_texture_rect_region(gente, onde, Rect2((Gente.CIVIS if icone == "policia" else 0) * 128 + 2, 2, 28, 28), cor)
 	elif icone.begins_with("gente:"):
-		draw_texture_rect_region(Gente.RETRATOS, onde, Gente.rosto(int(icone.get_slice(":", 1))), cor)
+		draw_texture_rect_region(gente, onde, Rect2(int(icone.get_slice(":", 1)) * 128 + 2, 2, 28, 28), cor)
 	elif Itens.LISTA.has(icone):
 		draw_texture_rect_region(itens, onde, Itens.regiao(icone), cor)
 	else:

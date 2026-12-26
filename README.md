@@ -1,8 +1,8 @@
 # Massa Fina
 
-Jogo 2D feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
+Jogo 2D em pixel art feito na Godot. Em cima, uma pizzaria de bairro. Embaixo, num bunker, uma plantação que ninguém pode descobrir. Toque os dois negócios e despiste a polícia.
 
-![Tela inicial à noite: a pizzaria acesa na rua, o bunker com quatro plantas embaixo e um baseado aceso no lugar do I de Fina](prints/inicio.webp)
+![Tela inicial, com a pizzaria em cima, o bunker embaixo e um baseado aceso no lugar do I de Fina](prints/inicio.webp)
 
 O jogo está no começo: já dá para conversar com os clientes, assar pizza, cuidar da plantação, entregar encomendas, fugir da revista, comprar pelo celular, aumentar a loja e ir preso. As ideias e os próximos passos estão no [roteiro](ROTEIRO.md).
 

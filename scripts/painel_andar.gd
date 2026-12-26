@@ -29,11 +29,6 @@ var fornos: Array[Forno] = []
 var bunker: Bunker
 
 
-func _ready() -> void:
-	# As plantas e as pizzas aparecem menores do que o desenho
-	texture_filter = TEXTURE_FILTER_LINEAR
-
-
 func _process(_delta: float) -> void:
 	queue_redraw()
 
@@ -78,7 +73,7 @@ func _do_bunker() -> void:
 			continue
 		for quadro in c.quadros():
 			# Só a parte de cima do canteiro, para caber
-			draw_texture_rect_region(plantas, Rect2(area.position + Vector2(6, 1), Vector2(26, 32)), Rect2(quadro * 64, 2, 64, 80), Color("#6a6488") if escuro else Color.WHITE)
+			draw_texture_rect_region(plantas, Rect2(area.position + Vector2(6, 1), Vector2(26, 32)), Rect2(quadro * 32, 1, 32, 40), Color("#6a6488") if escuro else Color.WHITE)
 		if c.fase == Canteiro.Fase.CRESCENDO:
 			_barra(area, c.quanto_cresceu(), COR_BOM)
 		if c.com_sede():

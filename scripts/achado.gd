@@ -15,7 +15,7 @@ static func novo(onde: Vector2, qual: String, dica_dele: String, pegar: Callable
 	a.texto = dica_dele
 	a.ao_pegar = pegar
 	a.z_index = 2
-	a.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var forma := RectangleShape2D.new()
 	forma.size = Vector2(56, 56)
 	var corpo := CollisionShape2D.new()

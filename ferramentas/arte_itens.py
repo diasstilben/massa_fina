@@ -1,7 +1,5 @@
 """Desenhos dos itens, 32x32 cada, lado a lado. Uso: python arte_itens.py <pasta_arte>
 Cada item de scripts/itens.gd tem aqui uma funcao com o mesmo nome; a ordem vem de la."""
-import math
-import random
 import re
 import sys
 from pathlib import Path
@@ -473,6 +471,33 @@ def bigode(d):
     d.arc((16, 10, 28, 20), 30, 120, fill="#7a5442")
 
 
+def sementes(d, base, luz, risco):
+    for x, y in ((5, 15), (17, 17), (11, 5)):
+        d.ellipse((x, y, x + 9, y + 11), fill=base)
+        d.ellipse((x + 2, y + 2, x + 5, y + 6), fill=luz)
+        d.line((x + 7, y + 3, x + 5, y + 9), fill=risco)
+
+
+def semente(d):
+    sementes(d, "#5a9a3f", "#b4e08a", "#2f5f26")
+
+
+def semente_soltinho(d):
+    sementes(d, "#8cc46a", "#dcf5c0", "#4d7a3a")
+
+
+def semente_gorila(d):
+    sementes(d, "#6d3fa8", "#c9a2f5", "#2c1a48")
+
+
+def semente_flor(d):
+    sementes(d, "#2f6b3a", "#74c07a", "#f0802c")
+
+
+def semente_gringa(d):
+    sementes(d, "#d9a62e", "#fff0a0", "#8a6414")
+
+
 def muda(d):
     # Saquinho preto de viveiro, com a planta ainda pequena
     d.polygon([(10, 19), (22, 19), (21, 29), (11, 29)], fill="#2f3340")
@@ -487,140 +512,77 @@ def muda(d):
     d.line((16, 14, 24, 10), fill="#a5e07c")
 
 
-# --- o que sai do bunker: desenhado 8 vezes maior e reduzido, para parecer de verdade ---
-G = 8
-# folha, luz, sombra e pistilo de cada planta, da mais fraca para a melhor
-ERVAS = {
-    "": ((112, 116, 62), (158, 152, 92), (62, 58, 34), (120, 84, 46)),
-    "_soltinho": ((98, 140, 62), (156, 190, 96), (50, 78, 36), (190, 130, 60)),
-    "_flor": ((70, 142, 66), (150, 208, 118), (34, 76, 40), (232, 146, 56)),
-    "_gringa": ((104, 168, 88), (206, 234, 168), (48, 96, 54), (250, 140, 40)),
-    "_gorila": ((112, 62, 158), (196, 146, 236), (54, 28, 86), (244, 150, 70)),
-}
+def folha(d):
+    d.line((16, 31, 16, 22), fill="#3c6b2c", width=2)
+    d.polygon([(16, 1), (24, 8), (27, 16), (23, 23), (16, 26), (9, 23), (5, 16), (8, 8)], fill="#4f9a3a")
+    d.polygon([(16, 1), (8, 8), (5, 16), (9, 23), (16, 26)], fill="#6db850")
+    d.line((16, 4, 16, 25), fill="#b4e08a")
+    for y in (10, 15, 20):
+        d.line((16, y + 2, 10, y - 1), fill="#b4e08a")
+        d.line((16, y + 2, 22, y - 1), fill="#8ed06a")
 
 
-def tom(cor, k):
-    return tuple(max(0, min(255, round(c * k))) for c in cor) + (255,)
+def folha_soltinho(d):
+    d.line((16, 31, 16, 20), fill="#4d7a3a", width=2)
+    for q in ([(16, 1), (20, 9), (16, 19), (12, 9)], [(3, 6), (12, 10), (16, 20), (6, 16)], [(29, 6), (20, 10), (16, 20), (26, 16)], [(4, 23), (11, 18), (16, 21), (10, 26)], [(28, 23), (21, 18), (16, 21), (22, 26)]):
+        d.polygon(q, fill="#6fb35a")
+    for x, y in ((16, 3), (5, 8), (27, 8), (7, 23), (25, 23)):
+        d.line((16, 20, x, y), fill="#c9f0ac")
 
 
-def meio(a, b, q):
-    return tuple(round(x + (y - x) * q) for x, y in zip(a, b))
+def folha_gorila(d):
+    d.line((16, 31, 16, 20), fill="#3d2460", width=2)
+    for x, y in ((2, 9), (19, 9), (10, 1)):
+        d.ellipse((x, y, x + 11, y + 15), fill="#6d3fa8")
+        d.line((x + 5, y + 2, x + 5, y + 13), fill="#c9a2f5")
+    d.ellipse((12, 16, 19, 23), fill="#f08a3c")
+    d.point((15, 18), fill="#ffd0a0")
 
 
-def folhinha(d, x, y, ang, tam, cor):
-    """Folha de sete pontas."""
-    for n in range(7):
-        a = ang + math.radians((n - 3) * 32)
-        c = tam * (0.42, 0.68, 0.92, 1, 0.92, 0.68, 0.42)[n]
-        dx, dy = math.sin(a), -math.cos(a)
-        lado, volta = [], []
-        for p in range(11):
-            t = p / 10
-            w = c * 0.13 * math.sin(math.pi * t ** 0.75) * (1.0 if p % 2 else 0.72)
-            lado.append((x + dx * c * t + dy * w, y + dy * c * t - dx * w))
-            volta.append((x + dx * c * t - dy * w, y + dy * c * t + dx * w))
-        d.polygon(lado + volta[::-1], fill=tom(cor, 0.8 + 0.07 * n))
-        d.line((x, y, x + dx * c * 0.9, y + dy * c * 0.9), fill=tom(cor, 1.35), width=2)
+def folha_flor(d):
+    d.line((16, 31, 16, 20), fill="#26552f", width=2)
+    for x, y in ((3, 10), (18, 10), (10, 1)):
+        d.ellipse((x, y, x + 11, y + 14), fill="#2f7a3c")
+        d.line((x + 5, y + 2, x + 5, y + 12), fill="#7fd086")
+    d.ellipse((13, 17, 18, 22), fill="#f0802c")
+    d.point((15, 19), fill="#ffc48a")
 
 
-def botao(d, sorte, cx, base, topo, raio, cores, pelos):
-    """Uma flor: camadas de gominhos, de baixo para cima, com a luz vindo da esquerda."""
-    cor, luz, sombra, pistilo = cores
-    y = base
-    while y > topo:
-        t = (base - y) / (base - topo)
-        r = raio * (math.sin(math.pi * (0.22 + 0.74 * t)) ** 0.8)
-        for _ in range(int(9 + r / 5)):
-            x = cx + sorte.uniform(-1, 1) * r
-            k = 0.5 - (x - cx) / (2.4 * r + 1) + sorte.uniform(-0.18, 0.18)
-            c = meio(sombra, cor, min(1, k * 1.8)) if k < 0.55 else meio(cor, luz, min(1, (k - 0.55) * 1.7))
-            w = raio * sorte.uniform(0.16, 0.26)
-            yy = y + sorte.uniform(-4, 4)
-            d.ellipse((x - w, yy - w * 1.35, x + w, yy + w * 0.9), fill=tom(sombra, 0.8))
-            d.ellipse((x - w + 1.5, yy - w * 1.35, x + w - 1.5, yy + w * 0.6), fill=c + (255,))
-        y -= raio * 0.2
-    for _ in range(pelos):
-        t = sorte.random()
-        yy = base - (base - topo) * t
-        r = raio * (math.sin(math.pi * (0.22 + 0.74 * t)) ** 0.8)
-        x = cx + sorte.uniform(-1, 1) * r
-        dx, dy = sorte.uniform(-9, 9), sorte.uniform(-10, 2)
-        d.line((x, yy, x + dx * 0.6, yy + dy, x + dx, yy + dy * 0.7), fill=pistilo + (255,), width=3)
-    for _ in range(pelos * 2):  # resina
-        t = sorte.random()
-        x = cx + sorte.uniform(-0.8, 0.8) * raio * (math.sin(math.pi * (0.22 + 0.74 * t)) ** 0.8)
-        yy = base - (base - topo) * t
-        d.ellipse((x - 1.5, yy - 1.5, x + 1.5, yy + 1.5), fill=tom(luz, 1.25))
+def folha_gringa(d):
+    d.line((16, 31, 16, 22), fill="#5d7a26", width=2)
+    d.polygon([(16, 1), (21, 9), (29, 11), (24, 18), (25, 26), (16, 23), (7, 26), (8, 18), (3, 11), (11, 9)], fill="#e2b83a")
+    d.polygon([(16, 5), (20, 11), (25, 13), (21, 18), (22, 23), (16, 20), (10, 23), (11, 18), (7, 13), (12, 11)], fill="#8fbf45")
+    d.line((16, 7, 16, 20), fill="#f0f7b0")
 
 
-def fino(nome):
-    coisa, _, tipo = nome.partition("_")
-    tipo = "_" + tipo if tipo else ""
-    cores = ERVAS[tipo]
-    cor, luz, sombra, pistilo = cores
-    sorte = random.Random(nome)
-    im = Image.new("RGBA", (32 * G, 32 * G), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    if coisa == "semente":
-        folhinha(d, 128, 150, 0, 128, meio(cor, luz, 0.2))
-        for x, y in ((72, 176), (180, 182), (126, 204)):
-            d.ellipse((x - 34, y - 42, x + 34, y + 42), fill=(66, 44, 28, 255))
-            d.ellipse((x - 30, y - 39, x + 28, y + 36), fill=(150, 116, 78, 255))
-            for _ in range(16):
-                a, r = sorte.uniform(0, 6.3), sorte.uniform(4, 25)
-                px, py = x + math.cos(a) * r, y + math.sin(a) * r * 1.2
-                d.line((px, py, px + sorte.uniform(-9, 9), py + sorte.uniform(4, 14)), fill=(84, 56, 34, 255), width=4)
-            d.ellipse((x - 20, y - 28, x - 5, y - 6), fill=(214, 184, 140, 255))
-    elif coisa == "folha":
-        if tipo == "":  # um pedaco do tijolo, com galho e tudo
-            d.polygon([(28, 104), (128, 60), (232, 96), (226, 176), (124, 222), (32, 178)], fill=tom(sombra, 1))
-            d.polygon([(28, 104), (128, 60), (232, 96), (124, 142)], fill=tom(cor, 1.12))
-            d.polygon([(28, 104), (124, 142), (124, 222), (32, 178)], fill=tom(cor, 0.86))
-            for _ in range(420):
-                x, y = sorte.uniform(34, 224), sorte.uniform(70, 212)
-                if im.getpixel((int(x), int(y)))[3]:
-                    c = sorte.choice((luz, cor, sombra, pistilo, (150, 122, 70)))
-                    d.line((x, y, x + sorte.uniform(-13, 13), y + sorte.uniform(-6, 6)), fill=tom(c, sorte.uniform(0.7, 1.1)), width=4)
-            d.line((150, 78, 214, 40), fill=(122, 104, 62, 255), width=8)
-        elif tipo == "_soltinho":  # ja dichavado, num montinho
-            for n in range(900):
-                t = sorte.random() ** 0.6
-                x = 128 + sorte.gauss(0, 1) * 44 * (0.35 + t)
-                y = 78 + t * 128 + sorte.uniform(-8, 8)
-                if abs(x - 128) > 20 + t * 88:
-                    continue
-                k = 0.95 - (x - 128) / 260 + sorte.uniform(-0.3, 0.3)
-                w = sorte.uniform(4, 10)
-                d.ellipse((x - w, y - w * 0.7, x + w, y + w * 0.7), fill=tom(sorte.choice((cor, cor, luz, sombra, pistilo)), k))
-        else:
-            for a in (-1.25, 1.2, -2.0, 2.05):
-                folhinha(d, 128, 176, a, 92, meio(cor, sombra, 0.25))
-            d.line((128, 210, 124, 250), fill=tom(sombra, 1.3), width=12)
-            raio = {"_flor": 58, "_gringa": 62, "_gorila": 72}[tipo]
-            for x, b, t, r in ((86, 206, 116, raio * 0.6), (172, 206, 122, raio * 0.6), (128, 218, 12, raio)):
-                botao(d, sorte, x, b, t, r, cores, {"_flor": 26, "_gringa": 46, "_gorila": 30}[tipo])
-    else:  # pacote de papel pardo com a fita da cor da planta
-        d.polygon([(20, 88), (92, 48), (236, 72), (238, 168), (166, 216), (22, 184)], fill=(92, 62, 36, 255))
-        d.polygon([(20, 88), (92, 48), (236, 72), (166, 116)], fill=(214, 172, 118, 255))
-        d.polygon([(20, 88), (166, 116), (166, 216), (22, 184)], fill=(178, 134, 84, 255))
-        d.polygon([(166, 116), (236, 72), (238, 168), (166, 216)], fill=(132, 94, 56, 255))
-        for _ in range(26):
-            x, y = sorte.uniform(28, 150), sorte.uniform(108, 192)
-            d.line((x, y, x + sorte.uniform(-14, 14), y + sorte.uniform(-12, 12)), fill=(150, 108, 66, 255), width=2)
-        f = meio(cor, luz, 0.25) if tipo else (150, 128, 74)
-        d.polygon([(82, 100), (108, 105), (108, 204), (82, 198)], fill=tom(f, 1.0))
-        d.polygon([(82, 100), (108, 105), (178, 62), (152, 58)], fill=tom(f, 1.25))
-        d.polygon([(20, 124), (166, 154), (166, 178), (20, 146)], fill=tom(f, 0.92))
-        d.polygon([(166, 154), (238, 108), (238, 130), (166, 178)], fill=tom(f, 0.66))
-        d.line((20, 88, 166, 116, 236, 72), fill=(238, 204, 152, 255), width=3)
-    pequeno = im.resize((32, 32), Image.LANCZOS)
-    # Contorno fino e escuro, para destacar em cima de qualquer fundo
-    alfa = pequeno.getchannel("A")
-    fora = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    for x, y in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        fora.paste((28, 20, 24, 255), (x, y), alfa)
-    fora.alpha_composite(pequeno)
-    quadros.append(fora)
+def embrulho(d, fita, luz):
+    d.rectangle((4, 8, 27, 26), fill="#b88a55")
+    d.rectangle((4, 8, 27, 10), fill="#d6ac78")
+    d.rectangle((4, 15, 27, 18), fill=fita)
+    d.rectangle((14, 8, 17, 26), fill=fita)
+    d.line((4, 15, 27, 15), fill=luz)
+    d.line((14, 8, 14, 26), fill=luz)
+    d.line((5, 24, 12, 20), fill="#8f6636")
+
+
+def pacote(d):
+    embrulho(d, "#4f9a3a", "#8ed06a")
+
+
+def pacote_soltinho(d):
+    embrulho(d, "#dfeccb", "#ffffff")
+
+
+def pacote_gorila(d):
+    embrulho(d, "#6d3fa8", "#c9a2f5")
+
+
+def pacote_flor(d):
+    embrulho(d, "#e0702c", "#ffc48a")
+
+
+def pacote_gringa(d):
+    embrulho(d, "#e2b83a", "#fff0a0")
 
 
 def nota_falsa(d):
@@ -745,10 +707,7 @@ def pasta(d):
 texto = (Path(__file__).parent.parent / "scripts" / "itens.gd").read_text(encoding="utf-8")
 nomes = re.findall(r'^\t"(\w+)": \{"tipo"', texto, re.M)
 for nome in nomes:
-    if re.match("(semente|folha|pacote)(_|$)", nome):
-        fino(nome)
-    else:
-        comida(globals()[nome])
+    comida(globals()[nome])
 folha_toda = Image.new("RGBA", (32 * len(quadros), 32), (0, 0, 0, 0))
 for n, q in enumerate(quadros):
     folha_toda.paste(q, (n * 32, 0))

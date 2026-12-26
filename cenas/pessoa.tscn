@@ -17,8 +17,7 @@ pizzas = ExtResource("2_k6xjv")
 itens = ExtResource("3_q4tsi")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=321039522]
-position = Vector2(0, -22)
-scale = Vector2(0.4, 0.4)
+position = Vector2(0, -18)
 texture = ExtResource("4_kfhms")
 hframes = 100
 vframes = 4
@@ -30,6 +29,5 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_xyqvu")
 
 [node name="Balao" type="Node2D" parent="." unique_id=1514519438]
-position = Vector2(0, -8)
 z_index = 5
 material = SubResource("CanvasItemMaterial_2cx40")

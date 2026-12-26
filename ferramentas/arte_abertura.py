@@ -124,7 +124,7 @@ def inauguracao():
         d.line((x + 4, y + 9, x + 4, CHAO), fill="#e8e2d6")
         d.ellipse((x, y, x + 8, y + 10), fill=c)
         d.point((x + 2, y + 3), fill="#ffffff")
-    im.alpha_composite(Image.open(pasta / "jogador.png").convert("RGBA").crop((0, 0, 96, 132)).resize((32, 44), Image.LANCZOS), (129, 72))
+    im.alpha_composite(Image.open(pasta / "jogador.png").convert("RGBA").crop((0, 0, 32, 44)), (129, 72))
     return im
 
 
@@ -144,7 +144,7 @@ def as_moscas():
     azulejo(im, "vaso", 2, 24)
     azulejo(im, "m_papel", 92, 92)
     # O dono, debrucado no balcao
-    im.alpha_composite(Image.open(pasta / "jogador.png").convert("RGBA").crop((0, 0, 96, 132)).resize((32, 44), Image.LANCZOS), (244, 30))
+    im.alpha_composite(Image.open(pasta / "jogador.png").convert("RGBA").crop((0, 0, 32, 44)), (244, 30))
     for x in (222, 254):
         azulejo(im, "balcao", x, 56)
     azulejo(im, "caixa", 286, 56)

@@ -7,8 +7,9 @@ const TOPO := 88.0
 const LINHA := 44.0
 const RODAPE := 54.0
 
-## arte/hud.png, com o desenho das notas, e o rosto dele vem de Gente.RETRATOS.
+## arte/hud.png, com o desenho das notas, e arte/gente.png, com o rosto dele.
 @export var dinheiro: Texture2D
+@export var gente: Texture2D
 
 var policia: Policia
 var _policial: Pessoa
@@ -71,7 +72,7 @@ func _draw() -> void:
 	_redondo(Rect2(painel.position + Vector2(5, 35), Vector2(LARGURA - 10, painel.size.y - 40)), Color("#1c2436"), 9)
 	var rosto := Rect2(painel.position + Vector2(12, 41), Vector2(40, 40))
 	_redondo(rosto, Color("#4f6ea8"), 8)
-	draw_texture_rect_region(Gente.RETRATOS, rosto.grow(-3), _policial.rosto())
+	draw_texture_rect_region(gente, rosto.grow(-3), _policial.rosto())
 	var fala := Rect2(painel.position + Vector2(64, 45), Vector2(LARGURA - 76, 32))
 	draw_colored_polygon(PackedVector2Array([fala.position + Vector2(2, 10), fala.position + Vector2(-8, 17), fala.position + Vector2(2, 23)]), Color("#f4f1e6"))
 	_redondo(fala, Color("#f4f1e6"), 8)

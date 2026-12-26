@@ -1,6 +1,7 @@
 """O que fica no bunker e o alcapao que leva ate ele. Uso: python arte_bunker.py <pasta_arte> [copia ampliada]
 
-As plantas (plantas.png) vem de arte_plantas_3d.gd."""
+plantas.png tem 23 quadros de 32x48: lugar sem canteiro, terra seca, terra molhada e
+as quatro idades de cada uma das cinco plantas (que vao por cima da terra)."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -156,6 +157,47 @@ def lugar():
     return im
 
 
+# caule, folha, luz da folha, botao e luz do botao: Prensado, Soltinho, Flor, Gringa e Gorila Roxo
+TIPOS = [
+    ("#3c6b2c", "#4f9a3a", "#8ed06a", "#ef7fc0", "#ffd0ea"),
+    ("#4d7a3a", "#6fb35a", "#b8e69a", "#f4f1e0", "#ffffff"),
+    ("#26552f", "#2f7a3c", "#5fb866", "#f0802c", "#ffc48a"),
+    ("#5d7a26", "#7fb03a", "#c4e272", "#f2c02c", "#fff0a0"),
+    ("#3d2460", "#6d3fa8", "#b98cf0", "#f08a3c", "#ffd0a0"),
+]
+REDONDAS = (2, 4)  # folha larga; as outras sao de ponta
+
+
+def folha(d, x, y, lado, tam, tipo):
+    _, cor, luz, _, _ = TIPOS[tipo]
+    if tipo in REDONDAS:  # larga e redonda
+        d.ellipse((min(x, x + lado * tam), y - tam // 2 - 1, max(x, x + lado * tam), y + 2), fill=cor)
+    else:
+        d.polygon([(x, y), (x + lado * tam, y - tam // 2 - 1), (x + lado * (tam - 1), y + 1)], fill=cor)
+    d.line((x, y, x + lado * (tam - 1), y - tam // 2), fill=luz)
+
+
+def planta(tipo, idade):
+    im, d = novo(32, 48)
+    base = 32
+    altura = ((5, 12, 20, 27), (5, 11, 18, 25), (5, 10, 17, 23), (5, 13, 22, 29), (6, 13, 22, 29))[tipo][idade]
+    d.line((16, base, 16, base - altura), fill=TIPOS[tipo][0], width=2)
+    y = base - 3
+    while y > base - altura:
+        tam = max(3, min(4 + idade * 3 + (tipo in REDONDAS), (y - (base - altura)) // 2 + (5 if tipo in REDONDAS else 3)))
+        folha(d, 16, y, -1, tam, tipo)
+        folha(d, 17, y - 1, 1, tam, tipo)
+        y -= 4 if tipo in REDONDAS else 5
+    folha(d, 16, base - altura + 1, -1, 3 + idade, tipo)
+    folha(d, 17, base - altura + 1, 1, 3 + idade, tipo)
+    if idade == 3:  # os botoes mostram que esta no ponto
+        topo = base - altura - 2
+        for x, y in ((14, topo), (18, topo + 4), (9, topo + 11), (22, topo + 12), (12, topo + 18), (20, topo + 19)):
+            d.ellipse((x, y, x + 3, y + 3), fill=TIPOS[tipo][3])
+            d.point((x + 1, y + 1), fill=TIPOS[tipo][4])
+    return contornar(im)
+
+
 def bau_sementes():
     im, d = novo(32, 40)
     d.rounded_rectangle((2, 12, 29, 20), 3, fill="#4f8a45")
@@ -171,7 +213,11 @@ def bau_sementes():
     return contornar(im)
 
 
-tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "quadro_de_luz": quadro_de_luz()}
+plantas = [lugar(), terra("#6e4d36", "#8f6a4c", "#543824"), terra("#3f2a20", "#5b4030", "#2a1b15")] + [planta(t, i) for t in range(5) for i in range(4)]
+folha_p = Image.new("RGBA", (32 * len(plantas), 48), (0, 0, 0, 0))
+for n, q in enumerate(plantas):
+    folha_p.paste(q, (n * 32, 0))
+tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "quadro_de_luz": quadro_de_luz(), "plantas": folha_p}
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
 print(len(tudo), "desenhos do bunker")
@@ -182,4 +228,8 @@ if len(sys.argv) > 2:
     for nome in ("alcapao", "escada", "tanque", "mesa_embalar", "estante_bunker", "bau_sementes", "lavadora"):
         ver.paste(tudo[nome], (x, 4), tudo[nome])
         x += tudo[nome].width + 4
+    for n in range(len(plantas)):
+        if n > 2:
+            ver.paste(plantas[2 if n % 2 else 1], (n * 32 + 2, 76), plantas[2 if n % 2 else 1])
+        ver.paste(plantas[n], (n * 32 + 2, 76), plantas[n])
     ver.resize((ver.width * 2, ver.height * 2), Image.NEAREST).save(sys.argv[2])

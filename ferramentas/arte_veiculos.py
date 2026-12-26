@@ -318,7 +318,7 @@ for desenhar in (i_entrega, i_caixa, i_pedido, i_meta, i_perigo, i_dica, i_conta
 gente = Image.open(pasta / "gente.png").convert("RGBA")
 for quem in (17, 18, 19):
     q = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    q.paste(gente.crop((quem * 384, 0, quem * 384 + 96, 90)).resize((32, 30), Image.LANCZOS), (0, 2))
+    q.paste(gente.crop((quem * 128, 0, quem * 128 + 32, 30)), (0, 2))
     icones.append(q)
 im, d = novo(32, 32)
 i_reforma(d)
