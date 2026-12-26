@@ -99,12 +99,14 @@ func _chegar(funcao: String) -> void:
 		p.ir_para(POSTO[funcao])
 
 
-## Acabou o turno, ou o emprego. O que estava na mão não some.
+## Acabou o turno, ou o emprego. O que estava na mão não some: a crua volta montada para
+## a geladeira, e o próximo a fazer esse sabor não gasta de novo.
 func _ir(funcao: String) -> void:
 	var t: Dictionary = _turno[funcao]
 	_turno.erase(funcao)
 	if t.passo == "assar":
-		pizzaria.pedidos.push_front(t.sabor)
+		Estado.montadas.append(t.sabor)
+		pizzaria.acertar_pedidos(t.sabor)
 	elif t.passo in ["servir", "levar", "devolver"]:
 		pizzaria.prontas.append(t.sabor)
 	t.quem.carregando = ""

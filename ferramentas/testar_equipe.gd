@@ -168,8 +168,12 @@ func _testar_cozinha_e_salao() -> void:
 	# No meio do servico, vai embora: o pedido nao se perde
 	c = await _cliente("frango")
 	await _ate(func() -> bool: return equipe._turno.cozinheiro.passo == "assar", 15)
+	var frango: int = est.quantos_tem("frango", est.despensa)
 	equipe._ir("cozinheiro")
 	_conferir("saiu no meio: o pedido volta para a fila", piz.pedidos == ["frango"], piz.pedidos)
+	_conferir("e a crua volta para a geladeira", est.montadas == ["frango"], est.montadas)
+	piz.separar_ingredientes()
+	_conferir("a mesma pizza nao gasta de novo", est.montadas.is_empty() and est.quantos_tem("frango", est.despensa) == frango, [est.montadas, frango])
 	piz.esvaziar()
 	await _quadros(3)
 	equipe.trabalhando("cozinheiro").position = Vector2(20.5, 12.5) * T
