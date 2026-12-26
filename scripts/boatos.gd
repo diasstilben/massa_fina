@@ -12,7 +12,7 @@ static func um() -> String:
 			lista.append("Aquele folgado do Marreco já manda em %d%% da praça." % roundi(Estado.rival))
 		if Estado.suspeita >= 45.0:
 			lista.append("Ouvi os cana falando da tua pizzaria. Se liga.")
-		if Relogio.dia_da_semana() == "Qui" and Estado.contadores.get("especial", 0) >= Propina.VENDAS:
+		if Relogio.dia_da_semana() == "Quinta" and Estado.contadores.get("especial", 0) >= Propina.VENDAS:
 			lista.append("Amanhã o Cabo Nunes passa catando o cafezinho.")
 	var amanha := Calendario.do_dia(Relogio.dia() + 1)
 	if amanha:

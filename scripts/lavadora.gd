@@ -59,7 +59,7 @@ func dica() -> String:
 	if pronta():
 		return "E: pegar %s limpos" % Estado.em_reais(limpo_de(valor))
 	if lavando():
-		return "Lavando... %d s" % ceili(resta)
+		return "Lavando... %d segundos" % ceili(resta)
 	return "E: lavar dinheiro"
 
 

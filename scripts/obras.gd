@@ -95,10 +95,10 @@ static func efeito(obra: String) -> String:
 	var agora := fator(obra, n)
 	var depois := fator(obra, n + 1)
 	match obra:
-		"forno": return "Assa em %s s (hoje %s)" % [curto(Forno.TEMPO_PARA_ASSAR * depois), curto(Forno.TEMPO_PARA_ASSAR * agora)]
+		"forno": return "Assa em %s segundos (hoje %s)" % [curto(Forno.TEMPO_PARA_ASSAR * depois), curto(Forno.TEMPO_PARA_ASSAR * agora)]
 		"receita": return "Pizza a +%d%% (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
 		"fama": return "+%d%% de clientes (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
-		"irrigacao": return "Água dura %d s (hoje %d)" % [roundi(Canteiro.AGUA_DURA * depois), roundi(Canteiro.AGUA_DURA * agora)]
+		"irrigacao": return "Dura %d segundos (hoje %d)" % [roundi(Canteiro.AGUA_DURA * depois), roundi(Canteiro.AGUA_DURA * agora)]
 		"estufa": return "+%d%% de pressa (hoje +%d%%)" % [roundi((1.0 / depois - 1.0) * 100), roundi((1.0 / agora - 1.0) * 100)]
 		"contador": return "+%d%% de espaço (hoje +%d%%)" % [roundi((depois - 1.0) * 100), roundi((agora - 1.0) * 100)]
 		"lavadora": return "Lava %s (hoje %s)" % [Estado.em_reais(roundi(Lavadora.CAPACIDADE * depois / 10_00) * 10_00).trim_suffix(",00"), Estado.em_reais(Lavadora.capacidade()).trim_suffix(",00")]

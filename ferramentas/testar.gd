@@ -215,9 +215,9 @@ func _rodar() -> void:
 	await _quadros(2)
 	_conferir("noite: escuro e postes acesos", cena.get_node("Ambiente").color.get_luminance() < claro * 0.5 and poste.visible and poste.energy > 0.5 and forno.energy > forno_de_dia, [claro, poste.energy])
 	rel.avancar(150)
-	_conferir("avisa as horas e o dia novo", horas == [23, 0, 1] and dias == [2] and rel.dia() == 2 and rel.dia_da_semana() == "Ter", [horas, dias, rel.texto()])
+	_conferir("avisa as horas e o dia novo", horas == [23, 0, 1] and dias == [2] and rel.dia() == 2 and rel.dia_da_semana() == "Terça", [horas, dias, rel.texto()])
 	rel.avancar(1440 * 6)
-	_conferir("a semana da a volta", rel.dia() == 8 and rel.dia_da_semana() == "Seg")
+	_conferir("a semana da a volta", rel.dia() == 8 and rel.dia_da_semana() == "Segunda")
 	await _testar_bau(cena, est)
 	await _testar_celular(cena, est)
 	_conferir("hud na tela", cena.get_node("Tela/Hud").icones != null)
@@ -338,20 +338,19 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	var extrato: int = est.extrato.size()
 	await _segurar(KEY_E, 2)
 	_conferir("celular: sem dinheiro nao compra", est.a_caminho("cerveja") == 1 and est.dinheiro_limpo == 4_00, tela.recado)
-	_conferir("celular: a loja conta o que esta a caminho", tela._oferta_de_item("cerveja").tem == "vem 1", tela._oferta_de_item("cerveja").tem)
+	_conferir("celular: a loja conta o que esta a caminho", tela._oferta_de_item("cerveja").tem == "1 a caminho", tela._oferta_de_item("cerveja").tem)
 	est.compras.clear()
-	# A grade: D vai para o lado, S desce uma fileira
-	await _segurar(KEY_D, 1)
 	await _segurar(KEY_S, 1)
-	_conferir("celular: anda pela grade", tela.escolhido == 4, tela.escolhido)
-	for i in 12:
-		await _segurar(KEY_S, 1)
+	await _segurar(KEY_S, 1)
+	_conferir("celular: anda pela lista", tela.escolhido == 2, tela.escolhido)
 	var total: int = tela._ofertas().size()
-	_conferir("celular: rola ate o fim", tela.escolhido / 3 == (total - 1) / 3 and tela._linha(tela.escolhido).end.y <= tela._conteudo().end.y - tela.DETALHE, [tela.escolhido, total])
+	for i in total:
+		await _segurar(KEY_S, 1)
+	_conferir("celular: rola ate o fim", tela.escolhido == total - 1 and tela._linha(tela.escolhido).end.y <= tela._conteudo().end.y - tela.DETALHE, [tela.escolhido, total])
 	await _segurar(KEY_Q, 1)
 	_conferir("celular: Q troca de aba", tela._secao == 1 and tela.escolhido == 0 and tela._rolagem == 0)
 	await _segurar(KEY_A, 1)
-	_conferir("celular: passar da beirada troca de aba", tela._secao == 0)
+	_conferir("celular: para o lado troca de aba", tela._secao == 0)
 	await _clicar(tela, tela._aba(2).get_center())
 	_conferir("celular: clicar na aba", tela._secao == 2)
 	var cabem := true
@@ -360,10 +359,15 @@ func _testar_celular(cena: Node, est: Node) -> void:
 		for s in tela.SECOES[loja].size():
 			tela._abrir_secao(s)
 			for o: Dictionary in tela._ofertas():
-				var altura: float = ThemeDB.fallback_font.get_multiline_string_size(o.texto, HORIZONTAL_ALIGNMENT_LEFT, 276, 11).y
-				if altura > 32 or tela._largura(o.trava if o.trava else o.nota, 11) > 276 or tela._largura(o.nome, 14) > 260:
+				# Tudo inteiro: até duas linhas de nome, duas de nota e duas de explicação
+				var nome: String = tela._nome_na_lista(o)
+				var nota: String = o.trava if o.trava else o.nota
+				var linhas_do_nome: int = Texto.quantas_linhas(nome, tela.LARGURA_DO_NOME, 13)
+				var linhas_da_nota: int = Texto.quantas_linhas(nota, tela.LARGURA_DO_NOME, 11)
+				if Texto.quantas_linhas(o.texto, 276, 12) > 2 or linhas_do_nome + linhas_da_nota > 3 or tela._largura(o.tem, 11) > 82 \
+						or Array(nome.split(" ")).any(func(p: String) -> bool: return tela._largura(p, 13) > tela.LARGURA_DO_NOME):
 					cabem = false
-					print("nao cabe: ", o.nome, " ", altura)
+					print("nao cabe: ", o.nome, " | ", nota, " | ", o.texto)
 	_conferir("celular: textos dos produtos cabem", cabem)
 	tela.abrir_em(0)
 
@@ -381,11 +385,26 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	await _segurar(KEY_E, 2)
 	_conferir("celular: ate o ilegal se compra com dinheiro limpo", est.a_caminho("semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 5_00, tela.recado)
 	est.dinheiro_limpo = 500_00
-	await _segurar(KEY_D, 1)
+	await _segurar(KEY_S, 1)
 	await _segurar(KEY_E, 2)
 	_conferir("celular: semente boa so com respeito", est.a_caminho("semente_flor") == 0 and "respeito" in tela.recado, tela.recado)
 	est.dinheiro_limpo = 4_00
 	_conferir("banco: a compra aparece no extrato", est.extrato.size() == extrato + 1)
+	# Os dois botoes do corre ficam lado a lado, e a aba so troca depois do ultimo
+	est.encomenda = {"item": "pacote", "quantos": 1, "ponto": "na praça", "fechada": false, "ate": root.get_node("Relogio").minutos + 90.0, "paga": 50_00}
+	tela._abrir_secao(0)
+	await _segurar(KEY_D, 1)
+	_conferir("celular: D vai para Deixar passar", tela._secao == 0 and tela.escolhido == 1, [tela._secao, tela.escolhido])
+	await _segurar(KEY_D, 1)
+	_conferir("celular: e depois troca de aba", tela._secao == 1 and tela.escolhido == 0, [tela._secao, tela.escolhido])
+	est.encomenda = {}
+	var carga: GDScript = load("res://scripts/carga.gd")
+	cabem = Texto.quantas_linhas(carga.resumo(), 272, 11) <= 3
+	for ponto: String in carga.PONTOS:
+		est.carga = {"tipo": "caminhao", "ponto": ponto, "pedem": 20, "levou": 10, "valor": 0, "de": root.get_node("Relogio").minutos + 1440.0, "ate": root.get_node("Relogio").minutos + 1740.0}
+		cabem = cabem and Texto.quantas_linhas(carga.resumo(), 272, 11) <= 3
+	_conferir("celular: o corre grande cabe na ficha", cabem, carga.resumo())
+	est.carga = {}
 	await _segurar(KEY_ESCAPE, 2)
 	await _clicar(tela, tela._app(4).get_center())
 	_conferir("celular: lanterna acende", j.lanterna_acesa())

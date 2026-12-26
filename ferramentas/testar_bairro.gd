@@ -177,7 +177,7 @@ func _testar_dias() -> void:
 	var feira: Node2D = cena.get_node("Feira")
 	rel.minutos = 6 * 1440.0 + 9 * 60
 	await _ir(47.8, 33.2)
-	_conferir("domingo de manha tem barraca", rel.dia_da_semana() == "Dom" and _dica() == "E: comprar na feira" and cena.lugar_em(j.position) == "Praça", _dica())
+	_conferir("domingo de manha tem barraca", rel.dia_da_semana() == "Domingo" and _dica() == "E: comprar na feira" and cena.lugar_em(j.position) == "Praça", _dica())
 	_conferir("pela metade do preco", feira.preco("queijo") == load("res://scripts/itens.gd").LISTA.queijo.preco / 2, feira.preco("queijo"))
 	rel.minutos = 6 * 1440.0 + 15 * 60
 	await _quadros(3)

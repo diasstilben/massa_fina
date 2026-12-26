@@ -174,7 +174,7 @@ func _testar_propina() -> void:
 	est.suspeita = 30.0
 	rel.minutos = 3 * 1440.0 - 1
 	rel.avancar(2)
-	_conferir("quinta-feira, o Paulinho avisa", rel.dia_da_semana() == "Qui" and not propina._devida, rel.dia_da_semana())
+	_conferir("quinta-feira, o Paulinho avisa", rel.dia_da_semana() == "Quinta" and not propina._devida, rel.dia_da_semana())
 	rel.minutos = 4 * 1440.0 - 1
 	rel.avancar(2)
 	_conferir("sexta e dia de cafezinho", propina._devida)

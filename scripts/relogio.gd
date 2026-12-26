@@ -8,7 +8,7 @@ signal novo_dia(dia: int)
 
 const MINUTOS_POR_SEGUNDO := 1.2
 const MINUTOS_DO_DIA := 1440
-const SEMANA: Array[String] = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+const SEMANA: Array[String] = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 
 ## O jogo começa às 9h de uma segunda, e é a hora em que ele acorda.
 const INICIO := 9 * 60.0

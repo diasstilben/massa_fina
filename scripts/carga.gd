@@ -78,6 +78,19 @@ static func vai_embora() -> String:
 	return _as(Estado.carga.ate)
 
 
+## Para o celular: o que está marcado ou o que falta para o Paulinho chamar.
+static func resumo() -> String:
+	if tem():
+		var dia := "Hoje" if Estado.carga.de < Relogio.dia() * 1440.0 else "Amanhã"
+		return "%s às %s tem %s %s. Já foram %d de %d pacotes." % [dia, _as(Estado.carga.de), nome(), Estado.carga.ponto, Estado.carga.levou, Estado.carga.pedem]
+	if Estado.nivel_de_respeito() < TIPOS.carro.nivel:
+		return "Um carro leva até %d pacotes de uma vez. O Paulinho só chama quem já é %s." % [TIPOS.carro.leva[1], Estado.NIVEIS[TIPOS.carro.nivel][1]]
+	var faltam_entregas: int = ENCOMENDAS_ANTES - Estado.contadores.get("encomenda", 0)
+	if faltam_entregas > 0:
+		return "Entregue mais %d dos corres pequenos e o Paulinho te chama." % faltam_entregas
+	return "Nenhum marcado. O Paulinho avisa no Zipzop um dia antes."
+
+
 ## Já está na rua, esperando?
 func encostado() -> bool:
 	return tem() and _parou

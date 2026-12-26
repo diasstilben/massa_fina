@@ -16,9 +16,9 @@ const BARRA := 22.0 # a da hora e da bateria
 const PE := 14.0 # onde fica o risco de voltar para o início
 const TITULO := 42.0
 const ABAS := 30.0
-const PRODUTO := Vector2(98, 127)
-const DETALHE := 112.0
-const COLUNAS := 3
+const PRODUTO := 69.0 # a altura de cada linha das lojas
+const DETALHE := 92.0
+const LARGURA_DO_NOME := 122.0
 const COLUNAS_DO_INICIO := 4
 const ABRIR := 0.14 # segundos para o aplicativo crescer do ícone até a tela toda
 const DEMORA_DA_RESPOSTA := 2.5
@@ -30,7 +30,7 @@ const MAXIMO_DO_BALAO := 206.0
 const LINHAS_DA_COMANDA := 8
 
 ## Na ordem de arte/apps.png.
-const APPS: Array[String] = ["Zipzop", "Feirão", "Paulinho 24h", "Banco", "Lanterna", "Ajuda", "Metas", "Obras"]
+const APPS: Array[String] = ["Zipzop", "Feirão", "Paulinho 24 Horas", "Banco", "Lanterna", "Ajuda", "Metas", "Obras"]
 const DO_ZE := 2
 const DA_LANTERNA := 4
 ## Na ordem de arte/contatos.png.
@@ -95,7 +95,7 @@ const MENSAGENS_DO_ZE := [
 	["especial", 2, "Tenho umas semente muito mais braba, mas só passo pra quem tem respeito. Vende, entrega e teu nome vai subindo.",
 		[["Como eu ganho respeito?", "Encomenda na hora certa. É o que mais conta na rua.", 0], ["Deixa comigo.", "Assim que eu gosto, cria.", 0]]],
 	["especial", 4, "Visão de amigo: mete um cadeado na porta dos fundos. E deixa sempre uns duzentos do sujo separado pros cana.",
-		[["Valeu pelo toque.", "Tmj. Agora apaga essa conversa, doido.", 0], ["E se ele não aceitar?", "Todo mundo aceita, pô. Uns só fazem charme.", 0]]],
+		[["Valeu pelo toque.", "Tamo junto. Agora apaga essa conversa, doido.", 0], ["E se ele não aceitar?", "Todo mundo aceita, pô. Uns só fazem charme.", 0]]],
 	["encomenda", 2, "Vai rodar com pacote na rua? Joga uma caixa de pizza na mochila. Quem é que desconfia de entregador?",
 		[["Genial.", "Eu sei, eu sei. Sou brabo.", 0], ["E se me pararem?", "Fala que é orégano, sei lá. Correr não dá.", 0]]],
 	["lavar", 2, "Não vai com muita sede na lavagem, não. Quanto mais pizza tu vender, mais dá pra lavar sem ninguém crescer o olho.",
@@ -121,7 +121,7 @@ var encomendas: Encomendas
 
 var _tela := Tela.INICIO
 var _secao := 0
-## Nas lojas, em fileiras; nas conversas e no banco, em linhas.
+## Em linhas.
 var _rolagem := 0
 ## Quantas de MENSAGENS já foram para a fila, e quais das do Paulinho.
 var _recebidas := 0
@@ -330,19 +330,19 @@ func _oferta_de_item(item: String) -> Dictionary:
 	var tem := Estado.quantos_tem(item, destino) + (Estado.quantos_tem(item) if is_same(destino, Estado.bau) else 0)
 	var nota := Itens.efeito(item)
 	if dados.has("porcoes"):
-		nota = "vem %d" % dados.porcoes
+		nota = "vêm %d porções" % dados.porcoes
 	elif dados.tipo == "semente":
-		nota = "%s min, pacote %s" % [Obras.curto(Canteiro.tempo_de(item) / 60.0), Estado.em_reais(Estado.preco_do_pacote(Itens.LISTA[dados.folha].pacote))]
+		nota = "%s minutos, pacote a %s" % [Obras.curto(Canteiro.tempo_de(item) / 60.0), _curto(Estado.preco_do_pacote(Itens.LISTA[dados.folha].pacote))]
 	return {"id": item, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Estado.ja_tem(item) else dados.preco, "nota": nota, "fim": "Já tem",
 		"trava": "" if Estado.liberado(item) else "Só para %s" % Estado.NIVEIS[dados.respeito][1],
-		"tem": "vem %d" % Estado.a_caminho(item) if Estado.a_caminho(item) else "tem %d" % tem if tem else "", "folha": icones, "regiao": Itens.regiao(item)}
+		"tem": "%d a caminho" % Estado.a_caminho(item) if Estado.a_caminho(item) else "você tem %d" % tem if tem else "", "folha": icones, "regiao": Itens.regiao(item)}
 
 
 func _oferta_de_obra(obra: String) -> Dictionary:
 	var dados: Dictionary = Obras.LISTA[obra]
 	var antes := Obras.falta_antes(obra)
 	return {"id": obra, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Obras.no_maximo(obra) else Obras.preco(obra),
-		"trava": "Antes, faça: %s" % antes if antes else "", "nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra) if Obras.nivel(obra) and not dados.has("equipe") else "",
+		"trava": "Antes, faça: %s" % antes if antes else "", "nota": Obras.efeito(obra).replace(" (hoje", "\n(hoje"), "tem": "nível %d" % Obras.nivel(obra) if Obras.nivel(obra) and not dados.has("equipe") else "",
 		"fim": "Contratado" if dados.has("equipe") else "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
 
 
@@ -350,8 +350,8 @@ static func _da_para_pagar(oferta: Dictionary) -> bool:
 	return oferta.preco >= 0 and not oferta.trava and oferta.preco <= Estado.dinheiro_limpo
 
 
-func _fileiras_visiveis() -> int:
-	return int((_conteudo().size.y - TITULO - ABAS - DETALHE) / PRODUTO.y)
+func _linhas_visiveis() -> int:
+	return int((_conteudo().size.y - TITULO - ABAS - DETALHE) / PRODUTO)
 
 
 func _mover(x: int, y: int) -> void:
@@ -377,26 +377,19 @@ func _mover(x: int, y: int) -> void:
 			_rolagem = clampi(_rolagem + y, 0, maxi(Estado.extrato.size() - 1, 0))
 
 
-## Pela grade. Passando da beirada, troca de aba.
+## Para cima e para baixo na lista; para os lados, troca de aba. Os dois botões da
+## encomenda ficam lado a lado, e a aba só troca depois do último.
 func _andar_na_loja(x: int, y: int) -> void:
 	if _nos_corres():
-		if x:
-			_abrir_secao(posmod(_secao + x, SECOES[_tela].size()))
-		elif _opcoes_do_corre():
-			_escolher(clampi(escolhido + y, 0, _opcoes_do_corre() - 1))
-		return
-	var total := _ofertas().size()
+		var opcoes := _opcoes_do_corre()
+		if opcoes and (y or escolhido + x in range(opcoes)):
+			_escolher(clampi(escolhido + x + y, 0, opcoes - 1))
+			return
 	if x:
-		var coluna := escolhido % COLUNAS + x
-		if coluna >= 0 and coluna < COLUNAS and escolhido + x < total:
-			_escolher(escolhido + x)
-		elif SECOES[_tela].size() > 1:
-			_abrir_secao(posmod(_secao + x, SECOES[_tela].size()))
-		return
-	var fileira := escolhido / COLUNAS + y
-	if fileira >= 0 and fileira <= (total - 1) / COLUNAS:
-		_escolher(mini(escolhido + y * COLUNAS, total - 1))
-		_rolagem = clampi(_rolagem, fileira - _fileiras_visiveis() + 1, fileira)
+		_abrir_secao(posmod(_secao + x, SECOES[_tela].size()))
+	elif not _nos_corres():
+		_escolher(clampi(escolhido + y, 0, _ofertas().size() - 1))
+		_rolagem = clampi(_rolagem, escolhido - _linhas_visiveis() + 1, escolhido)
 
 
 func _abrir_secao(qual: int) -> void:
@@ -531,17 +524,19 @@ func _icone_do_app(i: int) -> Rect2:
 	return Rect2(_app(i).position + Vector2(11, 6), Vector2(48, 48))
 
 
-## O quadro de um produto.
+## A linha de um produto.
 func _linha(i: int) -> Rect2:
-	var onde := Vector2(8 + i % COLUNAS * PRODUTO.x, TITULO + ABAS + (i / COLUNAS - _rolagem) * PRODUTO.y)
-	return Rect2(_conteudo().position + onde, PRODUTO - Vector2(5, 5))
+	var area := _conteudo()
+	return Rect2(area.position + Vector2(7, TITULO + ABAS + (i - _rolagem) * PRODUTO), Vector2(area.size.x - 18, PRODUTO - 4))
 
 
 func _aba(i: int) -> Rect2:
 	var area := _conteudo()
-	var cabe := area.size.x - (34.0 if SECOES[_tela].size() > 1 else 8.0)
-	var largura: float = cabe / SECOES[_tela].size()
-	return Rect2(area.position + Vector2(4 + i * largura, TITULO - 2), Vector2(largura, ABAS - 4))
+	# Cada aba do tamanho do seu nome, com a mesma folga em volta
+	var larguras: Array = SECOES[_tela].map(func(s: Array) -> float: return _largura(s[0], 12))
+	var folga: float = (area.size.x - 34.0 - larguras.reduce(func(a: float, b: float) -> float: return a + b)) / larguras.size()
+	var x: float = larguras.slice(0, i).reduce(func(a: float, b: float) -> float: return a + b, 0.0)
+	return Rect2(area.position + Vector2(4 + x + i * folga, TITULO - 2), Vector2(larguras[i] + folga, ABAS - 4))
 
 
 func _linha_da_conversa(i: int) -> Rect2:
@@ -557,7 +552,7 @@ func _opcao(i: int) -> Rect2:
 
 func _opcao_do_corre(i: int) -> Rect2:
 	var area := _conteudo()
-	return Rect2(area.position.x + 22, area.position.y + 336 + i * 36, area.size.x - 44, 31)
+	return Rect2(area.position.x + 18 + i * 138, area.position.y + 322, 134, 34)
 
 
 func _botao() -> Rect2:
@@ -576,7 +571,7 @@ func _indice_em(ponto: Vector2) -> int:
 				if _opcao_do_corre(i).has_point(ponto):
 					return i
 			var total := _ofertas().size()
-			for i in range(_rolagem * COLUNAS, mini((_rolagem + _fileiras_visiveis()) * COLUNAS, total)):
+			for i in range(_rolagem, mini(_rolagem + _linhas_visiveis(), total)):
 				if _linha(i).has_point(ponto):
 					return i
 			if total and _botao().has_point(ponto):
@@ -718,7 +713,7 @@ func _desenhar_inicio() -> void:
 	_letra("%s, dia %d, %s" % [Relogio.dia_da_semana(), Relogio.dia(), Relogio.periodo().to_lower()], area.position + Vector2(0, 58), area.size.x, 13, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 
 	_desenhar_resumo(area)
-	_desenhar_novidade(Rect2(area.position + Vector2(10, 134), Vector2(area.size.x - 20, 44)))
+	_desenhar_novidade(Rect2(area.position + Vector2(10, 132), Vector2(area.size.x - 20, 53)))
 	_desenhar_agenda(Rect2(area.position + Vector2(10, 352), Vector2(area.size.x - 20, 52)))
 
 	var marcado: int = escolhido if _tela == Tela.INICIO else APP_DA_TELA[_tela]
@@ -808,15 +803,24 @@ func _desenhar_novidade(aviso: Rect2) -> void:
 		return
 	for de in _ordem:
 		if _conversas[de].novas > 0:
-			_foto(de, Rect2(aviso.position + Vector2(8, 6), Vector2(32, 32)))
-			_forte(de, meio + Vector2(0, 18), largura, 12, Color("#17231d"))
-			_letra(_cortar(_conversas[de].linhas[-1].texto, largura, 11), meio + Vector2(0, 34), largura, 11, Color("#4d5a53"))
+			_foto(de, Rect2(aviso.position + Vector2(8, 9), Vector2(32, 32)))
+			_forte(de, meio + Vector2(0, 16), largura, 12, Color("#17231d"))
+			_paragrafo(_comeco(_conversas[de].linhas[-1].texto, largura, 11, 2), meio + Vector2(0, 30), largura, 11, 2, Color("#4d5a53"))
 			return
 	var meta := Metas.atual()
-	_desenho(meta.icone, Rect2(aviso.position + Vector2(8, 6), Vector2(32, 32)))
-	_letra("Agora", meio + Vector2(0, 17), largura, 11, Color("#6b7487"))
-	_forte(_cortar(meta.texto, largura - 34, 13), meio + Vector2(0, 34), largura, 13, Color("#232936"))
-	_forte("%d/%d" % [Metas.feito(), meta.quanto], meio + Vector2(0, 34), largura, 13, Color("#b8302a"), HORIZONTAL_ALIGNMENT_RIGHT)
+	_desenho(meta.icone, Rect2(aviso.position + Vector2(8, 9), Vector2(32, 32)))
+	_letra("Agora", meio + Vector2(0, 19), largura, 11, Color("#6b7487"))
+	_forte(_cortar(meta.texto, largura - 34, 13), meio + Vector2(0, 37), largura, 13, Color("#232936"))
+	_forte("%d/%d" % [Metas.feito(), meta.quanto], meio + Vector2(0, 37), largura, 13, Color("#b8302a"), HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## O que cabe em tantas linhas, sem cortar palavra no meio.
+func _comeco(texto: String, largura: float, tamanho: int, linhas: int) -> String:
+	var inteiro := texto
+	while Texto.quantas_linhas(texto, largura, tamanho) > linhas:
+		inteiro = inteiro.left(inteiro.rfind(" "))
+		texto = inteiro + "..."
+	return texto
 
 
 func _contador(quantas: int, centro: Vector2) -> void:
@@ -843,7 +847,7 @@ func _seta_de_voltar(cor: Color) -> void:
 
 func _titulo(texto: String) -> void:
 	_seta_de_voltar(Color.WHITE)
-	_forte(texto, _conteudo().position + Vector2(30, 26), 200, 20, Color.WHITE)
+	_forte(texto, _conteudo().position + Vector2(30, 26), 200, 20 if texto.length() < 12 else 16, Color.WHITE)
 
 
 # --- Zipzop ---
@@ -945,40 +949,48 @@ func _desenhar_loja() -> void:
 	for s in SECOES[_tela].size():
 		var aba := _aba(s)
 		if s == _secao:
-			_redondo(aba.grow_individual(-3, 0, -3, 0), tema.cor, 13)
+			_redondo(aba.grow_individual(-1, 0, -1, 0), tema.cor, 13)
 		_forte(SECOES[_tela][s][0], aba.position + Vector2(0, 18), aba.size.x, 12, tema.fundo if s == _secao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
 	if SECOES[_tela].size() > 1:
 		_tecla("Q", Vector2(area.end.x - 25, _aba(0).position.y + 5))
-	if ofertas.is_empty():
+	if _nos_corres():
 		_desenhar_corres(tema)
 		return
 
-	var fileiras := _fileiras_visiveis()
-	for i in range(_rolagem * COLUNAS, mini((_rolagem + fileiras) * COLUNAS, ofertas.size())):
+	var cabem := _linhas_visiveis()
+	for i in range(_rolagem, mini(_rolagem + cabem, ofertas.size())):
 		_desenhar_oferta(ofertas[i], _linha(i), i == escolhido, tema)
-	var total := (ofertas.size() - 1) / COLUNAS + 1
-	if total > fileiras:
-		var trilho := Rect2(area.end.x - 6, area.position.y + TITULO + ABAS, 3, fileiras * PRODUTO.y - 5)
+	var total := ofertas.size()
+	if total > cabem:
+		var trilho := Rect2(area.end.x - 7, area.position.y + TITULO + ABAS, 4, cabem * PRODUTO - 4)
 		_redondo(trilho, Color(tema.texto, 0.18), 1)
-		var parte := trilho.size.y * fileiras / total
-		_redondo(Rect2(trilho.position + Vector2(0, trilho.size.y * _rolagem / total), Vector2(3, parte)), tema.texto, 1)
+		var parte := trilho.size.y * cabem / total
+		_redondo(Rect2(trilho.position + Vector2(0, trilho.size.y * _rolagem / total), Vector2(4, parte)), tema.texto, 1)
 	_desenhar_detalhe(ofertas[escolhido], tema)
 
 
 func _desenhar_oferta(oferta: Dictionary, quadro: Rect2, marcado: bool, tema: Dictionary) -> void:
 	_redondo(quadro, tema.cartao, 8)
 	var apagado := 0.35 if oferta.trava else 1.0
-	draw_texture_rect_region(oferta.folha, Rect2(quadro.position + Vector2((quadro.size.x - 64) / 2.0, 6), Vector2(64, 64)), oferta.regiao, Color(1, 1, 1, apagado))
+	draw_texture_rect_region(oferta.folha, Rect2(quadro.position + Vector2(3, 0), Vector2(64, 64)), oferta.regiao, Color(1, 1, 1, apagado))
+	var nome := _nome_na_lista(oferta)
+	var nota: String = oferta.trava if oferta.trava else oferta.nota
+	var do_nome := Texto.quantas_linhas(nome, LARGURA_DO_NOME, 13)
+	var da_nota := Texto.quantas_linhas(nota, LARGURA_DO_NOME, 11) if nota else 0
+	# Nome e nota ficam juntos, no meio da altura
+	var y := quadro.position.y + (quadro.size.y - do_nome * 18.0 - da_nota * 15.0) / 2.0 + 14.0
+	Texto.varias_linhas(self, Vector2(quadro.position.x + 72, y), nome, HORIZONTAL_ALIGNMENT_LEFT, LARGURA_DO_NOME, 13, 2, Color(tema.texto, maxf(apagado, 0.7)), _negrito)
+	_paragrafo(nota, Vector2(quadro.position.x + 72, y + do_nome * 18.0 - 2.0), LARGURA_DO_NOME, 11, 2, tema.marca if oferta.trava else tema.fraco)
+	_etiqueta(oferta, Rect2(quadro.end.x - 90, quadro.position.y + (11 if oferta.tem else 20), 82, 25), tema)
 	if oferta.tem:
-		var largura := _largura(oferta.tem, 11) + 10.0
-		_redondo(Rect2(quadro.position + Vector2(4, 4), Vector2(largura, 16)), Color(COR_ESCURO, 0.8), 6)
-		_letra(oferta.tem, quadro.position + Vector2(4, 16), largura, 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	var nome: String = oferta.nome.trim_prefix("Semente de ").trim_prefix("Semente ")
-	var tamanho := 11 if _largura(nome, 11) <= quadro.size.x - 4 else 10
-	_letra(_cortar(nome, quadro.size.x - 2, tamanho), quadro.position + Vector2(1, 85), quadro.size.x - 2, tamanho, Color(tema.texto, maxf(apagado, 0.6)), HORIZONTAL_ALIGNMENT_CENTER)
-	_etiqueta(oferta, Rect2(quadro.position + Vector2(8, 93), Vector2(quadro.size.x - 16, 23)), tema)
+		_letra(oferta.tem, Vector2(quadro.end.x - 90, quadro.position.y + 52), 82, 11, tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
 	if marcado:
-		_contorno(quadro.grow(2), tema.marca, 10, 3)
+		_contorno(quadro.grow(1), tema.marca, 9, 3)
+
+
+## A aba já diz que é semente.
+static func _nome_na_lista(oferta: Dictionary) -> String:
+	return oferta.nome.trim_prefix("Semente de ")
 
 
 ## "R$ 18.000": nas etiquetas, os centavos só aparecem quando existem.
@@ -997,7 +1009,7 @@ func _etiqueta(oferta: Dictionary, onde: Rect2, tema: Dictionary) -> void:
 		fundo = fundo.lerp(tema.cartao, 0.55)
 		letra = Color(letra, 0.8)
 	_redondo(onde, fundo, 3)
-	_forte(_curto(oferta.preco), onde.position + Vector2(0, 16), onde.size.x, 13, letra, HORIZONTAL_ALIGNMENT_CENTER)
+	_forte(_curto(oferta.preco), onde.position + Vector2(0, 17), onde.size.x, 13, letra, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## A ficha de baixo: o que é o produto marcado e o botão de comprar.
@@ -1005,9 +1017,7 @@ func _desenhar_detalhe(oferta: Dictionary, tema: Dictionary) -> void:
 	var area := _conteudo()
 	var caixa := Rect2(area.position.x + 6, area.end.y - DETALHE + 4, area.size.x - 12, DETALHE - 4)
 	_redondo(caixa, tema.cartao, 10)
-	_forte(oferta.nome, caixa.position + Vector2(10, 19), caixa.size.x - 20, 14, tema.texto)
-	_paragrafo(oferta.texto, caixa.position + Vector2(10, 35), caixa.size.x - 20, 11, 2, tema.texto)
-	_letra(oferta.trava if oferta.trava else oferta.nota, caixa.position + Vector2(10, 65), caixa.size.x - 20, 11, tema.marca if oferta.trava else tema.fraco)
+	_paragrafo(oferta.texto, caixa.position + Vector2(10, 18), caixa.size.x - 20, 12, 2, tema.texto)
 
 	var botao := _botao()
 	var cor := COR_BOTAO_BOM if _da_para_pagar(oferta) else Color("#6a6f7a")
@@ -1028,64 +1038,74 @@ func _desenhar_detalhe(oferta: Dictionary, tema: Dictionary) -> void:
 func _desenhar_missao(ficha: Rect2, tema: Dictionary) -> void:
 	var missao := Missoes.atual() if Estado.missao_ativa else {}
 	var icone: String = missao.get("icone", "pacote")
-	_item(icone if Itens.LISTA.has(icone) else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 22), Vector2(64, 64)), Color.WHITE if missao else Color(1, 1, 1, 0.4))
-	_forte("Missão: " + missao.nome if missao else "Nenhum corre agora", ficha.position + Vector2(0, 112), ficha.size.x, 15, tema.marca if missao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
-	Texto.varias_linhas(self, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Paulinho avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
+	_item(icone if Itens.LISTA.has(icone) else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 12), Vector2(64, 64)), Color.WHITE if missao else Color(1, 1, 1, 0.4))
+	_forte("Missão: " + missao.nome if missao else "Nenhum corre agora", ficha.position + Vector2(0, 98), ficha.size.x, 15, tema.marca if missao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
+	Texto.varias_linhas(self, ficha.position + Vector2(16, 118), Missoes.dica() if missao else "O Paulinho avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
 	if Estado.rival <= 0.0:
 		return
-	var barra := Rect2(ficha.position + Vector2(16, 232), Vector2(ficha.size.x - 32, 10))
+	var barra := Rect2(ficha.position + Vector2(16, 201), Vector2(ficha.size.x - 32, 10))
 	_letra("A praça", barra.position + Vector2(0, -8), 120, 12, tema.fraco)
 	_letra("Marreco: %d%%" % roundi(Estado.rival), barra.position + Vector2(0, -8), barra.size.x, 12, Color("#ff9a5c"), HORIZONTAL_ALIGNMENT_RIGHT)
 	_redondo(barra, tema.cor, 5)
 	_redondo(Rect2(barra.end.x - maxf(barra.size.x * Estado.rival / Estado.MAXIMO, 10.0), barra.position.y, maxf(barra.size.x * Estado.rival / Estado.MAXIMO, 10.0), 10), Color("#ff7a3c"), 5)
 
 
-## O respeito na rua e a encomenda de agora.
+## O respeito na rua, a encomenda de agora e o corre grande.
 func _desenhar_corres(tema: Dictionary) -> void:
 	var area := _conteudo()
 	var nivel := Estado.nivel_de_respeito()
-	var topo := area.position + Vector2(14, TITULO + ABAS + 8)
-	var largura := area.size.x - 28
-	_letra("Seu nome na rua", topo + Vector2(0, 10), largura, 11, tema.fraco)
-	_forte(Estado.NIVEIS[nivel][1], topo + Vector2(0, 31), largura, 20, tema.marca)
-	_letra("pacote +%d%%" % roundi(Estado.PRECO_POR_NIVEL * nivel * 100), topo + Vector2(0, 30), largura, 12, tema.cor, HORIZONTAL_ALIGNMENT_RIGHT)
-	var barra := Rect2(topo + Vector2(0, 40), Vector2(largura, 8))
+	var nome := Rect2(area.position + Vector2(8, TITULO + ABAS), Vector2(area.size.x - 16, 62))
+	_redondo(nome, tema.cartao, 9)
+	var topo := nome.position + Vector2(10, 0)
+	var largura := nome.size.x - 20
+	_forte(Estado.NIVEIS[nivel][1], topo + Vector2(0, 21), largura, 16, tema.marca)
+	_letra("cada pacote paga +%d%%" % roundi(Estado.PRECO_POR_NIVEL * nivel * 100) if nivel else "seu nome na rua", topo + Vector2(0, 20), largura, 11, tema.fraco, HORIZONTAL_ALIGNMENT_RIGHT)
+	var barra := Rect2(topo + Vector2(0, 30), Vector2(largura, 7))
 	var ultimo := nivel == Estado.NIVEIS.size() - 1
 	var de: int = Estado.NIVEIS[nivel][0]
 	var ate: int = Estado.respeito if ultimo else Estado.NIVEIS[nivel + 1][0]
 	var parte := 1.0 if ultimo else float(Estado.respeito - de) / (ate - de)
-	_redondo(barra, Color(1, 1, 1, 0.14), 4)
+	_redondo(barra, Color(1, 1, 1, 0.14), 3)
 	if parte > 0.0:
-		_redondo(Rect2(barra.position, Vector2(maxf(barra.size.x * parte, 8.0), 8)), tema.marca, 4)
-	_letra("Ninguém está acima de você." if ultimo else "Faltam %d de respeito para %s" % [ate - Estado.respeito, Estado.NIVEIS[nivel + 1][1]], topo + Vector2(0, 63), largura, 11, tema.texto)
+		_redondo(Rect2(barra.position, Vector2(maxf(barra.size.x * parte, 7.0), 7)), tema.marca, 3)
+	_letra("Ninguém está acima de você." if ultimo else "Faltam %d de respeito para %s" % [ate - Estado.respeito, Estado.NIVEIS[nivel + 1][1]], topo + Vector2(0, 53), largura, 11, tema.texto)
 
-	var ficha := Rect2(area.position + Vector2(10, 157), Vector2(area.size.x - 20, 259))
-	_redondo(ficha, tema.cartao, 10)
-	if not Encomendas.tem():
+	var ficha := Rect2(area.position + Vector2(8, 139), Vector2(area.size.x - 16, 224))
+	_redondo(ficha, tema.cartao, 9)
+	if Encomendas.tem():
+		_desenhar_encomenda(ficha, tema)
+	else:
 		_desenhar_missao(ficha, tema)
-		return
+
+	var grande := Rect2(area.position + Vector2(8, 368), Vector2(area.size.x - 16, 68))
+	_redondo(grande, tema.cartao, 9)
+	_forte("Corre grande", grande.position + Vector2(10, 17), 200, 13, tema.marca if Estado.carga else tema.texto)
+	_paragrafo(Carga.resumo(), grande.position + Vector2(10, 33), largura, 11, 3, tema.texto if Estado.carga else tema.fraco)
+
+
+func _desenhar_encomenda(ficha: Rect2, tema: Dictionary) -> void:
 	var e := Estado.encomenda
 	_item(e.item, Rect2(ficha.position + Vector2(12, 12), Vector2(64, 64)))
-	_forte(Encomendas.o_que(), ficha.position + Vector2(86, 32), ficha.size.x - 94, 15, tema.texto)
-	_forte(Estado.em_reais(Encomendas.pagamento()), ficha.position + Vector2(86, 58), ficha.size.x - 94, 21, tema.cor)
-	var linhas := [["Onde", e.ponto], ["Prazo", ("entregar " if e.fechada else "responder ") + Encomendas.prazo()],
+	_forte(Encomendas.o_que(), ficha.position + Vector2(86, 36), ficha.size.x - 94, 16, tema.texto)
+	_forte(Estado.em_reais(Encomendas.pagamento()), ficha.position + Vector2(86, 64), ficha.size.x - 94, 24, tema.cor)
+	var linhas := [["Onde", e.ponto], ["Entregar" if e.fechada else "Responder", Encomendas.prazo()],
 		["Na mochila", "%d de %d" % [Estado.quantos_tem(e.item), e.quantos]]]
 	for i in linhas.size():
-		var y := ficha.position.y + 102 + i * 24
-		draw_rect(Rect2(ficha.position.x + 12, y - 16, ficha.size.x - 24, 1), Color(1, 1, 1, 0.1))
+		var y := ficha.position.y + 106 + i * 26
+		draw_rect(Rect2(ficha.position.x + 12, y - 17, ficha.size.x - 24, 1), Color(1, 1, 1, 0.1))
 		_letra(linhas[i][0], Vector2(ficha.position.x + 12, y), 80, 12, tema.fraco)
-		_letra(linhas[i][1], Vector2(ficha.position.x + 86, y), ficha.size.x - 94, 12, tema.texto)
+		_forte(linhas[i][1], Vector2(ficha.position.x + 12, y), ficha.size.x - 24, 12, tema.texto, HORIZONTAL_ALIGNMENT_RIGHT)
 	if e.fechada:
-		_forte("Corre fechado!", ficha.position + Vector2(0, 204), ficha.size.x, 15, tema.marca, HORIZONTAL_ALIGNMENT_CENTER)
-		_letra("O ponto roxo no mapa mostra onde ele espera.", ficha.position + Vector2(0, 224), ficha.size.x, 12, tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
+		_forte("Corre fechado!", ficha.position + Vector2(0, 194), ficha.size.x, 15, tema.marca, HORIZONTAL_ALIGNMENT_CENTER)
+		_letra("O ponto roxo no mapa mostra onde ele espera.", ficha.position + Vector2(0, 212), ficha.size.x, 12, tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	for i in OPCOES_DO_CORRE.size():
 		var botao := _opcao_do_corre(i)
 		var este := i == escolhido
 		_redondo(botao, (COR_BOTAO_BOM if i == 0 else COR_BOTAO_RUIM) if este else Color(1, 1, 1, 0.1), 8)
-		_forte(OPCOES_DO_CORRE[i], botao.position + Vector2(0, 20), botao.size.x, 13, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		_forte(OPCOES_DO_CORRE[i], botao.position + Vector2(0, 22), botao.size.x - (22 if este else 0), 13, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 		if este:
-			_tecla("E", botao.position + Vector2(botao.size.x - 25, 7))
+			_tecla("E", botao.position + Vector2(botao.size.x - 24, 9))
 
 
 # --- Banco ---

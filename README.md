@@ -234,7 +234,7 @@ Depois das primeiras colheitas, pode aparecer praga. A planta doente para de cre
 | --- | --- |
 | ![Aplicativo do Paulinho com o nível de respeito e uma encomenda de dois pacotes](prints/corre.webp) | ![Entrega na praça à noite, com a seta amarela em cima do freguês](prints/entrega_na_rua.webp) |
 
-O Paulinho manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera. Cada oferta diz até quando dá para responder.
+O Paulinho manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera. Cada oferta diz até quando dá para responder. Na mesma tela aparece o próximo corre grande, ou o que falta para o Paulinho chamar você.
 
 Vender e entregar na hora dá respeito. Cada nível libera encomendas maiores, e a rua paga 8% a mais por pacote. Os primeiros níveis também liberam as sementes melhores. Atrasar uma encomenda ou perder a mercadoria tira respeito.
 
@@ -509,7 +509,7 @@ No começo, a de casa está quase vazia, com um leite que já venceu. Dá para c
 
 ## Celular
 
-Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma coisa do bairro: o Feirão é um encarte de mercado, Obras é uma planta de engenheiro, e Metas é uma comanda. No Zipzop dá para responder, e o que você diz para a vizinha muda a suspeita. O banco mostra o extrato, mas o dinheiro sujo não aparece nele.
+Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma coisa do bairro: o Feirão é um encarte de mercado, Obras é uma planta de engenheiro, e Metas é uma comanda. Nas lojas, cada produto é uma linha com o nome, o efeito, quanto você já tem e o preço. No Zipzop dá para responder, e o que você diz para a vizinha muda a suspeita. O banco mostra o extrato, mas o dinheiro sujo não aparece nele.
 
 | Início | Zipzop | Banco |
 | --- | --- | --- |

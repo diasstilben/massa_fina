@@ -260,7 +260,7 @@ func _dormir() -> void:
 	_passar_dormindo(Relogio.ate_as(Relogio.INICIO) if a_noite else COCHILO)
 	Casa.acordar()
 	var salvou := "\nJogo salvo." if _salvar_sozinho() else ""
-	$Tela/Avisos.avisar(("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto()) + salvou, 4.0, "cafezinho", "bom")
+	$Tela/Avisos.avisar(("Bom dia! É %s, dia %d." % [Relogio.dia_da_semana().to_lower(), Relogio.dia()] if a_noite else "Cochilo bom! São %s." % Relogio.texto()) + salvou, 4.0, "cafezinho", "bom")
 	if a_noite and not Casa.limpa():
 		$Tela/Avisos.avisar("Dormir no meio da bagunça cansa. Que tal uma faxina?", 5.0, "vassoura")
 

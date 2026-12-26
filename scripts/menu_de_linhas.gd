@@ -226,7 +226,7 @@ func _desenhar_vaga(i: int, area: Rect2, marcada: bool, apagada: bool) -> void:
 		_escrever("Espaço %d vazio" % (i + 1), Vector2(x, area.position.y + 20), 200, 14, Color(COR_FRACO, 0.7) if apagada else COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, false)
 		return
 	_escrever("Dia %d" % v.dia, Vector2(x, area.position.y + 14), 90, 14, COR_ESCOLHIDO, HORIZONTAL_ALIGNMENT_LEFT, false)
-	_escrever("%s, %s" % [v.semana, v.hora], Vector2(x + _largura("Dia %d" % v.dia, 14) + 8, area.position.y + 14), 100, 11, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, false)
+	_escrever("%s, %s" % [Relogio.SEMANA[(v.dia - 1) % 7], v.hora], Vector2(x + _largura("Dia %d" % v.dia, 14) + 8, area.position.y + 14), 100, 11, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, false)
 	_escrever(v.titulo + (", jogando agora" if i + 1 == Saves.vaga and _dentro_do_jogo() else ""), Vector2(x, area.position.y + 26), 200, 11, Color(COR_TEXTO, 0.75), HORIZONTAL_ALIGNMENT_LEFT, false)
 	var quais := [["limpo", 48, COR_BOM]] + ([["sujo", 72, Color("#d9a2f2")]] if v.no_esquema else [])
 	for k in quais.size():

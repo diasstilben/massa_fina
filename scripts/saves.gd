@@ -66,7 +66,7 @@ static func impede(cidade: Node) -> String:
 ## Devolve se salvou.
 static func gravar(qual: int, cidade: Node) -> bool:
 	var dados := {"versao": VERSAO, "minutos": Relogio.minutos, "estado": Estado.para_salvar(), "cena": _da_cena(cidade), "resumo": {
-		"dia": Relogio.dia(), "hora": Relogio.texto(), "semana": Relogio.dia_da_semana(), "limpo": Estado.dinheiro_limpo, "sujo": Estado.dinheiro_sujo,
+		"dia": Relogio.dia(), "hora": Relogio.texto(), "limpo": Estado.dinheiro_limpo, "sujo": Estado.dinheiro_sujo,
 		"titulo": Obras.titulo(), "no_esquema": Estado.no_esquema, "quando": Time.get_unix_time_from_system()}}
 	DirAccess.make_dir_recursive_absolute(pasta)
 	var certo := arquivo(qual)
