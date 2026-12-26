@@ -1,22 +1,22 @@
 class_name Missoes
 extends Enredo
-## A história do Zé, uma missão de cada vez. Em qual ele está fica em Estado.missao, e se
+## A história do Paulinho, uma missão de cada vez. Em qual ele está fica em Estado.missao, e se
 ## já começou, em Estado.missao_ativa. Para criar outra, ponha mais uma linha em LISTA.
 
 ## pede: pacotes vendidos para a missão aparecer. tipo:
 ##   achar: pegar icone em ponto. precisa: item para conseguir, que não se gasta.
 ##   entregar: levar quantos de item até quem espera em ponto.
 ##   contar: fazer conta tantas vezes.
-## das e ate: só nessas horas. premio em centavos, sujo. fim: o que o Zé diz depois.
+## das e ate: só nessas horas. premio em centavos, sujo. fim: o que o Paulinho diz depois.
 const LISTA := [
-	{"nome": "O caderninho", "pede": 3, "tipo": "achar", "icone": "caderninho", "ponto": Vector2i(53, 41), "pegar": "pegar o caderninho do Zé",
+	{"nome": "O caderninho", "pede": 3, "tipo": "achar", "icone": "caderninho", "ponto": Vector2i(53, 41), "pegar": "pegar o caderninho do Paulinho",
 		"texto": "Mermão, deu muito ruim: perdi na praça o caderninho com o nome de geral que me deve. Acha isso antes dos cana, pelo amor!",
 		"dica": "Caiu em algum canto da praça. Está marcado no mapa.", "premio": 120_00, "respeito": 2,
 		"fim": "Caraca, salvou minha vida, cria. E a tua também: teu nome tava na página 2 kkkk"},
 	{"nome": "A Madrinha", "pede": 8, "tipo": "entregar", "item": "pacote", "quantos": 3, "icone": "pacote", "ponto": Vector2i(72, 28), "quem": 16,
 		"texto": "Papo sério: quem manda nessa área é a Madrinha, e ela quer provar o teu bagulho. Leva 3 pacotes de Prensado lá no fim da rua de baixo. E respeito, hein!",
 		"dica": "Leve 3 pacotes de Prensado para a Madrinha, no ponto do mapa.", "premio": 350_00, "respeito": 4,
-		"chega": "Então tu que é o famoso pizzaiolo.\nO Zé fala pra caramba. Quero ver se o produto fala também.", "falta": "Três pacotes, meu filho. Não me faz repetir.",
+		"chega": "Então tu que é o famoso pizzaiolo.\nO Paulinho fala pra caramba. Quero ver se o produto fala também.", "falta": "Três pacotes, meu filho. Não me faz repetir.",
 		"recebe": "Hum. Limpinho, sequinho, bem embalado.\nTu tem futuro, menino. Só não me faz perder tempo.",
 		"fim": "Ela curtiu! O último que ela não curtiu, ninguém nunca mais viu. Foi morar em Curitiba, coitado."},
 	{"nome": "Tem dedo-duro na rua", "pede": 14, "tipo": "contar", "conta": "conversa", "quantos": 4, "icone": "perigo",
@@ -30,7 +30,7 @@ const LISTA := [
 	{"nome": "Carga da madrugada", "pede": 35, "tipo": "entregar", "item": "pacote_gringa", "quantos": 4, "icone": "pacote_gringa", "ponto": Vector2i(4, 50), "quem": 11, "das": 0.0, "ate": 5.0,
 		"texto": "Pintou um cara de fora com a carteira gorda: 4 pacotes de Gringa, depois da meia-noite, no fim da rua de baixo. Tira um cochilo antes, hein.",
 		"dica": "Entre 0h e 5h, com 4 pacotes de Gringa. Cuidado com assalto.", "premio": 1600_00, "respeito": 8,
-		"chega": "Tu que é o do Zé? Mostra aí, rapidão.\nMeu busão sai às cinco.", "falta": "Falei quatro, pô. De Gringa.\nVolta quando tiver.",
+		"chega": "Tu que é o do Paulinho? Mostra aí, rapidão.\nMeu busão sai às cinco.", "falta": "Falei quatro, pô. De Gringa.\nVolta quando tiver.",
 		"recebe": "Caraca, coisa fina. Lá na minha área não tem disso.\nTu nunca me viu, falou?",
 		"fim": "O cara já quer mais! Teu nome atravessou a ponte, cria. Tá famosinho."},
 	{"nome": "Pudim com a Madrinha", "pede": 50, "tipo": "entregar", "item": "pudim", "quantos": 1, "icone": "pudim", "ponto": Vector2i(21, 15), "quem": 16, "das": 14.0, "ate": 22.0,

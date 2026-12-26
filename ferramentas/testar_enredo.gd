@@ -1,5 +1,5 @@
 extends SceneTree
-# Testa a praga, o adubo, a propina, o rival, a Dona Cida e as missoes do Ze. Sem janela.
+# Testa a praga, o adubo, a propina, o rival, a Dona Cida e as missoes do Paulinho. Sem janela.
 
 const T := 32
 const VISITA := 9
@@ -107,7 +107,7 @@ func _rodar() -> void:
 	quit(falhas)
 
 
-## As mensagens do Ze tambem querem a vez: aqui, a praga nao espera.
+## As mensagens do Paulinho tambem querem a vez: aqui, a praga nao espera.
 func _praga_na_vez() -> bool:
 	rel.calma = 0.0
 	return bunker.com_praga()
@@ -174,7 +174,7 @@ func _testar_propina() -> void:
 	est.suspeita = 30.0
 	rel.minutos = 3 * 1440.0 - 1
 	rel.avancar(2)
-	_conferir("quinta-feira, o Ze avisa", rel.dia_da_semana() == "Qui" and not propina._devida, rel.dia_da_semana())
+	_conferir("quinta-feira, o Paulinho avisa", rel.dia_da_semana() == "Qui" and not propina._devida, rel.dia_da_semana())
 	rel.minutos = 4 * 1440.0 - 1
 	rel.avancar(2)
 	_conferir("sexta e dia de cafezinho", propina._devida)
@@ -277,6 +277,8 @@ func _testar_dona_cida() -> void:
 	await _quadros(120)
 	_conferir("fundos abertos dao curiosidade", est.curiosidade > 1.5, est.curiosidade)
 	est.curiosidade = 65.0
+	# Dia ja trabalhado: a porta fechada nao pesa na suspeita
+	cena.get_node("Pizzaria")._aberta_hoje = 999.0
 	est.suspeita = 0.0
 	rel.calma = 0.0
 	await _ir(30.5, 21.0)

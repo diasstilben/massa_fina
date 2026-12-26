@@ -94,7 +94,7 @@ func _desenhar_linha(i: int) -> void:
 	_redondo(area, Color("#2f3c5a"), 7)
 	draw_texture_rect_region(dinheiro, Rect2(area.position + Vector2(8, 7), Vector2(24, 24)), Rect2(72, 0, 24, 24), Color(1, 1, 1, forca))
 	_escrever(Estado.em_reais(oferta.valor).trim_suffix(",00"), area.position + Vector2(40, 24), 70, 15, Color(Color("#e2b4f0"), forca), HORIZONTAL_ALIGNMENT_LEFT, false)
-	var chance := Policia.chance(i)
+	var chance := Policia.chance(i, _policial.aparencia())
 	var cor := COR_BOM if chance >= 0.65 else COR_ESCOLHIDO if chance >= 0.45 else COR_ILEGAL
 	_escrever("chance %d%%" % roundi(chance * 100), area.position + Vector2(112, 16), 100, 11, Color(cor, forca), HORIZONTAL_ALIGNMENT_LEFT, false)
 	var barra := Rect2(area.position + Vector2(112, 22), Vector2(94, 6))

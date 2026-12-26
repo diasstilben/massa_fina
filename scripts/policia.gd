@@ -43,17 +43,33 @@ const SEM_CONVERSA := 90.0
 ## Minutos do jogo com a pizzaria lacrada.
 const INTERDICAO := 240.0
 const PRESSA := 2.2
-## Revista: a que distância eles reparam, quantos segundos até mandarem parar, a que
-## distância desistem e por quanto tempo correm atrás.
-const REPARA := 125.0
-const DEMORA_PARA_REPARAR := 2.5
-const ESCAPOU := 340.0
-const FOLEGO := 15.0
+## Revista: a que distância eles reparam e em quantos segundos decidem. Quem ele manda parar
+## não anda mais: ele chega em no máximo tantos segundos.
+const REPARA := 140.0
+const DEMORA_PARA_REPARAR := 0.5
+const CHEGA := 6.0
 const ENCOSTOU := 30.0
 const FOLGA_DA_REVISTA := 90.0
-const SUSPEITA_DA_FUGA := 8.0
+## A chance de mandarem parar: o começo, cada coisa ilegal na mochila e o três-oitão. A caixa
+## de pizza disfarça.
+const CISMA := 0.3
+## Sem nada ilegal, às vezes param mesmo assim, ainda mais quem já está na mira.
+const CISMA_LIMPO := 0.1
+const CISMA_DA_SUSPEITA := 0.15
+const LIMPINHO := -3.0
+const RECLAMOU := 6.0
+## O Cabo Nunes gosta de um cafezinho. O Sargento Lima, quase nada.
+const DO_CABO := 0.08
+const DO_SARGENTO := -0.12
+const CISMA_POR_ITEM := 0.1
+const CISMA_DO_TRES_OITAO := 0.2
+const CISMA_NO_DISFARCE := 0.4
+const CISMA_MAXIMA := 0.95
+## Se deixou passar, este policial não olha de novo por estes segundos.
+const DISTRAIDO := 25.0
 const SUSPEITA_DA_REVISTA := 12.0
 const RESPEITO_DA_REVISTA := -2
+const SUSPEITA_DAS_PROVAS := 15.0
 ## Até este tanto de coisa ilegal, só levam. Passou disso, ou com o três-oitão, é cadeia.
 const LIMITE := 3
 ## Depois de acharem a plantação pela primeira vez, a suspeita que fica e a parte do
@@ -87,6 +103,8 @@ func preparar(gente: Gente, pizzaria: Pizzaria, fundos: Porta) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if perseguindo():
+		_pizzaria.jogador.parar(0.1)
 	if _gente == null or em_batida:
 		return
 	_folga -= delta
@@ -145,40 +163,58 @@ func _vigiar_a_rua(delta: float) -> void:
 		if _atras.conversando:
 			return
 		_correndo += delta
-		var longe := _atras.position.distance_to(jogador.position)
-		if not na_rua.call() or longe > ESCAPOU or _correndo > FOLEGO:
-			_escapou()
-		elif longe < ENCOSTOU:
+		if _atras.position.distance_to(jogador.position) < ENCOSTOU or _correndo > CHEGA:
 			quer_revistar.emit(_atras)
 		return
-	if Estado.protegido() or _folga_da_revista > 0.0 or jogador.ocupado or not Estado.carrega_ilegal() or not na_rua.call():
+	if Estado.protegido() or _folga_da_revista > 0.0 or jogador.ocupado or not (Estado.carrega_ilegal() or _para_qualquer_um()) or not na_rua.call():
 		_reparou = 0.0
 		return
 	var perto: Pessoa = null
 	for p in _gente.policiais():
-		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.position.distance_to(jogador.position) < REPARA * Calendario.olho_da_policia() * (BIGODE if Usos.de_bigode() else 1.0):
+		if p.fase == Pessoa.Fase.PASSEANDO and p.sem_conversa <= 0.0 and p.distraido <= 0.0 and p.position.distance_to(jogador.position) < REPARA * Calendario.olho_da_policia() * (BIGODE if Usos.de_bigode() else 1.0):
 			perto = p
 	if perto == null:
 		_reparou = maxf(_reparou - delta, 0.0)
 		return
-	_reparou += delta * (0.4 if disfarcado() else 1.0)
+	_reparou += delta
 	if _reparou >= DEMORA_PARA_REPARAR:
-		_mandar_parar(perto)
+		olhar(perto, randf())
+
+
+## No primeiro dia, e com outra coisa acontecendo, só param quem leva algo.
+func _para_qualquer_um() -> bool:
+	return Estado.no_esquema and Relogio.dia() > 1 and Relogio.sossegado()
+
+
+## Quanto mais coisa ilegal ele leva, mais o policial cisma.
+static func chance_de_parar() -> float:
+	if not Estado.carrega_ilegal():
+		return (CISMA_LIMPO + CISMA_DA_SUSPEITA * Estado.suspeita / Estado.MAXIMO) * (CISMA_NO_DISFARCE if disfarcado() else 1.0)
+	var cisma := CISMA + CISMA_POR_ITEM * Estado.quantos_ilegais() + (CISMA_DO_TRES_OITAO if Estado.tem("tres_oitao") else 0.0)
+	return minf(cisma, CISMA_MAXIMA) * (CISMA_NO_DISFARCE if disfarcado() else 1.0)
+
+
+## O policial olha para ele. Sorte vai de 0 a 1. Devolve se mandou parar.
+func olhar(policial: Pessoa, sorte: float) -> bool:
+	_reparou = 0.0
+	if sorte < chance_de_parar():
+		_mandar_parar(policial)
+		return true
+	policial.distraido = DISTRAIDO
+	if Estado.carrega_ilegal():
+		policial.falar("Tô de olho, hein...", 2.0)
+	return false
 
 
 func _mandar_parar(policial: Pessoa) -> void:
 	_atras = policial
 	_correndo = 0.0
 	_reparou = 0.0
+	Relogio.aconteceu()
 	policial.abordar()
+	_pizzaria.jogador.parar(0.1)
 	policial.falar("Parado aí, cidadão!", 2.0)
 	Som.tocar("alerta")
-
-
-func _escapou() -> void:
-	Estado.suspeitar(SUSPEITA_DA_FUGA)
-	_pizzaria.avisou.emit("Você escapou da revista! Mas ele vai lembrar do seu rosto.", 5.0, "policia", "bom")
-	_liberar(_atras)
 
 
 func _liberar(policial: Pessoa) -> void:
@@ -203,7 +239,19 @@ static func da_cadeia() -> bool:
 
 ## Deixa olhar a mochila: perde tudo o que é ilegal e, se for muito, vai preso.
 func deixar_revistar(policial: Pessoa) -> void:
+	if not Estado.carrega_ilegal():
+		Estado.suspeitar(LIMPINHO)
+		_pizzaria.avisou.emit("\"Limpo. Pode ir, pizzaiolo.\"\nA suspeita desceu um pouco.", 4.0, "policia", "bom")
+		_liberar(policial)
+		return
 	_perder_tudo(policial, SUSPEITA_DA_REVISTA, "mochila" if da_cadeia() else "")
+
+
+## Sem nada na mochila, bateu boca com ele.
+func reclamar(policial: Pessoa) -> void:
+	Estado.suspeitar(RECLAMOU)
+	_pizzaria.avisou.emit("\"Tá nervosinho, é? Vou lembrar da tua cara.\"\nA suspeita subiu.", 4.0, "policia", "ruim")
+	_liberar(policial)
 
 
 func _perder_tudo(policial: Pessoa, suspeita: float, motivo: String) -> void:
@@ -217,6 +265,15 @@ func _perder_tudo(policial: Pessoa, suspeita: float, motivo: String) -> void:
 		return
 	Estado.suspeitar(suspeita)
 	_pizzaria.avisou.emit("Levaram tudo o que era ilegal. Você perdeu respeito.", 5.0, "policia", "ruim")
+
+
+## Pegaram ele mexendo na caixa de provas: flagrante, e com tudo o que tiver na mochila.
+func prender_com_as_provas() -> void:
+	Estado.suspeitar(SUSPEITA_DAS_PROVAS)
+	Estado.suspeita = minf(Estado.suspeita, SUSPEITA_DEPOIS_DA_BATIDA)
+	Estado.respeitar(RESPEITO_DA_REVISTA)
+	Som.tocar("alerta")
+	prendeu.emit("provas", Estado.perder_ilegais())
 
 
 ## Vendeu para um policial à paisana: não tem conversa, vai preso.
@@ -250,8 +307,9 @@ func pagar_cafezinho(policial: Pessoa, sorte: float) -> void:
 
 # --- suborno na rua ---
 
-static func chance(oferta: int) -> float:
-	return OFERTAS[oferta].chance - MEDO * Estado.suspeita / Estado.MAXIMO
+static func chance(oferta: int, quem := -1) -> float:
+	var dele := DO_CABO if quem == Gente.CABO else DO_SARGENTO if quem == Gente.CABO + 1 else 0.0
+	return OFERTAS[oferta].chance + dele - MEDO * Estado.suspeita / Estado.MAXIMO
 
 
 ## Oferece o dinheiro. Sorte vai de 0 a 1. Só perde o dinheiro se ele aceitar.
@@ -260,7 +318,7 @@ func tentar_suborno(policial: Pessoa, oferta: int, sorte: float) -> bool:
 	if em_batida or Estado.dinheiro_sujo < dados.valor:
 		return false
 	policial.sem_conversa = SEM_CONVERSA
-	if sorte >= chance(oferta):
+	if sorte >= chance(oferta, policial.aparencia()):
 		Estado.suspeitar(OFENSA)
 		_pizzaria.avisou.emit("\"Está me achando com cara de quê?\"\nEle recusou. A suspeita subiu.", 5.0, "policia", "ruim")
 		return false
@@ -339,7 +397,7 @@ func _achou(policial: Pessoa) -> void:
 ## Levam as plantas, a mercadoria e parte do dinheiro sujo, e ele vai preso, com multa.
 func levar_a_plantacao(bunker: Bunker) -> void:
 	bunker.perder_tudo()
-	for onde: Array[Dictionary] in [Estado.mochila, Estado.estante, Estado.sementes]:
+	for onde: Array[Dictionary] in [Estado.mochila, Estado.estante, Estado.sementes, Estado.bau_do_bunker]:
 		Estado.perder_ilegais(onde)
 	Estado.dinheiro_sujo -= roundi(Estado.dinheiro_sujo * DINHEIRO_DO_FLAGRANTE)
 	_pizzaria.interditar(INTERDICAO)

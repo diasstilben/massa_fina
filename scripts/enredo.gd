@@ -9,7 +9,7 @@ signal quer_conversar(quem: Pessoa)
 ## Para o celular entregar: quem mandou e o texto.
 signal mandou_mensagem(de: String, texto: String)
 
-const ZE := "Zé do Beco"
+const ZE := "Paulinho 24 Horas"
 
 var gente: Gente
 var pizzaria: Pizzaria

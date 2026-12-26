@@ -1,7 +1,7 @@
 class_name Historia
 extends Node
 ## O começo da história e o que aperta o personagem: na primeira vez que ele entra na
-## pizzaria, o Zé do Beco aparece com uma proposta. E toda segunda-feira tem aluguel.
+## pizzaria, o Paulinho 24 Horas aparece com uma proposta. E toda segunda-feira tem aluguel.
 
 ## Mesmos dados de Avisos.avisar().
 signal avisou(texto: String, tempo: float, icone: String, tom: String)
@@ -9,17 +9,17 @@ signal quer_conversar(quem: Pessoa)
 ## Para o celular entregar: quem mandou e o texto.
 signal mandou_mensagem(de: String, texto: String)
 
-## De onde o Zé vem, lá da ponta da rua, e onde ele para, em quadros do mapa.
+## De onde o Paulinho vem, lá da ponta da rua, e onde ele para, em quadros do mapa.
 const RUA := Vector2i(0, 20)
 const BALCAO: Array[Vector2i] = [Vector2i(21, 15)]
 ## A esta distância ele puxa conversa sozinho.
 const PERTO := 170.0
-## Segundos esperando o primeiro cliente até o Zé apontar na rua.
+## Segundos esperando o primeiro cliente até o Paulinho apontar na rua.
 const ESPERA := 6.0
 
 ## Em centavos. Sobe um pouco a cada cobrança.
-const ALUGUEL := 450_00
-const SOBE := 100_00
+const ALUGUEL := 500_00
+const SOBE := 120_00
 const DIAS_DO_ALUGUEL := 7
 
 var pizzaria: Pizzaria
@@ -77,21 +77,21 @@ func _chegar() -> void:
 	_esperando = 0.0
 	_ze = gente.criar_visita(RUA, Gente.ZE)
 	_ze.ao_falar = quer_conversar.emit
-	_ze.dica_da_visita = "E: falar com o Zé"
+	_ze.dica_da_visita = "E: falar com o Paulinho"
 	_ze.mandar(Pessoa.Fase.VISITA, BALCAO, 0.0, func(p: Pessoa) -> void:
 		p.parar()
 		p.olhar_para_cima()
 		Som.tocar("campainha"))
 
 
-## Fechou com o Zé. Ele entrega a primeira muda na mão. Sem espaço, deixa no bunker.
+## Fechou com o Paulinho. Ele entrega a chave do alçapão e a primeira muda na mão. Sem espaço, deixa no bunker.
 func aceitar(com_tutorial: bool) -> void:
 	Estado.contar("ze")
 	Estado.entrar_no_esquema()
 	var na_mao := Estado.guardar("muda")
 	if not na_mao:
 		Estado.guardar("muda", Estado.sementes)
-	avisou.emit("+1 muda de Prensado%s" % (" na mochila" if na_mao else ".\nMochila cheia: ele deixou no bunker"), 5.0, "muda", "sujo")
+	avisou.emit("+1 muda de Prensado%s\ne a chave do alçapão." % (" na mochila" if na_mao else ", no bunker,"), 5.0, "muda", "sujo")
 	if not com_tutorial:
 		Metas.pular_tutorial()
 	Som.tocar("certo")

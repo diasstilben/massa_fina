@@ -29,7 +29,7 @@ const DANO := 25.0
 const PARTE := 0.2
 const MINIMO := 50_00
 const RESPEITO := 1
-## Falar o nome do Zé: a chance sem respeito nenhum, e quanto cada nível soma.
+## Falar o nome do Paulinho: a chance sem respeito nenhum, e quanto cada nível soma.
 const BLEFE := 0.1
 const BLEFE_POR_NIVEL := 0.2
 const RECARGA := 1.2
@@ -60,7 +60,7 @@ static func de_noite() -> bool:
 
 ## Vale a pena assaltar?
 static func chama_atencao() -> bool:
-	return Estado.dinheiro_sujo >= DINHEIRO_QUE_CHAMA or Estado.mochila.any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("venda"))
+	return Estado.dinheiro_sujo >= DINHEIRO_QUE_CHAMA or Estado.carregados().any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("venda"))
 
 
 ## Tem alguém vindo, e ele já sabe disso?
@@ -217,7 +217,7 @@ static func chance_do_blefe() -> float:
 	return minf(BLEFE + BLEFE_POR_NIVEL * Estado.nivel_de_respeito(), 0.9)
 
 
-## "Eu sou do Zé do Beco!" Só cola para quem a rua respeita.
+## "Eu sou do Paulinho 24 Horas!" Só cola para quem a rua respeita.
 func blefar(sorte: float) -> void:
 	if sorte >= chance_do_blefe():
 		_apanhar()

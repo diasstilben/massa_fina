@@ -156,6 +156,11 @@ func _testar_telefone() -> void:
 	j.position = quem.position + Vector2(0, 26)
 	await _quadros(4)
 	_conferir("a dica na porta", _dica() == "E: entregar a pizza", _dica())
+	cena.get_node("Bicicleta").largar(quem.position + Vector2(2000, 0))
+	quem.interagir()
+	await _quadros(3)
+	_conferir("a pe, ninguem recebe", j.carregando != "" and not est.entrega.is_empty())
+	cena.get_node("Bicicleta").largar(quem.position + Vector2(60, 0))
 	quem.interagir()
 	await _quadros(3)
 	_conferir("paga a pizza, a taxa e a gorjeta", est.dinheiro_limpo > antes + preco + 6_00 and j.carregando == "" and est.contadores.entrega == 1, est.dinheiro_limpo - antes)
@@ -193,6 +198,7 @@ func _testar_borda() -> void:
 	await _responder("Entendi")
 	var sujo: int = est.dinheiro_sujo
 	j.carregando = est.entrega.sabor
+	cena.get_node("Bicicleta").largar(ent._quem.position)
 	ent.entregar(ent._quem)
 	_conferir("a borda paga em dinheiro sujo", est.dinheiro_sujo >= sujo + 60_00 and not est.tem("pacote"), est.dinheiro_sujo - sujo)
 
@@ -207,6 +213,7 @@ func _testar_delegacia() -> void:
 	est.gastar("pacote")
 	j.carregando = est.entrega.sabor
 	var quem: Node2D = ent._quem
+	cena.get_node("Bicicleta").largar(quem.position)
 	ent.entregar(quem)
 	await _quadros(2)
 	_conferir("policia de barriga cheia desconfia menos", est.suspeita < 45.0 and quem.fase == 6, [est.suspeita, quem.fase])

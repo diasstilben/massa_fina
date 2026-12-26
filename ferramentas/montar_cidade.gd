@@ -11,7 +11,7 @@ const PREDIOS := {
 	"pizzaria": {"em": Vector2i(12, 9), "planta": [
 		"#############",
 		"#############",
-		"#A..#iF...PG#",
+		"#A.t#iF...PG#",
 		"#...d.......#",
 		"#...#.......#",
 		"#####BBKB...#",
@@ -252,7 +252,7 @@ func _pessoa() -> Node:
 	p.itens = load("res://arte/itens.png")
 	var s := Sprite2D.new()
 	s.texture = load("res://arte/gente.png")
-	s.hframes = 100
+	s.hframes = s.texture.get_width() / 32
 	s.vframes = 4
 	s.position = Vector2(0, -18)
 	_filho(p, s, "Sprite2D")
@@ -314,10 +314,19 @@ func _ajustar_camera() -> void:
 	var cam: Camera2D = j.get_node("Camera2D")
 	cam.limit_right = LARGURA * T
 	cam.limit_bottom = ALTURA * T
-	for nome: String in ["Lanterna", "NaMao"]:
+	for nome: String in ["NaBicicleta", "Lanterna", "NaMao"]:
 		if j.has_node(nome):
 			j.get_node(nome).free()
 	j.roupas.assign({"casa": load("res://arte/jogador_casa.png"), "pizzaria": load("res://arte/jogador.png"), "bunker": load("res://arte/jogador_bunker.png")})
+	j.pedalando.assign({"casa": load("res://arte/jogador_bicicleta_casa.png"), "pizzaria": load("res://arte/jogador_bicicleta.png")})
+	var bici := Sprite2D.new()
+	bici.texture = load("res://arte/jogador_bicicleta.png")
+	bici.hframes = 4
+	bici.vframes = 4
+	bici.position = Vector2(0, -20)
+	bici.visible = false
+	_filho(j, bici, "NaBicicleta")
+	j.move_child(bici, 1)
 	var luz := PointLight2D.new()
 	luz.texture = _textura_de_luz()
 	luz.color = Color("#fff0c4")
@@ -445,10 +454,16 @@ func _cidade(ts: TileSet) -> Node:
 	var metas := Node.new()
 	metas.set_script(load("res://scripts/metas.gd"))
 	_filho(raiz, metas, "Metas")
-	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes", "Equipe", "Prisao"]:
+	for n: String in ["Historia", "Encomendas", "Assaltantes", "Propina", "Rival", "DonaCida", "Missoes", "Equipe", "Prisao", "Parceiro", "Pedintes"]:
 		var no := Node.new()
 		no.set_script(load("res://scripts/%s.gd" % n.to_snake_case()))
 		_filho(raiz, no, n)
+	var escuridao := Node2D.new()
+	escuridao.z_index = 3
+	_filho(raiz, escuridao, "Escuridao")
+	var disjuntor := _coisa(raiz, "Disjuntor", "disjuntor", "quadro_de_luz", Vector2(24.2, 19.9) * T, Vector2(34, 52))
+	disjuntor.escuridao = escuridao
+	disjuntor.z_index = 1
 	_coisa(raiz, "Cama", "cama", "", Vector2(14.5, 40.3) * T, Vector2(56, 64))
 	for m: Array in [["Mercadinho", "mercadinho", Vector2(68.5, 19.8), Vector2(96, 44)], ["Feira", "feira", Vector2(47.8, 32.4), Vector2(250, 44)]]:
 		var mercado := _coisa(raiz, m[0], "mercado", "", m[2] * T, m[3])
@@ -489,6 +504,27 @@ func _cidade(ts: TileSet) -> Node:
 	var usos := Node.new()
 	usos.set_script(load("res://scripts/usos.gd"))
 	_filho(raiz, usos, "Usos")
+	var banheiros := _filho(raiz, Node2D.new(), "Banheiros")
+	for b: Array in [["DaPizzaria", "Pizzaria", Vector2(15.5, 11.5)], ["DeCasa", "Casa", Vector2(24.5, 39.5)], ["DaCelaA", "Delegacia", Vector2(48.5, 9.5)], ["DaCelaB", "Delegacia", Vector2(52.5, 9.5)]]:
+		_coisa(banheiros, b[0], "banheiro", "", b[2] * T, Vector2(30, 40)).lugar = b[1]
+	var bicicleta := _coisa(raiz, "Bicicleta", "bicicleta", "", Vector2(21.5, 27.9) * T, Vector2(44, 24))
+	var parada := Sprite2D.new()
+	parada.texture = load("res://arte/bicicleta.png")
+	parada.position.y = 4.0 - parada.texture.get_height() / 2.0
+	_filho(bicicleta, parada, "Sprite2D")
+	bicicleta.get_node("AreaDeUso").position.y = -8
+	_coisa(raiz, "Evidencias", "evidencias", "caixa_provas", Vector2(56.5, 9.5) * T, Vector2(36, 56), Vector2(26, 20))
+	var carga := _coisa(raiz, "Carga", "carga", "", Vector2(-3, 24) * T, Vector2(120, 56), Vector2(120, 22))
+	carga.desenhos.assign({"carro": load("res://arte/carga_carro.png"), "caminhao": load("res://arte/carga_caminhao.png")})
+	carga.itens = load("res://arte/itens.png")
+	_filho(carga, Sprite2D.new(), "Sprite2D")
+	carga.move_child(carga.get_node("Sprite2D"), 0)
+	var caminhao := _coisa(raiz, "Caminhao", "caminhao", "", Vector2(-3, 24) * T, Vector2(140, 56), Vector2(124, 22))
+	var bau_dele := Sprite2D.new()
+	bau_dele.texture = load("res://arte/caminhao_feirao.png")
+	bau_dele.position.y = -bau_dele.texture.get_height() / 2.0 + 6.0
+	_filho(caminhao, bau_dele, "Sprite2D")
+	caminhao.move_child(bau_dele, 0)
 	var jogador: Node2D = load("res://cenas/jogador.tscn").instantiate()
 	# Acorda do lado da cama
 	jogador.position = Vector2(15.5, 40.6) * T
@@ -575,7 +611,7 @@ func _cidade(ts: TileSet) -> Node:
 	for g: Array in [
 		["DaPizzaria", 23.5, 12.0, "Geladeira da pizzaria", {"pizza": 3, "coxinha": 3, "pudim": 2, "guarana": 4, "cerveja": 4}],
 		["DaCozinhaNova", 17.5, 7.5, "Geladeira de bebidas", {"guarana": 8, "cerveja": 6, "agua_de_coco": 4, "acai": 2, "pastel": 3}],
-		["DaCasa", 22.5, 33.5, "Geladeira de casa", {"marmita": 2, "x_tudo": 1, "coxinha": 2, "pao_de_queijo": 5, "acai": 1, "brigadeiro": 6, "guarana": 2, "cerveja": 6}],
+		["DaCasa", 22.5, 33.5, "Geladeira de casa", {"leite_estragado": 1, "pizza": 1, "marmita": 0, "coxinha": 0, "banana": 2, "guarana": 0}],
 	]:
 		var gel := Node2D.new()
 		gel.set_script(load("res://scripts/geladeira.gd"))
@@ -693,6 +729,7 @@ func _cidade(ts: TileSet) -> Node:
 	avisos.dinheiro = load("res://arte/hud.png")
 	avisos.gente = load("res://arte/gente.png")
 	avisos.contatos = load("res://arte/contatos.png")
+	avisos.blocos = load("res://arte/tiles.png")
 	avisos.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	avisos.position = Vector2(14, 14)
 	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -704,8 +741,8 @@ func _cidade(ts: TileSet) -> Node:
 	dicas.contatos = load("res://arte/contatos.png")
 	dicas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	dicas.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	dicas.offset_left = -214
-	dicas.offset_right = 214
+	dicas.offset_left = -198
+	dicas.offset_right = 198
 	dicas.offset_top = 14
 	dicas.offset_bottom = 74
 	dicas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1017,7 +1054,7 @@ func _bunker(ts: TileSet) -> Node:
 	luz_geral.bunker = raiz
 	luz_geral.get_node("Sprite2D").show_behind_parent = true
 	_coisa(raiz, "Mesa", "mesa_embalar", "mesa_embalar", Vector2(7.5, 2.5) * T, Vector2(70, 48), Vector2(62, 24)).bunker = raiz
-	for b: Array in [["Estante", "estante_bunker", 9.9, "estante", "Estante do bunker", "E: abrir a estante"], ["BauDeSementes", "bau_sementes", 11.4, "sementes", "Baú de sementes", "E: abrir o baú de sementes"]]:
+	for b: Array in [["BauDoBunker", "bau_bunker", 9.2, "bau_do_bunker", "Seu baú no bunker", "E: abrir o seu baú"], ["Estante", "estante_bunker", 10.35, "estante", "Estante do bunker", "E: abrir a estante"], ["BauDeSementes", "bau_sementes", 11.4, "sementes", "Baú de sementes", "E: abrir o baú de sementes"]]:
 		var bau := _coisa(raiz, b[0], "bau", b[1], Vector2(b[2], 2.5) * T, Vector2(36, 48), Vector2(30, 24))
 		bau.lugar = b[3]
 		bau.titulo = b[4]

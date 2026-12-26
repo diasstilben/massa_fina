@@ -2,27 +2,27 @@ class_name Obras
 ## As melhorias do negócio. As que não mudam o mapa têm sempre um próximo nível, cada
 ## vez mais caro: o jogo não tem teto. O nível de cada uma fica em Estado.obras.
 
-## preco do primeiro nível, em centavos, e quanto ele sobe a cada um. sujo: é no
-## bunker, e se paga com dinheiro sujo. maximo: só quando existe um limite. espaco:
+## preco do primeiro nível, em centavos, e quanto ele sobe a cada um. bunker: fica
+## lá embaixo, e quem é da equipe de lá recebe o salário em dinheiro sujo. maximo: só quando existe um limite. espaco:
 ## aumenta o mapa. precisa: a obra que vem antes. equipe: é gente, com salário por dia.
 const LISTA := {
-	"forno": {"preco": 220_00, "sobe": 1.6, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
-	"receita": {"preco": 280_00, "sobe": 1.6, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
-	"fama": {"preco": 200_00, "sobe": 1.6, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
-	"varanda": {"preco": 600_00, "sobe": 2.5, "maximo": 3, "espaco": true, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
-	"salao": {"preco": 1200_00, "sobe": 2.0, "maximo": 3, "espaco": true, "nome": "Salão maior", "texto": "Compra a casa do vizinho e derruba a parede."},
-	"cozinha": {"preco": 900_00, "sobe": 1.0, "maximo": 1, "espaco": true, "nome": "Cozinha maior", "texto": "Uma sala nova atrás da cozinha, para mais aparelhos."},
-	"forno2": {"preco": 800_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
-	"geladeira2": {"preco": 600_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
-	"bunker_maior": {"preco": 900_00, "sobe": 2.0, "maximo": 2, "espaco": true, "sujo": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
-	"reforma": {"preco": 700_00, "sobe": 2.2, "maximo": 3, "espaco": true, "precisa_da_faxina": true, "nome": "Reforma da casa", "texto": "Conserta a goteira, pinta e mobilia. O bairro respeita."},
-	"contador": {"preco": 350_00, "sobe": 1.6, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
-	"irrigacao": {"preco": 250_00, "sobe": 1.6, "sujo": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
-	"estufa": {"preco": 350_00, "sobe": 1.6, "sujo": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
-	"cozinheiro": {"preco": 250_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 70_00, "nome": "Cozinheiro", "texto": "Seu Biu monta, assa e deixa a pizza no balcão. Ele não sabe do bunker."},
-	"garconete": {"preco": 200_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 50_00, "nome": "Garçonete", "texto": "Jéssica leva a pizza do balcão até a mesa. Ela não sabe do bunker."},
-	"jardineiro": {"preco": 350_00, "sobe": 1.0, "maximo": 1, "equipe": true, "sujo": true, "salario": 80_00, "nome": "Jardineiro", "texto": "Tonho, primo do Zé, rega as plantas e mata praga. Boca fechada."},
-	"lavadora": {"preco": 300_00, "sobe": 1.6, "sujo": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
+	"forno": {"preco": 350_00, "sobe": 1.7, "nome": "Forno turbo", "texto": "Assa mais rápido e demora mais para queimar."},
+	"receita": {"preco": 450_00, "sobe": 1.7, "nome": "Receita da casa", "texto": "Pizza melhor, preço melhor. O bairro paga."},
+	"fama": {"preco": 320_00, "sobe": 1.7, "nome": "Propaganda", "texto": "Carro de som e panfleto: vem mais cliente."},
+	"varanda": {"preco": 950_00, "sobe": 2.5, "maximo": 3, "espaco": true, "nome": "Mesa na varanda", "texto": "Mais uma mesa no gramado, com duas cadeiras."},
+	"salao": {"preco": 1900_00, "sobe": 2.0, "maximo": 3, "espaco": true, "nome": "Salão maior", "texto": "Compra a casa do vizinho e derruba a parede."},
+	"cozinha": {"preco": 1400_00, "sobe": 1.0, "maximo": 1, "espaco": true, "nome": "Cozinha maior", "texto": "Uma sala nova atrás da cozinha, para mais aparelhos."},
+	"forno2": {"preco": 1300_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segundo forno", "texto": "Duas pizzas assando ao mesmo tempo."},
+	"geladeira2": {"preco": 950_00, "sobe": 1.0, "maximo": 1, "espaco": true, "precisa": "cozinha", "nome": "Segunda geladeira", "texto": "Cheia de guaraná: cada pizza sai com uma bebida."},
+	"bunker_maior": {"preco": 1500_00, "sobe": 2.0, "maximo": 2, "espaco": true, "bunker": true, "nome": "Bunker maior", "texto": "Cava mais para o lado: lugar para mais 4 canteiros."},
+	"reforma": {"preco": 1100_00, "sobe": 2.2, "maximo": 3, "espaco": true, "precisa_da_faxina": true, "nome": "Reforma da casa", "texto": "Conserta a goteira, pinta e mobilia. O bairro respeita."},
+	"contador": {"preco": 550_00, "sobe": 1.7, "nome": "Contador amigo", "texto": "Cada pizza vendida explica mais dinheiro na lavagem."},
+	"irrigacao": {"preco": 400_00, "sobe": 1.7, "bunker": true, "nome": "Irrigação", "texto": "A terra fica molhada por mais tempo."},
+	"estufa": {"preco": 550_00, "sobe": 1.7, "bunker": true, "nome": "Luz de cultivo", "texto": "Lâmpadas mais fortes: as plantas crescem mais rápido."},
+	"cozinheiro": {"preco": 400_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 90_00, "nome": "Cozinheiro", "texto": "Seu Biu monta, assa e deixa a pizza no balcão. Ele não sabe do bunker."},
+	"garconete": {"preco": 320_00, "sobe": 1.0, "maximo": 1, "equipe": true, "salario": 70_00, "nome": "Garçonete", "texto": "Jéssica leva a pizza do balcão até a mesa. Ela não sabe do bunker."},
+	"jardineiro": {"preco": 550_00, "sobe": 1.0, "maximo": 1, "equipe": true, "bunker": true, "salario": 110_00, "nome": "Jardineiro", "texto": "Tonho, primo do Paulinho, rega as plantas e mata praga. Boca fechada."},
+	"lavadora": {"preco": 480_00, "sobe": 1.7, "bunker": true, "nome": "Lavadora maior", "texto": "Lava mais dinheiro de cada vez."},
 }
 ## Na ordem de arte/obras.png: obras e os desenhos da barra de dicas.
 const ICONES: Array[String] = ["forno", "receita", "fama", "varanda", "irrigacao", "estufa",
@@ -55,7 +55,7 @@ static func no_maximo(obra: String) -> bool:
 
 ## A aba do celular em que ela fica: pizzaria, bunker, espaço ou equipe.
 static func secao(obra: String) -> int:
-	return 3 if LISTA[obra].has("equipe") else 2 if LISTA[obra].has("espaco") else 1 if LISTA[obra].has("sujo") else 0
+	return 3 if LISTA[obra].has("equipe") else 2 if LISTA[obra].has("espaco") else 1 if LISTA[obra].has("bunker") else 0
 
 
 ## O nome da obra que precisa vir antes, ou vazio se já dá para fazer.
@@ -72,7 +72,7 @@ static func preco(obra: String) -> int:
 
 
 static func melhorar(obra: String) -> bool:
-	if no_maximo(obra) or falta_antes(obra) or not Estado.pagar(preco(obra), LISTA[obra].has("sujo"), LISTA[obra].nome):
+	if no_maximo(obra) or falta_antes(obra) or not Estado.pagar(preco(obra), false, LISTA[obra].nome):
 		return false
 	Estado.obras[obra] = nivel(obra) + 1
 	if not LISTA[obra].has("equipe"):

@@ -22,6 +22,8 @@ const ACORDA_TARDE := 11 * 60.0
 const DANO_DE_APAGAR := 25.0
 const ENERGIA_DE_QUEM_APAGOU := 60.0
 const COCHILO := 240.0 # minutos do jogo
+## Para onde vai a bicicleta que ficou no caminho de uma obra.
+const LONGE_DA_OBRA := Vector2(14.0, 20.9) * 32.0
 
 const COZINHA_NOVA := Rect2i(16, 5, 9, 4)
 const AVISO_DA_OBRA := {
@@ -49,6 +51,8 @@ const AVISO_DA_OBRA := {
 ## Igual a LUGARES, com o que as obras aumentaram.
 var _lugares := LUGARES.duplicate(true)
 var _jogador_nos_fundos := false
+## Onde ele estava antes de entrar em um prédio: é onde a bicicleta fica.
+var _ultimo_lugar_fora := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -57,14 +61,20 @@ func _ready() -> void:
 	_area_fundos.body_exited.connect(_ao_mudar_de_sala.bind(false))
 	_minimapa.pontos = NO_MAPA
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
+	$Tela/Chuva.cobertos = _tetos()
+	$Disjuntor.comodos = _tetos("Pizzaria")
 	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaConversa, $Tela/TelaMercado, $Tela/TelaPausa, $Tela/TelaPrisao, $Tela/TelaAbertura]:
 		menu.preparar(_jogador)
-	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes]:
+	for bau: Bau in [$Bau, $Bancada, $Bunker/Estante, $Bunker/BauDeSementes, $Bunker/BauDoBunker]:
 		bau.abriu.connect(_tela_bau.abrir)
 	_bunker.quer_plantar.connect($Tela/TelaPlantar.abrir)
 	_bunker.lavadora().abriu.connect($Tela/TelaLavar.abrir)
 	_celular.chegou_mensagem.connect($Tela/Avisos.mensagem)
 	$Cama.deitou.connect(_dormir)
+	$Bicicleta.subiu.connect(_jogador.montar)
+	for banheiro: Banheiro in $Banheiros.get_children():
+		banheiro.jogador = _jogador
+		banheiro.avisou.connect($Tela/Avisos.avisar)
 	_contar_a_historia()
 	for geladeira: Geladeira in $Geladeiras.get_children():
 		geladeira.abriu.connect(_tela_geladeira.abrir)
@@ -88,6 +98,11 @@ func _ready() -> void:
 	$Tela/TelaPrisao.acabou.connect($Prisao.falar_com_ela)
 	$Prisao.jogador = _jogador
 	$Prisao.porta = $Portas/CelaA
+	$Prisao.sala = $Portas/PortaDoDelegado
+	$Evidencias.jogador = _jogador
+	$Evidencias.prisao = $Prisao
+	$Evidencias.policia = $Policia
+	$Evidencias.avisou.connect($Tela/Avisos.avisar)
 	$Tela/TelaPausa.cidade = self
 	$Pizzaria.fornos.assign([$Forno, $Forno2])
 	$Pizzaria.equipe = $Equipe
@@ -139,7 +154,7 @@ func _notification(o_que: int) -> void:
 		_salvar_sozinho()
 
 
-## O Zé, o aluguel, as encomendas e a seta do tutorial.
+## O Paulinho, o aluguel, as encomendas e a seta do tutorial.
 func _contar_a_historia() -> void:
 	var aqui := func() -> String: return lugar_em(_jogador.position)
 	$Historia.pizzaria = $Pizzaria
@@ -165,7 +180,7 @@ func _contar_a_historia() -> void:
 	$Assaltantes.quer_assaltar.connect(_conversar)
 	$Tela/TelaConversa.assaltantes = $Assaltantes
 	_metas.assaltantes = $Assaltantes
-	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes, $Equipe, $Prisao]:
+	for quem: Enredo in [$Propina, $Rival, $DonaCida, $Missoes, $Equipe, $Prisao, $Parceiro, $Pedintes]:
 		quem.gente = $Gente
 		quem.pizzaria = $Pizzaria
 		quem.policia = $Policia
@@ -174,6 +189,7 @@ func _contar_a_historia() -> void:
 		quem.mandou_mensagem.connect(_celular.mandar)
 	$DonaCida.fundos = _porta_dos_fundos
 	$DonaCida.bunker = _bunker
+	$DonaCida.rival = $Rival
 	$Equipe.bunker = _bunker
 	$Equipe.fundos = _porta_dos_fundos
 	$Equipe.fornos.assign([$Forno, $Forno2])
@@ -183,10 +199,25 @@ func _contar_a_historia() -> void:
 	$Usos.bunker = _bunker
 	$Usos.gente = $Gente
 	$Usos.pizzaria = $Pizzaria
+	$Usos.bicicleta = $Bicicleta
+	$Disjuntor.pizzaria = $Pizzaria
+	$Pizzaria.disjuntor = $Disjuntor
+	$Disjuntor.avisou.connect($Tela/Avisos.avisar)
+	Estado.avisou.connect(func(texto: String, icone: String, tom: String) -> void: $Tela/Avisos.avisar(texto, 6.0, icone, tom))
 	$Usos.mercadinho = $Mercadinho
 	$Usos.na_rua = $Policia.na_rua
 	$Usos.avisou.connect($Tela/Avisos.avisar)
 	$Entregas.pizzaria = $Pizzaria
+	for quem: Node in [$Entregas, $Encomendas, $Carga]:
+		quem.bicicleta = $Bicicleta
+	$Carga.gente = $Gente
+	$Caminhao.gente = $Gente
+	$Caminhao.avisou.connect($Tela/Avisos.avisar)
+	$Caminhao.mandou_mensagem.connect(_celular.mandar)
+	_metas.caminhao = $Caminhao
+	$Carga.avisou.connect($Tela/Avisos.avisar)
+	$Carga.mandou_mensagem.connect(_celular.mandar)
+	_metas.carga = $Carga
 	$Entregas.gente = $Gente
 	$Entregas.avisou.connect($Tela/Avisos.avisar)
 	$Entregas.quer_conversar.connect(_conversar)
@@ -206,7 +237,7 @@ func _contar_a_historia() -> void:
 	$Guia.barra = $Tela/BarraDicas
 	Estado.ganhou_respeito.connect(func(nivel: int) -> void:
 		var libera := Itens.a_venda("semente").filter(func(s: String) -> bool: return Itens.LISTA[s].get("respeito", 0) == nivel)
-		$Tela/Avisos.avisar("Respeito na rua: %s!%s" % [Estado.NIVEIS[nivel][1], "\nO Zé liberou: %s." % Itens.LISTA[libera[0]].nome if libera else ""], 6.0, libera[0] if libera else "pacote", "sujo"))
+		$Tela/Avisos.avisar("Respeito na rua: %s!%s" % [Estado.NIVEIS[nivel][1], "\nO Paulinho liberou: %s." % Itens.LISTA[libera[0]].nome if libera else ""], 6.0, libera[0] if libera else "pacote", "sujo"))
 
 
 ## Conversa que começa sozinha: o que estiver aberto sai da frente.
@@ -214,6 +245,7 @@ func _conversar(quem: Pessoa) -> void:
 	for menu: Menu in [_tela_geladeira, _tela_bau, _celular, $Tela/TelaPlantar, $Tela/TelaLavar, $Tela/TelaSuborno, $Tela/TelaMercado]:
 		if menu.visible:
 			menu.fechar()
+	_jogador.descer(_jogador.position)
 	$Tela/TelaConversa.abrir(quem)
 
 
@@ -247,6 +279,7 @@ func _passar_dormindo(minutos: float) -> void:
 func _apagar() -> void:
 	var na_rua := lugar_em(_jogador.position) in ["Rua", "Praça"]
 	_fechar_tudo()
+	_jogador.descer(_jogador.position)
 	if Bunker.fica_em(_jogador.position):
 		trocar_de_andar(false)
 	$Assaltantes.encerrar()
@@ -280,6 +313,8 @@ func _erguer(obra: String) -> void:
 			$Varanda.montar(nivel, $Chao, $ParedesEMoveis, [$Bordas, $Marcas, $Sombras] as Array[TileMapLayer], $Gente)
 			if $Varanda.area().has_point(_jogador.position):
 				_jogador.position = Vector2(28.5, 20.8) * 32.0
+			if $Varanda.area().has_point($Bicicleta.position):
+				$Bicicleta.position = LONGE_DA_OBRA
 		"salao":
 			_mudar_o_mapa(etapas.salao[nivel - 1])
 			$Pizzaria.salao_novo = Pizzaria.SALOES[nivel - 1]
@@ -305,6 +340,8 @@ func _erguer(obra: String) -> void:
 	if Obras.nivel("cozinha"):
 		_lugares["Pizzaria"].append(COZINHA_NOVA)
 	_minimapa.preparar($Chao, $ParedesEMoveis, _jogador, _lugares)
+	$Tela/Chuva.cobertos = _tetos()
+	$Disjuntor.comodos = _tetos("Pizzaria")
 
 
 ## Quem estava onde agora é parede vai para a calçada.
@@ -313,6 +350,8 @@ func _mudar_o_mapa(etapa: Dictionary) -> void:
 	$Gente.atualizar($Chao, $ParedesEMoveis, etapa.recorte)
 	if not Bunker.fica_em(_jogador.position) and $Gente.bloqueada(_jogador.position):
 		_jogador.position = Vector2(18.5, 20.8) * 32.0
+	if etapa.recorte.has_point(Vector2i($Bicicleta.position / 32.0)):
+		$Bicicleta.position = LONGE_DA_OBRA
 
 
 ## Cuida da roupa de cada lugar, da música e do que o minimapa marca.
@@ -321,12 +360,17 @@ func _physics_process(_delta: float) -> void:
 		_apagar()
 	var lugar := lugar_em(_jogador.position)
 	_ambientar(lugar)
-	$Tela/Chuva.na_rua = lugar in ["Rua", "Praça"]
+	$Tela/Chuva.da_para_ver = lugar != "Bunker"
 	_minimapa.encomenda = $Encomendas.onde()
-	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")], [$Entregas.onde(), Color("#5fd0ff")]] + $Usos.escuta()
+	_minimapa.marcas = [[$Missoes.onde(), Color("#ffd35a")], [$Rival.onde(), Color("#ff7a3c")], [$Entregas.onde(), Color("#5fd0ff")], [$Carga.onde(), Color("#d28cf0")], [$Caminhao.onde(), Color("#ff9d3c")], [$Parceiro.onde(), Color("#d28cf0")]] + $Usos.escuta()
+	$Ambiente.pizzaria_no_escuro = not $Disjuntor.ligado
 	$Ambiente.bunker_no_escuro = not _bunker.quadro_de_luz().ligado
 	if ROUPA_DO_LUGAR.has(lugar):
 		_jogador.vestir(ROUPA_DO_LUGAR[lugar])
+	if lugar in ["Rua", "Praça"]:
+		_ultimo_lugar_fora = _jogador.position
+	else:
+		_jogador.descer(_ultimo_lugar_fora)
 
 
 ## A música do momento e, fora do bunker, os bichos: mais altos para quem está na rua.
@@ -396,6 +440,7 @@ func _ao_ser_pego() -> void:
 ## Direto para a cela, com a cena da viagem por cima.
 func _ao_ser_preso(motivo: String, itens: int) -> void:
 	_fechar_tudo()
+	_jogador.descer(_jogador.position)
 	$Assaltantes.encerrar()
 	_jogador.carregando = ""
 	_jogador.ingredientes = ""
@@ -410,6 +455,18 @@ func lugar_em(posicao: Vector2) -> String:
 	if Bunker.fica_em(posicao):
 		return "Bunker"
 	return Minimapa.nome_do_lugar(_lugares, $Chao.local_to_map(posicao))
+
+
+## Onde tem teto, em pontos do mapa: ali dentro não chove.
+func _tetos(de := "") -> Array[Rect2]:
+	var lista: Array[Rect2] = []
+	for lugar: String in _lugares:
+		if lugar == "Praça" or de and lugar != de:
+			continue
+		for r: Variant in _lugares[lugar]:
+			if r is Rect2i:
+				lista.append(Rect2(r.position * 32, r.size * 32))
+	return lista
 
 
 func _ao_mudar_de_sala(corpo: Node2D, entrou: bool) -> void:

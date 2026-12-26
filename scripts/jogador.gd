@@ -16,10 +16,14 @@ enum Lado { BAIXO, CIMA, ESQUERDA, DIREITA }
 
 ## A folha de cada roupa: casa, pizzaria e bunker.
 @export var roupas: Dictionary[String, Texture2D] = {}
+## Ele pedalando, com a roupa de casa e com a da pizzaria.
+@export var pedalando: Dictionary[String, Texture2D] = {}
 
 var roupa := "casa"
 ## Verdadeiro com um menu aberto: ele fica parado e não usa mais nada.
 var ocupado := false
+## A bicicleta em que ele está montado, ou null.
+var bicicleta: Bicicleta = null
 ## Sabor da pizza pronta que ele leva na mão, ou vazio.
 var carregando := "":
 	set(sabor):
@@ -33,8 +37,11 @@ var ingredientes := "":
 
 var _lado := Lado.BAIXO
 var _tempo_andando := 0.0
+## Segundos que ainda fica sem poder andar nem mexer em nada.
+var _parado := 0.0
 
 @onready var _sprite: Sprite2D = $Sprite2D
+@onready var _na_bicicleta: Sprite2D = $NaBicicleta
 @onready var _alcance: Area2D = $Alcance
 @onready var _dica: Label = $Dica
 @onready var _lanterna: PointLight2D = $Lanterna
@@ -51,18 +58,42 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# get_vector já corrige a velocidade na diagonal
 	var direcao := Input.get_vector("andar_esquerda", "andar_direita", "andar_cima", "andar_baixo")
-	if ocupado:
+	_parado -= delta
+	if ocupado or parado():
 		direcao = Vector2.ZERO
-	velocity = direcao * velocidade * (CAMBALEANDO if Estado.com_sono() else 1.0)
+	velocity = direcao * _quanto_anda()
 	move_and_slide()
+	if bicicleta:
+		bicicleta.position = position
 	_animar(direcao, delta)
 	_atualizar_dica()
 
 
+func _quanto_anda() -> float:
+	if bicicleta:
+		return Bicicleta.VELOCIDADE
+	return velocidade * (CAMBALEANDO if Estado.com_sono() else Banheiro.LEVEZA if Banheiro.aliviado() else 1.0)
+
+
+## Fica sem andar por este tempo: no banheiro, ou quando a polícia manda parar.
+func parar(segundos: float) -> void:
+	_parado = maxf(_parado, segundos)
+
+
+func parado() -> bool:
+	return _parado > 0.0
+
+
+func olhar_para_cima() -> void:
+	_lado = Lado.CIMA
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not ocupado and event.is_action_pressed("interagir"):
+	if not ocupado and not parado() and event.is_action_pressed("interagir"):
 		var alvo := _alvo_mais_perto()
-		if alvo:
+		if bicicleta and not (alvo and _da_para_usar_montado(alvo)):
+			descer(position)
+		elif alvo:
 			alvo.interagir()
 
 
@@ -75,6 +106,36 @@ func vestir(qual: String) -> void:
 	Som.tocar("roupa")
 	_sprite.modulate = Color(3, 3, 3)
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.35)
+
+
+# --- a bicicleta ---
+
+func montar(qual: Bicicleta) -> void:
+	bicicleta = qual
+	bicicleta.guardar()
+	position = bicicleta.position
+	_na_bicicleta.texture = pedalando["casa" if roupa == "casa" else "pizzaria"]
+	_trocar_desenho()
+	Som.tocar("sininho")
+
+
+## Quem espera uma entrega recebe sem ele precisar descer.
+static func _da_para_usar_montado(alvo: Node2D) -> bool:
+	return alvo is Carga or alvo is Pessoa and alvo.fase == Pessoa.Fase.VISITA and alvo.ao_falar.is_valid()
+
+
+func descer(onde: Vector2) -> void:
+	if bicicleta:
+		bicicleta.largar(onde)
+		position = onde
+		bicicleta = null
+		_trocar_desenho()
+		Defeitos.usar("bicicleta")
+
+
+func _trocar_desenho() -> void:
+	_sprite.visible = bicicleta == null
+	_na_bicicleta.visible = bicicleta != null
 
 
 func maos_livres() -> bool:
@@ -111,9 +172,10 @@ func _animar(direcao: Vector2, delta: float) -> void:
 			_lado = Lado.BAIXO if direcao.y > 0 else Lado.CIMA
 	var passo := int(_tempo_andando * passos_por_segundo) % _sprite.hframes
 	# Os quadros 1 e 3 são os de pé no chão
-	if passo != _sprite.frame_coords.x and passo % 2 == 1:
+	if bicicleta == null and passo != _sprite.frame_coords.x and passo % 2 == 1:
 		Som.tocar("passo")
 	_sprite.frame_coords = Vector2i(passo, _lado)
+	_na_bicicleta.frame_coords = Vector2i(passo, _lado)
 
 
 ## Tudo que dá para usar tem uma Area2D cujo pai possui interagir() e dica().
@@ -145,7 +207,7 @@ func _alvo_mais_perto() -> Node2D:
 
 func _atualizar_dica() -> void:
 	var alvo := _alvo_mais_perto()
-	_dica.visible = alvo != null and not ocupado
+	_dica.visible = alvo != null and not ocupado and not parado() and (bicicleta == null or _da_para_usar_montado(alvo))
 	if alvo and _dica.text != alvo.dica():
 		_dica.text = alvo.dica()
 		# Encolhe a etiqueta para o texto novo e a centraliza em cima da cabeça

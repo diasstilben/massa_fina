@@ -69,6 +69,9 @@ func _rodar() -> void:
 	root.add_child(cena)
 	cena.get_node("Metas").process_mode = Node.PROCESS_MODE_DISABLED
 	root.get_node("Estado").no_esquema = true
+	# Ninguem para ele na rua no meio do teste
+	cena.get_node("Policia")._folga_da_revista = 99999.0
+	root.get_node("Relogio").calma = 99999.0
 	j = cena.get_node("Jogador")
 	var portas: Node = cena.get_node("Portas")
 	var cobertura: CanvasItem = cena.get_node("Cobertura")
@@ -124,6 +127,8 @@ func _rodar() -> void:
 	for g: Array in [["DaPizzaria", Vector2(23.5, 12.7)], ["DaCasa", Vector2(22.5, 34.5)]]:
 		var gel: Node2D = cena.get_node("Geladeiras/" + g[0])
 		var itens: Array = gel.estoque.keys()
+		for item: String in itens:
+			gel.estoque[item] = 3
 		est.barriga = 20.0
 		await _ir(g[1].x, g[1].y)
 		await _segurar(KEY_W, 10)
@@ -152,6 +157,7 @@ func _rodar() -> void:
 		est.barriga = 10.0
 		await _segurar(KEY_E, 2)
 		_conferir("o que acabou nao alimenta: " + embaixo, gel.estoque[embaixo] == 0 and est.barriga < 10.1)
+		gel._cheia[embaixo] = 5
 		gel.repor_um()
 		_conferir("geladeira se repoe", gel.estoque[embaixo] == 1)
 		for i in 7:
@@ -235,7 +241,7 @@ func _testar_bau(cena: Node, est: Node) -> void:
 	var tela: Control = cena.get_node("Tela/TelaBau")
 	for i in 6:
 		est.mochila[i].clear()
-	est.dinheiro_limpo = 100_00
+	est.dinheiro_limpo = 170_00
 	await _ir(20.5, 40.9)
 	await _segurar(KEY_W, 8)
 	await _segurar(KEY_E, 2)
@@ -249,7 +255,7 @@ func _testar_bau(cena: Node, est: Node) -> void:
 	await _clicar(tela, tela._celula(1).get_center())
 	_conferir("bau: clique leva a pilha", _na_mochila("raspadinha") == 2 and est.bau[1].is_empty(), est.mochila)
 	await _segurar(KEY_Q, 2)
-	_conferir("bau: um Q nao gasta", est.bau.size() == 6 and est.dinheiro_limpo == 100_00)
+	_conferir("bau: um Q nao gasta", est.bau.size() == 6 and est.dinheiro_limpo == 170_00)
 	await _segurar(KEY_Q, 2)
 	_conferir("bau: dois Q aumentam", est.bau.size() == 12 and est.dinheiro_limpo == 20_00)
 	await _segurar(KEY_Q, 2)
@@ -327,34 +333,13 @@ func _testar_celular(cena: Node, est: Node) -> void:
 	await _segurar(KEY_E, 2)
 	var no_bau := _contar(est.bau, "cerveja")
 	await _segurar(KEY_E, 2)
-	_conferir("celular: compra chega no bau", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
+	_conferir("celular: a compra vem de caminhao, e nao no bau", _contar(est.bau, "cerveja") == no_bau and est.a_caminho("cerveja") == 1 and est.dinheiro_limpo == 4_00, tela.recado)
 	_conferir("banco: compra aparece no extrato", est.extrato[0].motivo == "Cerveja Redonda" and est.extrato[0].valor == -6_00, est.extrato[0])
 	var extrato: int = est.extrato.size()
 	await _segurar(KEY_E, 2)
-	_conferir("celular: sem dinheiro nao compra", _contar(est.bau, "cerveja") == no_bau + 1 and est.dinheiro_limpo == 4_00, tela.recado)
-	# bau cheio: a compra do Feirao vai para a mochila, e so para quando nao cabe em nenhum
-	var bau_de_antes: Array = est.bau.duplicate(true)
-	var mochila_de_antes: Array = est.mochila.duplicate(true)
-	var limpo_de_antes: int = est.dinheiro_limpo
-	var extrato_de_antes: Array = est.extrato.duplicate(true)
-	est.dinheiro_limpo = 100_00
-	for espaco: Dictionary in est.bau:
-		espaco.item = "chinelo"
-		espaco.quantos = 5
-	for espaco: Dictionary in est.mochila:
-		espaco.clear()
-	tela._comprar("cafezinho")
-	_conferir("celular: com o bau cheio, o cafe vai para a mochila", _na_mochila("cafezinho") == 1 and est.dinheiro_limpo == 98_00 and "mochila" in tela.recado, tela.recado)
-	_conferir("celular: a loja conta o que esta na mochila", tela._oferta_de_item("cafezinho").tem == "tem 1")
-	for espaco: Dictionary in est.mochila:
-		espaco.item = "chinelo"
-		espaco.quantos = 5
-	tela._comprar("cafezinho")
-	_conferir("celular: tudo cheio, diz onde e nao cobra", tela.recado == "O baú e a mochila estão cheios!" and est.dinheiro_limpo == 98_00, tela.recado)
-	est.bau.assign(bau_de_antes)
-	est.mochila.assign(mochila_de_antes)
-	est.dinheiro_limpo = limpo_de_antes
-	est.extrato.assign(extrato_de_antes)
+	_conferir("celular: sem dinheiro nao compra", est.a_caminho("cerveja") == 1 and est.dinheiro_limpo == 4_00, tela.recado)
+	_conferir("celular: a loja conta o que esta a caminho", tela._oferta_de_item("cerveja").tem == "vem 1", tela._oferta_de_item("cerveja").tem)
+	est.compras.clear()
 	# A grade: D vai para o lado, S desce uma fileira
 	await _segurar(KEY_D, 1)
 	await _segurar(KEY_S, 1)
@@ -384,22 +369,23 @@ func _testar_celular(cena: Node, est: Node) -> void:
 
 	est.no_esquema = false
 	await _clicar(tela, tela._app(2).get_center())
-	_conferir("celular: Ze trancado antes do acordo", tela._tela == 0 and tela.recado != "", tela.recado)
+	_conferir("celular: Paulinho trancado antes do acordo", tela._tela == 0 and tela.recado != "", tela.recado)
 	est.no_esquema = true
 	await _clicar(tela, tela._app(2).get_center())
-	_conferir("celular: clique abre o Ze do Beco nos corres", tela._tela == 3 and tela._nos_corres() and tela._ofertas().is_empty())
+	_conferir("celular: clique abre o Paulinho nos corres", tela._tela == 3 and tela._nos_corres() and tela._ofertas().is_empty())
 	await _segurar(KEY_E, 2)
 	_conferir("celular: sem corre, E nao faz nada", tela._tela == 3 and est.encomenda.is_empty())
 	await _segurar(KEY_D, 1)
-	est.dinheiro_sujo = 30_00
+	est.dinheiro_limpo = 40_00
+	est.dinheiro_sujo = 5_00
 	await _segurar(KEY_E, 2)
-	_conferir("celular: ilegal so com dinheiro sujo", _contar(est.sementes, "semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 4_00, tela.recado)
-	est.dinheiro_sujo = 500_00
+	_conferir("celular: ate o ilegal se compra com dinheiro limpo", est.a_caminho("semente") == 1 and est.dinheiro_sujo == 5_00 and est.dinheiro_limpo == 5_00, tela.recado)
+	est.dinheiro_limpo = 500_00
 	await _segurar(KEY_D, 1)
 	await _segurar(KEY_E, 2)
-	_conferir("celular: semente boa so com respeito", _contar(est.sementes, "semente_flor") == 0 and "respeito" in tela.recado, tela.recado)
-	est.dinheiro_sujo = 5_00
-	_conferir("banco: dinheiro sujo nao deixa rastro", est.extrato.size() == extrato)
+	_conferir("celular: semente boa so com respeito", est.a_caminho("semente_flor") == 0 and "respeito" in tela.recado, tela.recado)
+	est.dinheiro_limpo = 4_00
+	_conferir("banco: a compra aparece no extrato", est.extrato.size() == extrato + 1)
 	await _segurar(KEY_ESCAPE, 2)
 	await _clicar(tela, tela._app(4).get_center())
 	_conferir("celular: lanterna acende", j.lanterna_acesa())
@@ -445,7 +431,7 @@ func _alcance(moveis: TileMapLayer) -> void:
 			vistos[n] = true
 			fila.append(n)
 	var alvos := {
-		"fundos": Vector2i(15, 11), "cela A": Vector2i(47, 10), "cela B": Vector2i(51, 10), "sala do delegado": Vector2i(61, 13),
+		"fundos": Vector2i(14, 13), "cela A": Vector2i(47, 10), "cela B": Vector2i(51, 10), "sala do delegado": Vector2i(61, 13),
 		"arquivos da delegacia": Vector2i(56, 10), "quarto": Vector2i(17, 40), "banheiro": Vector2i(23, 40), "cozinha da casa": Vector2i(22, 34),
 		"sala da casa": Vector2i(19, 35), "praca": Vector2i(46, 37), "rua de baixo": Vector2i(20, 47), "atras da pizzaria": Vector2i(18, 7),
 		"patio da delegacia": Vector2i(40, 18),
@@ -461,6 +447,8 @@ func _gravar(cena: Node2D) -> void:
 	tiles.convert(Image.FORMAT_RGBA8)
 	var sprites := func(no: Node) -> void:
 		var s: Sprite2D = no.get_node("Sprite2D")
+		if s.texture == null:
+			return
 		var im := s.texture.get_image()
 		im.convert(Image.FORMAT_RGBA8)
 		var tam := Vector2i(im.get_width() / s.hframes, im.get_height() / s.vframes)

@@ -1,7 +1,7 @@
 class_name TelaAbertura
 extends Menu
 ## Como ele foi parar nessa: quatro cenas curtas quando começa um jogo novo, da inauguração
-## até o Zé reparar na loja vazia. Enquanto isso, o jogo espera.
+## até o Paulinho reparar na loja vazia. Enquanto isso, o jogo espera.
 
 signal acabou
 

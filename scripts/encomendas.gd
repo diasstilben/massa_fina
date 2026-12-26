@@ -1,6 +1,6 @@
 class_name Encomendas
 extends Node
-## As encomendas do Zé: ele manda pelo celular um pedido para entregar em mãos, em algum
+## As encomendas do Paulinho: ele manda pelo celular um pedido para entregar em mãos, em algum
 ## canto do bairro e com hora marcada. Paga mais do que o balcão, mas é preciso andar na
 ## rua com a mercadoria. A de agora fica em Estado.encomenda.
 ##
@@ -28,7 +28,9 @@ const A_MAIS := 1.4
 const DE_NOITE := 1.2
 const DE_MADRUGADA := 1.6
 ## Minutos do jogo: para responder, para entregar e de folga entre uma e outra.
-const PARA_RESPONDER := 300.0
+const PARA_RESPONDER := 600.0
+## A primeira faz parte do tutorial: espera um dia inteiro.
+const PARA_A_PRIMEIRA := 1440.0
 const PARA_ENTREGAR := 780.0
 const FOLGA := 300.0
 const CHANCE_POR_HORA := 0.3
@@ -39,7 +41,7 @@ const VISTA_DO_POLICIAL := 170.0
 const SUSPEITA_SE_VIU := 25.0
 
 ## A chance de o freguês ser da polícia: a de sempre e o que a suspeita em 100 soma. As
-## primeiras entregas são tranquilas, e o Zé avisa antes da primeira armadilha.
+## primeiras entregas são tranquilas, e o Paulinho avisa antes da primeira armadilha.
 const CHANCE_DE_DISFARCE := 0.15
 const DISFARCE_POR_SUSPEITA := 0.3
 const ENTREGAS_TRANQUILAS := 3
@@ -53,6 +55,7 @@ const RESPEITO_DA_DESCONFIANCA := -2
 
 var gente: Gente
 var policia: Policia
+var bicicleta: Bicicleta
 var _fregues: Pessoa
 var _folga_ate := 0.0
 var _ja_falou := false
@@ -122,7 +125,7 @@ func _ao_mudar_hora(hora: int) -> void:
 		propor()
 
 
-## Os pacotes que o Zé já confia a ele.
+## Os pacotes que o Paulinho já confia a ele.
 static func tipos() -> Array:
 	return Itens.a_venda("semente").filter(func(s: String) -> bool: return Estado.liberado(s)).map(
 		func(s: String) -> String: return Itens.LISTA[Itens.LISTA[s].folha].pacote)
@@ -134,9 +137,9 @@ func propor() -> void:
 	var item: String = "pacote" if primeira else tipos().pick_random()
 	var ponto: String = PONTO_DA_PRIMEIRA if primeira else PONTOS.keys().pick_random()
 	var quantos := 1 if primeira else randi_range(1, 2 + Estado.nivel_de_respeito())
-	Estado.encomenda = {"item": item, "quantos": quantos, "ponto": ponto, "fechada": false, "ate": Relogio.minutos + PARA_RESPONDER,
+	Estado.encomenda = {"item": item, "quantos": quantos, "ponto": ponto, "fechada": false, "ate": Relogio.minutos + (PARA_A_PRIMEIRA if primeira else PARA_RESPONDER),
 		"paga": Estado.preco_do_pacote(item) * quantos * A_MAIS * PONTOS[ponto][1]}
-	mandou_mensagem.emit("Zé do Beco", "Coé, pintou corre: %s, %s. Paga %s. Dá um confere no meu app, em Corres." % [o_que(), ponto, Estado.em_reais(pagamento())])
+	mandou_mensagem.emit("Paulinho 24 Horas", "Coé, pintou corre: %s, %s. Paga %s. Fecha no meu app, em Corres, %s." % [o_que(), ponto, Estado.em_reais(pagamento()), prazo()])
 
 
 func aceitar() -> void:
@@ -162,13 +165,21 @@ static func chance_de_disfarce() -> float:
 func chamar_o_fregues() -> void:
 	if not fechada():
 		return
-	_fregues = gente.criar_visita(gente.livre_perto(PONTOS[Estado.encomenda.ponto][0]), Gente.SUSPEITO)
+	_fregues = gente.criar_visita(gente.livre_perto(PONTOS[Estado.encomenda.ponto][0]), _quem_vem())
 	_fregues.fase = Pessoa.Fase.VISITA
 	_fregues.ao_falar = _chegou
 	_fregues.conversa = _conversar
 	_ja_falou = false
 	_testou = false
 	_fregues.dica_da_visita = "E: entregar a encomenda"
+
+
+## Fica guardado na encomenda, para ser a mesma pessoa ao abrir um jogo salvo. O policial à
+## paisana escolhe entre os mesmos disfarces.
+func _quem_vem() -> int:
+	if not Estado.encomenda.has("quem"):
+		Estado.encomenda.quem = Gente.SUSPEITO if randf() < Gente.COMPRADOR_DE_CAPUZ else gente.de_fora()
+	return Estado.encomenda.quem
 
 
 func recusar() -> void:
@@ -178,6 +189,10 @@ func recusar() -> void:
 
 ## As primeiras são direto na mão. Depois, tem conversa antes.
 func _chegou(fregues: Pessoa) -> void:
+	if not bicicleta.perto(fregues.position):
+		fregues.falar(["Veio a pé? Assim os cana te pega. Busca a bike!", "Cadê a bike? O corre é de bike, pô."].pick_random(), 4.0)
+		avisou.emit("As entregas são de bicicleta. Vá buscar a sua!", 4.0, Estado.encomenda.item, "ruim")
+		return
 	if na_mochila() and Estado.contadores.get("encomenda", 0) >= ENTREGAS_TRANQUILAS:
 		quer_conversar.emit(fregues)
 	else:
@@ -233,15 +248,15 @@ func correr(fregues: Pessoa, sorte: float) -> bool:
 	return true
 
 
-## Foi embora sem vender. Se era polícia, o Zé reconhece.
+## Foi embora sem vender. Se era polícia, o Paulinho reconhece.
 func desconfiar() -> void:
 	if disfarcado():
 		Estado.respeitar(1)
 		Estado.contar("paisana")
-		mandou_mensagem.emit("Zé do Beco", "Caraca, moleque, tu tem faro! Era cana à paisana, me confirmaram aqui. Respeito.")
+		mandou_mensagem.emit("Paulinho 24 Horas", "Caraca, moleque, tu tem faro! Era cana à paisana, me confirmaram aqui. Respeito.")
 	else:
 		Estado.respeitar(RESPEITO_DA_DESCONFIANCA)
-		mandou_mensagem.emit("Zé do Beco", "Pô, tu deixou o cara no vácuo? Era cliente meu, mermão. Mas tá, melhor desconfiar do que rodar.")
+		mandou_mensagem.emit("Paulinho 24 Horas", "Pô, tu deixou o cara no vácuo? Era cliente meu, mermão. Mas tá, melhor desconfiar do que rodar.")
 	_encerrar()
 
 
@@ -257,9 +272,10 @@ func entregar(fregues: Pessoa) -> void:
 		Estado.gastar(Estado.encomenda.item)
 	Estado.ganhar(valor, true)
 	Estado.contar("encomenda")
+	Estado.vendeu_escondido(Estado.encomenda.quantos)
 	Estado.respeitar(RESPEITO + Estado.encomenda.quantos)
-	fregues.mostrar_pagamento(valor)
-	fregues.falar(["Valeu. Tu nem me viu.", "Aí sim. Agora vaza.", "O Zé falou que tu era brabo."].pick_random())
+	fregues.mostrar_pagamento(valor, true)
+	fregues.falar(["Valeu. Tu nem me viu.", "Aí sim. Agora vaza.", "O Paulinho falou que tu era brabo."].pick_random())
 	avisou.emit("Encomenda entregue!\n+%s em dinheiro sujo" % Estado.em_reais(valor), 5.0, "sujo", "sujo")
 	if gente.policiais().any(func(p: Pessoa) -> bool: return p.position.distance_to(fregues.position) < VISTA_DO_POLICIAL):
 		Estado.suspeitar(SUSPEITA_SE_VIU)
@@ -270,8 +286,10 @@ func entregar(fregues: Pessoa) -> void:
 func _passou_da_hora() -> void:
 	if fechada():
 		Estado.respeitar(RESPEITO_PERDIDO)
-		mandou_mensagem.emit("Zé do Beco", "Pô, vacilou! O cara cansou de esperar. Tá me queimando na rua, mermão!")
+		mandou_mensagem.emit("Paulinho 24 Horas", "Pô, vacilou! O cara cansou de esperar. Tá me queimando na rua, mermão!")
 		avisou.emit("A encomenda passou da hora. Você perdeu respeito.", 5.0, Estado.encomenda.item, "ruim")
+	else:
+		mandou_mensagem.emit("Paulinho 24 Horas", "Demorou pra responder, cria. O corre de %s, %s, eu passei pra outro. Já já pinta mais." % [o_que(), Estado.encomenda.ponto])
 	_encerrar()
 
 

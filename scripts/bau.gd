@@ -1,7 +1,7 @@
 class_name Bau
 extends Node2D
-## Um lugar de guardar itens: o baú de casa, a despensa da cozinha, e a estante e o
-## baú de sementes do bunker. O conteúdo fica em Estado, na lista com o nome de "lugar".
+## Um lugar de guardar itens: o baú de casa, a despensa da cozinha, e a estante, o
+## baú de sementes e o baú dele no bunker. O conteúdo fica em Estado, na lista com o nome de "lugar".
 
 signal abriu(lista: Array[Dictionary], titulo: String)
 

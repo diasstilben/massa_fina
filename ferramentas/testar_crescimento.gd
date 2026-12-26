@@ -67,7 +67,7 @@ func _rodar() -> void:
 	piz._proximo_comprador = 9999.0
 	metas = cena.get_node("Metas")
 	est = root.get_node("Estado")
-	# A chegada do Ze e o tutorial ficam em testar_historia.gd
+	# A chegada do Paulinho e o tutorial ficam em testar_historia.gd
 	est.no_esquema = true
 	await _quadros(5)
 	# Ao meio-dia a pizzaria pode abrir
@@ -166,7 +166,7 @@ func _testar_lavagem() -> void:
 	_conferir("com ela na mochila: manda entregar", "Entregue" in metas.agora().texto and p.disponivel())
 	var sujo: int = est.dinheiro_sujo
 	p.interagir()
-	_conferir("especial paga na hora, em dinheiro sujo", est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and p._pago == "+R$ 60,00", p._pago)
+	_conferir("especial paga na hora, em dinheiro sujo", est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and p._pago == "+R$ 50,00", p._pago)
 	p.sair()
 	j.carregando = "mucarela"
 	p.virar_cliente(0, 0)
@@ -265,23 +265,27 @@ func _testar_obras() -> void:
 	tela.abrir_em(8)
 	await _apertar(KEY_E)
 	_conferir("sem dinheiro nao tem obra", obras.nivel("forno") == 0 and est.dinheiro_limpo == 100_00, tela.recado)
-	est.dinheiro_limpo = 220_00
+	est.dinheiro_limpo = 350_00
 	await _apertar(KEY_E)
 	_conferir("obra no forno pelo celular", obras.nivel("forno") == 1 and est.dinheiro_limpo == 0, tela.recado)
 	_conferir("forno assa mais rapido", is_equal_approx(forno.tempo_para_assar(), 9.0) and forno.tempo_para_queimar() > 12.0)
-	_conferir("a proxima custa mais", obras.preco("forno") == 350_00, obras.preco("forno"))
+	_conferir("a proxima custa mais", obras.preco("forno") == 600_00, obras.preco("forno"))
 	est.dinheiro_limpo = 1000_00
 	_conferir("receita aumenta o preco", obras.melhorar("receita") and piz.preco_de("mucarela") == 26_00, piz.preco_de("mucarela"))
 	await _apertar(KEY_Q)
 	_conferir("aba do bunker", tela._ofertas()[0].id == "irrigacao")
-	await _apertar(KEY_E)
-	_conferir("obra do bunker so com dinheiro sujo", obras.nivel("irrigacao") == 0 and est.dinheiro_limpo == 720_00, tela.recado)
+	var tinha: int = est.dinheiro_limpo
+	est.dinheiro_limpo = 0
 	est.dinheiro_sujo = 1000_00
 	await _apertar(KEY_E)
-	_conferir("irrigacao", obras.nivel("irrigacao") == 1 and est.dinheiro_limpo == 720_00)
+	_conferir("obra do bunker nao aceita dinheiro sujo", obras.nivel("irrigacao") == 0 and est.dinheiro_sujo == 1000_00, tela.recado)
+	est.dinheiro_limpo = tinha
+	await _apertar(KEY_E)
+	_conferir("irrigacao", obras.nivel("irrigacao") == 1 and est.dinheiro_limpo < 720_00 and est.dinheiro_sujo == 1000_00)
 	var c: Node = cena.get_node("Bunker").canteiros()[0]
 	_conferir("agua dura mais", is_equal_approx(c.agua_dura(), 150.0))
 	var antes: float = c.tempo_para_crescer()
+	est.dinheiro_limpo = 1000_00
 	obras.melhorar("estufa")
 	_conferir("planta cresce mais rapido", c.tempo_para_crescer() < antes)
 	est.obras.fama = 60

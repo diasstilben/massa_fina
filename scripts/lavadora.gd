@@ -54,6 +54,8 @@ func _process(delta: float) -> void:
 
 
 func dica() -> String:
+	if Defeitos.quebrado("lavadora"):
+		return Defeitos.dica("lavadora")
 	if pronta():
 		return "E: pegar %s limpos" % Estado.em_reais(limpo_de(valor))
 	if lavando():
@@ -62,11 +64,14 @@ func dica() -> String:
 
 
 func interagir() -> void:
-	if pronta():
+	if Defeitos.quebrado("lavadora"):
+		Defeitos.consertar("lavadora")
+	elif pronta():
 		var limpo := limpo_de(valor)
 		valor = 0
 		Estado.ganhar(limpo, false, "Vendas no balcão")
 		Estado.contar("lavar")
+		Defeitos.usar("lavadora")
 		bunker.avisou.emit("+%s, limpinho e cheiroso" % Estado.em_reais(limpo), 3.0, "limpo", "bom")
 	elif valor == 0:
 		if Estado.dinheiro_sujo < PASSO:
@@ -91,6 +96,8 @@ func lavar(quanto: int) -> bool:
 
 ## As notas girando atrás do vidro e a barra de quanto falta.
 func _draw() -> void:
+	if Defeitos.quebrado("lavadora"):
+		Defeitos.desenhar(self, Vector2(0, -44))
 	if valor == 0:
 		return
 	var giro := Time.get_ticks_msec() / 260.0 if lavando() else 0.0

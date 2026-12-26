@@ -15,15 +15,18 @@ const CAMINHO: Array[Vector2i] = [Vector2i(18, 16), Vector2i(22, 13), Vector2i(1
 const VIU := 22.0
 const LIGOU := 25.0
 const PERTO := 260.0
+const FOFOCA_DO_MARRECO := -10.0
 const PRESENTES: Array[String] = ["pudim", "pizza", "brigadeiro", "acai", "pao_de_queijo", "coxinha", "pastel", "cafezinho"]
 
 var fundos: Porta
 var bunker: Bunker
+var rival: Rival
 
 var _ela: Pessoa
 var _espiando := false
 var _folga := 0.0
 var _papo_do_dia := 0
+var _fofoca_do_dia := 0
 
 
 func _ready() -> void:
@@ -124,6 +127,8 @@ func _respostas(tela: TelaConversa) -> Array:
 		lista.append(["Trouxe um agrado pra senhora: %s." % Itens.LISTA[item].nome.to_lower(), _agradar.bind(tela, item)])
 	if _papo_do_dia != Relogio.dia():
 		lista.append(["E a novela, Dona Cida? Me conta tudo!", _prosear.bind(tela)])
+	if Estado.rival > 0.0 and _fofoca_do_dia != Relogio.dia():
+		lista.append(["A senhora viu o que o Marreco faz lá na praça?", _espalhar.bind(tela)])
 	lista.append(["Cuida da sua vida, minha senhora.", _ofender.bind(tela)])
 	lista.append(["Tô indo nessa. Tchau!", tela.encerrar])
 	return lista
@@ -143,6 +148,15 @@ func _prosear(tela: TelaConversa) -> void:
 	Estado.bisbilhotar(-12.0)
 	tela.ao_desistir = _ir_se_espiava
 	tela.dizer("Menino, a Soraia fugiu com o padeiro! E o padeiro é casado!\nAh, é bom ter com quem conversar.", [["Que babado! Até mais.", tela.encerrar.bind(_ir_se_espiava)]])
+
+
+## Fofoca na boca dela corre mais que viatura: a praça fica cheia de olho em cima do rival.
+func _espalhar(tela: TelaConversa) -> void:
+	_fofoca_do_dia = Relogio.dia()
+	Estado.bisbilhotar(-8.0)
+	rival.mexer(FOFOCA_DO_MARRECO)
+	tela.ao_desistir = _ir_se_espiava
+	tela.dizer("O QUÊ?! Naquela praça, com criança?! Deixa comigo.\nEm dez minutos o bairro todo tá sabendo. (o Marreco perde praça)", [["Eu não falei nada, hein!", tela.encerrar.bind(_ir_se_espiava)]])
 
 
 func _ofender(tela: TelaConversa) -> void:

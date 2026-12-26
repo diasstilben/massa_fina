@@ -259,86 +259,184 @@ def miojo(d):
 
 
 def farinha(d):
-    d.rounded_rectangle((6, 6, 25, 29), 2, fill="#f0e9d8")
-    d.rectangle((8, 3, 23, 7), fill="#d9cfb7")
-    d.rectangle((6, 13, 25, 22), fill="#3f7fb5")
-    d.line((16, 14, 16, 21), fill="#f2d06a")
+    # Saco de papel dobrado em cima, com o rotulo e um montinho na frente
+    d.polygon([(7, 7), (24, 7), (26, 11), (26, 28), (5, 28), (5, 11)], fill="#efe6d0")
+    d.rectangle((22, 9, 26, 28), fill="#d3c6a6")
+    d.rectangle((7, 3, 24, 7), fill="#dccfae")
+    d.line((7, 5, 24, 5), fill="#b9a982")
+    d.line((7, 9, 9, 25), fill="#fffaf0")
+    d.rectangle((5, 13, 26, 21), fill="#3f7fb5")
+    d.line((5, 13, 26, 13), fill="#6ba6d6")
+    d.line((5, 21, 26, 21), fill="#2c5f8c")
+    d.line((15, 14, 15, 20), fill="#f2d06a")
     for y in (15, 17, 19):
-        d.line((13, y - 1, 15, y + 1), fill="#f2d06a")
-        d.line((19, y - 1, 17, y + 1), fill="#f2d06a")
+        d.point([(13, y), (14, y + 1), (17, y), (16, y + 1)], fill="#f2d06a")
+        d.point([(12, y - 1), (18, y - 1)], fill="#ffe9a0")
+    d.ellipse((1, 24, 15, 32), fill="#fffaf0")
+    d.rectangle((0, 30, 31, 31), fill=(0, 0, 0, 0))
+    d.line((4, 28, 12, 28), fill="#e3dac4")
+    d.point([(17, 28), (19, 29), (6, 25)], fill="#ffffff")
 
 
 def queijo(d):
-    d.polygon([(2, 17), (21, 5), (29, 12), (29, 26), (2, 26)], fill="#f2c94c")
-    d.polygon([(2, 17), (21, 5), (29, 12), (29, 15)], fill="#fbe38c")
-    for x, y, r in ((7, 20, 4), (17, 19, 3), (22, 21, 4)):
-        d.ellipse((x, y, x + r, y + r), fill="#cf9a26")
+    # Cunha de queijo: casca, luz em cima e buracos com sombra
+    d.polygon([(2, 16), (20, 5), (29, 11), (29, 27), (2, 27)], fill="#f0c040")
+    d.polygon([(2, 16), (20, 5), (29, 11), (29, 14), (2, 17)], fill="#fbe38c")
+    d.line((3, 15, 20, 5), fill="#fff4c0")
+    d.polygon([(27, 11), (29, 11), (29, 27), (27, 27)], fill="#d8892e")
+    d.rectangle((2, 25, 29, 27), fill="#d8a02c")
+    for x, y, w, h in ((6, 19, 5, 4), (15, 17, 4, 3), (20, 20, 5, 5), (12, 23, 3, 2)):
+        d.ellipse((x, y, x + w, y + h), fill="#b87c1c")
+        d.arc((x, y, x + w, y + h), 20, 160, fill="#ffe58a")
+    d.ellipse((17, 9, 21, 11), fill="#e2b83c")
+    d.point([(4, 21), (13, 20), (24, 17)], fill="#fff0a8")
 
 
 def molho(d):
-    d.rectangle((8, 5, 23, 28), fill="#c9372c")
-    d.rectangle((8, 3, 23, 5), fill="#d5dadb")
-    d.rectangle((8, 27, 23, 29), fill="#9aa3a6")
-    d.rectangle((9, 5, 10, 27), fill="#e8685a")
-    d.ellipse((11, 12, 20, 21), fill="#f7f1dc")
-    d.ellipse((13, 14, 18, 19), fill="#d8402f")
-    d.line((15, 13, 17, 13), fill="#4b8a3a")
+    # Lata aberta de molho, com o tomate no rotulo
+    d.rectangle((7, 7, 24, 27), fill="#c9372c")
+    d.rectangle((8, 7, 9, 27), fill="#ee7a68")
+    d.rectangle((21, 7, 24, 27), fill="#962820")
+    d.ellipse((7, 24, 24, 30), fill="#aab4bf")
+    d.rectangle((7, 24, 24, 26), fill="#c9372c")
+    d.rectangle((21, 24, 24, 26), fill="#962820")
+    d.ellipse((7, 3, 24, 10), fill="#d5dadb")
+    d.ellipse((9, 4, 22, 9), fill="#8f2018")
+    d.ellipse((10, 5, 20, 8), fill="#d8402f")
+    d.line((12, 6, 15, 6), fill="#f59a80")
+    d.rectangle((7, 12, 24, 22), fill="#f7f1dc")
+    d.rectangle((22, 12, 24, 22), fill="#d9ceb0")
+    d.ellipse((10, 13, 20, 21), fill="#d8402f")
+    d.arc((10, 13, 20, 21), 0, 90, fill="#9e2419")
+    d.rectangle((12, 15, 13, 16), fill="#ff9a86")
+    d.polygon([(15, 14), (11, 12), (14, 12), (15, 10), (16, 12), (19, 12)], fill="#4b8a3a")
 
 
 def calabresa(d):
-    d.arc((3, -6, 29, 25), 10, 170, fill="#9b2f22", width=8)
-    d.arc((5, -4, 27, 21), 30, 150, fill="#c9553f", width=2)
-    d.rectangle((5, 9, 8, 12), fill="#e8dcc0")
-    d.rectangle((24, 9, 27, 12), fill="#e8dcc0")
+    # Linguica cortada: o gomo atras e tres rodelas com gordura na frente
+    corpo = [(4, 18), (7, 11), (13, 6), (20, 3), (25, 4)]
+    d.line(corpo, fill="#7d1f16", width=9, joint="curve")
+    d.ellipse((0, 14, 8, 22), fill="#7d1f16")
+    d.ellipse((21, 0, 29, 8), fill="#7d1f16")
+    d.line([(4, 17), (7, 10), (13, 5), (20, 2), (25, 3)], fill="#a83226", width=5, joint="curve")
+    d.line([(5, 14), (9, 8), (15, 4), (21, 2)], fill="#d9654e", width=1)
+    d.rectangle((28, 1, 30, 3), fill="#d9c49a")
+    d.point([(9, 12), (14, 8), (19, 6), (6, 18)], fill="#e8b8a0")
+    for x, y in ((3, 18), (18, 18), (11, 11)):
+        d.ellipse((x - 1, y - 1, x + 12, y + 12), fill="#241a1c")
+        d.ellipse((x, y, x + 11, y + 11), fill="#8f2419")
+        d.ellipse((x + 1, y + 1, x + 10, y + 10), fill="#cf4a36")
+        d.ellipse((x + 2, y + 1, x + 8, y + 7), fill="#dd6048")
+        d.point([(x + 3, y + 3), (x + 7, y + 2), (x + 8, y + 6), (x + 4, y + 7), (x + 6, y + 9), (x + 2, y + 6)], fill="#f7d9c4")
+        d.point([(x + 4, y + 3), (x + 8, y + 7), (x + 5, y + 5)], fill="#f3b8a0")
+        d.point([(x + 6, y + 4), (x + 3, y + 8), (x + 7, y + 8)], fill="#7a1a12")
 
 
 def manjericao(d):
-    d.polygon([(10, 21), (22, 21), (20, 30), (12, 30)], fill="#b8623a")
-    d.rectangle((9, 20, 23, 22), fill="#d07c50")
-    for x, y in ((5, 9), (18, 8), (12, 3), (9, 13), (16, 14)):
-        d.ellipse((x, y, x + 8, y + 6), fill="#3f8f3c")
-        d.line((x + 2, y + 3, x + 6, y + 3), fill="#7cc46a")
+    # Vaso de barro com folhas largas, cada uma com luz e nervura
+    d.polygon([(9, 22), (23, 22), (21, 30), (11, 30)], fill="#b8623a")
+    d.polygon([(19, 22), (23, 22), (21, 30), (18, 30)], fill="#8f4626")
+    d.rectangle((8, 19, 24, 22), fill="#d07c50")
+    d.line((8, 19, 24, 19), fill="#eaa27a")
+    d.line((16, 19, 16, 8), fill="#4a7a34")
+    for x, y, l in ((3, 11, 0), (20, 11, 1), (5, 4, 0), (18, 4, 1), (11, 0, 0), (8, 13, 0), (16, 13, 1)):
+        d.ellipse((x, y, x + 9, y + 7), fill="#2c6b2c")
+        d.ellipse((x, y, x + 8, y + 6), fill="#46993f")
+        d.ellipse((x + 1 + l, y + 1, x + 5 + l, y + 3), fill="#74c25e")
+        d.line((x + 2, y + 3, x + 7, y + 4), fill="#a8e08a")
 
 
 def presunto(d):
-    d.ellipse((2, 4, 23, 20), fill="#e58f94")
-    d.ellipse((5, 6, 20, 17), fill="#f3b3b4")
-    d.ellipse((10, 9, 14, 13), fill="#f7efe2", outline="#c46c74")
-    for x in (10, 19):
-        d.ellipse((x, 17, x + 10, 29), fill="#f4e6cf")
-        d.line((x + 3, 20, x + 4, 19), fill="#ffffff")
+    # Fatias de presunto dobradas, com a capa de gordura, e um ovo cozido cortado
+    for dx, dy, claro, meio in ((6, 0, "#e88d92", "#d9747c"), (0, 4, "#f2a5a6", "#e58f94")):
+        d.ellipse((1 + dx, 1 + dy, 23 + dx, 17 + dy), fill="#fbe6dc")
+        d.ellipse((2 + dx, 2 + dy, 22 + dx, 16 + dy), fill="#c9606a")
+        d.ellipse((3 + dx, 2 + dy, 21 + dx, 15 + dy), fill=meio)
+        d.ellipse((4 + dx, 3 + dy, 18 + dx, 12 + dy), fill=claro)
+    d.arc((5, 8, 16, 15), 190, 320, fill="#fbd0cc")
+    d.arc((9, 10, 20, 18), 200, 330, fill="#fbd0cc")
+    d.point([(7, 13), (12, 9), (8, 16), (17, 9)], fill="#fbe6dc")
+    d.ellipse((9, 15, 31, 31), fill="#241a1c")
+    d.ellipse((10, 16, 30, 30), fill="#d9d2c4")
+    d.ellipse((10, 16, 29, 28), fill="#fffdf6")
+    d.ellipse((15, 18, 25, 27), fill="#d98a1e")
+    d.ellipse((15, 18, 24, 26), fill="#f6b52c")
+    d.ellipse((17, 19, 21, 22), fill="#ffe07a")
+    d.point((18, 20), fill="#fffbe0")
 
 
 def frango(d):
-    d.polygon([(4, 16), (28, 16), (25, 29), (7, 29)], fill="#d5dadb")
-    d.rectangle((6, 21, 26, 25), fill="#d8402f")
-    for x, y in ((4, 11), (10, 8), (16, 9), (21, 11), (12, 12)):
-        d.ellipse((x, y, x + 8, y + 6), fill="#f0d9ae")
-        d.line((x + 2, y + 2, x + 6, y + 4), fill="#cda56a")
+    # Tigela de frango desfiado, com o catupiry por cima
+    d.ellipse((3, 8, 28, 22), fill="#c99a5a")
+    for x, y, x2, y2, c in ((4, 14, 11, 9, "#f0d3a0"), (8, 16, 15, 10, "#dfb878"), (12, 10, 19, 7, "#f7e3bc"), (16, 15, 23, 9, "#f0d3a0"), (20, 12, 27, 14, "#dfb878"), (10, 13, 17, 15, "#f7e3bc"), (5, 17, 12, 17, "#dfb878"), (19, 17, 26, 16, "#f0d3a0"), (7, 11, 13, 13, "#c98f4c")):
+        d.line((x, y, x2, y2), fill=c, width=2)
+    d.ellipse((9, 5, 21, 12), fill="#e6dcc0")
+    d.ellipse((9, 4, 20, 10), fill="#fffaf0")
+    d.rectangle((17, 9, 19, 14), fill="#fffaf0")
+    d.rectangle((11, 9, 12, 12), fill="#fffaf0")
+    d.line((11, 6, 15, 5), fill="#ffffff")
+    d.point([(14, 7), (18, 6), (7, 12), (23, 11)], fill="#4b8a3a")
+    d.polygon([(2, 17), (29, 17), (25, 29), (6, 29)], fill="#3f7fb5")
+    d.polygon([(23, 17), (29, 17), (25, 29), (21, 29)], fill="#2c5f8c")
+    d.line((2, 17, 29, 17), fill="#8fc0e6")
+    d.line((5, 21, 26, 21), fill="#f4f1e6")
+    d.line((6, 23, 25, 23), fill="#f4f1e6")
 
 
 def requeijao(d):
-    d.rounded_rectangle((3, 10, 14, 28), 2, fill="#f4f1e6")
-    d.rectangle((3, 8, 14, 11), fill="#3f7fb5")
-    d.rectangle((4, 16, 13, 22), fill="#e2473a")
-    d.polygon([(13, 21), (27, 13), (30, 17), (30, 28), (13, 28)], fill="#e0922e")
-    d.polygon([(13, 21), (27, 13), (30, 17), (30, 20)], fill="#f7c26a")
-    d.ellipse((19, 23, 22, 26), fill="#b06a1c")
+    # Tres queijos: provolone redondo, cunha de parmesao e o copo de requeijao
+    d.ellipse((13, 2, 30, 18), fill="#b9712a")
+    d.ellipse((14, 3, 29, 17), fill="#e39a3c")
+    d.ellipse((15, 3, 26, 12), fill="#f3b85e")
+    d.line((17, 3, 21, 17), fill="#8f5520")
+    d.line((25, 4, 23, 17), fill="#8f5520")
+    d.polygon([(13, 24), (27, 15), (30, 19), (30, 29), (13, 29)], fill="#241a1c")
+    d.polygon([(14, 24), (27, 16), (29, 19), (29, 28), (14, 28)], fill="#f2d98a")
+    d.polygon([(14, 24), (27, 16), (29, 19), (29, 20)], fill="#fff0ba")
+    d.rectangle((28, 20, 29, 28), fill="#a86a24")
+    d.point([(18, 25), (22, 23), (25, 26), (20, 27), (26, 22)], fill="#c9a24c")
+    d.rounded_rectangle((1, 9, 14, 30), 2, fill="#241a1c")
+    d.rounded_rectangle((2, 12, 13, 29), 2, fill="#f7f3e6")
+    d.rectangle((11, 13, 13, 28), fill="#d5cdb8")
+    d.rectangle((2, 9, 13, 12), fill="#3f7fb5")
+    d.line((2, 9, 13, 9), fill="#8fc0e6")
+    d.rectangle((2, 17, 13, 23), fill="#e2473a")
+    d.ellipse((5, 18, 10, 22), fill="#fffaf0")
+    d.line((3, 14, 3, 27), fill="#ffffff")
 
 
 def goiabada(d):
-    d.polygon([(4, 15), (22, 9), (28, 13), (28, 23), (10, 29), (4, 25)], fill="#8f1d25")
-    d.polygon([(4, 15), (22, 9), (28, 13), (10, 19)], fill="#cf4450")
-    d.line((8, 15, 21, 11), fill="#ee8a90")
-    d.line((10, 20, 10, 28), fill="#6d141b")
+    # Tijolo de goiabada cascao: brilho, pedacos da fruta e uma fatia caida na frente
+    d.polygon([(3, 12), (19, 5), (29, 10), (29, 20), (13, 28), (3, 22)], fill="#8f1d25")
+    d.polygon([(3, 12), (19, 5), (29, 10), (13, 17)], fill="#d04552")
+    d.polygon([(13, 17), (29, 10), (29, 20), (13, 28)], fill="#74141c")
+    d.line((5, 12, 18, 6), fill="#f7a0a6")
+    d.line((8, 13, 17, 9), fill="#e8707a")
+    d.line((13, 17, 13, 27), fill="#b02a36")
+    d.point([(6, 16), (9, 20), (5, 20), (11, 23), (18, 20), (23, 16), (26, 18), (20, 23)], fill="#e2606a")
+    d.point([(17, 12), (21, 9), (12, 13), (24, 11)], fill="#8f1d25")
+    d.point([(8, 17), (22, 19), (16, 23)], fill="#f2c9a0")
+    d.polygon([(13, 26), (25, 21), (30, 24), (18, 30)], fill="#241a1c")
+    d.polygon([(15, 26), (25, 22), (28, 24), (18, 28)], fill="#d04552")
+    d.line((17, 26, 25, 23), fill="#f7a0a6")
 
 
 def rucula(d):
-    d.line((16, 29, 16, 12), fill="#8fbf6a", width=2)
-    for x, y in ((12, 3), (5, 8), (19, 8), (4, 15), (20, 15)):
-        d.ellipse((x, y, x + 8, y + 7), fill="#2f8a3a")
-        d.line((x + 2, y + 4, x + 6, y + 3), fill="#86cf74")
-    d.rectangle((13, 23, 19, 25), fill="#d8574a")
+    # Maco amarrado: folhas recortadas, com a nervura clara
+    for x in (13, 16, 19):
+        d.line((x, 29, 16 + (x - 16) // 2, 20), fill="#a9cf7c")
+    for cx, topo, base, tomba in ((16, 1, 21, 0), (9, 4, 22, -3), (23, 4, 22, 3), (4, 11, 23, -4), (28, 11, 23, 4)):
+        for i, y in enumerate(range(topo, base, 2)):
+            larg = (1, 3, 2, 4, 2, 4, 2, 3, 1, 1, 1)[min(i, 10)]
+            t = (base - y) / (base - topo)
+            x = round(16 + (cx - 16) * t)
+            d.rectangle((x - larg, y, x + larg, y + 1), fill="#2f7d36")
+            d.rectangle((x - larg, y, x, y), fill="#4fa84a")
+        for y in range(topo + 1, base):
+            t = (base - y) / (base - topo)
+            d.point((round(16 + (cx - 16) * t), y), fill="#a6dc86")
+    d.rectangle((12, 23, 20, 25), fill="#d8574a")
+    d.line((12, 23, 20, 23), fill="#f08a7a")
 
 
 def caixa_pizza(d):
@@ -682,6 +780,59 @@ def tres_oitao(d):
     d.line((24, 12, 27, 24), fill="#a8703f")
     d.arc((13, 14, 22, 23), 20, 180, fill="#59616e", width=2)
     d.rectangle((24, 6, 26, 9), fill="#59616e")
+
+
+def leite_estragado(d):
+    # Caixinha amassada, com a mancha verde e as moscas
+    d.polygon([(9, 11), (13, 5), (21, 5), (24, 11)], fill="#dfe8ea")
+    d.rectangle((13, 2, 21, 5), fill="#b9c8cf")
+    d.polygon([(9, 11), (24, 11), (23, 29), (10, 29)], fill="#f4f1e6")
+    d.polygon([(20, 11), (24, 11), (23, 29), (19, 29)], fill="#c9d3d6")
+    d.rectangle((10, 14, 23, 20), fill="#3f7fb8")
+    d.line((12, 16, 18, 16), fill="#f4f1e6")
+    d.line((12, 18, 16, 18), fill="#f4f1e6")
+    d.polygon([(10, 23), (15, 22), (18, 25), (17, 29), (10, 29)], fill="#8fa84a")
+    d.point([(12, 25), (15, 27)], fill="#5f7a2c")
+    d.line((21, 5, 26, 8), fill="#8fa84a")
+    d.point((26, 9), fill="#8fa84a")
+    for x, y in ((4, 7), (28, 14), (5, 18)):
+        d.rectangle((x, y, x + 1, y + 1), fill="#2b2430")
+        d.point([(x - 1, y - 1), (x + 2, y - 1)], fill="#a9b4bf")
+
+
+def mochila_grande(d):
+    # Mochila azul, com bolso na frente e as duas alcas
+    d.arc((11, 1, 20, 10), 180, 360, fill="#24465a", width=2)
+    d.rounded_rectangle((2, 13, 7, 26), 2, fill="#24465a")
+    d.rounded_rectangle((24, 13, 29, 26), 2, fill="#24465a")
+    d.rounded_rectangle((5, 5, 26, 29), 6, fill="#3f7f9e")
+    d.rounded_rectangle((7, 6, 14, 14), 4, fill="#62a8c6")
+    d.rectangle((6, 14, 25, 15), fill="#2c5a72")
+    d.rounded_rectangle((8, 18, 23, 27), 2, fill="#2f6480")
+    d.rectangle((9, 19, 22, 20), fill="#62a8c6")
+    d.rectangle((14, 13, 17, 18), fill="#e2bd4a")
+    d.rectangle((15, 22, 16, 24), fill="#e2bd4a")
+
+
+def kit_provas(d):
+    # Borrifador, luva amarela e um ima
+    d.rounded_rectangle((3, 13, 14, 29), 2, fill="#4f9ab8")
+    d.rectangle((4, 14, 5, 27), fill="#9fd4e8")
+    d.rectangle((6, 9, 11, 13), fill="#f4f1e6")
+    d.rectangle((2, 5, 12, 9), fill="#c9372c")
+    d.rectangle((1, 6, 2, 7), fill="#f4f1e6")
+    d.rectangle((5, 18, 12, 24), fill="#f4f1e6")
+    d.line((6, 19, 11, 23), fill="#c9372c")
+    d.line((11, 19, 6, 23), fill="#c9372c")
+    d.rounded_rectangle((18, 11, 28, 20), 2, fill="#f2cf3c")
+    for x in (18, 21, 24, 27):
+        d.rectangle((x, 5, x + 1, 12), fill="#f2cf3c")
+    d.rectangle((18, 5, 18, 18), fill="#ffe88a")
+    d.arc((16, 17, 30, 31), 180, 360, fill="#c9372c", width=4)
+    d.rectangle((16, 24, 19, 27), fill="#c9372c")
+    d.rectangle((27, 24, 30, 27), fill="#c9372c")
+    d.rectangle((16, 28, 19, 30), fill="#d5dadb")
+    d.rectangle((27, 28, 30, 30), fill="#d5dadb")
 
 
 def caderninho(d):

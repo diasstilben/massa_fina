@@ -1,5 +1,5 @@
 extends SceneTree
-# Testa a chegada do Ze, o tutorial, as encomendas, o respeito, a revista na rua, o
+# Testa a chegada do Paulinho, o tutorial, as encomendas, o respeito, a revista na rua, o
 # aluguel e a cama. Sem janela.
 
 const T := 32
@@ -115,7 +115,7 @@ func _testar_textos() -> void:
 		for linha in linhas:
 			if linhas.size() > 2 or fonte.get_string_size(linha, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 566.0:
 				tortas.append(linha)
-	_conferir("falas do Ze e da revista cabem", tortas.is_empty(), tortas)
+	_conferir("falas do Paulinho e da revista cabem", tortas.is_empty(), tortas)
 	tortas = metas.PASSOS.filter(func(p: Dictionary) -> bool: return p.dica.length() > 100).map(func(p: Dictionary) -> String: return p.dica)
 	_conferir("dicas dos passos sao curtas", tortas.is_empty(), tortas)
 
@@ -124,9 +124,13 @@ func _testar_chegada() -> void:
 	_conferir("comeca honesto: nada plantado, sem semente", not est.no_esquema and est.sementes.all(func(e: Dictionary) -> bool: return e.is_empty()) and bunker.canteiros().all(func(c: Node) -> bool: return c.fase < 2))
 	_conferir("a primeira meta e entrar na pizzaria", metas.atual().conta == "entrar" and metas.alvo() == piz.porta_da_frente.position)
 	_conferir("ninguem aparece antes disso", historia.ze() == null)
+	var alcapao: Node2D = cena.get_node("Alcapao")
+	alcapao.interagir()
+	await _quadros(3)
+	_conferir("o bunker esta trancado antes do Paulinho", alcapao.trancado() and j.position.y < bunker.position.y and "trancado" in alcapao.dica(), alcapao.dica())
 	await _ir(19.5, 17.0)
 	_conferir("ao entrar, manda esperar um cliente", await _ate(func() -> bool: return metas.atual().conta == "ze", 4) and historia.ze() == null and "cliente" in metas.atual().texto, metas.atual().texto)
-	_conferir("e quem vem pela rua e o Ze", await _ate(func() -> bool: return historia.ze() != null, 9) and historia.ze().position.x < 3 * T and historia.ze().aparencia() == 12 and historia.ze().fase == 9)
+	_conferir("e quem vem pela rua e o Paulinho", await _ate(func() -> bool: return historia.ze() != null, 9) and historia.ze().position.x < 3 * T and historia.ze().aparencia() == 12 and historia.ze().fase == 9)
 	var ze: Node2D = historia.ze()
 	_conferir("e nao conta como morador", gente.pessoas().filter(func(p: Node) -> bool: return not p.suspeito).size() == 11)
 	_conferir("ele chega ao balcao e puxa conversa", await _ate(func() -> bool: return tela.visible, 30) and ze.conversando and j.ocupado, ze.position / T)
@@ -154,6 +158,7 @@ func _testar_tutorial() -> void:
 	await _ir(19.5, 17.0)
 	_conferir("a seta manda para os fundos", metas.alvo() == fundos.position)
 	await _ir(15.2, 12.5)
+	_conferir("com a chave, o alcapao abre", not cena.get_node("Alcapao").trancado())
 	_conferir("depois para o alcapao", metas.alvo() == cena.get_node("Alcapao").position, metas.alvo() / T)
 	cena.trocar_de_andar(true)
 	await _quadros(110)
@@ -216,6 +221,8 @@ func _testar_encomendas() -> void:
 	_conferir("aparece no mapa", cena.get_node("Tela/Minimapa").encomenda == encomendas.onde())
 	var fregues: Node2D = encomendas._fregues
 	j.position = fregues.position + Vector2(0, 30)
+	var bicicleta: Node2D = cena.get_node("Bicicleta")
+	bicicleta.largar(fregues.position + Vector2(2000, 0))
 	await _quadros(5)
 	_conferir("da para falar com o fregues", _dica() == "E: entregar a encomenda", _dica())
 	est.dinheiro_sujo = 0
@@ -230,7 +237,10 @@ func _testar_encomendas() -> void:
 	est.suspeita = 0.0
 	est.respeito = 0
 	await _apertar(KEY_E)
-	_conferir("entregou: dinheiro sujo e respeito", est.dinheiro_sujo == valor and est.respeito == 3 and not encomendas.tem() and not est.tem("pacote") and est.suspeita == 0.0, [est.dinheiro_sujo, est.respeito])
+	_conferir("a pe, nao entrega", encomendas.tem() and est.tem("pacote") and est.dinheiro_sujo == 0)
+	bicicleta.largar(fregues.position + Vector2(60, 0))
+	await _apertar(KEY_E)
+	_conferir("entregou: dinheiro sujo, respeito e um pouco de suspeita", est.dinheiro_sujo == valor and est.respeito == 3 and not encomendas.tem() and not est.tem("pacote") and est.suspeita > 2.0 and est.suspeita < 3.0, [est.dinheiro_sujo, est.respeito, est.suspeita])
 	encomendas.propor()
 	encomendas.recusar()
 	_conferir("recusar nao custa nada", not encomendas.tem() and est.respeito == 3)
@@ -241,7 +251,7 @@ func _testar_encomendas() -> void:
 	_conferir("atrasar custa respeito", not encomendas.tem() and est.respeito == 0, est.respeito)
 	est.respeito = 0
 	_conferir("sem respeito, so o Prensado", encomendas.tipos() == ["pacote"], encomendas.tipos())
-	est.respeitar(20)
+	est.respeitar(30)
 	_conferir("com respeito, todas, e a rua paga mais", encomendas.tipos().size() == 3 and est.preco_do_pacote("pacote") > Itens.LISTA.pacote.venda and est.nivel_de_respeito() == 2, est.preco_do_pacote("pacote"))
 	est.contadores.oferta = 1
 
@@ -273,17 +283,24 @@ func _testar_revista() -> void:
 	await _quadros(200)
 	_conferir("sem nada ilegal, ninguem repara", not policia.perseguindo())
 	guarda = await _perto_do_guarda()
-	_conferir("com pacote perto dele, manda parar", await _ate(func() -> bool: return policia.perseguindo(), 4) and guarda.fase == 10)
-	_conferir("e a barra avisa", "Corra" in metas.perigo().get("texto", ""), metas.perigo())
-	_conferir("alcanca quem fica parado", await _ate(func() -> bool: return tela.visible, 4) and tela._opcoes.size() >= 2, tela._fala)
+	var um: float = policia.chance_de_parar()
+	for i in 4:
+		est.guardar("pacote")
+	_conferir("quanto mais leva, maior a chance", policia.chance_de_parar() > um + 0.3 and um >= 0.35, [um, policia.chance_de_parar()])
+	for i in 4:
+		est.gastar("pacote")
+	_conferir("com sorte, so olha feio", not policia.olhar(guarda, 0.99) and not policia.perseguindo() and guarda.distraido > 0.0)
+	_conferir("sem sorte, manda parar", policia.olhar(guarda, 0.0) and policia.perseguindo() and guarda.fase == 10)
+	var onde: Vector2 = j.position
+	Input.action_press("andar_direita")
+	await _quadros(20)
+	Input.action_release("andar_direita")
+	_conferir("nao da para fugir", j.position.distance_to(onde) < 2.0, j.position - onde)
+	_conferir("e a barra avisa", "Parado" in metas.perigo().get("texto", ""), metas.perigo())
+	_conferir("ele chega e revista", await _ate(func() -> bool: return tela.visible, 7) and tela._opcoes.size() >= 2, tela._fala)
 	est.respeito = 10
 	await _responder("Pode olhar")
 	_conferir("deixou olhar: perde tudo", not est.tem("pacote") and est.respeito == 8 and est.suspeita > 8.0 and not policia.perseguindo() and guarda.fase == 0 and not j.ocupado, [est.respeito, est.suspeita])
-
-	guarda = await _perto_do_guarda()
-	await _ate(func() -> bool: return policia.perseguindo(), 4)
-	await _ir(19.5, 17.0)
-	_conferir("entrou na pizzaria: escapou", not policia.perseguindo() and est.tem("pacote") and est.suspeita > 6.0, est.suspeita)
 
 	guarda = await _perto_do_guarda()
 	policia._mandar_parar(guarda)
@@ -298,11 +315,10 @@ func _testar_revista() -> void:
 	policia.mostrar_rg(guarda)
 	_conferir("o RG falso livra uma vez", est.tem("pacote") and not est.tem("rg_falso") and not policia.perseguindo())
 	var chance: float = policia.chance_de_enganar()
+	var cisma: float = policia.chance_de_parar()
 	est.guardar("caixa_pizza")
 	_conferir("a caixa de pizza ajuda a enganar", policia.chance_de_enganar() > chance + 0.3)
-	guarda = await _perto_do_guarda()
-	await _quadros(200)
-	_conferir("e com ela demoram a reparar", not policia.perseguindo())
+	_conferir("e com ela eles cismam bem menos", policia.chance_de_parar() < cisma * 0.5, policia.chance_de_parar())
 	est.gastar("caixa_pizza")
 	while est.gastar("pacote"):
 		pass
@@ -317,14 +333,14 @@ func _testar_aluguel() -> void:
 	historia._ao_virar_o_dia(7)
 	_conferir("na vespera, so avisa", est.dinheiro_limpo == 1000_00)
 	historia._ao_virar_o_dia(8)
-	_conferir("na segunda cobra", est.dinheiro_limpo == 550_00 and est.alugueis == 1 and est.divida == 0, est.dinheiro_limpo)
-	_conferir("o proximo e mais caro", historia.aluguel() == 550_00, historia.aluguel())
+	_conferir("na segunda cobra", est.dinheiro_limpo == 500_00 and est.alugueis == 1 and est.divida == 0, est.dinheiro_limpo)
+	_conferir("o proximo e mais caro", historia.aluguel() == 620_00, historia.aluguel())
 	est.dinheiro_limpo = 100_00
 	historia._ao_virar_o_dia(15)
-	_conferir("sem dinheiro, vira divida com juros", est.dinheiro_limpo == 0 and est.divida == 540_00, est.divida)
+	_conferir("sem dinheiro, vira divida com juros", est.dinheiro_limpo == 0 and est.divida == 624_00, est.divida)
 	est.dinheiro_limpo = 30_00
 	piz._descontar_divida(15_00)
-	_conferir("a pizza paga a divida aos poucos", est.divida == 525_00 and est.dinheiro_limpo == 15_00, [est.divida, est.dinheiro_limpo])
+	_conferir("a pizza paga a divida aos poucos", est.divida == 609_00 and est.dinheiro_limpo == 15_00, [est.divida, est.dinheiro_limpo])
 	est.divida = 0
 	var dia: int = rel.dia()
 	_conferir("o proximo dia de pagar e uma segunda e vem depois", historia.dia_do_aluguel() > dia and historia.dia_do_aluguel() % 7 == 1, [dia, historia.dia_do_aluguel()])

@@ -17,16 +17,16 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - No começo o jogador faz tudo sozinho: produz, atende e vende.
 - O mapa é aberto, no estilo Pokémon: você anda pelo bairro e pode ser pego no caminho.
 - Ser pego não acaba com o jogo: dá para pagar suborno, e o pior caso é perder a plantação, ficar 3 minutos preso e sair devendo multa.
-- O jogo novo abre com quatro cenas curtas, que mostram o personagem quebrado: a inauguração, o salão vazio, as contas e o Zé reparando de longe.
-- O personagem começa honesto e sem nenhuma planta. O Zé entrega a primeira muda na mão, e é uma só. Na primeira vez que ele entra na pizzaria, o jogo manda esperar um cliente. Quem chega, andando pela rua, é o Zé do Beco, com a proposta do bunker. É o começo da história, e não dá para recusar.
-- O Zé do Beco é o mentor. O tutorial, as dicas e os avisos de perigo vêm dele, com o rosto dele. O tutorial dá para pular.
+- O jogo novo abre com quatro cenas curtas, que mostram o personagem quebrado: a inauguração, o salão vazio, as contas e o Paulinho reparando de longe.
+- O personagem começa honesto e sem nenhuma planta. O Paulinho entrega a primeira muda na mão, e é uma só. Na primeira vez que ele entra na pizzaria, o jogo manda esperar um cliente. Quem chega, andando pela rua, é o Paulinho 24 Horas, com a proposta do bunker. É o começo da história, e não dá para recusar.
+- O Paulinho 24 Horas é o mentor. O tutorial, as dicas e os avisos de perigo vêm dele, com o rosto dele. O tutorial dá para pular.
 - O centro do jogo é o crime. A pizzaria é a fachada, e toda novidade precisa mexer com a plantação, o dinheiro sujo ou o disfarce.
 - O jogo é apertado: a pizza dá pouco lucro, as obras são caras, e o aluguel vence toda segunda-feira e sempre sobe.
 - Uma coisa de cada vez: depois de um cliente, uma mensagem, uma visita da polícia ou o disjuntor cair, as outras esperam 20 segundos.
-- O Zé manda encomendas para entregar no bairro, com hora marcada. Elas pagam mais que o balcão.
+- O Paulinho manda encomendas para entregar no bairro, com hora marcada. Elas pagam mais que o balcão.
 - Às vezes o freguês da encomenda é um policial à paisana. O jeito de falar entrega quem é.
 - O personagem tem respeito na rua, em cinco níveis. Ele libera sementes, encomendas maiores e preço melhor.
-- Policial na rua pode parar e revistar quem carrega coisa ilegal. Dá para correr, mentir, pagar ou mostrar um RG falso. A caixa de pizza disfarça.
+- Policial na rua pode parar e revistar quem carrega coisa ilegal. Quando ele manda parar, o jogador fica preso no lugar: dá para mentir, pagar ou mostrar um RG falso. A caixa de pizza disfarça.
 - A planta é **fictícia**, com nome e cultivo inventados, mas é uma imitação óbvia: o jogador olha e entende a piada na hora.
 - O mapa tem a pizzaria, a delegacia e a casa do personagem, onde dá para entrar. As outras casas são só cenário.
 - O jogo todo se passa em um quarteirão, para continuar leve.
@@ -35,22 +35,26 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O jogo tem horário, dia da semana, dia e noite. O dia inteiro dura 20 minutos de verdade.
 - O personagem sente sono. Dá para virar a noite vendendo, que paga mais, mas quem não dorme apaga e acorda em casa, machucado.
 - De noite, assaltantes vão atrás de quem anda com pacote ou muito dinheiro sujo. As armas servem para se defender deles, nunca para atacar a polícia ou os moradores.
-- A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists.
+- A mochila tem seis espaços, usados com as teclas de 1 a 6, como em The Escapists. A mochila grande, comprada, dá mais 12 e abre no F.
 - São muitos itens: comidas, ingredientes, ferramentas, coisas ilegais e armas. Os ilegais são marcados, para a polícia reconhecer depois.
-- A casa tem um baú, que aumenta com dinheiro limpo.
-- O personagem tem celular, com conversas, lojas, banco e lanterna. Dá para responder às mensagens, e algumas respostas mudam a suspeita. O Zé do Beco vende as coisas ilegais e só aceita dinheiro sujo.
-- O personagem anda sempre a pé. O jogo não tem veículos para dirigir.
+- A casa e o bunker têm lugares de guardar, e todos aumentam com dinheiro limpo.
+- O personagem tem celular, com conversas, lojas, banco e lanterna. Dá para responder às mensagens, e algumas respostas mudam a suspeita. O Paulinho 24 Horas vende as coisas ilegais e só aceita dinheiro limpo.
+- O personagem tem uma bicicleta, e toda entrega é com ela. Carro e moto não dá para dirigir: o carro e o caminhão do corre grande só encostam na rua.
+- Poucas coisas quebram, e nunca duas juntas: o disjuntor da pizzaria, o forno, a bicicleta e a máquina de lavar. O quadro de luz do bunker é outro.
+- Morador de rua pode pedir pizza. Quem ajuda paga do bolso e às vezes é recompensado dias depois.
+- Pizzaria fechada no horário perde fama e levanta suspeita. Vender o que sai do bunker também levanta um pouco.
+- O que é do esquema e da pizzaria quem explica é o Paulinho. O que é do jogo é dica normal.
 - A plantação fica num bunker embaixo da pizzaria. O personagem desce por um alçapão na sala dos fundos.
 - Ele se divide entre os dois andares: as plantas precisam de água de tempos em tempos, e os clientes não esperam para sempre.
-- O que sai do bunker é vendido no balcão, para um sujeito de capuz. Ele tem tempo próprio para aparecer, sempre que a casa está aberta e há pacote. É assim que entra dinheiro sujo.
+- O que sai do bunker é vendido no balcão, para compradores de todo tipo, até fregueses da casa. Eles têm tempo próprio para aparecer, sempre que a casa está aberta e há pacote. É assim que entra dinheiro sujo.
 - A pizzaria funciona das 10h às 23h.
 - Quem chega ao balcão conversa cara a cara com o personagem. A resposta muda a gorjeta, a paciência e, com policial, a suspeita.
 - A massa e o recheio saem da geladeira, na mão do personagem, e vão para o forno. A crua pode voltar para a geladeira ou trocar de lugar com a que está pronta.
 - A pizzaria e o bunker crescem no mapa: mais salão, mais cozinha, segundo forno, segunda geladeira e mais canteiros.
-- O Zé do Beco vende cinco sementes: Prensado, Soltinho, Flor, Gringa e Gorila Roxo. A mais cara demora mais e dá mais lucro. Cada nível de respeito libera a próxima.
+- O Paulinho 24 Horas vende cinco sementes: Prensado, Soltinho, Flor, Gringa e Gorila Roxo. A mais cara demora mais e dá mais lucro. Cada nível de respeito libera a próxima.
 - O bunker tem um baú de sementes e uma estante para os pacotes.
-- São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados e vazios, e os outros custam dinheiro sujo.
-- Cada pizza gasta ingredientes, comprados no celular e entregues na despensa da cozinha.
+- São 8 lugares para canteiro, e até 16 com o bunker maior. O jogo começa com 2 montados e vazios, e os outros custam dinheiro limpo.
+- Cada pizza gasta ingredientes, comprados no mercadinho, na hora, ou no celular, com entrega de caminhão.
 - Com a suspeita em 50, um policial entra para olhar. Em 100, vem a batida. Dá para pagar suborno ou trancar os fundos com cadeado antes.
 - Dá para tentar subornar qualquer policial na rua. Se ele aceita, a suspeita desce e o dinheiro vai embora. Se recusa, a suspeita sobe.
 - A pizzaria tem popularidade, em cinco estrelas. No começo vem um cliente de cada vez. Atender bem aumenta, e cliente que vai embora diminui e levanta suspeita.
@@ -59,7 +63,7 @@ Você é dono de uma pizzaria de bairro no Brasil. Na frente, ela é uma pizzari
 - O jogo tem som, uma tela inicial e três espaços para salvar. Salva sozinho ao dormir e ao sair, e à mão pelo Esc. Dá para excluir um jogo salvo na lista, com confirmação.
 - O bairro tem gente andando e policiais fazendo ronda. Todos podem comer na pizzaria, inclusive a polícia.
 - Uma barra no alto da tela diz o que fazer agora e avisa o que não deixar acontecer, com a consequência.
-- O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. O dinheiro limpo melhora a pizzaria, e o sujo melhora o bunker.
+- O jogo não tem teto: sempre há uma obra melhor para fazer e uma meta maior para cumprir. Tudo se compra com dinheiro limpo, então o sujo precisa passar pela máquina de lavar.
 - O jogo vai ter um final, que fica para depois.
 - O jogo começa em casa, que fica de frente para a pizzaria.
 - O personagem usa uma roupa em cada lugar: normal em casa, de pizzaiolo na pizzaria e macacão amarelo com máscara no bunker.
@@ -139,9 +143,9 @@ Só o mínimo para descobrir se a ideia é divertida:
 
 **Segunda fase, pronta:** vida no bairro, com encomendas, revista e suborno.
 
-**Terceira fase, pronta:** o crime do bairro, com o rival da praça, a propina da semana, a vizinha que espia, a praga nas plantas e as missões do Zé até a sociedade com a Madrinha.
+**Terceira fase, pronta:** o crime do bairro, com o rival da praça, a propina da semana, a vizinha que espia, a praga nas plantas e as missões do Paulinho até a sociedade com a Madrinha.
 
-**Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho que vende sem nota, a chuva, a feira, o jogo do Brasil e a festa junina, as entregas por telefone, os sabores que vão chegando e os fregueses que lembram de como foram tratados, a casa que começa bagunçada e o uso de cada ferramenta.
+**Quarta fase, pronta:** a equipe (cozinheiro, garçonete e jardineiro), o mercadinho, a chuva, a feira, o jogo do Brasil e a festa junina, as entregas por telefone, os sabores que vão chegando e os fregueses que lembram de como foram tratados, a casa que começa bagunçada e o uso de cada ferramenta.
 
 **Mais para frente:** outras lojas e o final da história.
 

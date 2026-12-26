@@ -104,7 +104,7 @@ func _rodar() -> void:
 
 	# --- gente na rua ---
 	var policiais: int = gente.pessoas().filter(func(p: Node) -> bool: return p.policial).size()
-	_conferir("rua com gente e policia", gente.pessoas().size() == 12 and policiais == 2, gente.pessoas().size())
+	_conferir("rua com gente e policia", gente.pessoas().size() in [12, 13] and policiais == 2, gente.pessoas().size())
 	var antes := {}
 	for p in gente.pessoas():
 		antes[p] = p.position
@@ -158,7 +158,7 @@ func _rodar() -> void:
 	_conferir("entregue", j.carregando == "" and c.fase == 5 and not j.get_node("NaMao").visible)
 	var preco: int = piz.CARDAPIO[c.pedido].preco
 	_conferir("paga na hora, com gorjeta", est.dinheiro_limpo == limpo + roundi(preco * 1.1), est.dinheiro_limpo - limpo)
-	_conferir("a pizza abre espaco no caixa", est.espaco_no_caixa == preco, est.espaco_no_caixa)
+	_conferir("a pizza abre espaco no caixa", est.espaco_no_caixa == roundi(preco * 1.5), est.espaco_no_caixa)
 	_conferir("come, nao paga de novo e sai", await _ate(func() -> bool: return c.fase == 0, 18) and est.dinheiro_limpo == limpo + roundi(preco * 1.1))
 	_conferir("volta para a rua", await _ate(func() -> bool: return c.position.y > 20 * T, 20))
 

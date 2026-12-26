@@ -1,7 +1,8 @@
 class_name TelaBau
 extends Menu
 ## Um baú, a despensa ou a estante: em cima os espaços de lá, embaixo a mochila. Leva
-## os itens de um para o outro. Só o baú de casa aumenta, com dinheiro limpo.
+## os itens de um para o outro. Todos aumentam, com dinheiro limpo, menos a mochila grande,
+## que abre no F em qualquer lugar.
 
 const COLUNAS := 6
 const CELULA := 48.0
@@ -24,7 +25,25 @@ func abrir(lista: Array[Dictionary], nome: String) -> void:
 
 
 func _aumenta() -> bool:
-	return is_same(_bau, Estado.bau)
+	return Estado.maior_tamanho(_bau) > 0
+
+
+func _e_a_bolsa() -> bool:
+	return is_same(_bau, Estado.bolsa)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("bolsa"):
+		if visible and _e_a_bolsa():
+			fechar()
+		elif not visible and jogador and not jogador.ocupado and not Prisao.preso():
+			if Estado.bolsa:
+				abrir(Estado.bolsa, "Mochila grande")
+			else:
+				Estado.avisou.emit("Você só tem os bolsos.\nA mochila grande está no Feirão, em Coisas.", "mochila_grande", "")
+		else:
+			return
+		get_viewport().set_input_as_handled()
 
 
 ## Madeira no baú de casa, e uma cor para cada lugar de guardar.
@@ -33,6 +52,10 @@ func _cor() -> Color:
 		return Color("#a8503a")
 	if is_same(_bau, Estado.sementes):
 		return Color("#3f7a42")
+	if _e_a_bolsa():
+		return Color("#3f6f8a")
+	if is_same(_bau, Estado.bau_do_bunker):
+		return Color("#5d6146")
 	return Color("#566274") if is_same(_bau, Estado.estante) else Color("#8a5a34")
 
 
@@ -82,7 +105,7 @@ func _usar() -> void:
 func _segunda() -> void:
 	if not _aumenta():
 		return
-	var preco := Estado.preco_do_bau()
+	var preco := Estado.preco_do_bau(_bau)
 	if preco < 0:
 		recado = "Já está no máximo!"
 	elif Estado.dinheiro_limpo < preco:
@@ -94,10 +117,10 @@ func _segunda() -> void:
 		_confirmando = false
 		var na_mochila := _na_mochila()
 		var posicao := _posicao()
-		Estado.aumentar_bau()
+		Estado.aumentar_bau(_bau)
 		# O cursor continua no mesmo espaço, mesmo com o baú maior
 		escolhido = _bau.size() + posicao if na_mochila else posicao
-		recado = "Baú maior!"
+		recado = "Cabe mais!"
 
 
 func _painel() -> Rect2:
@@ -137,7 +160,7 @@ func _draw() -> void:
 	_redondo(Rect2(primeira, Vector2(COLUNAS, _linhas()) * CELULA).grow(3), cor.darkened(0.6), 8)
 	var de_baixo := Rect2(_celula(_bau.size()).position, Vector2(COLUNAS * CELULA, CELULA))
 	_redondo(de_baixo.grow_individual(3, 22, 3, 3), Color("#1c222d"), 8)
-	_escrever("Mochila", de_baixo.position + Vector2(6, -6), 200, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, false)
+	_escrever("À mão (teclas 1 a 6)" if _e_a_bolsa() else "Mochila", de_baixo.position + Vector2(6, -6), 200, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT, false)
 	for i in _bau.size() + Estado.ESPACOS:
 		_espaco(i)
 	_rodape(painel)
@@ -166,7 +189,7 @@ func _rodape(painel: Rect2) -> void:
 	var caixa := Rect2(painel.position.x + MARGEM - 3, painel.end.y - RODAPE + 13, painel.size.x - MARGEM * 2 + 6, RODAPE - 22)
 	var guardado := _lista()[_posicao()]
 	var teclas := [["E", "guardar" if _na_mochila() else "pegar"]]
-	var preco := Estado.preco_do_bau()
+	var preco := Estado.preco_do_bau(_bau)
 	if _aumenta() and preco >= 0:
 		teclas.append(["Q", "aumentar (%s)" % Estado.em_reais(preco)])
 	teclas.append(["Esc", "fechar"])

@@ -106,7 +106,7 @@ func _testar_abertura() -> void:
 			if fonte.get_string_size(linha, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > 860.0:
 				grandes.append(linha)
 		if cenas == 3:
-			_conferir("as contas sao as de verdade", "R$ 450 " in abre.texto() and "R$ 100." in abre.texto(), abre.texto())
+			_conferir("as contas sao as de verdade", "R$ 500 " in abre.texto() and "R$ 100." in abre.texto(), abre.texto())
 		await _apertar(KEY_E)
 		_conferir("o primeiro E termina de escrever a cena %d" % cenas, abre.visible and abre._escreveu_tudo())
 		await _apertar(KEY_E)
@@ -396,7 +396,7 @@ func _testar_mensagens() -> void:
 	est.dinheiro_limpo = 100_00
 	var ficou: String = piz.registrar_venda("mucarela", 30_00)
 	piz.avisar_venda(30_00, false, ficou)
-	_conferir("diz quanto foi para o aluguel atrasado", est.divida == 0 and "Oswaldo ficou com R$ 10,00" in _avisos(), _avisos())
+	_conferir("diz quanto foi para a divida", est.divida == 0 and "R$ 10,00 foram para a dívida" in _avisos(), _avisos())
 	avisos._cartoes.clear()
 
 	var policia: Node = cena.get_node("Policia")

@@ -6,7 +6,7 @@ const ESPACO := 42.0
 const VAO := 4.0
 const LINHA := 18.0
 const ICONE := 16.0
-const TAMANHO := Vector2((ESPACO + VAO) * 6 - VAO, LINHA * 5 + 6 + ESPACO)
+const TAMANHO := Vector2((ESPACO + VAO) * 7 - VAO, LINHA * 5 + 6 + ESPACO)
 const TEMPO_DO_RECADO := 2.0
 
 const COR_FUNDO := Color(0.09, 0.11, 0.16, 0.6)
@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 	# Só redesenha quando algo visível muda
 	var pisca := Estado.com_fome() and Time.get_ticks_msec() / 400 % 2 == 0
 	var agora := [roundi(Estado.vida), roundi(Estado.barriga), Estado.dinheiro_limpo, Estado.dinheiro_sujo,
-		pisca, _recado if _tempo_do_recado > 0 else "", Estado.mochila.hash(), ceili(Estado.energia)]
+		pisca, _recado if _tempo_do_recado > 0 else "", Estado.mochila.hash(), ceili(Estado.energia), Estado.bolsa.hash()]
 	if agora != _ultimo:
 		_ultimo = agora
 		queue_redraw()
@@ -64,6 +64,8 @@ func _draw() -> void:
 	_numero(4, Estado.em_reais(_ultimo[3]), COR_SUJO, 3)
 	for i in Estado.ESPACOS:
 		_espaco(i)
+	if Estado.bolsa:
+		_mochila_grande()
 	_escrever(_ultimo[5], Vector2(110, size.y - ESPACO - 8), 400, 12, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
@@ -92,6 +94,19 @@ func _espaco(i: int) -> void:
 		if guardado.quantos > 1:
 			_escrever("x%d" % guardado.quantos, Vector2(a.x, c.y - 3), ESPACO - 3, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_RIGHT)
 	_escrever(str(i + 1), a + Vector2(4, 11), -1, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+## A mochila grande, ao lado: a tecla e quantos lugares estão ocupados.
+func _mochila_grande() -> void:
+	var a := Vector2(Estado.ESPACOS * (ESPACO + VAO), size.y - ESPACO)
+	draw_rect(Rect2(a, Vector2(ESPACO, ESPACO)), COR_FUNDO)
+	draw_rect(Rect2(a, Vector2(ESPACO, ESPACO)), COR_BORDA, false, 1.5)
+	draw_texture_rect_region(itens, Rect2(a + Vector2(5, 5), Vector2(32, 32)), Itens.regiao("mochila_grande"))
+	var ocupados := Estado.bolsa.filter(func(e: Dictionary) -> bool: return not e.is_empty())
+	if ocupados.any(func(e: Dictionary) -> bool: return Itens.LISTA[e.item].has("ilegal")):
+		draw_circle(a + Vector2(ESPACO - 7, 7), 3.5, COR_ALERTA)
+	_escrever("%d/%d" % [ocupados.size(), Estado.bolsa.size()], a + Vector2(0, ESPACO - 3), ESPACO - 3, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_RIGHT)
+	_escrever("F", a + Vector2(4, 11), -1, 10, COR_TEXTO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _escrever(texto: String, onde: Vector2, largura: float, tamanho: int, cor: Color, lado: HorizontalAlignment) -> void:

@@ -2,6 +2,8 @@ extends Node
 ## Como o personagem está: vida, fome, dinheiro e mochila. Fica disponível no jogo
 ## inteiro com o nome Estado.
 
+## Um aviso de quem não tem nó na cidade: o texto, o ícone e o tom.
+signal avisou(texto: String, icone: String, tom: String)
 signal mudou
 ## Um item que não é de comer foi usado, como a lanterna.
 signal usou(item: String)
@@ -28,16 +30,23 @@ const MAXIMO_POR_ESPACO := 5
 const MAXIMO_NA_DESPENSA := 20
 const ESPACOS_DA_DESPENSA := 12
 const ESPACOS_DA_ESTANTE := 12
+const ESPACOS_DO_BAU_DO_BUNKER := 12
+## O que cada venda escondida soma na suspeita, mais um tanto por pacote.
+const SUSPEITA_DA_VENDA := 2.0
+const SUSPEITA_DO_PACOTE := 0.75
 const ESPACOS_DAS_SEMENTES := 6
 const LINHAS_DO_EXTRATO := 30
 ## Espaços do baú em cada tamanho, e quanto custa passar para o próximo.
-const TAMANHOS_DO_BAU: Array[int] = [6, 12, 18, 24]
-const PRECOS_DO_BAU: Array[int] = [80_00, 250_00, 600_00]
+## Todo lugar de guardar cresce de seis em seis: quanto custa chegar a cada tamanho.
+const ESPACOS_DO_BAU := 6
+const PRECOS_DO_BAU := {12: 150_00, 18: 400_00, 24: 900_00}
+## A mochila grande, que abre no F.
+const ESPACOS_DA_BOLSA := 12
 ## O que tem na despensa da pizzaria ao começar.
 const DESPENSA_INICIAL: Dictionary[String, int] = {"farinha": 8, "molho": 8, "queijo": 8, "manjericao": 4, "calabresa": 4, "presunto": 2, "frango": 2}
 ## Respeito na rua: de quantos pontos precisa cada nível, e o nome dele. Cada um libera
 ## sementes, encomendas maiores e preço melhor.
-const NIVEIS := [[0, "Zé Ninguém"], [6, "Avião"], [18, "Fornecedor"], [40, "Braço direito"], [80, "Dono da rua"]]
+const NIVEIS := [[0, "Zé Ninguém"], [8, "Avião"], [26, "Fornecedor"], [60, "Braço direito"], [120, "Dono da rua"]]
 ## Quanto cada nível aumenta o preço do pacote.
 const PRECO_POR_NIVEL := 0.08
 ## Quanto o rival derruba o preço, com a praça toda, e quanto a sociedade com a Madrinha aumenta.
@@ -58,7 +67,7 @@ const FORA_DE_HORA := {
 const PREMIOS := [[200_00, 0.002], [50_00, 0.018], [10_00, 0.08], [5_00, 0.2]]
 
 ## Estas fazem barulho de beber.
-const BEBIDAS: Array[String] = ["cerveja", "guarana", "caldo_de_cana", "cafezinho", "cachaca", "agua_de_coco"]
+const BEBIDAS: Array[String] = ["cerveja", "guarana", "caldo_de_cana", "cafezinho", "cachaca", "agua_de_coco", "leite_estragado"]
 
 var vida: float
 ## 100 é barriga cheia, 0 é passando fome.
@@ -83,6 +92,9 @@ var popularidade: float
 ## Um dicionário por espaço: vazio ou {"item": nome em Itens.LISTA, "quantos": 1}.
 var mochila: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
+## A mochila grande, nas costas. Vazia, sem nenhum espaço, até ele comprar. O que está nela
+## está com ele: vale para entregar e plantar, e a polícia também olha.
+var bolsa: Array[Dictionary] = []
 ## Os ingredientes, na cozinha da pizzaria.
 var despensa: Array[Dictionary] = []
 ## Pizzas já montadas que ele devolveu à geladeira, por sabor.
@@ -90,6 +102,10 @@ var montadas: Array[String] = []
 ## No bunker: o baú das sementes e a estante dos pacotes.
 var sementes: Array[Dictionary] = []
 var estante: Array[Dictionary] = []
+## O baú dele no bunker, para as armas e o que mais quiser.
+var bau_do_bunker: Array[Dictionary] = []
+## Até quando a caixa de provas da delegacia fica vazia, em minutos do Relogio.
+var provas_ate: float
 ## Doses de água no regador.
 var agua: int
 ## Nível de cada obra.
@@ -101,7 +117,7 @@ var passos: Array[String] = []
 ## Em qual das metas sem fim ele está, e quanto o contador dela marcava quando começou.
 var meta: int
 var meta_comecou_em: int
-## Fechou com o Zé do Beco? E em que minuto do Relogio foi.
+## Fechou com o Paulinho 24 Horas? E em que minuto do Relogio foi.
 var no_esquema: bool
 var entrou_em: float
 ## Pontos de respeito na rua. O nível está em NIVEIS.
@@ -110,8 +126,27 @@ var respeito: int
 var encomenda: Dictionary = {}
 ## A pizza que pediram por telefone, ou vazio. Quem cuida é entregas.gd.
 var entrega: Dictionary = {}
+## O carro ou caminhão que o Paulinho combinou, ou vazio. Quem cuida é carga.gd.
+var carga: Dictionary = {}
+## Até quando ele está aliviado, e quando volta a ter vontade. Ver banheiro.gd.
+var aliviado_ate: float
+var banheiro_ate: float
 ## O que cada morador acha da casa, em pontos. Ver fregues.gd.
 var fregueses: Dictionary = {}
+## Quantos usos cada coisa já teve, o que está quebrado agora e em que dia quebrou. Ver
+## defeitos.gd.
+var desgaste: Dictionary = {}
+var quebrado: String
+var quebrou_em: int
+## Os moradores de rua que ele ajudou, pela aparência: quantas vezes, em que dia voltam para
+## agradecer (0 se não voltam) e o que trazem. Ver pedintes.gd.
+var pedintes: Dictionary = {}
+var dia_do_pedinte: int
+## Comprado pelo celular e ainda não entregue: item, quantos, de ("feirao" ou "ze") e quando
+## fica pronto, em minutos do Relogio.
+var compras: Array[Dictionary] = []
+## O último dia em que cada morador fez o que só ele faz: ver jeitos.gd.
+var jeitos: Dictionary = {}
 ## Os cantos da casa que ainda estão bagunçados. Ver casa.gd.
 var bagunca: Array[String] = []
 ## Até que minuto do Relogio duram a pilha do radinho e o bigode falso, e se tem gato na
@@ -142,7 +177,7 @@ var rival_volta: int
 var tregua_ate: int
 ## O quanto a Dona Cida está desconfiada, de 0 a 100.
 var curiosidade: float
-## Em qual missão do Zé ele está, se já começou, e o que o contador dela marcava.
+## Em qual missão do Paulinho ele está, se já começou, e o que o contador dela marcava.
 var missao: int
 var missao_ativa: bool
 var missao_desde: int
@@ -174,7 +209,12 @@ func recomecar() -> void:
 	respeito = 0
 	encomenda = {}
 	entrega = {}
+	carga = {}
+	aliviado_ate = 0.0
+	banheiro_ate = 0.0
 	fregueses = {}
+	compras.clear()
+	jeitos = {}
 	bagunca = Casa.BAGUNCAS.duplicate()
 	radio_ate = 0.0
 	bigode_ate = 0.0
@@ -193,6 +233,12 @@ func recomecar() -> void:
 	rival_volta = 0
 	tregua_ate = 0
 	curiosidade = 0.0
+	provas_ate = 0.0
+	pedintes = {}
+	dia_do_pedinte = 0
+	desgaste = {}
+	quebrado = ""
+	quebrou_em = 0
 	missao = 0
 	missao_ativa = false
 	missao_desde = 0
@@ -200,10 +246,12 @@ func recomecar() -> void:
 	popularidade = POPULARIDADE_INICIAL
 	agua = 0
 	_esvaziar(mochila, ESPACOS)
-	_esvaziar(bau, TAMANHOS_DO_BAU[0])
+	_esvaziar(bolsa, 0)
+	_esvaziar(bau, ESPACOS_DO_BAU)
 	_esvaziar(despensa, ESPACOS_DA_DESPENSA)
 	_esvaziar(sementes, ESPACOS_DAS_SEMENTES)
 	_esvaziar(estante, ESPACOS_DA_ESTANTE)
+	_esvaziar(bau_do_bunker, ESPACOS_DO_BAU_DO_BUNKER)
 	for item in DESPENSA_INICIAL:
 		for i in DESPENSA_INICIAL[item]:
 			guardar(item, despensa)
@@ -245,7 +293,7 @@ func respeitar(quanto: int) -> void:
 		ganhou_respeito.emit(nivel_de_respeito())
 
 
-## O Zé já vende isto para ele?
+## O Paulinho já vende isto para ele?
 func liberado(item: String) -> bool:
 	return Itens.LISTA[item].get("respeito", 0) <= nivel_de_respeito()
 
@@ -321,11 +369,33 @@ func comer_item(item: String) -> String:
 	comer(Itens.LISTA[item].barriga, Itens.LISTA[item].get("vida", 0))
 	energia = clampf(energia + Itens.LISTA[item].get("energia", 0), 1.0, MAXIMO)
 	Som.tocar("beber" if item in BEBIDAS else "comer")
+	if item == "leite_estragado":
+		return "Eca! Isso já virou queijo."
 	return "Desceu redondo!" if item == "cerveja" else "Que delícia!"
 
 
-## Põe uma unidade na mochila (ou no baú), juntando com as iguais. Devolve se coube.
+## Tudo o que ele leva junto: os espaços das teclas e a mochila grande.
+func carregados() -> Array[Dictionary]:
+	return mochila + bolsa
+
+
+## Quem procura na mochila procura também na grande.
+func _com_a_bolsa(onde: Array[Dictionary]) -> Array[Dictionary]:
+	return carregados() if is_same(onde, mochila) else onde
+
+
+## Põe uma unidade na mochila (ou no baú), juntando com as iguais. O que não cabe nos espaços
+## das teclas vai para a mochila grande. Devolve se coube.
 func guardar(item: String, onde: Array[Dictionary] = mochila) -> bool:
+	if item == "mochila_grande" and is_same(onde, mochila):
+		if bolsa.is_empty():
+			_esvaziar(bolsa, ESPACOS_DA_BOLSA)
+			avisou.emit("Mochila grande nas costas!\nAperte F para abrir.", item, "bom")
+		return true
+	return _por_em(item, onde) or is_same(onde, mochila) and _por_em(item, bolsa)
+
+
+func _por_em(item: String, onde: Array[Dictionary]) -> bool:
 	if not aceita(item, onde):
 		return false
 	for espaco in onde:
@@ -343,7 +413,8 @@ func guardar(item: String, onde: Array[Dictionary] = mochila) -> bool:
 ## Passa o que couber de um espaço para outra lista. Devolve se passou algo.
 func mover(de: Array[Dictionary], i: int, para: Array[Dictionary]) -> bool:
 	var passou := false
-	while not de[i].is_empty() and guardar(de[i].item, para):
+	# Da grande para a de fora, sem dar a volta e cair na grande de novo
+	while not de[i].is_empty() and (_por_em(de[i].item, para) if is_same(de, bolsa) else guardar(de[i].item, para)):
 		_gastar(de[i])
 		passou = true
 	return passou
@@ -355,19 +426,22 @@ func _gastar(espaco: Dictionary) -> void:
 		espaco.clear()
 
 
-## Quanto custa o próximo tamanho do baú, ou -1 se já é o maior.
-func preco_do_bau() -> int:
-	var nivel := TAMANHOS_DO_BAU.find(bau.size())
-	return PRECOS_DO_BAU[nivel] if nivel < PRECOS_DO_BAU.size() else -1
+## O tamanho máximo de cada lugar de guardar. A mochila grande já vem inteira.
+func maior_tamanho(qual: Array[Dictionary]) -> int:
+	return 0 if is_same(qual, bolsa) else 12 if is_same(qual, sementes) else 18 if is_same(qual, despensa) else 24
 
 
-func aumentar_bau() -> bool:
-	var preco := preco_do_bau()
-	if preco < 0 or not pagar(preco, false, "Baú maior"):
+## Quanto custa o próximo tamanho deste lugar, ou -1 se já é o maior.
+func preco_do_bau(qual: Array[Dictionary] = bau) -> int:
+	return PRECOS_DO_BAU[qual.size() + 6] if qual.size() < maior_tamanho(qual) else -1
+
+
+func aumentar_bau(qual: Array[Dictionary] = bau) -> bool:
+	var preco := preco_do_bau(qual)
+	if preco < 0 or not pagar(preco, false, "Mais lugar para guardar"):
 		return false
-	var novo: int = TAMANHOS_DO_BAU[TAMANHOS_DO_BAU.find(bau.size()) + 1]
-	while bau.size() < novo:
-		bau.append({})
+	for i in 6:
+		qual.append({})
 	return true
 
 
@@ -408,7 +482,7 @@ func usar(i: int) -> String:
 		return "Plante em um canteiro vazio do bunker."
 	if dados.has("pacote"):
 		return "Embale na mesa do bunker."
-	return "Venda no balcão ou em uma encomenda do Zé." if dados.has("venda") else "Isso é só para guardar."
+	return "Venda no balcão ou em uma encomenda do Paulinho." if dados.has("venda") else "Isso é só para guardar."
 
 
 func _raspar(sorte: float) -> String:
@@ -429,7 +503,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func quantos_tem(item: String, onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in onde:
+	for espaco in _com_a_bolsa(onde):
 		if espaco.get("item") == item:
 			total += espaco.quantos
 	return total
@@ -441,7 +515,7 @@ func tem(item: String, onde: Array[Dictionary] = mochila) -> bool:
 
 func quantos_cabem(item: String, onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in onde:
+	for espaco in _com_a_bolsa(onde):
 		if espaco.is_empty():
 			total += limite(onde)
 		elif espaco.item == item:
@@ -469,10 +543,57 @@ func destino(item: String) -> Array[Dictionary]:
 	return bau
 
 
+## Ferramenta, arma e esquema: basta um de cada, guardado onde for. Só dá para comprar outro
+## depois de gastar o que tem.
+func ja_tem(item: String) -> bool:
+	if item == "mochila_grande" and bolsa:
+		return true
+	return Itens.um_so(item) and (a_caminho(item) > 0 or [mochila, bau, bau_do_bunker, estante].any(func(onde: Array[Dictionary]) -> bool: return tem(item, onde)))
+
+
+# --- compras pelo celular ---
+
+func encomendar(item: String, quantos: int, de: String, quando: float) -> void:
+	for compra in compras:
+		if compra.item == item and compra.de == de and compra.quando > Relogio.minutos:
+			compra.quantos += quantos
+			return
+	compras.append({"item": item, "quantos": quantos, "de": de, "quando": quando})
+
+
+func a_caminho(item: String) -> int:
+	return compras.reduce(func(soma: int, c: Dictionary) -> int: return soma + (c.quantos if c.item == item else 0), 0)
+
+
+func compras_prontas(de: String) -> Array[Dictionary]:
+	return compras.filter(func(c: Dictionary) -> bool: return c.de == de and c.quando <= Relogio.minutos)
+
+
+## Guarda o que já chegou: ingrediente na despensa, o resto na mochila. Devolve quanto pegou
+## de cada coisa; o que não coube continua esperando.
+func receber_compras(de: String) -> Dictionary:
+	var pegou := {}
+	for compra in compras_prontas(de):
+		var onde := despensa if Itens.LISTA[compra.item].has("porcoes") else mochila
+		while compra.quantos > 0 and guardar(compra.item, onde):
+			compra.quantos -= 1
+			pegou[compra.item] = pegou.get(compra.item, 0) + 1
+	compras = compras.filter(func(c: Dictionary) -> bool: return c.quantos > 0)
+	return pegou
+
+
+## "5 Mussarela e mais 2 coisas".
+func lista_de_compras(pegou: Dictionary) -> String:
+	var primeiro: String = pegou.keys()[0]
+	var texto := "%d × %s" % [pegou[primeiro], Itens.LISTA[primeiro].nome]
+	var outras := pegou.size() - 1
+	return texto + (" e mais %d %s" % [outras, "coisa" if outras == 1 else "coisas"] if outras else "")
+
+
 ## Sobrou semente, pacote ou folha que dê para embalar em algum lugar?
 func tem_da_plantacao() -> bool:
 	var folhas := {}
-	for onde: Array[Dictionary] in [mochila, bau, sementes, estante]:
+	for onde: Array[Dictionary] in [mochila, bolsa, bau, sementes, estante, bau_do_bunker]:
 		for espaco in onde:
 			if not espaco.is_empty():
 				var dados: Dictionary = Itens.LISTA[espaco.item]
@@ -491,7 +612,7 @@ func agua_maxima() -> int:
 
 ## Gasta uma unidade. Devolve se tinha.
 func gastar(item: String, onde: Array[Dictionary] = mochila) -> bool:
-	for espaco in onde:
+	for espaco in _com_a_bolsa(onde):
 		if espaco.get("item") == item:
 			_gastar(espaco)
 			return true
@@ -499,14 +620,14 @@ func gastar(item: String, onde: Array[Dictionary] = mochila) -> bool:
 
 
 func quantos_ilegais() -> int:
-	return mochila.reduce(func(soma: int, e: Dictionary) -> int: return soma + (e.quantos if e and Itens.LISTA[e.item].has("ilegal") else 0), 0)
+	return carregados().reduce(func(soma: int, e: Dictionary) -> int: return soma + (e.quantos if e and Itens.LISTA[e.item].has("ilegal") else 0), 0)
 
 
 ## A polícia leva da mochila, ou de outro lugar, o que não podia estar lá. Devolve quantas
 ## unidades.
 func perder_ilegais(onde: Array[Dictionary] = mochila) -> int:
 	var total := 0
-	for espaco in onde:
+	for espaco in _com_a_bolsa(onde):
 		if not espaco.is_empty() and Itens.LISTA[espaco.item].has("ilegal"):
 			total += espaco.quantos
 			espaco.clear()
@@ -516,7 +637,7 @@ func perder_ilegais(onde: Array[Dictionary] = mochila) -> int:
 ## Levaram da mochila tudo o que veio da plantação. Devolve quantas unidades.
 func perder_pacotes() -> int:
 	var total := 0
-	for espaco in mochila:
+	for espaco in carregados():
 		if not espaco.is_empty() and (Itens.LISTA[espaco.item].has("venda") or Itens.LISTA[espaco.item].has("pacote")):
 			total += espaco.quantos
 			espaco.clear()
@@ -536,6 +657,12 @@ func suspeitar(quanto: float) -> void:
 	suspeita = clampf(suspeita + quanto, 0.0, MAXIMO)
 
 
+## Cada venda do que sai do bunker chama um pouco de atenção. Com calma entre uma e outra, a
+## suspeita desce de novo; vendendo sem parar, ela acumula.
+func vendeu_escondido(pacotes: int) -> void:
+	suspeitar(SUSPEITA_DA_VENDA + SUSPEITA_DO_PACOTE * pacotes)
+
+
 ## Muda a popularidade. Quanto mais famosa a pizzaria, mais difícil impressionar.
 func agradar(quanto: float) -> void:
 	if quanto > 0.0:
@@ -545,7 +672,7 @@ func agradar(quanto: float) -> void:
 
 ## Tem algo na mochila que a polícia não pode ver?
 func carrega_ilegal() -> bool:
-	return mochila.any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("ilegal"))
+	return carregados().any(func(e: Dictionary) -> bool: return not e.is_empty() and Itens.LISTA[e.item].has("ilegal"))
 
 
 ## O motivo aparece no extrato; dinheiro sujo não deixa rastro.

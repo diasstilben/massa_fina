@@ -8,7 +8,7 @@ const LINHA := 58.0
 const RODAPE := 36.0
 
 var _canteiro: Canteiro
-## As que o Zé vende e, se ele tiver uma, a muda.
+## As que o Paulinho vende e, se ele tiver uma, a muda.
 var _sementes: Array[String] = []
 
 
@@ -37,7 +37,7 @@ func _usar() -> void:
 	if _canteiro.plantar(_sementes[escolhido]):
 		fechar()
 	else:
-		recado = "Você não tem essa. O Zé do Beco vende."
+		recado = "Você não tem essa. O Paulinho 24 Horas vende."
 
 
 func _painel() -> Rect2:

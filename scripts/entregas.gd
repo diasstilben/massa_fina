@@ -1,6 +1,6 @@
 class_name Entregas
 extends Node
-## Pizza por telefone. Alguém liga, ele assa e leva até a porta, a pé.
+## Pizza por telefone. Alguém liga, ele assa e leva até a porta, de bicicleta.
 ## É o melhor disfarce do bairro: com a pizza na mão, a polícia desconfia menos da
 ## mochila, e tem freguês que pede a "borda caprichada", com um pacote dentro da caixa.
 ## A de agora fica em Estado.entrega.
@@ -37,6 +37,7 @@ const CHANCE_DO_CHEIRO := 0.4
 
 var pizzaria: Pizzaria
 var gente: Gente
+var bicicleta: Bicicleta
 var _pausa := 40.0
 var _toca := 0.0
 var _proximo_toque := 0.0
@@ -177,13 +178,17 @@ func _aceitar(quem: int, sabor: String, borda: String) -> void:
 	if pizzaria.pedidos.count(sabor) + pizzaria.em_preparo(sabor) < pizzaria.esperando(sabor):
 		pizzaria.pedidos.append(sabor)
 	_esperar_a_pizza()
-	avisou.emit("Entrega: uma de %s, %s, %s." % [Pizzaria.CARDAPIO[sabor].nome, Estado.entrega.ponto, prazo()], 6.0, "pizza:" + sabor, "")
+	avisou.emit("Entrega: uma de %s, %s, %s.\nLeve de bicicleta!" % [Pizzaria.CARDAPIO[sabor].nome, Estado.entrega.ponto, prazo()], 6.0, "pizza:" + sabor, "")
 
 
 func entregar(quem: Pessoa) -> void:
 	var e := Estado.entrega
 	if pizzaria.jogador.carregando != e.sabor:
 		quem.falar(["Cadê a minha pizza?", "Veio só me visitar?", "Uai, e a pizza?"].pick_random())
+		return
+	if not bicicleta.perto(quem.position):
+		quem.falar(["Veio a pé? Cadê a bicicleta?", "Entrega a pé? Assim a pizza esfria!"].pick_random())
+		avisou.emit("As entregas são de bicicleta. Vá buscar a sua!", 4.0, "pizza:" + e.sabor, "ruim")
 		return
 	pizzaria.jogador.carregando = ""
 	var preco := Pizzaria.preco_de(e.sabor) + TAXA
@@ -203,7 +208,7 @@ func entregar(quem: Pessoa) -> void:
 	elif e.borda:
 		_entregar_a_borda(quem, e.borda)
 	if Estado.contadores.entrega == 1 and Estado.no_esquema:
-		mandou_mensagem.emit("Zé do Beco", "Kkkk te vi de entregador! Com a pizza na mão, os cana quase nem olha a mochila. Já aproveita a viagem, tá ligado?")
+		mandou_mensagem.emit("Paulinho 24 Horas", "Kkkk te vi de entregador! Com a pizza na mão, os cana quase nem olha a mochila. Já aproveita a viagem, tá ligado?")
 	_encerrar()
 
 

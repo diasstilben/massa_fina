@@ -66,7 +66,7 @@ func _pagar_salarios() -> void:
 	for funcao: String in APARENCIA:
 		if not tem(funcao):
 			continue
-		var sujo: bool = Obras.LISTA[funcao].has("sujo")
+		var sujo: bool = Obras.LISTA[funcao].has("bunker")
 		if Estado.pagar(salario(funcao), sujo, "Salário: " + NOMES[funcao]):
 			total += salario(funcao)
 		else:

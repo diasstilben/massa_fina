@@ -211,7 +211,7 @@ func _testar_jogo() -> void:
 	est.barriga = 10.0
 	await _toca("comer", "comer", func() -> void: est.comer_item("coxinha"))
 	await _toca("beber", "beber", func() -> void: est.comer_item("guarana"))
-	await _toca("mensagem no celular", "mensagem", func() -> void: cena.get_node("Tela/Avisos").mensagem("Zé do Beco", "Oi"))
+	await _toca("mensagem no celular", "mensagem", func() -> void: cena.get_node("Tela/Avisos").mensagem("Paulinho 24 Horas", "Oi"))
 	var celular: Control = cena.get_node("Tela/Celular")
 	await _toca("celular", "abrir", _apertar.bind(KEY_C))
 	await _toca("guardar o celular", "fechar", _apertar.bind(KEY_C))
@@ -235,7 +235,7 @@ func _testar_jogo() -> void:
 	var bunker: Node2D = cena.get_node("Bunker")
 	await _toca("tanque", "encher", func() -> void: bunker.get_node("Tanque").interagir())
 	var c: Node2D = bunker.canteiros()[2]
-	est.dinheiro_sujo = 500_00
+	est.dinheiro_limpo = 500_00
 	await _toca("montar canteiro", "obra", func() -> void: c.interagir())
 	est.guardar("semente")
 	await _toca("plantar", "plantar", func() -> void: c.plantar("semente"))
@@ -245,6 +245,8 @@ func _testar_jogo() -> void:
 	est.guardar("folha")
 	est.guardar("folha")
 	await _toca("embalar", "embalar", func() -> void: bunker.get_node("Mesa").interagir())
+	est.dinheiro_sujo = 500_00
+	est.espaco_no_caixa = 500_00
 	bunker.lavadora().lavar(10_00)
 	await _quadros(40)
 	_conferir("a lavadora faz barulho", som.forca_do_laco("laco_lavadora") > 0.1, som.forca_do_laco("laco_lavadora"))

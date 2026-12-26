@@ -1,21 +1,17 @@
 class_name Mercado
 extends Node2D
 ## Onde se compra em pessoa: o mercadinho do seu Manoel e a barraca da feira. É mais barato
-## que o Feirão. E o seu Manoel aceita dinheiro sujo: sem nota, sai mais caro, mas é um
-## jeito de gastar o que não dá para explicar.
+## que o Feirão, e leva na hora.
 
 signal abriu(mercado: Mercado)
 
 const LOJAS := {
-	"mercadinho": {"titulo": "Mercadinho do seu Manoel", "fator": 0.8, "das": 7.0, "ate": 21.0, "cor": Color("#2f7a5a"),
+	"mercadinho": {"titulo": "Mercadinho do seu Manoel", "fator": 0.7, "das": 7.0, "ate": 21.0, "cor": Color("#2f7a5a"),
 		"itens": ["farinha", "molho", "queijo", "manjericao", "calabresa", "presunto", "frango", "requeijao", "goiabada", "rucula", "caixa_pizza", "cafezinho", "guarana", "banana", "miojo",
 			"pao_de_queijo", "pudim", "agua_de_coco", "chinelo", "vassoura", "cadeado", "fita", "adubo"]},
 	"feira": {"titulo": "Barraca da feira", "fator": 0.5, "das": 0.0, "ate": 24.0, "cor": Color("#a8502e"),
 		"itens": ["queijo", "manjericao", "calabresa", "presunto", "frango", "requeijao", "goiabada", "rucula", "molho", "pastel", "caldo_de_cana", "banana", "espetinho", "adubo", "agua_de_coco"]},
 }
-## Sem nota: quanto sobe o preço, e a suspeita de cada compra.
-const SEM_NOTA := 1.3
-const SUSPEITA := 0.5
 
 @export var loja := "mercadinho"
 
@@ -29,25 +25,35 @@ func aberto() -> bool:
 
 
 ## Preço de um item, arredondado em 10 centavos.
-func preco(item: String, sujo: bool) -> int:
-	return maxi(roundi(Itens.LISTA[item].preco * _dados().fator * (SEM_NOTA if sujo else 1.0) / 10.0) * 10, 10)
+func preco(item: String) -> int:
+	return maxi(roundi(Itens.LISTA[item].preco * _dados().fator / 10.0) * 10, 10)
+
+
+## Quem zerou o dinheiro ainda consegue trabalhar: o ingrediente que acabou, seu Manoel anota.
+func vende_fiado(item: String) -> bool:
+	return loja == "mercadinho" and Estado.dinheiro_limpo < preco(item) and Itens.LISTA[item].has("porcoes") and not Estado.tem(item, Estado.despensa) and not Estado.tem(item)
 
 
 ## Compra um. Ingrediente vai para a despensa da pizzaria; o resto, para a mochila. Devolve o
 ## recado, e certo diz se comprou.
-func comprar(item: String, sujo: bool) -> Dictionary:
+func comprar(item: String) -> Dictionary:
 	var dados: Dictionary = Itens.LISTA[item]
 	var onde := Estado.despensa if dados.has("porcoes") else Estado.mochila
 	var quantos: int = dados.get("porcoes", 1)
+	if Estado.ja_tem(item):
+		return {"certo": false, "recado": "Você já tem um. Use primeiro!"}
 	if Estado.quantos_cabem(item, onde) < quantos:
 		return {"certo": false, "recado": "Mochila cheia!" if is_same(onde, Estado.mochila) else "A despensa está cheia!"}
-	if not Estado.pagar(preco(item, sujo), sujo, dados.nome):
-		return {"certo": false, "recado": "Falta dinheiro " + ("sujo!" if sujo else "limpo!")}
+	var fiado := vende_fiado(item)
+	if fiado:
+		Estado.divida += preco(item)
+	elif not Estado.pagar(preco(item), false, dados.nome):
+		return {"certo": false, "recado": "Falta dinheiro limpo!"}
 	for i in quantos:
 		Estado.guardar(item, onde)
 	Estado.contar("mercado")
-	if sujo:
-		Estado.suspeitar(SUSPEITA)
+	if fiado:
+		return {"certo": true, "recado": "Anotei no fiado! Vai saindo das pizzas."}
 	return {"certo": true, "recado": "Na mochila!" if is_same(onde, Estado.mochila) else "O rapaz já leva para a pizzaria!"}
 
 

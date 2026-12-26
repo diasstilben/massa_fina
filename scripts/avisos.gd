@@ -3,8 +3,11 @@ extends Control
 ## Cartões que entram pelo canto de cima, à esquerda: o que está acontecendo no jogo
 ## e as mensagens do celular, com a foto de quem mandou.
 
-const LARGURA := 212.0
+const LARGURA := 190.0
 const ESPACO := 5.0
+## Onde o texto começa, depois do desenho.
+const MARGEM := 38.0
+const DESENHO := 26.0
 ## Quantos aparecem de cada vez. Os outros esperam na fila.
 const MAXIMO := 2
 const FILA := 6
@@ -17,7 +20,7 @@ const VENCE := 9.0
 const LINHAS_DA_MENSAGEM := 2
 const ENTRADA := 0.18
 const SAIDA := 0.3
-const LETRA := 11
+const LETRA := 10
 
 const COR_FUNDO := Color(0.1, 0.12, 0.17, 0.94)
 const COR_CONTORNO := Color("#14151b")
@@ -33,13 +36,16 @@ const SONS := {"cliente:ruim": "errado", "queimada:ruim": "queimou", "policia:ru
 @export var dinheiro: Texture2D
 @export var gente: Texture2D
 @export var contatos: Texture2D
+## arte/tiles.png, e onde está o vaso sanitário nela.
+@export var blocos: Texture2D
+const BLOCO_DO_VASO := Vector2(0, 352)
 
 ## Cada um: texto, icone, tom, fileira, de, tempo (quanto falta), idade e altura.
 var _cartoes: Array[Dictionary] = []
 
 
-## icone: um item, "pizza:sabor", "queimada", "limpo", "sujo", "policia", "cliente" ou
-## "gente:numero", o rosto de alguém.
+## icone: um item, "pizza:sabor", "queimada", "limpo", "sujo", "policia", "cliente",
+## "banheiro" ou "gente:numero", o rosto de alguém.
 ## fileira: itens pequenos embaixo do texto.
 func avisar(texto: String, tempo := 3.0, icone := "", tom := "", fileira := []) -> void:
 	for c in _cartoes:
@@ -68,7 +74,7 @@ func _por(cartao: Dictionary) -> void:
 	cartao.idade = 0.0
 	cartao.espera = 0.0
 	var linhas := _tamanho_do_texto(cartao.texto).y
-	cartao.altura = maxf(38.0, linhas + 14.0 + (20.0 if cartao.fileira else 0.0) + (15.0 if cartao.de else 0.0))
+	cartao.altura = maxf(32.0, linhas + 11.0 + (20.0 if cartao.fileira else 0.0) + (15.0 if cartao.de else 0.0))
 	# Perigo passa na frente do que ainda não apareceu
 	var vez := _cartoes.size()
 	while cartao.tom == "ruim" and vez > MAXIMO and _cartoes[vez - 1].tom != "ruim":
@@ -80,7 +86,7 @@ func _por(cartao: Dictionary) -> void:
 
 
 func _tamanho_do_texto(texto: String) -> Vector2:
-	return ThemeDB.fallback_font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - 52, LETRA)
+	return ThemeDB.fallback_font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - MARGEM - 8.0, LETRA)
 
 
 func _process(delta: float) -> void:
@@ -115,31 +121,31 @@ func _cartao(c: Dictionary, forca: float) -> void:
 	_redondo(tudo, Color(tom, forca), 7)
 	_redondo(Rect2(4, 0, LARGURA - 4, c.altura), Color(COR_FUNDO, COR_FUNDO.a * forca), 6)
 	var branco := Color(1, 1, 1, forca)
-	var x := 44.0
-	var y := 7.0
+	var x := MARGEM
+	var y := 5.0
 	if c.de:
-		draw_texture_rect_region(contatos, Rect2(9, 7, 30, 30), Rect2(Celular.CONTATOS.find(c.de) * 32, 0, 32, 32), branco)
-		_escrever(c.de, Vector2(x, 17), LARGURA - 96, 12, Color(tom.lightened(0.35), forca))
+		draw_texture_rect_region(contatos, Rect2(8, 6, DESENHO, DESENHO), Rect2(Celular.CONTATOS.find(c.de) * 32, 0, 32, 32), branco)
+		_escrever(c.de, Vector2(x, 15), LARGURA - MARGEM - 48, 11, Color(tom.lightened(0.35), forca))
 		_tecla("C", "ler", forca)
-		y = 21.0
+		y = 18.0
 	else:
-		_redondo(Rect2(9, c.altura / 2.0 - 15, 30, 30), Color(tom, 0.22 * forca), 6)
-		_icone(c.icone, Rect2(11, c.altura / 2.0 - 13, 26, 26), branco)
+		_redondo(Rect2(8, c.altura / 2.0 - DESENHO / 2.0, DESENHO, DESENHO), Color(tom, 0.22 * forca), 6)
+		_icone(c.icone, Rect2(10, c.altura / 2.0 - 11, 22, 22), branco)
 	var texto := _tamanho_do_texto(c.texto)
 	if not c.de and not c.fileira:
 		y = (c.altura - texto.y) / 2.0
-	Texto.varias_linhas(self, Vector2(x, y + 11), c.texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - 52, LETRA, -1, Color(COR_TEXTO, forca))
+	Texto.varias_linhas(self, Vector2(x, y + 10), c.texto, HORIZONTAL_ALIGNMENT_LEFT, LARGURA - MARGEM - 8.0, LETRA, -1, Color(COR_TEXTO, forca))
 	for i in c.fileira.size():
 		draw_texture_rect_region(itens, Rect2(x + i * 22, y + texto.y + 1, 19, 19), Itens.regiao(c.fileira[i]), branco)
 
 
 ## Desenho de uma tecla, com o que ela faz do lado.
 func _tecla(letra: String, faz: String, forca: float) -> void:
-	var tecla := Rect2(LARGURA - 22, 6, 15, 15)
+	var tecla := Rect2(LARGURA - 20, 5, 13, 13)
 	_redondo(tecla.grow_individual(0, 0, 0, 2), Color(Color("#8d99ae"), forca), 4)
 	_redondo(tecla, Color(COR_TEXTO, forca), 4)
-	draw_string(ThemeDB.fallback_font, tecla.position + Vector2(0, 12), letra, HORIZONTAL_ALIGNMENT_CENTER, 15, 11, Color(COR_CONTORNO, forca))
-	_escrever(faz, tecla.position + Vector2(-31, 11), 28, 9, Color(COR_FRACO, forca), HORIZONTAL_ALIGNMENT_RIGHT)
+	draw_string(ThemeDB.fallback_font, tecla.position + Vector2(0, 10), letra, HORIZONTAL_ALIGNMENT_CENTER, 13, 10, Color(COR_CONTORNO, forca))
+	_escrever(faz, tecla.position + Vector2(-31, 10), 28, 9, Color(COR_FRACO, forca), HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _icone(icone: String, onde: Rect2, cor: Color) -> void:
@@ -147,6 +153,8 @@ func _icone(icone: String, onde: Rect2, cor: Color) -> void:
 		draw_texture_rect_region(pizzas, onde, Rect2(Pizzaria.CARDAPIO[icone.get_slice(":", 1)].quadro * 32, 0, 32, 32), cor)
 	elif icone == "queimada":
 		draw_texture_rect_region(pizzas, onde, Rect2(Pizzaria.QUADRO_QUEIMADA * 32, 0, 32, 32), cor)
+	elif icone == "banheiro":
+		draw_texture_rect_region(blocos, onde.grow(2), Rect2(BLOCO_DO_VASO, Vector2(32, 32)), cor)
 	elif icone in ["limpo", "sujo"]:
 		draw_texture_rect_region(dinheiro, onde.grow(-3), Rect2(48 if icone == "limpo" else 72, 0, 24, 24), cor)
 	elif icone in ["policia", "cliente"]:

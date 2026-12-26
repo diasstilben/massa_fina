@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://arte/jogador.png" id="2_w41yl"]
 [ext_resource type="Texture2D" path="res://arte/jogador_bunker.png" id="4_6j1qs"]
 [ext_resource type="Texture2D" path="res://arte/pizzas.png" id="4_tyx0c"]
+[ext_resource type="Texture2D" path="res://arte/jogador_bicicleta_casa.png" id="5_6j1qs"]
+[ext_resource type="Texture2D" path="res://arte/jogador_bicicleta.png" id="6_gmhka"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tyx0c"]
 size = Vector2(18, 10)
@@ -27,11 +29,11 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.14117648, 0.101960786, 0.10980392, 1)
 
-[sub_resource type="Gradient" id="Gradient_ufweb"]
+[sub_resource type="Gradient" id="Gradient_6j1qs"]
 colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_qqe4b"]
-gradient = SubResource("Gradient_ufweb")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gmhka"]
+gradient = SubResource("Gradient_6j1qs")
 width = 128
 height = 128
 fill = 1
@@ -47,10 +49,21 @@ roupas = Dictionary[String, Texture2D]({
 "casa": ExtResource("2_qqe4b"),
 "pizzaria": ExtResource("2_w41yl")
 })
+pedalando = Dictionary[String, Texture2D]({
+"casa": ExtResource("5_6j1qs"),
+"pizzaria": ExtResource("6_gmhka")
+})
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1495081419]
 position = Vector2(0, -18)
 texture = ExtResource("2_w41yl")
+hframes = 4
+vframes = 4
+
+[node name="NaBicicleta" type="Sprite2D" parent="." unique_id=347399813]
+visible = false
+position = Vector2(0, -20)
+texture = ExtResource("6_gmhka")
 hframes = 4
 vframes = 4
 
@@ -85,14 +98,14 @@ theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.14117648, 0.101960786, 0.10980392, 1)
 horizontal_alignment = 1
 
-[node name="Lanterna" type="PointLight2D" parent="." unique_id=817069348]
+[node name="Lanterna" type="PointLight2D" parent="." unique_id=607825712]
 visible = false
 position = Vector2(0, -14)
 color = Color(1, 0.9411765, 0.76862746, 1)
 energy = 0.85
-texture = SubResource("GradientTexture2D_qqe4b")
+texture = SubResource("GradientTexture2D_gmhka")
 
-[node name="NaMao" type="Sprite2D" parent="." unique_id=592743865]
+[node name="NaMao" type="Sprite2D" parent="." unique_id=1319211181]
 visible = false
 position = Vector2(0, -8)
 scale = Vector2(0.8, 0.8)

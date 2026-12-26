@@ -177,11 +177,12 @@ func _rodar() -> void:
 	_conferir("sem a semente, nao planta", plantar.visible and seca.fase == 1, plantar.recado)
 	var celular: Control = cena.get_node("Tela/Celular")
 	celular.abrir_em(3)
-	est.dinheiro_sujo = 80_00
-	est.respeito = 18
+	est.dinheiro_limpo = Itens.LISTA.semente_flor.preco
+	est.respeito = 26
 	celular._comprar("semente_flor")
 	est.respeito = 0
-	_conferir("o Ze entrega no bunker", est.quantos_tem("semente_flor", est.sementes) == 1 and est.dinheiro_sujo == 0, celular.recado)
+	_conferir("o Paulinho separa na esquina", est.a_caminho("semente_flor") == 1 and not est.tem("semente_flor", est.sementes)
+		and est.guardar("semente_flor", est.sementes) and est.dinheiro_limpo == 0, celular.recado)
 	_tecla(KEY_S, true)
 	await _quadros(3)
 	_tecla(KEY_S, false)
@@ -197,13 +198,13 @@ func _rodar() -> void:
 		var pacote: Dictionary = Itens.LISTA[Itens.LISTA[Itens.LISTA[s].folha].pacote]
 		lucro.append((pacote.venda * 1.5 - Itens.LISTA[s].preco) / Itens.LISTA[s].crescer)
 	_conferir("a mais cara da mais lucro por minuto", lucro.size() == 5 and range(4).all(func(i: int) -> bool: return lucro[i] < lucro[i + 1]), lucro)
-	est.dinheiro_sujo = 200_00
+	est.dinheiro_limpo = 310_00
 	await _na_frente(cs[2])
 	await _apertar_e()
-	_conferir("montar canteiro custa sujo", cs[2].fase == 1 and est.dinheiro_sujo == 50_00)
+	_conferir("montar canteiro custa limpo", cs[2].fase == 1 and est.dinheiro_limpo == 50_00)
 	await _na_frente(cs[3])
 	await _apertar_e()
-	_conferir("sem dinheiro nao monta", cs[3].fase == 0 and est.dinheiro_sujo == 50_00)
+	_conferir("sem dinheiro nao monta", cs[3].fase == 0 and est.dinheiro_limpo == 50_00)
 
 	# --- pacotes ---
 	await _na_frente(bunker.get_node("Mesa"))
@@ -235,10 +236,11 @@ func _rodar() -> void:
 	await _ir(f.position.x / T, 16.7)
 	_conferir("da para entregar o pacote", _dica() == "E: entregar o pacote", _dica())
 	var limpo: int = est.dinheiro_limpo
+	var sujo: int = est.dinheiro_sujo
 	var suspeita: float = est.suspeita
 	await _apertar_e()
-	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 3 and est.suspeita <= suspeita)
-	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 6, 18) and est.dinheiro_sujo == 50_00 + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
+	_conferir("entregou sem ninguem ver", est.quantos_tem("pacote") == 3 and est.suspeita > suspeita and est.suspeita <= suspeita + 3.0, est.suspeita - suspeita)
+	_conferir("paga em dinheiro sujo", await _ate(func() -> bool: return f.fase == 6, 18) and est.dinheiro_sujo == sujo + Itens.LISTA.pacote.venda and est.dinheiro_limpo == limpo, est.dinheiro_sujo)
 	f = await _especial()
 	f.atender()
 	await _ate(func() -> bool: return f.fase == 4, 20)
@@ -259,12 +261,13 @@ func _rodar() -> void:
 	est.no_esquema = true
 	for i in 2:
 		est.guardar("semente", est.sementes)
+	est.dinheiro_limpo = 0
 	bunker._ajuda_do_ze()
-	_conferir("Ze nao ajuda quem tem semente", est.quantos_tem("semente", est.sementes) == 2)
+	_conferir("Paulinho nao ajuda quem tem semente", est.quantos_tem("semente", est.sementes) == 2)
 	est.gastar("semente", est.sementes)
 	est.gastar("semente", est.sementes)
 	bunker._ajuda_do_ze()
-	_conferir("Ze ajuda quem perdeu tudo", est.quantos_tem("semente", est.sementes) == 2)
+	_conferir("Paulinho ajuda quem perdeu tudo", est.quantos_tem("semente", est.sementes) == 2)
 	est.gastar("semente", est.sementes)
 	est.gastar("semente", est.sementes)
 	est.guardar("folha")

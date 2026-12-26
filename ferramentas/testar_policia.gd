@@ -121,7 +121,9 @@ func _rodar() -> void:
 	var bau: int = est.bau.hash()
 	celular.abrir_em(2)
 	celular._comprar("queijo")
-	_conferir("ingrediente comprado vai para a cozinha", est.quantos_tem("queijo", est.despensa) == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 70_00, celular.recado)
+	est.compras[0].quando = 0.0
+	est.receber_compras("feirao")
+	_conferir("ingrediente comprado vai para a cozinha", est.quantos_tem("queijo", est.despensa) == 5 and est.bau.hash() == bau and est.dinheiro_limpo == 62_00, celular.recado)
 	_zerar("frango")
 	piz.pedidos.append("calabresa")
 	await _quadros(3)

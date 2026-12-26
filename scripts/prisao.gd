@@ -8,6 +8,13 @@ extends Enredo
 const NA_CELA := Vector2(47.5, 11.4) * 32.0
 const NA_GRADE := Vector2i(47, 13)
 const NO_BALCAO := Vector2i(49, 16)
+## A sala dela, com a porta. De tempos em tempos, ela vai lá tomar um café.
+const NA_SALA := Vector2i(61, 13)
+const PAREDE_DA_SALA := 59 * 32.0
+const DELEGACIA := Rect2(45 * 32, 7 * 32, 19 * 32, 13 * 32)
+## Em minutos do jogo: entre um café e outro, e quanto ele dura.
+const ENTRE_CAFES := Vector2(80.0, 170.0)
+const DURA_O_CAFE := Vector2(45.0, 65.0)
 const NOITE := [22.0, 5.0]
 ## Em centavos: o começo, cada item apreendido e cada passagem na ficha.
 const FIANCA := 120_00
@@ -24,7 +31,7 @@ const PENA_DA_FUGA := 60.0
 ## O banco da cela é duro, mas dá para cochilar: ele sai com pelo menos esta energia.
 const COCHILO := 40.0
 const VERGONHA := -4.0 # popularidade
-## O advogado do Zé cobra em dinheiro sujo, e cobra mais.
+## O advogado do Paulinho cobra em dinheiro sujo, e cobra mais.
 const COMISSAO_DO_ZE := 1.3
 const FOFOCA_DA_MAE := -4.0
 ## A chance de abrir a grade com uma chave de fenda, e o que acontece depois.
@@ -47,12 +54,18 @@ const MOTIVOS := {
 	"mentira": "\"Orégano\". Eu cozinho, viu? Aquilo não era orégano.",
 	"suborno": "Quis comprar um policial, é? E ainda ofereceu mixaria.",
 	"paisana": "Vendeu pro meu investigador! E ele ainda pediu desconto.",
+	"provas": "Na MINHA caixa de provas? Na minha delegacia? De luvinha?!",
 	"flagrante": "Uma estufa inteira, rapaz! Nem o meu tomate cresce daquele jeito.",
 }
 
 var jogador: Jogador
 var porta: Porta
+var sala: Porta
 var _delegada: Pessoa
+var _cafe_em := -1.0
+## Até quando ela fica na sala, ou -1 se está no balcão.
+var _cafe_ate := -1.0
+var _andando := false
 var _dia_do_lanche := 0
 var _dia_do_trote := 0
 
@@ -68,7 +81,7 @@ static func preso() -> bool:
 
 
 static func fianca(motivo: String, itens: int) -> int:
-	return FIANCA_DO_FLAGRANTE + 100_00 * Estado.ficha if motivo == "flagrante" else FIANCA + POR_ITEM * itens + POR_PASSAGEM * Estado.ficha
+	return FIANCA_DO_FLAGRANTE + 100_00 * Estado.ficha if motivo in ["flagrante", "provas"] else FIANCA + POR_ITEM * itens + POR_PASSAGEM * Estado.ficha
 
 
 static func multa() -> int:
@@ -93,10 +106,55 @@ func _physics_process(_delta: float) -> void:
 		_delegada.fase = Pessoa.Fase.TRABALHANDO
 		_delegada.ao_falar = quer_conversar.emit
 		_acertar_a_conversa()
+	_tomar_cafe()
 	if not preso():
 		_delegada.dica_da_visita = "E: falar com a delegada" + (" (com coisa ilegal na mochila!)" if Estado.carrega_ilegal() else "")
 	elif Relogio.minutos >= Estado.preso.ate and not _delegada.conversando:
 		soltar("Pena cumprida! A porta tá aberta.")
+
+
+# --- o café da delegada ---
+
+func na_sala() -> bool:
+	return _cafe_ate >= 0.0 and is_instance_valid(_delegada) and _delegada.position.x > PAREDE_DA_SALA
+
+
+## Tem alguém da lei vendo o que ele faz dentro da delegacia?
+func alguem_vendo() -> bool:
+	return is_instance_valid(_delegada) and _delegada.position.x <= PAREDE_DA_SALA or gente.policiais().any(func(p: Pessoa) -> bool: return DELEGACIA.has_point(p.position))
+
+
+func _tomar_cafe() -> void:
+	if _cafe_em < 0.0:
+		_cafe_em = Relogio.minutos + randf_range(ENTRE_CAFES.x, ENTRE_CAFES.y)
+	if preso() or _delegada.conversando:
+		return
+	# Na noite da pasta, a sala tem que estar vazia
+	if _cafe_ate < 0.0 and Relogio.minutos >= _cafe_em and not (Estado.missao_ativa and Missoes.atual().icone == "pasta"):
+		sair_para_o_cafe()
+	elif _cafe_ate >= 0.0 and Relogio.minutos >= _cafe_ate:
+		_cafe_ate = -1.0
+		_cafe_em = -1.0
+		_mandar_ela(NO_BALCAO)
+	# A porta da sala fica encostada depois que ela passa
+	if _andando and _delegada.chegou():
+		_andando = false
+		if sala.aberta:
+			sala.interagir()
+
+
+func sair_para_o_cafe() -> void:
+	_cafe_ate = Relogio.minutos + randf_range(DURA_O_CAFE.x, DURA_O_CAFE.y)
+	_mandar_ela(NA_SALA)
+	if DELEGACIA.has_point(jogador.position):
+		_delegada.falar("Vou tomar um café na minha sala.\nNinguém mexe em nada!", 4.0)
+
+
+func _mandar_ela(onde: Vector2i) -> void:
+	_andando = true
+	if not sala.aberta:
+		sala.interagir()
+	_delegada.ir_para(onde)
 
 
 ## O celular fica na recepção.
@@ -129,6 +187,8 @@ func retomar() -> void:
 		return
 	# Um save de quando a pena era de um dia inteiro
 	Estado.preso.ate = minf(Estado.preso.ate, Relogio.minutos + (PENA + PENA_DA_FUGA) * Relogio.MINUTOS_POR_SEGUNDO)
+	_cafe_ate = -1.0
+	_cafe_em = -1.0
 	if porta.aberta:
 		porta.aberta = false
 		porta._aplicar()
@@ -197,7 +257,7 @@ func preco_do_ze() -> int:
 
 func _ligar(tela: TelaConversa) -> void:
 	tela.dizer("Uma só, hein. Pensa bem.", [
-		["Ligar pro Zé do Beco.", _ligar_para_o_ze.bind(tela)],
+		["Ligar pro Paulinho 24 Horas.", _ligar_para_o_ze.bind(tela)],
 		["Ligar pra minha mãe.", _ligar_para_a_mae.bind(tela)],
 		["Melhor guardar pra depois.", _na_cela.bind(tela)]])
 
@@ -206,16 +266,16 @@ func _ligar_para_o_ze(tela: TelaConversa) -> void:
 	Estado.preso.ligou = true
 	var preco := preco_do_ze()
 	if Estado.dinheiro_sujo >= preco:
-		tela.dizer("No telefone, o Zé: \"Caraca, rodou, foi? Relaxa, meu advogado te tira daí.\nEle cobra %s, do dinheiro sujo.\"" % _reais(preco), [
+		tela.dizer("No telefone, o Paulinho: \"Caraca, rodou, foi? Relaxa, meu advogado te tira daí.\nEle cobra %s, do dinheiro sujo.\"" % _reais(preco), [
 			["Manda ele vir. (paga %s do sujo)" % _reais(preco), tela.encerrar.bind(_veio_o_advogado.bind(preco))],
 			["Tá caro, pô. Deixa.", _na_cela.bind(tela)]])
 	else:
-		tela.dizer("No telefone, o Zé: \"Sem dinheiro sujo não tem advogado, mermão.\nMas ó: chave de fenda abre muita coisa. De noite, mais ainda.\"", [["Valeu pela visão...", _na_cela.bind(tela)]])
+		tela.dizer("No telefone, o Paulinho: \"Sem dinheiro sujo não tem advogado, mermão.\nMas ó: chave de fenda abre muita coisa. De noite, mais ainda.\"", [["Valeu pela visão...", _na_cela.bind(tela)]])
 
 
 func _veio_o_advogado(preco: int) -> void:
 	if Estado.pagar(preco, true):
-		soltar("O advogado do Zé chegou de terno roxo.\nVocê tá solto.")
+		soltar("O advogado do Paulinho chegou de terno roxo.\nVocê tá solto.")
 
 
 ## A mãe só paga uma vez, e conta para o bairro inteiro.

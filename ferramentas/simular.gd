@@ -148,9 +148,23 @@ func _viver() -> void:
 			if not piz.aberta:
 				piz.alternar())
 		return
-	if _atender() or _cozinha() or est.no_esquema and _plantacao() or est.no_esquema and _corres():
+	if _consertar() or _atender() or _cozinha() or est.no_esquema and _plantacao() or est.no_esquema and _corres():
 		return
 	parado += PASSO
+
+
+## Religa o disjuntor e conserta o que quebrou.
+func _consertar() -> bool:
+	var disjuntor: Node = cena.get_node("Disjuntor")
+	if not disjuntor.ligado:
+		_somar("quedas de luz")
+		_gastar_tempo(10.0, BALCAO, disjuntor.interagir)
+		return true
+	if est.quebrado == "forno" or est.quebrado == "lavadora":
+		_somar("quebrou: " + est.quebrado)
+		_gastar_tempo(8.0, BALCAO, func() -> void: load("res://scripts/defeitos.gd").consertar(est.quebrado))
+		return true
+	return false
 
 
 ## Escolhe como uma pessoa razoavel escolheria.
@@ -221,9 +235,12 @@ func _cozinha() -> bool:
 	if piz.pedidos and forno.sabor == "" and j.carregando == "":
 		if piz.qual_da_para_fazer() < 0:
 			var falta: String = piz.falta_para(piz.pedidos[0])
-			var preco: int = itens.LISTA[falta].preco
-			if est.dinheiro_limpo >= preco:
-				est.pagar(preco, false, "Ingrediente")
+			var loja: Node = cena.get_node("Mercadinho")
+			var preco: int = loja.preco(falta)
+			if est.dinheiro_limpo >= preco or loja.vende_fiado(falta):
+				if not est.pagar(preco, false, "Ingrediente"):
+					est.divida += preco
+					_somar("fiado")
 				_somar("ingredientes", preco / 100.0)
 				for i in itens.LISTA[falta].porcoes:
 					est.guardar(falta, est.despensa)
@@ -269,7 +286,7 @@ func _plantacao() -> bool:
 				if s == "muda":
 					_somar("mudas")
 				elif not est.tem(s, est.sementes):
-					est.pagar(itens.LISTA[s].preco, true)
+					est.pagar(itens.LISTA[s].preco)
 				else:
 					est.gastar(s, est.sementes)
 				if s != "muda":
@@ -291,14 +308,14 @@ func _semente() -> String:
 	if est.tem("muda"):
 		return "muda"
 	for s: String in ["semente_gorila", "semente_gringa", "semente_flor", "semente_soltinho", "semente"]:
-		if est.tem(s, est.sementes) or est.liberado(s) and est.dinheiro_sujo >= itens.LISTA[s].preco + (200_00 if s != "semente" else 0):
+		if est.tem(s, est.sementes) or est.liberado(s) and est.dinheiro_limpo >= itens.LISTA[s].preco + (200_00 if s != "semente" else 0):
 			return s
 	return ""
 
 
 func _comprar_canteiro() -> bool:
 	for c in bunker.canteiros():
-		if c.fase == 0 and est.dinheiro_sujo > 350_00:
+		if c.fase == 0 and est.dinheiro_limpo > 600_00:
 			c.interagir()
 			_somar("canteiros")
 			ocupado = 3.0
@@ -331,12 +348,12 @@ func _corres() -> bool:
 
 func _comprar_obras() -> void:
 	for o: String in ["fama", "receita", "forno", "contador", "lavadora", "estufa", "irrigacao", "bunker_maior", "varanda", "salao"]:
-		var sujo: bool = obras.LISTA[o].has("sujo")
-		if sujo and estilo == "honesto" or obras.no_maximo(o):
+		var do_bunker: bool = o in ["lavadora", "estufa", "irrigacao", "bunker_maior"]
+		if do_bunker and estilo == "honesto" or obras.no_maximo(o):
 			continue
-		var tem: int = est.dinheiro_sujo if sujo else est.dinheiro_limpo
+		var tem: int = est.dinheiro_limpo
 		# Guarda o do aluguel
-		var guarda: int = 300_00 if sujo else 550_00
+		var guarda := 550_00
 		if tem - guarda >= obras.preco(o) and obras.nivel(o) < 4:
 			var preco: int = obras.preco(o)
 			if obras.melhorar(o):

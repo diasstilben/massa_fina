@@ -7,20 +7,23 @@ class_name Saves
 ## em DA_CENA.
 
 const VAGAS := 3
-const VERSAO := 2
+const VERSAO := 3
 const MARCA := "MASSAFINA"
 ## Na versão 1 eram três plantas, e estas duas tinham outro nome.
 const TROCADOS := {"_braba": "_flor", "_dourada": "_gringa"}
+## Até a versão 2, o Paulinho tinha outro nome.
+const NOMES_TROCADOS := {"Zé do Beco": "Paulinho 24 Horas", "Zé": "Paulinho"}
 ## O que cada nó da cidade precisa lembrar.
 const DA_CENA := {
-	"Pizzaria": ["aberta", "interditada_ate", "_proximo_comprador"],
+	"Bicicleta": ["position"], "Disjuntor": ["cai_em", "ligado"],
+	"Pizzaria": ["aberta", "_aberta_hoje", "interditada_ate", "_proximo_comprador"],
 	"Portas/PortaDosFundos": ["aberta", "trancada"],
 	"Bunker": ["_praga_em"],
 	"Bunker/Lavadora": ["valor", "resta"],
 	"Bunker/QuadroDeLuz": ["gasto", "cai_em", "cortada", "ligado"],
 	"Encomendas": ["_folga_ate"], "Missoes": ["_folga_ate"], "Propina": ["_devida"], "Rival": ["_hoje_nao", "_vendidos"],
-	"DonaCida": ["_papo_do_dia", "_folga"], "Usos": ["_dia_da_bola", "_dia_da_camisa", "_dia_da_nota"], "Policia": ["_folga"],
-	"Assaltantes": ["_folga"], "Equipe": ["_viu"], "Prisao": ["_dia_do_lanche", "_dia_do_trote"], "Entregas": ["_pausa"], "Metas": ["_tempo"],
+	"Parceiro": ["_dia_do_toque", "_dia_do_despiste"], "DonaCida": ["_papo_do_dia", "_fofoca_do_dia", "_folga"], "Usos": ["_dia_da_bola", "_dia_da_camisa", "_dia_da_nota"], "Policia": ["_folga"],
+	"Assaltantes": ["_folga"], "Equipe": ["_viu"], "Prisao": ["_dia_do_lanche", "_dia_do_trote"], "Entregas": ["_pausa"], "Carga": ["_folga_ate"], "Metas": ["_tempo"],
 	"Tela/Celular": ["_recebidas", "_do_ze", "_fila", "_conversas", "_ordem", "_digitando"],
 }
 ## O mesmo para cada filho destes.
@@ -137,7 +140,7 @@ static func abrir(qual: int) -> bool:
 	var dados := ler(qual)
 	if dados.is_empty():
 		return false
-	if dados.versao < 2:
+	if dados.versao < VERSAO:
 		dados = _atualizar(dados)
 	novo(qual)
 	Estado.devolver(dados.estado)
@@ -146,11 +149,13 @@ static func abrir(qual: int) -> bool:
 	return true
 
 
-## Troca os nomes antigos das plantas em tudo o que foi salvo.
+## Troca os nomes antigos das plantas e das pessoas em tudo o que foi salvo.
 static func _atualizar(o_que: Variant) -> Variant:
 	if o_que is Dictionary:
-		for chave: Variant in o_que:
-			o_que[chave] = _atualizar(o_que[chave])
+		for chave: Variant in o_que.keys():
+			var valor: Variant = _atualizar(o_que[chave])
+			o_que.erase(chave)
+			o_que[_atualizar(chave) if chave is String else chave] = valor
 	elif o_que is Array:
 		for i in o_que.size():
 			o_que[i] = _atualizar(o_que[i])
@@ -159,6 +164,8 @@ static func _atualizar(o_que: Variant) -> Variant:
 			for antigo: String in TROCADOS:
 				if o_que == coisa + antigo:
 					return coisa + TROCADOS[antigo]
+		for antigo: String in NOMES_TROCADOS:
+			o_que = o_que.replace(antigo, NOMES_TROCADOS[antigo])
 	return o_que
 
 

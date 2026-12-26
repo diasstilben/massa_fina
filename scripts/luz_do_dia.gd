@@ -10,6 +10,7 @@ const CORES := [
 ## De noite as luzes de dentro parecem mais fortes, porque em volta está escuro.
 const REFORCO_DENTRO := 1.2
 const REFORCO_POSTE := 2.4
+const DA_PIZZARIA: Array[StringName] = [&"Forno", &"Salao", &"Deposito", &"Salao1", &"Salao2", &"Salao3", &"CozinhaNova"]
 const NUBLADO := Color(0.8, 0.86, 0.96)
 
 @export var luzes: Node2D
@@ -17,6 +18,8 @@ const NUBLADO := Color(0.8, 0.86, 0.96)
 ## No bunker não chega a luz do sol.
 var no_bunker := false
 var bunker_no_escuro := false
+## Caiu o disjuntor de lá.
+var pizzaria_no_escuro := false
 
 var _ceu := Gradient.new()
 var _energia := {}
@@ -48,6 +51,7 @@ func _process(_delta: float) -> void:
 			luz.energy = _energia[luz] * noite * REFORCO_POSTE
 		else:
 			luz.energy = _energia[luz] * (1.0 + noite * REFORCO_DENTRO)
+			luz.enabled = not pizzaria_no_escuro or luz.name not in DA_PIZZARIA
 
 
 ## 0 de dia, 1 de noite, e no meio enquanto amanhece ou anoitece.

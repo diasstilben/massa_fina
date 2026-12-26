@@ -39,19 +39,21 @@ Todo jogo novo abre com quatro cenas curtas: o sonho da pizzaria própria, o sal
 | ![A inauguração da Massa Fina, com bandeirinhas e balões](prints/abertura_1.webp) | ![O salão vazio, com uma mosca voando e o dono atrás do balcão](prints/abertura_2.webp) |
 | ![O aluguel, a conta de luz e o extrato em cima da mesa](prints/abertura_3.webp) | ![De noite, alguém parado na esquina olhando para a pizzaria fechada](prints/abertura_4.webp) |
 
-## A proposta do Zé
+## A proposta do Paulinho
 
-![Zé do Beco no balcão, de capuz roxo e óculos escuros, com duas respostas para escolher](prints/proposta.webp)
+![Paulinho 24 Horas no balcão, de camisa rubro-negra, corrente de ouro e óculos escuros, com duas respostas para escolher](prints/proposta.webp)
 
-O personagem começa quebrado e honesto, só com a pizzaria e sem planta nenhuma. Na primeira vez que você entra nela, o Zé do Beco aparece e oferece um negócio: usar o bunker para plantar.
+O personagem começa quebrado e honesto, só com a pizzaria e sem planta nenhuma. Na primeira vez que você entra nela, o Paulinho 24 Horas aparece e oferece um negócio: usar o bunker para plantar.
 
-Ele entrega uma muda na mão, já um pouco crescida, e começa um tutorial. Daí em diante, semente se compra com ele. O Zé explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
+Ele entrega uma muda na mão, já um pouco crescida, e começa um tutorial. Antes do acordo, o alçapão do bunker fica trancado. Daí em diante, semente se compra com ele. O Paulinho explica cada passo, e uma seta amarela mostra aonde ir. Para pular, aperte P duas vezes ou escolha essa resposta na conversa.
 
 ![O bunker no tutorial, com a seta amarela em cima do canteiro vazio](prints/tutorial.webp)
 
 ## O que fazer agora
 
 A barra no alto da tela mostra a meta do momento e como cumprir. Depois do tutorial vêm outras metas, cada vez maiores, sem fim.
+
+O que é da pizzaria e do esquema quem explica é o Paulinho. O que é do jogo, como a hora de dormir, aparece como dica normal.
 
 Quando algo está dando errado, aparece um aviso vermelho com o que acontece se você não cuidar. O aviso verde mostra o próximo passo de uma entrega.
 
@@ -63,11 +65,11 @@ Quando algo está dando errado, aparece um aviso vermelho com o que acontece se 
 
 ![Pizzaria com clientes sentados, um policial na mesa e a barra de suspeita](prints/atendimento.webp)
 
-A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha quando quiser.
+A pizzaria funciona das 10h às 23h. Dentro desse horário, você abre e fecha quando quiser, mas loja parada custa caro: fechada, ela perde fama e levanta suspeita.
 
 1. Abra a pizzaria no caixa.
 2. Converse com quem chega ao balcão e anote o pedido.
-3. Pegue a massa e o recheio na geladeira. Cada pizza gasta ingredientes, que você compra no celular.
+3. Pegue a massa e o recheio na geladeira. Cada pizza gasta ingredientes, que você compra no mercadinho ou no celular.
 4. Asse no forno e tire antes de queimar. Com outra crua na mão, você troca as duas de uma vez. Se o forno estiver ocupado, a crua também pode voltar para a geladeira, sem perder nada.
 5. Leve até o cliente com a seta verde. Ele paga na hora, e quem é atendido rápido dá gorjeta.
 
@@ -83,21 +85,51 @@ No aplicativo Obras, a aba Equipe contrata três pessoas, com salário descontad
 
 | Quem | Faz o quê | Salário |
 | --- | --- | --- |
-| Seu Biu, cozinheiro | Monta, assa e deixa a pizza no canto do balcão | R$ 70 |
-| Jéssica, garçonete | Leva a pizza do balcão até a mesa | R$ 50 |
-| Tonho, jardineiro | Rega as plantas do bunker e mata praga | R$ 80 em dinheiro sujo |
+| Seu Biu, cozinheiro | Monta, assa e deixa a pizza no canto do balcão | R$ 90 |
+| Jéssica, garçonete | Leva a pizza do balcão até a mesa | R$ 70 |
+| Tonho, jardineiro | Rega as plantas do bunker e mata praga | R$ 110 em dinheiro sujo |
 
-O Tonho é primo do Zé e fica de boca fechada. Os outros dois não sabem do bunker: se virem os fundos abertos por muito tempo, param de trabalhar e cobram pelo silêncio, em dinheiro sujo ou em aumento.
+O Tonho é primo do Paulinho e fica de boca fechada. Os outros dois não sabem do bunker: se virem os fundos abertos por muito tempo, param de trabalhar e cobram pelo silêncio, em dinheiro sujo ou em aumento.
 
 ### Entregas
 
 | | |
 | --- | --- |
-| ![Ligação da Neide pedindo uma pizza com a borda caprichada](prints/telefone.webp) | ![Chegando a pé na casa da Kelly com a pizza na mão](prints/tele_entrega.webp) |
+| ![Ligação da Neide pedindo uma pizza com a borda caprichada](prints/telefone.webp) | ![De bicicleta, levando uma pizza até a casa da Kelly](prints/tele_entrega.webp) |
 
-O telefone do balcão toca, alguém pede uma pizza e você leva até a porta, a pé. Paga a pizza, uma taxa e uma gorjeta que diminui com a demora. Com chuva ou jogo do Brasil, toca mais.
+O telefone do balcão toca, alguém pede uma pizza e você leva até a porta, de bicicleta. Paga a pizza, uma taxa e uma gorjeta que diminui com a demora. Com chuva ou jogo do Brasil, toca mais.
 
 Para o corre, é o melhor disfarce: com a pizza na mão, a polícia repara menos na mochila. E tem gente que pede a "borda caprichada", que é um pacote dentro da caixa, pago em dinheiro sujo. A delegacia também pede pizza. Essa, melhor levar sem nada na mochila.
+
+### A bicicleta
+
+Ela fica na frente de casa. Aperte E para subir e para descer. Toda entrega é com ela: as pizzas do telefone e os corres do Paulinho.
+
+### Moradores de rua
+
+![Seu Bené no balcão pedindo uma pizza, com quatro respostas](prints/morador_de_rua.webp)
+
+Às vezes entra alguém sem dinheiro pedindo uma pizza. Dá para pagar do próprio bolso, dar um lanche da mochila, dizer que não ou expulsar. Quem você ajudou pode voltar dias depois para agradecer, com dinheiro. Expulsar pega mal no bairro.
+
+### Quando acaba a luz
+
+| A pizzaria no escuro | O forno quebrado |
+| --- | --- |
+| ![A pizzaria escura e o personagem na frente do disjuntor, na parede de fora](prints/sem_luz.webp) | ![Forno com um sinal de exclamação e o aviso para consertar](prints/quebrado.webp) |
+
+O disjuntor da pizzaria cai de vez em quando, e mais ainda com chuva. O forno para, não entra freguês novo e quem espera perde a paciência. Ele fica do lado de fora, na parede da frente: aperte E para religar. Com uma fita isolante, ele demora mais a cair. O bunker tem o próprio quadro de luz, separado.
+
+### Manutenção
+
+Três coisas gastam com o uso e podem quebrar, nunca duas ao mesmo tempo. Antes disso, um aviso aparece.
+
+| O que quebra | Conserto | Com chave de fenda | Revisão |
+| --- | --- | --- | --- |
+| Forno | R$ 150 | R$ 40 | R$ 20 |
+| Bicicleta | R$ 70 | R$ 20 | R$ 10 |
+| Máquina de lavar | R$ 220 | R$ 60 | R$ 30 |
+
+Para fazer a revisão, use a chave de fenda perto da coisa. Sem dinheiro para o conserto, dá para fazer uma gambiarra de graça, que dura pouco.
 
 ### Sabores e fregueses
 
@@ -133,15 +165,15 @@ Também dá para conversar com quem passa na rua. Ser simpático deixa a pizzari
 
 ### Ingredientes
 
-Eles ficam na despensa da cozinha. Os que você levar na mochila também servem para a pizza:
+Eles ficam na despensa da cozinha. Os que você levar na mochila também servem para a pizza. Se acabar e você estiver sem dinheiro, o seu Manoel do mercadinho vende fiado, e a dívida sai das próximas pizzas.
 
 ![Despensa aberta com farinha, molho, queijo e recheios](prints/despensa.webp)
 
-Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe. Cliente comum que vê os fundos abertos também desconfia. Só quem é do esquema, como o comprador de capuz e o Zé, não estranha.
+Policiais também são clientes. Se virem os fundos ou você com algo ilegal, a suspeita sobe. Cliente comum que vê os fundos abertos também desconfia. Só quem é do esquema, como o comprador e o Paulinho, não estranha.
 
 ### Aluguel
 
-O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 450 e sobe R$ 100 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
+O seu Oswaldo cobra o aluguel toda segunda-feira, a partir do dia 8. Começa em R$ 500 e sobe R$ 120 por vez. Se faltar dinheiro limpo, o resto vira dívida com 20% de juros, e metade de cada pizza vai para ele até você quitar.
 
 ## O bunker
 
@@ -153,25 +185,31 @@ O alçapão da sala dos fundos leva ao bunker. Enquanto você está lá, a pizza
 2. Escolha uma semente e regue. A planta só cresce com a terra molhada e a lâmpada acesa, e morre se ficar seca por muito tempo.
 3. Colha e embale: 2 folhas iguais fazem 1 pacote, que vai para a estante.
 4. Pegue o pacote na estante, ponha na mochila e abra a pizzaria.
-5. Espere o sujeito de capuz aparecer no balcão e fale com ele. Com a pizzaria aberta e pacote guardado, ele sempre vem: os primeiros chegam em menos de um minuto.
+5. Espere o comprador aparecer no balcão e fale com ele. Com a pizzaria aberta e pacote guardado, ele sempre vem: os primeiros chegam em menos de um minuto.
 
-![Conversa com o sujeito de capuz, que oferece dinheiro por dois pacotes](prints/suspeito.webp)
+![Um freguês de boné oferece dinheiro por dois pacotes](prints/suspeito.webp)
 
-Ele diz quantos pacotes quer e quanto paga. Dá para fechar, pedir mais caro ou mandar embora. Com o pacote na mochila, a entrega é ali mesmo. Sem ele, o sujeito espera na mesa enquanto você busca. O pagamento é em dinheiro sujo.
+O comprador pode ser qualquer um: gente de fora, de vários estilos, ou um morador que já come na pizzaria.
 
-O Zé do Beco vende cinco sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro. Cada nível de respeito libera a próxima.
+Ele diz quantos pacotes quer e quanto paga. Dá para fechar, pedir mais caro ou mandar embora. Com o pacote na mochila, a entrega é ali mesmo. Sem ele, a pessoa espera na mesa enquanto você busca. O pagamento é em dinheiro sujo, e cada venda aumenta um pouco a suspeita.
+
+O Paulinho 24 Horas vende cinco sementes pelo celular. A mais cara demora mais para crescer, mas dá mais lucro. Cada nível de respeito libera a próxima.
 
 | Semente | Preço | Tempo | Pacote |
 | --- | --- | --- | --- |
-| Prensado | R$ 25 | 4 min | R$ 60 |
-| Soltinho | R$ 45 | 4,5 min | R$ 85 |
-| Flor | R$ 80 | 5 min | R$ 125 |
-| Gringa | R$ 170 | 6 min | R$ 220 |
-| Gorila Roxo | R$ 320 | 7 min | R$ 380 |
+| Prensado | R$ 35 | 4 min | R$ 50 |
+| Soltinho | R$ 65 | 4,5 min | R$ 75 |
+| Flor | R$ 115 | 5 min | R$ 115 |
+| Gringa | R$ 225 | 6 min | R$ 200 |
+| Gorila Roxo | R$ 415 | 7 min | R$ 340 |
 
-| Escolher a semente | Loja do Zé |
+Cada planta rende em média um pacote e meio, então a colheita sempre paga a semente. O que você compra do Paulinho, ele entrega em mãos, na esquina da pizzaria:
+
+![Conversa com o Paulinho na esquina, com a opção de pegar a encomenda](prints/esquina.webp)
+
+| Escolher a semente | Loja do Paulinho |
 | --- | --- |
-| ![Tela com as cinco sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Zé do Beco](prints/sementes.webp) |
+| ![Tela com as cinco sementes, o tempo e o preço do pacote](prints/plantar.webp) | ![Celular aberto na loja do Paulinho 24 Horas](prints/sementes.webp) |
 
 Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 
@@ -182,7 +220,7 @@ Se um policial estiver no salão na hora da entrega, a suspeita sobe bastante.
 Não entra sol no bunker, então cada canteiro tem uma lâmpada. Elas acendem e apagam na caixa de luz, ao lado do tanque.
 
 - **Conta de luz:** chega à meia-noite e sai do dinheiro limpo. Sem dinheiro, cortam a luz até você pagar.
-- **Disjuntor:** cai de vez em quando. As plantas param de crescer até você descer e religar.
+- **Quadro de luz:** cai de vez em quando. As plantas param de crescer até você descer e religar.
 
 ### Praga e adubo
 
@@ -194,11 +232,17 @@ Depois das primeiras colheitas, pode aparecer praga. A planta doente para de cre
 
 | O corre no celular | A entrega |
 | --- | --- |
-| ![Aplicativo do Zé com o nível de respeito e uma encomenda de dois pacotes](prints/corre.webp) | ![Entrega na praça à noite, com a seta amarela em cima do freguês](prints/entrega_na_rua.webp) |
+| ![Aplicativo do Paulinho com o nível de respeito e uma encomenda de dois pacotes](prints/corre.webp) | ![Entrega na praça à noite, com a seta amarela em cima do freguês](prints/entrega_na_rua.webp) |
 
-O Zé manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera.
+O Paulinho manda encomendas pelo celular, com lugar e hora marcados. Elas pagam mais que o balcão, e de noite pagam ainda mais. O ponto roxo no mapa mostra onde o freguês espera. Cada oferta diz até quando dá para responder.
 
 Vender e entregar na hora dá respeito. Cada nível libera encomendas maiores, e a rua paga 8% a mais por pacote. Os primeiros níveis também liberam as sementes melhores. Atrasar uma encomenda ou perder a mercadoria tira respeito.
+
+### O corre grande
+
+![Caminhão do Paulinho parado na rua, esperando os pacotes](prints/carga.webp)
+
+Quem já tem nome na rua recebe pedidos maiores: um carro leva de 8 a 10 pacotes, e um caminhão, de 14 a 20. Ele avisa um dia antes e encosta às 18h. Você enche de bicicleta, em quantas viagens precisar, e ganha um prêmio se completar a carga.
 
 ### Polícia à paisana
 
@@ -212,7 +256,7 @@ Depois das três primeiras entregas, quem espera pode ser um policial disfarçad
 
 ![Policial parando o personagem na rua, com três respostas e a chance de cada uma](prints/revista.webp)
 
-Quem anda na rua com coisa ilegal perto de um policial pode ser parado. Dá para correr até em casa ou até a pizzaria. Se ele alcançar, você escolhe:
+Quem anda na rua com coisa ilegal perto de um policial pode ser parado, e quanto mais coisa, maior a chance. Às vezes param até quem não leva nada. Quando ele manda parar, não dá mais para fugir. Você escolhe:
 
 - **Deixar olhar:** perde tudo o que for ilegal. Com mais de três itens, ou com o três-oitão, vai preso.
 - **Dizer que é orégano:** pode colar ou não. Uma caixa de pizza na mochila ajuda. Se não colar, vai preso.
@@ -232,7 +276,7 @@ Quem é preso vai de camburão para a delegacia, tira a foto da ficha e fica 3 m
 Dá para esperar a porta abrir ou sair antes:
 
 - **Pagar a fiança:** em dinheiro limpo. Começa em R$ 120 e sobe R$ 15 por item apreendido e R$ 60 por passagem na ficha.
-- **Fazer uma ligação:** uma por prisão. O advogado do Zé cobra 30% a mais, mas aceita dinheiro sujo. A sua mãe paga uma vez só, e conta para o bairro inteiro.
+- **Fazer uma ligação:** uma por prisão. O advogado do Paulinho cobra 30% a mais, mas aceita dinheiro sujo. A sua mãe paga uma vez só, e conta para o bairro inteiro.
 - **Forçar a grade:** com uma chave de fenda na mochila, uma vez por prisão. De noite, a chance é maior. Se der errado, a fiança aumenta e você fica mais 1 minuto.
 
 ![O personagem na cela, com a contagem no alto da tela e a delegada em frente à grade](prints/cela.webp)
@@ -261,6 +305,12 @@ Solto, dá para falar com a delegada Sônia:
 
 Com coisa ilegal na mochila, ela sente o cheiro, e a suspeita sobe.
 
+### Sumir com as provas
+
+![O personagem mexendo na caixa de provas, com a barra de tempo em cima](prints/provas.webp)
+
+O Paulinho vende o kit some-provas, em Esquemas, por R$ 350. Com ele na mochila, vá até a caixa entre os arquivos da delegacia quando ninguém estiver olhando, como na hora do café da delegada. São 5 segundos parado, e a suspeita desce 35. Se alguém vir, é prisão em flagrante.
+
 ## Assalto e armas
 
 ![Assaltante de touca e lenço vermelho parando o personagem à noite, com três respostas](prints/assalto.webp)
@@ -269,26 +319,26 @@ Depois das 20h, quem anda na rua com pacote ou com R$ 200 ou mais em dinheiro su
 
 - correr para casa ou para a pizzaria, ou para perto de um policial;
 - apertar o número de uma arma da mochila, se ele estiver ao alcance;
-- esperar e conversar: entregar tudo, mostrar a arma ou dizer que é do Zé do Beco, o que só cola para quem tem respeito.
+- esperar e conversar: entregar tudo, mostrar a arma ou dizer que é do Paulinho 24 Horas, o que só cola para quem tem respeito.
 
 Se der errado, você se machuca e perde os pacotes e parte do dinheiro sujo. Se espantar o assaltante, ganha respeito e o dinheiro que ele deixar cair.
 
 | Arma | Preço | Chance | Alcance | Detalhe |
 | --- | --- | --- | --- | --- |
-| Estilingue | R$ 15 | 50% | Longe | |
-| Taco de bete | R$ 50 | 70% | Perto | A polícia não liga |
-| Peixeira | R$ 60 | 80% | Perto | Ilegal |
-| Spray de pimenta | R$ 70 | 100% | Perto | Ilegal, só um uso |
-| Soco inglês | R$ 80 | 85% | Bem perto | Ilegal |
-| Três-oitão | R$ 900 | 100% | Longe | Ilegal. O tiro é para o alto, mas a suspeita sobe 25 |
+| Estilingue | R$ 25 | 50% | Longe | |
+| Taco de beisebol | R$ 80 | 70% | Perto | A polícia não liga |
+| Peixeira | R$ 95 | 80% | Perto | Ilegal |
+| Spray de pimenta | R$ 90 | 100% | Perto | Ilegal, só um uso |
+| Soco inglês | R$ 120 | 85% | Bem perto | Ilegal |
+| Três-oitão | R$ 1.500 | 100% | Longe | Ilegal. O tiro é para o alto, mas a suspeita sobe 25 |
 
-As armas ficam no aplicativo do Zé, em Armas. Fora de um assalto, elas não fazem nada.
+As armas ficam no aplicativo do Paulinho, em Armas. Fora de um assalto, elas não fazem nada.
 
-## As missões do Zé
+## As missões do Paulinho
 
-![Aba do Zé no celular com a missão da Madrinha e quanto da praça é do Marreco](prints/missao.webp)
+![Aba do Paulinho no celular com a missão da Madrinha e quanto da praça é do Marreco](prints/missao.webp)
 
-Conforme você vende, o Zé conta a história do bairro em seis missões: o caderninho perdido na praça, a Madrinha, o dedo-duro, a pasta da delegacia, a carga da madrugada e o pudim que fecha a sociedade. Elas pagam em dinheiro sujo e em respeito. A meta mostra o que fazer, e o ponto amarelo do mapa, aonde ir.
+Conforme você vende, o Paulinho conta a história do bairro em seis missões: o caderninho perdido na praça, a Madrinha, o dedo-duro, a pasta da delegacia, a carga da madrugada e o pudim que fecha a sociedade. Elas pagam em dinheiro sujo e em respeito. A meta mostra o que fazer, e o ponto amarelo do mapa, aonde ir.
 
 ## Quem atrapalha
 
@@ -304,9 +354,9 @@ Conforme você vende, o Zé conta a história do bairro em seis missões: o cade
 
 ![Tela da máquina de lavar, com o valor, quanto sai limpo e quanto o caixa explica](prints/lavar.webp)
 
-O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 segundos e perde 20% do valor.
+O dinheiro sujo vira limpo na máquina de lavar do bunker. Cada lavagem leva 40 segundos e perde 20% do valor: de R$ 100, saem R$ 80. Tudo no jogo se compra com dinheiro limpo, até o que é ilegal. O sujo só serve para suborno, silêncio e o salário do Tonho.
 
-Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Dá para lavar mais do que isso, mas a suspeita sobe.
+Cada pizza vendida abre espaço no caixa para explicar esse dinheiro. Dá para lavar mais do que isso, mas a suspeita sobe 1 a cada R$ 5 que passarem.
 
 ## Subornar um policial
 
@@ -336,30 +386,30 @@ O jogo não acaba: você sai da cela e recomeça a plantação. Cada passagem na
 
 ## Crescer
 
-No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa mais que o anterior.
+No celular, o aplicativo Obras melhora a pizzaria e o bunker. Cada nível custa mais que o anterior, sempre em dinheiro limpo.
 
-| Obra | O que faz | Paga com |
+| Obra | O que faz | A partir de |
 | --- | --- | --- |
-| Forno turbo | Assa mais rápido e demora mais para queimar | Dinheiro limpo |
-| Receita da casa | Aumenta o preço da pizza | Dinheiro limpo |
-| Propaganda | Traz mais clientes | Dinheiro limpo |
-| Contador amigo | Cada pizza explica mais dinheiro na lavagem | Dinheiro limpo |
-| Irrigação | A terra fica molhada por mais tempo | Dinheiro sujo |
-| Luz de cultivo | As plantas crescem mais rápido | Dinheiro sujo |
-| Lavadora maior | Lava mais dinheiro de cada vez | Dinheiro sujo |
+| Forno turbo | Assa mais rápido e demora mais para queimar | R$ 350 |
+| Receita da casa | Aumenta o preço da pizza | R$ 450 |
+| Propaganda | Traz mais clientes | R$ 320 |
+| Contador amigo | Cada pizza explica mais dinheiro na lavagem | R$ 550 |
+| Irrigação | A terra fica molhada por mais tempo | R$ 400 |
+| Luz de cultivo | As plantas crescem mais rápido | R$ 550 |
+| Lavadora maior | Lava mais dinheiro de cada vez | R$ 480 |
 
 ### Aumentar o espaço
 
 Estas obras mudam o mapa de verdade e têm limite:
 
-| Obra | O que faz | Paga com |
+| Obra | O que faz | A partir de |
 | --- | --- | --- |
-| Mesa na varanda | Põe mais uma mesa no gramado, até 3 | Dinheiro limpo |
-| Salão maior | Compra a casa do vizinho e derruba a parede, em 3 etapas de 2 mesas | Dinheiro limpo |
-| Cozinha maior | Abre uma sala nova atrás da cozinha | Dinheiro limpo |
-| Segundo forno | Assa duas pizzas ao mesmo tempo. Precisa da cozinha maior | Dinheiro limpo |
-| Segunda geladeira | Cada pizza sai com uma bebida, por mais R$ 5. Precisa da cozinha maior | Dinheiro limpo |
-| Bunker maior | Cava para o lado, em 2 etapas de 4 canteiros | Dinheiro sujo |
+| Mesa na varanda | Põe mais uma mesa no gramado, até 3 | R$ 950 |
+| Salão maior | Compra a casa do vizinho e derruba a parede, em 3 etapas de 2 mesas | R$ 1.900 |
+| Cozinha maior | Abre uma sala nova atrás da cozinha | R$ 1.400 |
+| Segundo forno | Assa duas pizzas ao mesmo tempo. Precisa da cozinha maior | R$ 1.300 |
+| Segunda geladeira | Cada pizza sai com uma bebida, por mais R$ 5. Precisa da cozinha maior | R$ 950 |
+| Bunker maior | Cava para o lado, em 2 etapas de 4 canteiros | R$ 1.500 |
 
 ![O salão no tamanho máximo, com oito mesas](prints/ampliada.webp)
 
@@ -387,11 +437,11 @@ Um dia no jogo dura 20 minutos.
 
 | | |
 | --- | --- |
-| ![Prateleira do mercadinho com os preços sem nota](prints/mercadinho.webp) | ![A rua da pizzaria na chuva](prints/chuva.webp) |
+| ![Prateleira do mercadinho com os preços](prints/mercadinho.webp) | ![A rua da pizzaria na chuva](prints/chuva.webp) |
 | ![Barracas da feira na praça](prints/feira.webp) | ![Festa junina na praça à noite, com bandeirinhas e fogueira](prints/festa.webp) |
 
-- **Mercadinho:** fica do lado da delegacia, das 7h às 21h, e é 20% mais barato que o Feirão. O seu Manoel também vende sem nota: custa 30% a mais, mas aceita dinheiro sujo.
-- **Chuva:** menos gente e menos ladrão na rua, e a polícia só enxerga metade. É a melhor hora para uma entrega.
+- **Mercadinho:** fica do lado da delegacia, das 7h às 21h, e é 30% mais barato que o Feirão. O que você compra vai na hora.
+- **Chuva:** de dentro da pizzaria, dá para ver ela caindo lá fora. Menos gente e menos ladrão na rua, e a polícia só enxerga metade. É a melhor hora para uma entrega.
 - **Feira:** todo domingo, das 7h às 14h, com tudo pela metade do preço.
 - **Jogo do Brasil:** a pizzaria enche antes, e durante o jogo a polícia não olha para a rua.
 - **Festa junina:** o pacote sai 20% mais caro.
@@ -417,15 +467,25 @@ Depois da faxina, o aplicativo Obras libera três níveis de reforma. Casa arrum
 | Radinho | Pega a frequência da polícia: os policiais aparecem no mapa até a pilha acabar |
 | Bola | Na rua, uma vez por dia, junta os vizinhos e distrai a polícia por um minuto |
 | Bigode falso | A polícia demora mais a reconhecer você |
-| Chave de fenda | Na caixa de luz do bunker, faz um gato: a conta some, mas a companhia pode descobrir |
-| Fita isolante | Segura o disjuntor do bunker por um bom tempo |
+| Chave de fenda | Conserta e faz a revisão do forno, da bicicleta e da máquina de lavar. Na caixa de luz do bunker, faz um gato: a conta some, mas a companhia pode descobrir |
+| Fita isolante | Segura a luz do bunker ou da pizzaria por um bom tempo |
 | Vassoura | Varre a casa toda e espanta a Dona Cida |
 | Chinelo | Mata a praga das plantas |
-| Pé de cabra | Abre a gaveta certa em uma das missões do Zé |
+| Pé de cabra | Abre a gaveta certa em uma das missões do Paulinho |
 | Camisa amarela | No dia do jogo do Brasil, aumenta a popularidade |
 | Nota de três reais | No mercadinho, uma por dia: ou vem troco em dinheiro limpo, ou a suspeita sobe |
 | Relógio do Paraguai | Na rua, perto de alguém: ou a pessoa compra, ou a suspeita sobe |
 | Gatonet | Na TV da pizzaria, os clientes esperam mais pela pizza |
+
+### O que cada vizinho faz
+
+Parando um morador na calçada, dá para fazer uma coisa que só existe com ele, uma vez por dia. O Tião conta onde está a polícia, a Val muda o seu cabelo, o Seu Jorge joga dominó.
+
+### Banheiro
+
+![O banheiro da sala dos fundos da pizzaria](prints/banheiro.webp)
+
+Dá para usar o vaso em casa, na pizzaria e nas celas. Quem estava apertado sai aliviado e anda mais depressa por um tempo.
 
 ### Sono
 
@@ -439,13 +499,13 @@ A lua no canto da tela mostra a energia. Quem levanta às 9h aguenta até umas 5
 | Energia abaixo de 25 | Você anda mais devagar, e os olhos vão fechando |
 | Energia em 0 | Você apaga e acorda em casa, às 11h, machucado. Se foi na rua, levam os pacotes |
 
-Virar a noite compensa às vezes: depois da meia-noite, as encomendas do Zé pagam 60% a mais.
+Virar a noite compensa às vezes: depois da meia-noite, as encomendas do Paulinho pagam 60% a mais.
 
 ## A geladeira
 
-![Geladeira aberta, com açaí, brigadeiro, cerveja, coxinha, guaraná, marmita, pão de queijo e X-Tudo](prints/geladeira.webp)
+![Geladeira quase vazia, com banana, um pedaço de pizza e leite estragado](prints/geladeira.webp)
 
-Dá para comer na hora ou levar na mochila e usar depois.
+No começo, a de casa está quase vazia, com um leite que já venceu. Dá para comer na hora ou levar na mochila e usar depois.
 
 ## Celular
 
@@ -453,11 +513,25 @@ Pelo celular você conversa, compra e vê o dinheiro. Cada aplicativo imita uma 
 
 | Início | Zipzop | Banco |
 | --- | --- | --- |
-| ![Tela inicial do celular, com oito aplicativos e o morro no papel de parede](prints/celular.webp) | ![Conversa com o Zé do Beco e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
+| ![Tela inicial do celular, com oito aplicativos, o dinheiro e o aluguel](prints/celular.webp) | ![Conversa com o Paulinho 24 Horas e duas respostas para escolher](prints/conversa.webp) | ![Saldo, dinheiro sujo e extrato](prints/banco.webp) |
 
-## Itens e baú
+### O caminhão do Feirão
 
-São 75 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas. O baú de casa começa com 6 espaços e cresce até 24. É lá que chega o que você compra no Feirão, menos os ingredientes. Com o baú cheio, a compra vai para a mochila.
+![Caminhão do Feirão na frente da pizzaria, com as compras esperando](prints/caminhao.webp)
+
+O que você compra no Feirão não chega na hora. Cerca de uma hora do jogo depois, um caminhão para na frente da pizzaria, e você busca as compras com E. Se ninguém for, ele volta no outro dia. Ferramenta e arma, só se compra outra depois de gastar a que você tem.
+
+## Itens, mochila e baú
+
+São 78 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e armas.
+
+![Mochila grande aberta, com doze lugares e os seis das teclas embaixo](prints/mochila.webp)
+
+Você começa com seis espaços, nas teclas de 1 a 6. A mochila grande, no Feirão, em Coisas, custa R$ 380 e dá mais 12 lugares: aperte F para abrir. O que está nela conta como carregado, então a polícia também olha.
+
+Para guardar, tem o baú de casa, a despensa da cozinha e, no bunker, a estante, o baú de sementes e um baú seu, bom para as armas. Todos aumentam: abra e aperte Q duas vezes. Cada aumento dá 6 lugares, por R$ 150, R$ 400 e R$ 900.
+
+![O bunker, com o baú do jogador ao lado da estante](prints/bau_bunker.webp)
 
 | Baú | Loja do celular |
 | --- | --- |
@@ -472,9 +546,10 @@ São 75 itens: comidas, ingredientes, sementes, ferramentas, coisas ilegais e ar
 | Tecla | Ação |
 | --- | --- |
 | WASD ou setas | Andar |
-| E | Usar o que está perto, escolher nos menus |
+| E | Usar o que está perto, subir e descer da bicicleta, escolher nos menus |
 | Q | Levar o item da geladeira na mochila, aumentar o baú, trocar de aba no celular, excluir um jogo salvo |
 | C | Abrir e guardar o celular |
+| F | Abrir e fechar a mochila grande |
 | 1 a 6 | Usar o item da mochila, inclusive as armas |
 | H | Esconder e mostrar as dicas |
 | P | Pular o tutorial (duas vezes) |

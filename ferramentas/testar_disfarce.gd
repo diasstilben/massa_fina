@@ -142,6 +142,7 @@ func _esperando(cana: bool) -> Node2D:
 	est.guardar("pacote")
 	var f: Node2D = encomendas._fregues
 	j.position = f.position + Vector2(0, 30)
+	cena.get_node("Bicicleta").position = f.position + Vector2(40, 30)
 	await _quadros(6)
 	return f
 
@@ -218,7 +219,7 @@ func _testar_plantas() -> void:
 	_conferir("todas tem desenho no canteiro", plantas.get_size() == Vector2(23 * 32, 48), plantas.get_size())
 	est.respeito = 0
 	_conferir("sem respeito, so o Prensado", encomendas.tipos() == ["pacote"])
-	est.respeito = 80
+	est.respeito = 120
 	_conferir("o dono da rua planta todas", encomendas.tipos().size() == 5, encomendas.tipos())
 
 

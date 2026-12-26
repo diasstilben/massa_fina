@@ -8,6 +8,8 @@ signal abriu(geladeira: Geladeira)
 ## Enquanto não existe mercado para comprar comida, a geladeira se repõe
 ## sozinha: um item a cada tantos segundos.
 const TEMPO_DE_REPOSICAO := 90.0
+## O leite que já estava lá quando a história começa. Desse, ninguém compra outro.
+const UMA_VEZ_SO := "leite_estragado"
 
 @export var titulo := "Geladeira"
 ## Quantidade de cada comida. Os nomes são os de Itens.LISTA.
@@ -89,8 +91,9 @@ func repor_um() -> void:
 	var escolhida := ""
 	var falta := 0
 	for comida in _cheia:
-		if _cheia[comida] - estoque[comida] > falta:
-			falta = _cheia[comida] - estoque[comida]
+		var some: int = _cheia[comida] - estoque.get(comida, 0)
+		if some > falta and comida != UMA_VEZ_SO:
+			falta = some
 			escolhida = comida
 	if escolhida:
-		estoque[escolhida] += 1
+		estoque[escolhida] = estoque.get(escolhida, 0) + 1

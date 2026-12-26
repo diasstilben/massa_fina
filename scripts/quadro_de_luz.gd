@@ -93,11 +93,15 @@ func interagir() -> void:
 	Som.tocar("cadeado", -2.0, 1.2 if ligado else 0.8)
 
 
-## A alavanca e a luzinha por cima do desenho.
 func _draw() -> void:
-	var cor := Color("#6fe06a") if ligado else Color("#ff5f4c") if Time.get_ticks_msec() / 300 % 2 == 0 else Color("#5a2320")
-	draw_rect(Rect2(3, -24, 4, 4), cor)
-	var y := -24.0 if ligado else -16.0
-	draw_rect(Rect2(-6, y - 1, 7, 7), Color("#241a1c"))
-	draw_rect(Rect2(-5, y, 5, 5), Color("#e2473a"))
-	draw_rect(Rect2(-5, y, 5, 1), Color("#ff9a88"))
+	desenhar(self, ligado)
+
+
+## A alavanca e a luzinha por cima do desenho.
+static func desenhar(no: Node2D, aceso: bool) -> void:
+	var cor := Color("#6fe06a") if aceso else Color("#ff5f4c") if Time.get_ticks_msec() / 300 % 2 == 0 else Color("#5a2320")
+	no.draw_rect(Rect2(3, -24, 4, 4), cor)
+	var y := -24.0 if aceso else -16.0
+	no.draw_rect(Rect2(-6, y - 1, 7, 7), Color("#241a1c"))
+	no.draw_rect(Rect2(-5, y, 5, 5), Color("#e2473a"))
+	no.draw_rect(Rect2(-5, y, 5, 1), Color("#ff9a88"))

@@ -245,8 +245,8 @@ func _testar_armas() -> void:
 	_conferir("falhou: apanha e perde os pacotes", est.vida == 75.0 and not est.tem("pacote"), est.vida)
 
 	est.respeito = 0
-	_conferir("nome do Ze vale pouco para quem ninguem conhece", assaltantes.chance_do_blefe() < 0.15)
-	est.respeito = 80
+	_conferir("nome do Paulinho vale pouco para quem ninguem conhece", assaltantes.chance_do_blefe() < 0.15)
+	est.respeito = 120
 	_conferir("e muito para o dono da rua", assaltantes.chance_do_blefe() > 0.85)
 
 	l = await _assaltante(200.0)

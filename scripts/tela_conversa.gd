@@ -80,7 +80,7 @@ func abrir(cliente: Pessoa) -> void:
 	elif _na_rua:
 		_puxar_assunto(Falas.na_calcada(Falas.NOMES[_cliente.aparencia()], "chuva" if Calendario.chovendo() else Calendario.agora()))
 	elif _cliente.suspeito:
-		_dizer(Falas.sortear("suspeito", Falas.SUSPEITOS), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
+		_dizer(Falas.de_comprador(Falas.NOMES[_cliente.aparencia()]), [[Falas.ACEITA.pick_random(), _propor], [Falas.RECUSA.pick_random(), _dispensar]])
 	elif _cliente.conversou:
 		_pedir(Falas.VOLTANDO.pick_random())
 	elif not _cliente.policial and Fregues.nivel(_cliente.aparencia()) != Fregues.Nivel.COMUM and randf() < chance_de_lembrar:
@@ -128,7 +128,17 @@ func _puxar_assunto(conversa: Array) -> void:
 	var respostas := [[conversa[1][0], _responder.bind(conversa[1][1], 1)], [conversa[2][0], _responder.bind(conversa[2][1], -1)]]
 	# A simpática não fica sempre no mesmo lugar
 	respostas.shuffle()
+	if _na_rua and Jeitos.pode(_cliente.aparencia()):
+		respostas.append([Jeitos.texto(_cliente.aparencia()), _do_jeito_dele])
 	_dizer(conversa[0], respostas)
+
+
+## O que só essa pessoa faz: ver jeitos.gd.
+func _do_jeito_dele() -> void:
+	_cliente.sem_conversa = Pessoa.DESCANSO_DA_CONVERSA
+	_cliente.estrela(1)
+	Som.tocar("certo")
+	_dizer(Jeitos.fazer(_cliente.aparencia(), randf()), [["Valeu! Até mais.", fechar]])
 
 
 func fechar() -> void:
@@ -186,7 +196,7 @@ func _falou_tudo() -> bool:
 	return _idade_da_fala * LETRAS_POR_SEGUNDO >= _fala.length()
 
 
-# --- o Zé e a proposta ---
+# --- o Paulinho e a proposta ---
 
 func _proposta_do_ze() -> void:
 	if Estado.no_esquema:
@@ -199,7 +209,7 @@ func _proposta_do_ze() -> void:
 		["Já manjo do corre. Tô dentro. (pular o tutorial)", _fechar_com_o_ze.bind(false)]])
 
 
-## Não dá para sair no meio da proposta do Zé, que começa a história, nem de uma revista ou
+## Não dá para sair no meio da proposta do Paulinho, que começa a história, nem de uma revista ou
 ## de um assalto sem responder.
 func _presa() -> bool:
 	if visible and _fase == Pessoa.Fase.ABORDANDO and is_instance_valid(_cliente):
@@ -216,15 +226,20 @@ func _fechar_com_o_ze(com_tutorial: bool) -> void:
 
 func _revista() -> void:
 	var policia := pizzaria.policia
+	var fala: String = Falas.REVISTA_DO_SARGENTO if _cliente.aparencia() == Gente.CABO + 1 else Falas.REVISTA
+	if not Estado.carrega_ilegal():
+		_dizer(fala, [["Pode olhar, chefe. Tô limpo.", _na_revista.bind(policia.deixar_revistar)],
+			["De novo? Vai procurar bandido, pô! (a suspeita sobe)", _na_revista.bind(policia.reclamar)]])
+		return
 	var respostas := [["Pode olhar, chefe. (%s)" % ("é muita coisa: vai preso" if Policia.da_cadeia() else "perde o que for ilegal"), _na_revista.bind(policia.deixar_revistar)],
 		["É só orégano da pizzaria, pô! (chance %d%%, senão vai preso)" % roundi(Policia.chance_de_enganar() * 100), _na_revista.bind(func(p: Pessoa) -> void: policia.enganar(p, randf()))]]
 	var valor: int = Policia.OFERTAS[Policia.CAFEZINHO].valor
 	if Estado.tem("rg_falso"):
 		respostas.append(["Tá aqui o documento. (usa o RG falso)", _na_revista.bind(policia.mostrar_rg)])
 	elif Estado.dinheiro_sujo >= valor:
-		respostas.append(["E se rolar %s pro cafezinho? (chance %d%%, senão vai preso)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO) * 100)],
+		respostas.append(["E se rolar %s pro cafezinho? (chance %d%%, senão vai preso)" % [_em_reais(valor), roundi(Policia.chance(Policia.CAFEZINHO, _cliente.aparencia()) * 100)],
 			_na_revista.bind(func(p: Pessoa) -> void: policia.pagar_cafezinho(p, randf()))])
-	_dizer(Falas.REVISTA, respostas)
+	_dizer(fala, respostas)
 
 
 func _na_revista(fazer: Callable) -> void:
@@ -242,7 +257,7 @@ func _assalto() -> void:
 	if arma:
 		respostas.append(["Mostrar: %s. (chance %d%%)" % [Itens.LISTA[arma].nome, roundi(Itens.LISTA[arma].acerta * 100)],
 			encerrar.bind(func() -> void: assaltantes.mostrar_arma(arma, randf()))])
-	respostas.append(["Tá maluco? Eu fecho com o Zé do Beco! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
+	respostas.append(["Tá maluco? Eu fecho com o Paulinho 24 Horas! (chance %d%%)" % roundi(Assaltantes.chance_do_blefe() * 100),
 		encerrar.bind(func() -> void: assaltantes.blefar(randf()))])
 	_dizer(Falas.ASSALTO.pick_random(), respostas)
 

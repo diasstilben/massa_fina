@@ -1,7 +1,7 @@
 extends Control
 ## Embaixo da suspeita, o que está acontecendo no outro andar. De cima se vê cada
 ## canteiro do bunker; do bunker, o forno, os clientes e a água do regador. Antes do
-## acordo com o Zé não tem o que mostrar do bunker.
+## acordo com o Paulinho não tem o que mostrar do bunker.
 
 const COLUNAS := 4
 const QUADRO := 38.0

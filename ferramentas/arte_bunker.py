@@ -213,11 +213,51 @@ def bau_sementes():
     return contornar(im)
 
 
+def bau_bunker():
+    """O baú do jogador: verde de quartel, com cantoneiras e cadeado."""
+    im, d = novo(32, 40)
+    d.rounded_rectangle((2, 13, 29, 21), 3, fill="#747a56")
+    d.line((4, 14, 27, 14), fill="#a3a97e")
+    d.rectangle((2, 21, 29, 36), fill="#5a5f42")
+    d.rectangle((2, 33, 29, 36), fill="#474b33")
+    d.rectangle((2, 20, 29, 21), fill="#33361f")
+    for x in (2, 26):
+        d.rectangle((x, 14, x + 3, 17), fill="#8d99a6")
+        d.rectangle((x, 32, x + 3, 36), fill="#8d99a6")
+        d.point((x + 1, 34), fill="#d5dadb")
+    # Estrela pintada na frente e o cadeado
+    d.polygon([(8, 25), (9, 28), (12, 28), (10, 30), (11, 33), (8, 31), (5, 33), (6, 30), (4, 28), (7, 28)], fill="#c9cba8")
+    d.rectangle((14, 19, 19, 25), fill="#d8b34c")
+    d.line((14, 19, 19, 19), fill="#f5dc8a")
+    d.point([(16, 22), (17, 22), (16, 23)], fill="#5a4413")
+    d.rectangle((22, 26, 26, 27), fill="#33361f")
+    return contornar(im)
+
+
+def caixa_provas():
+    """Fica na delegacia: papelao, fita vermelha e a etiqueta."""
+    im, d = novo(32, 36)
+    d.polygon([(3, 12), (7, 6), (24, 6), (28, 12)], fill="#8f6437")
+    d.rectangle((9, 7, 13, 11), fill="#f4f1e6")
+    d.rectangle((16, 5, 21, 11), fill="#5a7394")
+    d.line((17, 5, 17, 11), fill="#8fb0d0")
+    d.rectangle((3, 12, 28, 33), fill="#c08a4e")
+    d.rectangle((24, 12, 28, 33), fill="#9d6c38")
+    d.line((3, 12, 28, 12), fill="#e0b27a")
+    d.rectangle((3, 16, 28, 21), fill="#c9372c")
+    for x in range(4, 28, 5):
+        d.line((x, 21, x + 3, 16), fill="#f4f1e6")
+    d.rectangle((8, 24, 21, 31), fill="#f4f1e6")
+    d.line((10, 26, 19, 26), fill="#5a4a4a")
+    d.line((10, 28, 16, 28), fill="#5a4a4a")
+    return contornar(im)
+
+
 plantas = [lugar(), terra("#6e4d36", "#8f6a4c", "#543824"), terra("#3f2a20", "#5b4030", "#2a1b15")] + [planta(t, i) for t in range(5) for i in range(4)]
 folha_p = Image.new("RGBA", (32 * len(plantas), 48), (0, 0, 0, 0))
 for n, q in enumerate(plantas):
     folha_p.paste(q, (n * 32, 0))
-tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "lavadora": lavadora(), "quadro_de_luz": quadro_de_luz(), "plantas": folha_p}
+tudo = {"alcapao": alcapao(), "escada": escada(), "tanque": tanque(), "mesa_embalar": mesa(), "estante_bunker": estante(), "bau_sementes": bau_sementes(), "bau_bunker": bau_bunker(), "caixa_provas": caixa_provas(), "lavadora": lavadora(), "quadro_de_luz": quadro_de_luz(), "plantas": folha_p}
 for nome, im in tudo.items():
     im.save(pasta / f"{nome}.png")
 print(len(tudo), "desenhos do bunker")

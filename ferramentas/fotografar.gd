@@ -24,7 +24,9 @@ const FOTOS := [
 	["equipe", Vector2(21.6, 13.6), 12.5], ["contratar", Vector2(18.5, 35), 12.5], ["mercadinho", Vector2(68.5, 20.4), 10.0], ["chuva", Vector2(26.5, 21.2), 15.0], ["feira", Vector2(48, 34), 9.0], ["festa", Vector2(49.6, 38.4), 19.5],
 	["telefone", Vector2(18.6, 13.6), 19.0], ["tele_entrega", Vector2(8.4, 21.2), 16.0], ["fregues", Vector2(18.6, 13.6), 13.0],
 	["casa", Vector2(18.6, 38.2), 9.0], ["casa_nova", Vector2(18.6, 38.2), 9.1], ["pelada", Vector2(32.0, 27.6), 15.0],
-	["batida", Vector2(20.4, 13.0), 20.5],
+	["caminhao", Vector2(25.6, 25.2), 13.0], ["esquina", Vector2(28.5, 22.0), 14.0], ["provas", Vector2(56.5, 10.6), 15.0], ["carga", Vector2(12.4, 25.4), 18.2], ["banheiro", Vector2(14.6, 13.4), 11.0],
+	["bau_bunker", Vector2(21.2, 82.7), 11.0], ["corres_vazio", Vector2(18.5, 35), 12.5],
+	["mochila", Vector2(19.5, 24.4), 14.0], ["chuva_de_dentro", Vector2(20.6, 17.2), 15.0], ["sem_luz", Vector2(24.2, 20.7), 15.5], ["quebrado", Vector2(20.2, 12.7), 15.6], ["morador_de_rua", Vector2(22.6, 15.6), 16.0], ["batida", Vector2(20.4, 13.0), 20.5],
 ]
 
 var cena: Node2D
@@ -57,7 +59,7 @@ func _rodar() -> void:
 	await create_timer(0.5).timeout
 	for item: String in ["coxinha", "coxinha", "guarana", "marmita", "lanterna"]:
 		estado.guardar(item)
-	estado.no_esquema = true # a conversa do Zé só fecha depois do acordo
+	estado.no_esquema = true # a conversa do Paulinho só fecha depois do acordo
 	if OS.get_cmdline_user_args().is_empty():
 		await _fotos_do_save(saves, estado)
 	var somado := 0.0
@@ -311,9 +313,9 @@ func _preparar(foto: String, estado: Node) -> void:
 			portas.get_node("CelaB").interagir()
 		"geladeira": cena.get_node("Geladeiras/DaCasa").interagir()
 		"bau":
-			estado.dinheiro_limpo += 1000_00
-			while estado.preco_do_bau() >= 0:
-				estado.aumentar_bau()
+			estado.dinheiro_limpo = 3000_00
+			while estado.aumentar_bau():
+				pass
 			for item: String in ["folha", "folha", "pacote", "semente", "semente", "gatonet", "rg_falso", "relogio_falso", "estilingue", "taco", "peixeira", "tres_oitao", "bola", "radinho", "queijo", "farinha", "calabresa", "feijoada"]:
 				estado.guardar(item, estado.bau)
 			estado.dinheiro_limpo = 150_00
@@ -333,9 +335,9 @@ func _preparar(foto: String, estado: Node) -> void:
 			for m: Array in celular.MENSAGENS.slice(0, 3):
 				celular._receber(m[2], m[3], m[0], m[1], m[4])
 			for m: Array in celular.MENSAGENS_DO_ZE.slice(0, 3):
-				celular._receber("Zé do Beco", m[2], 1, 15.0 + celular._conversas.get("Zé do Beco", {"linhas": []}).linhas.size(), m[3])
+				celular._receber("Paulinho 24 Horas", m[2], 1, 15.0 + celular._conversas.get("Paulinho 24 Horas", {"linhas": []}).linhas.size(), m[3])
 			celular.mostrar()
-			celular._abrir_conversa("Zé do Beco")
+			celular._abrir_conversa("Paulinho 24 Horas")
 		"banco":
 			for p: Array in [[-24_00, "Farinha de trigo"], [38_00, "Pizza de muçarela"], [45_00, "Pizza de calabresa"], [-7_00, "Coxinha"], [52_00, "Pizza de portuguesa"]]:
 				estado.ganhar(p[0], false, p[1])
@@ -480,10 +482,10 @@ func _preparar(foto: String, estado: Node) -> void:
 			var onde := j.position
 			cena.trocar_de_andar(true)
 			j.position = onde
-			estado.dinheiro_sujo = 5000_00
+			estado.dinheiro_limpo = 9000_00
 			for i in 2:
 				load("res://scripts/obras.gd").melhorar("bunker_maior")
-			estado.dinheiro_sujo = 340_00
+			estado.dinheiro_limpo = 860_00
 			var cs: Array = cena.get_node("Bunker").canteiros()
 			for i in range(7, 15):
 				cs[i].fase = [3, 2, 2, 3, 2, 1, 2, 3][i - 7]
@@ -602,8 +604,10 @@ func _preparar(foto: String, estado: Node) -> void:
 			cena.get_node("Tela/TelaConversa")._opcoes[0].faz.call()
 			j.carregando = estado.entrega.sabor
 			j.position = Vector2(8.4, 21.2) * 32
+			j.montar(cena.get_node("Bicicleta"))
 			j._lado = 2
 		"fregues":
+			j.descer(j.position)
 			j.carregando = ""
 			estado.entrega = {}
 			estado.contadores.pizza = 60
@@ -637,7 +641,97 @@ func _preparar(foto: String, estado: Node) -> void:
 			estado.radio_ate = root.get_node("Relogio").minutos + 100
 			cena.get_node("Usos")._dia_da_bola = 0
 			estado.usou.emit("bola")
+		"caminhao", "esquina":
+			var relogio: Node = root.get_node("Relogio")
+			relogio.minutos = 14 * 1440.0 + (13 if foto == "caminhao" else 14) * 60.0
+			estado.dinheiro_limpo = 860_00
+			for p in cena.get_node("Gente").pessoas():
+				if p.suspeito:
+					p.free()
+			metas.process_mode = Node.PROCESS_MODE_INHERIT
+			if foto == "caminhao":
+				estado.encomendar("queijo", 5, "feirao", relogio.minutos)
+				estado.encomendar("coxinha", 3, "feirao", relogio.minutos)
+				var cam: Node2D = cena.get_node("Caminhao")
+				cam.position = cam.LUGAR
+				cam.show()
+				cam._encostar()
+			else:
+				estado.compras.clear()
+				estado.encomendar("semente_flor", 2, "ze", relogio.minutos)
+				cena.get_node("Parceiro")._physics_process(0.0)
+				_puxar_conversa(cena.get_node("Parceiro")._ele)
+		"provas":
+			estado.compras.clear()
+			estado.suspeita = 70.0
+			var pri: Node = cena.get_node("Prisao")
+			pri._cafe_ate = root.get_node("Relogio").minutos + 500.0
+			if is_instance_valid(pri._delegada):
+				pri._delegada._caminho.clear()
+				pri._delegada.position = Vector2(61.5, 13.4) * 32
+			estado.guardar("kit_provas")
+			cena.get_node("Evidencias").interagir.call_deferred()
+		"carga":
+			estado.suspeita = 20.0
+			var carga: Node2D = cena.get_node("Carga")
+			var agora: float = root.get_node("Relogio").minutos
+			estado.carga = {"tipo": "caminhao", "ponto": carga.PONTOS.keys()[0], "pedem": 16, "levou": 6, "valor": 0, "de": agora, "ate": agora + 290.0}
+			carga._chegar()
+			carga.position = carga.PONTOS[estado.carga.ponto] * 32
+			carga._encostar()
+			for i in 6:
+				estado.guardar("pacote")
+			cena.get_node("Bicicleta").position = Vector2(15.4, 26.0) * 32
+		"banheiro":
+			cena.get_node("Carga")._sumir()
+			estado.carga = {}
+			estado.banheiro_ate = 0.0
+		"bau_bunker":
+			var onde := j.position
+			cena.trocar_de_andar(true)
+			j.position = onde
+			for item: String in ["taco", "peixeira", "tres_oitao", "spray", "pacote_flor", "kit_provas"]:
+				estado.guardar(item, estado.bau_do_bunker)
+		"corres_vazio":
+			cena.trocar_de_andar(false)
+			j.position = Vector2(18.5, 35) * 32
+			cena.get_node("Tela/Celular").mostrar()
+			cena.get_node("Tela/Celular").abrir_em(0)
+		"mochila":
+			cena.get_node("Tela/Celular").fechar()
+			estado._esvaziar(estado.bolsa, 0)
+			estado.guardar("mochila_grande")
+			cena.get_node("Tela/Avisos")._cartoes.clear()
+			for item: String in ["pacote", "pacote_flor", "chinelo", "vassoura", "regador", "taco"]:
+				estado._por_em(item, estado.bolsa)
+			cena.get_node("Tela/TelaBau").abrir(estado.bolsa, "Mochila grande")
+		"chuva_de_dentro":
+			cena.get_node("Tela/TelaBau").fechar()
+			estado._esvaziar(estado.bolsa, 0)
+			estado.chuva_de = root.get_node("Relogio").minutos - 1
+			estado.chuva_ate = estado.chuva_de + 20
+			cena.get_node("Tela/Chuva")._forca = 1.0
+		"sem_luz":
+			estado.chuva_ate = 0.0
+			cena.get_node("Tela/Chuva")._forca = 0.0
+			metas.process_mode = Node.PROCESS_MODE_INHERIT
+			cena.get_node("Pizzaria").aberta = true
+			cena.get_node("Disjuntor").cair()
+		"quebrado":
+			cena.get_node("Disjuntor").interagir()
+			cena.get_node("Tela/Avisos")._cartoes.clear()
+			cena.get_node("Forno").sabor = ""
+			estado.quebrado = "forno"
+		"morador_de_rua":
+			estado.quebrado = ""
+			estado.dinheiro_limpo = 180_00
+			var pedintes: Node = cena.get_node("Pedintes")
+			pedintes._chegar(load("res://scripts/gente.gd").DA_RUA, pedintes._pedir, "", "")
+			pedintes._ele._caminho.clear()
+			pedintes._ele.position = Vector2(21.6, 15.4) * 32
+			_puxar_conversa(pedintes._ele)
 		"batida":
+			cena.get_node("Tela/TelaConversa").encerrar()
 			estado.rival = 0.0
 			metas.process_mode = Node.PROCESS_MODE_DISABLED
 			cena.get_node("Pizzaria").esvaziar()

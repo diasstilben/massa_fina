@@ -5,7 +5,7 @@ extends Node2D
 
 enum Fase { SEM_CANTEIRO, VAZIO, CRESCENDO, PRONTO }
 
-const PRECO := 150_00 # em dinheiro sujo
+const PRECO := 260_00
 const AGUA_DURA := 120.0
 ## Segundos de terra seca que a planta aguenta.
 const SECA_MATA := 360.0
@@ -164,7 +164,7 @@ func adubar() -> bool:
 func dica() -> String:
 	match fase:
 		Fase.SEM_CANTEIRO:
-			return "E: montar canteiro (%s sujo)" % Estado.em_reais(PRECO)
+			return "E: montar canteiro (%s)" % Estado.em_reais(PRECO)
 		Fase.VAZIO:
 			return "E: plantar"
 		Fase.CRESCENDO:
@@ -180,11 +180,11 @@ func dica() -> String:
 func interagir() -> void:
 	match fase:
 		Fase.SEM_CANTEIRO:
-			if Estado.pagar(PRECO, true):
+			if Estado.pagar(PRECO, false, "Material de jardinagem"):
 				fase = Fase.VAZIO
 				Som.tocar("obra")
 			else:
-				bunker.avisou.emit("Falta dinheiro sujo!", 3.0, "sujo", "ruim")
+				bunker.avisou.emit("Falta dinheiro limpo!", 3.0, "limpo", "ruim")
 		Fase.VAZIO:
 			bunker.quer_plantar.emit(self)
 		Fase.CRESCENDO:
@@ -230,7 +230,7 @@ func _colher() -> void:
 	Estado.contar("colher")
 	Som.tocar("colher")
 	var achou := randf() < chance_de_semente and Estado.guardar(semente, Estado.sementes)
-	bunker.avisou.emit("+%d folhas%s" % [folhas, " e 1 semente no baú" if achou else ""], 3.0, _folha(), "bom")
+	bunker.avisou.emit("+%d folhas%s%s" % [folhas, ", com adubo" if adubado else "", "\nE 1 semente no baú." if achou else ""], 3.0, _folha(), "bom")
 	_esvaziar()
 
 

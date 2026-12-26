@@ -3,7 +3,7 @@ extends Menu
 ## O celular (tecla C): conversas, compras, banco, metas e obras.
 ## O que se compra chega no baú de casa; ingrediente vai para a despensa da pizzaria,
 ## e semente, para o bunker. Cada aplicativo imita uma coisa do bairro: o Feirão é um
-## encarte de mercado, o do Zé é um muro, Obras é uma planta e Metas é
+## encarte de mercado, o do Paulinho é um muro rubro-negro, Obras é uma planta e Metas é
 ## uma comanda.
 
 signal chegou_mensagem(de: String, texto: String)
@@ -19,6 +19,7 @@ const ABAS := 30.0
 const PRODUTO := Vector2(98, 127)
 const DETALHE := 112.0
 const COLUNAS := 3
+const COLUNAS_DO_INICIO := 4
 const ABRIR := 0.14 # segundos para o aplicativo crescer do ícone até a tela toda
 const DEMORA_DA_RESPOSTA := 2.5
 ## Segundos entre uma mensagem e outra, para dar tempo de ler, e quanto ela espera por
@@ -29,40 +30,41 @@ const MAXIMO_DO_BALAO := 206.0
 const LINHAS_DA_COMANDA := 8
 
 ## Na ordem de arte/apps.png.
-const APPS: Array[String] = ["Zipzop", "Feirão", "Zé do Beco", "Banco", "Lanterna", "Ajuda", "Metas", "Obras"]
+const APPS: Array[String] = ["Zipzop", "Feirão", "Paulinho 24h", "Banco", "Lanterna", "Ajuda", "Metas", "Obras"]
 const DO_ZE := 2
 const DA_LANTERNA := 4
 ## Na ordem de arte/contatos.png.
-const CONTATOS: Array[String] = ["Mãe", "Zé do Beco", "Seu Oswaldo", "Dona Cida", "Grupo da Família"]
+const CONTATOS: Array[String] = ["Mãe", "Paulinho 24 Horas", "Seu Oswaldo", "Dona Cida", "Grupo da Família"]
 ## Qual ícone abre cada tela.
 const APP_DA_TELA := {Tela.INICIO: 0, Tela.MENSAGENS: 0, Tela.CONVERSA: 0, Tela.FEIRAO: 1, Tela.BECO: 2, Tela.BANCO: 3, Tela.AJUDA: 5, Tela.METAS: 6, Tela.OBRAS: 7}
 ## cor: título e botões. etiqueta e preco: o fundo e a letra dos preços. barra: a cor da
-## hora e da bateria.
+## hora e da bateria. topo: a faixa do título.
 const TEMAS := {
-	Tela.MENSAGENS: {"cor": Color("#12804a"), "fundo": Color("#ffffff"), "cartao": Color("#dcf3e4"), "texto": Color("#17231d"), "fraco": Color("#6d7a73"), "barra": Color("#17231d")},
-	Tela.CONVERSA: {"cor": Color("#12804a"), "fundo": Color("#d9e6dc"), "cartao": Color("#ffffff"), "texto": Color("#17231d"), "fraco": Color("#6d7a73"), "barra": Color("#17231d")},
-	Tela.FEIRAO: {"cor": Color("#c4161c"), "fundo": Color("#ffd21f"), "cartao": Color("#ffffff"), "texto": Color("#2a1a12"), "fraco": Color("#7a6630"), "barra": Color("#2a1a12"), "etiqueta": Color("#d81e25"), "preco": Color("#ffffff"), "marca": Color("#1546a0")},
-	Tela.BECO: {"cor": Color("#c98cf0"), "fundo": Color("#1a1424"), "cartao": Color("#2c223b"), "texto": Color("#f1e8f8"), "fraco": Color("#a294b5"), "barra": Color("#f1e8f8"), "etiqueta": Color("#c98cf0"), "preco": Color("#1a1424"), "marca": Color("#ffe25a")},
-	Tela.BANCO: {"cor": Color("#1f4f98"), "fundo": Color("#e6edf9"), "cartao": Color("#ffffff"), "texto": Color("#182338"), "fraco": Color("#64718a"), "barra": Color("#182338")},
+	Tela.MENSAGENS: {"cor": Color("#12804a"), "topo": Color("#12804a"), "fundo": Color("#ffffff"), "cartao": Color("#dcf3e4"), "texto": Color("#17231d"), "fraco": Color("#6d7a73"), "barra": Color.WHITE},
+	Tela.CONVERSA: {"cor": Color("#12804a"), "topo": Color("#12804a"), "fundo": Color("#d9e6dc"), "cartao": Color("#ffffff"), "texto": Color("#17231d"), "fraco": Color("#6d7a73"), "barra": Color.WHITE},
+	Tela.FEIRAO: {"cor": Color("#c4161c"), "topo": Color("#c4161c"), "fundo": Color("#ffd21f"), "cartao": Color("#ffffff"), "texto": Color("#2a1a12"), "fraco": Color("#7a6630"), "barra": Color.WHITE, "etiqueta": Color("#d81e25"), "preco": Color("#ffffff"), "marca": Color("#1546a0")},
+	Tela.BECO: {"cor": Color("#e2384a"), "topo": Color("#b81a28"), "fundo": Color("#19141a"), "cartao": Color("#2c2229"), "texto": Color("#f8eeee"), "fraco": Color("#b5a0a6"), "barra": Color.WHITE, "etiqueta": Color("#e2384a"), "preco": Color.WHITE, "marca": Color("#ffc933")},
+	Tela.BANCO: {"cor": Color("#1f4f98"), "topo": Color("#1f4f98"), "fundo": Color("#e6edf9"), "cartao": Color("#ffffff"), "texto": Color("#182338"), "fraco": Color("#64718a"), "barra": Color.WHITE},
 	Tela.METAS: {"cor": Color("#b8302a"), "fundo": Color("#b8302a"), "cartao": Color("#fdf0a6"), "texto": Color("#2c2a44"), "fraco": Color("#6f6a5c"), "barra": Color("#ffffff")},
-	Tela.OBRAS: {"cor": Color("#ffffff"), "fundo": Color("#1c4c8c"), "cartao": Color("#28609f"), "texto": Color("#ffffff"), "fraco": Color("#a9c6e8"), "barra": Color("#ffffff"), "etiqueta": Color("#ffd84f"), "preco": Color("#1c2c46"), "marca": Color("#ffffff")},
-	Tela.AJUDA: {"cor": Color("#3d4658"), "fundo": Color("#dfe4ec"), "cartao": Color("#ffffff"), "texto": Color("#232936"), "fraco": Color("#6b7487"), "barra": Color("#232936")},
+	Tela.OBRAS: {"cor": Color("#ffffff"), "topo": Color("#123561"), "fundo": Color("#1c4c8c"), "cartao": Color("#28609f"), "texto": Color("#ffffff"), "fraco": Color("#a9c6e8"), "barra": Color("#ffffff"), "etiqueta": Color("#ffd84f"), "preco": Color("#1c2c46"), "marca": Color("#ffffff")},
+	Tela.AJUDA: {"cor": Color("#3d4658"), "topo": Color("#3d4658"), "fundo": Color("#dfe4ec"), "cartao": Color("#ffffff"), "texto": Color("#232936"), "fraco": Color("#6b7487"), "barra": Color.WHITE},
 }
+const COR_DO_CARTAO := Color(0.05, 0.07, 0.13, 0.55)
 const COR_SUJO := Color("#c98cf0")
 const COR_BOTAO_BOM := Color("#1f8a47")
 const COR_BOTAO_RUIM := Color("#b8372b")
 const SECOES := {
 	Tela.FEIRAO: [["Comida", "comida"], ["Cozinha", "cozinha"], ["Coisas", "coisa"]],
 	Tela.BECO: [["Corres", "corres"], ["Sementes", "semente"], ["Esquemas", "ilegal"], ["Armas", "arma"]],
-	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", "sujo"], ["Espaço", "espaco"], ["Equipe", "equipe"]],
+	Tela.OBRAS: [["Pizzaria", ""], ["Bunker", ""], ["Espaço", "espaco"], ["Equipe", "equipe"]],
 }
 const OPCOES_DO_CORRE: Array[String] = ["Fechar o corre", "Deixar passar"]
 ## Dia, hora, quem mandou, o texto e o que dá para responder: resposta, o que a pessoa
 ## diz de volta e quanto isso muda a suspeita. Em ordem de chegada.
 const MENSAGENS := [
-	[1, 9.3, "Mãe", "Bom dia meu amor! Já comeu? Deixei marmita na tua geladeira",
-		[["Comi sim, mãe!", "Que orgulho! Agora come mais um pouquinho", 0], ["Tô sem tempo, mãe.", "Sem tempo pra comer? Ah tá. Tá bom. TÁ BOM.", 0]]],
-	[1, 15.0, "Seu Oswaldo", "Ó, segunda que vem vence o aluguel: R$ 450. E toda vez que vence, sobe mais R$ 100. Já tô avisando pra não ter chororô.",
+	[1, 9.3, "Mãe", "Bom dia meu amor! Já comeu? Abri tua geladeira ontem e só tinha leite vencido, menino",
+		[["Comi sim, mãe!", "Comeu o quê, o leite? Compra comida, pelo amor de Deus", 0], ["Tô sem tempo, mãe.", "Sem tempo pra comer? Ah tá. Tá bom. TÁ BOM.", 0]]],
+	[1, 15.0, "Seu Oswaldo", "Ó, segunda que vem vence o aluguel: R$ 500. E toda vez que vence, sobe mais R$ 120. Já tô avisando pra não ter chororô.",
 		[["Pode deixar, seu Oswaldo.", "Palavra de pizzaiolo, hein.", 0], ["Aceita em pizza?", "Só se for de calabresa. Tô zoando, quero é dinheiro.", 0]]],
 	[2, 11.0, "Dona Cida", "Vizinho do céu, que cheiro é esse aí nos teus fundos? É orégano?",
 		[["É orégano da pizza, ué!", "Ah bom! Guarda uma fatia pra mim então", -4], ["A senhora tá sonhando.", "Sonhando o quê! Tô de olho, viu?", 4]]],
@@ -75,34 +77,36 @@ const MENSAGENS := [
 	[6, 15.0, "Seu Oswaldo", "Tão falando por aí que a pizzaria tá bombando...",
 		[["Que nada, tá fraco demais...", "Aham, sei. E essa fila na porta é o quê?", 0], ["Vamos conversar.", "Passa aqui então. Com uma pizza na mão.", 0]]],
 ]
-## As do Zé acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
+## As do Paulinho acompanham o que ele já fez: o contador do Estado, até quanto, o texto e as
 ## respostas.
 const MENSAGENS_DO_ZE := [
-	["especial", 5, "Coé, sobrou dinheiro sujo aí? O seu Manoel do mercadinho, do lado da delegacia, vende sem nota. É mais caro, mas o coroa não pergunta nada.",
-		[["Do lado da delegacia?!", "Melhor esconderijo que tem, pô. Kkkk", 0], ["Boa dica.", "Só dou papo bom, tu tá ligado.", 0]]],
-	["especial", 11, "Tá quebrado, né? No app Obras tem a aba Equipe. O Tonho, meu primo, cuida das planta pra tu. O pagamento dele é no dinheiro sujo.",
+	["especial", 5, "Papo reto: comigo agora é só dinheiro limpo, tá ligado? Nota suja dá B.O. Passa na máquina do bunker antes de vir comprar.",
+		[["Até tu, Paulinho?!", "Negócio é negócio, cria. Kkkk", 0], ["Fechou.", "É isso. Limpinho e cheiroso.", 0]]],
+	["especial", 11, "Tá quebrado, né? No app Obras tem a aba Equipe. O Tonho, meu primo, cuida das planta pra tu. O salário dele é no dinheiro sujo.",
 		[["O cara é de confiança?", "É primo, né... então mais ou menos kkkk", 0], ["Vou ver.", "Só não vacila: cozinheiro e garçonete não sabem do bunker, hein? Fundos fechados!", 0]]],
 	["colher", 2, "Aí, colheita braba! Só fica ligado em praga: trava a planta e passa pras outra. Mete o chinelo que resolve.",
 		[["Chinelo?!", "Minha coroa resolvia tudo no chinelo.", 0], ["Anotado.", "Tem um no teu baú, que eu já dei uma olhada kkkk", 0]]],
 	["especial", 6, "Se liga na Dona Cida: a véia é gente boa, mas filma tudo. Fecha os fundos e leva um docinho pra ela de vez em quando.",
 		[["Qual doce?", "Pudim, pô. Sempre pudim.", 0], ["Ela me adora.", "Me amava também. Até me ver correndo dos cana.", 0]]],
 	["especial", 1, "Primeira venda, moleque! Agora atividade com os cana: nada de ficar de bobeira na rua com pacote na mochila.",
-		[["Pode deixar.", "É isso. Fica na atividade.", 0], ["E se me pararem?", "Mete o pé pra casa ou pra pizzaria. Lá eles não entram à toa.", 0]]],
-	["especial", 3, "Papo reto: de noite tão metendo a mão em quem anda com pacote. Pega um taco de bete no meu app, em Armas.",
+		[["Pode deixar.", "É isso. Fica na atividade.", 0], ["E se me pararem?", "Aí já era, não corre. Desenrola na conversa. Melhor é passar longe deles.", 0]]],
+	["especial", 3, "Papo reto: de noite tão metendo a mão em quem anda com pacote. Pega um taco de beisebol no meu app, em Armas.",
 		[["E como eu uso?", "O cara colou em tu, aperta o número do espaço da mochila. Tchau e bença.", 0], ["Sei me virar.", "Todo mundo fala isso. Aí perde o tênis.", 0]]],
 	["especial", 2, "Tenho umas semente muito mais braba, mas só passo pra quem tem respeito. Vende, entrega e teu nome vai subindo.",
 		[["Como eu ganho respeito?", "Encomenda na hora certa. É o que mais conta na rua.", 0], ["Deixa comigo.", "Assim que eu gosto, cria.", 0]]],
 	["especial", 4, "Visão de amigo: mete um cadeado na porta dos fundos. E deixa sempre uns duzentos do sujo separado pros cana.",
 		[["Valeu pelo toque.", "Tmj. Agora apaga essa conversa, doido.", 0], ["E se ele não aceitar?", "Todo mundo aceita, pô. Uns só fazem charme.", 0]]],
 	["encomenda", 2, "Vai rodar com pacote na rua? Joga uma caixa de pizza na mochila. Quem é que desconfia de entregador?",
-		[["Genial.", "Eu sei, eu sei. Sou brabo.", 0], ["E se me pararem?", "Mete o pé. Ou fala que é orégano, sei lá.", 0]]],
+		[["Genial.", "Eu sei, eu sei. Sou brabo.", 0], ["E se me pararem?", "Fala que é orégano, sei lá. Correr não dá.", 0]]],
 	["lavar", 2, "Não vai com muita sede na lavagem, não. Quanto mais pizza tu vender, mais dá pra lavar sem ninguém crescer o olho.",
 		[["Botar na máquina ainda me assusta.", "Relaxa, sai até cheirosinho.", 0], ["E se eu lavar demais?", "Aí o caixa não explica, os cana brota e babou.", 0]]],
+	["encomenda", 2, "Visão: na delegacia tem uma caixa com as provas contra tu. Pega um kit some-provas comigo, espera a delegada ir tomar café e dá um sumiço. Se ela te ver, é flagrante.",
+		[["Como eu sei que ela saiu?", "Ela avisa em voz alta, pô. Educada, a mulher.", 0], ["Tu é maluco.", "Maluco e solto, cria. Kkkk", 0]]],
 	["encomenda", 3, "Atividade, hein: tem cana à paisana fazendo pedido na rua. Repara no papo do cara. Falou bonito demais, some.",
 		[["Como eu vou saber?", "Pergunta quem mandou ele. Cana não sabe mentir, só sabe multar.", 0], ["E se eu já tiver mostrado?", "Aí é correr ou rodar, cria.", 0]]],
 ]
 const AJUDA := [
-	["WASD", "Andar e escolher"], ["E", "Usar, abrir e comer"], ["Q", "Levar, trocar de aba"], ["1 a 6", "Usar item da mochila"],
+	["WASD", "Andar e escolher"], ["E", "Usar, abrir, subir na bicicleta"], ["Q", "Levar, trocar de aba"], ["1 a 6", "Usar item da mochila"],
 	["C", "Celular"], ["H", "Esconder as dicas"], ["P", "Pular o tutorial"], ["F11", "Tela cheia"], ["Esc", "Voltar, pausa e salvar"],
 ]
 
@@ -119,7 +123,7 @@ var _tela := Tela.INICIO
 var _secao := 0
 ## Nas lojas, em fileiras; nas conversas e no banco, em linhas.
 var _rolagem := 0
-## Quantas de MENSAGENS já foram para a fila, e quais das do Zé.
+## Quantas de MENSAGENS já foram para a fila, e quais das do Paulinho.
 var _recebidas := 0
 var _do_ze: Array[int] = []
 ## As que esperam a vez de chegar: de, texto e opcoes.
@@ -172,7 +176,7 @@ func _juntar_mensagens() -> void:
 		var m: Array = MENSAGENS_DO_ZE[i]
 		if i not in _do_ze and Estado.contadores.get(m[0], 0) >= m[1]:
 			_do_ze.append(i)
-			mandar("Zé do Beco", m[2], m[3])
+			mandar("Paulinho 24 Horas", m[2], m[3])
 
 
 ## Alguém escreveu. Chega na vez dela.
@@ -301,7 +305,7 @@ func _e_loja() -> bool:
 	return SECOES.has(_tela)
 
 
-## A aba das encomendas do Zé, que não é uma loja.
+## A aba das encomendas do Paulinho, que não é uma loja.
 func _nos_corres() -> bool:
 	return _tela == Tela.BECO and _secao == 0
 
@@ -329,25 +333,21 @@ func _oferta_de_item(item: String) -> Dictionary:
 		nota = "vem %d" % dados.porcoes
 	elif dados.tipo == "semente":
 		nota = "%s min, pacote %s" % [Obras.curto(Canteiro.tempo_de(item) / 60.0), Estado.em_reais(Estado.preco_do_pacote(Itens.LISTA[dados.folha].pacote))]
-	return {"id": item, "nome": dados.nome, "texto": dados.texto, "preco": dados.preco, "sujo": _tela == Tela.BECO, "nota": nota,
+	return {"id": item, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Estado.ja_tem(item) else dados.preco, "nota": nota, "fim": "Já tem",
 		"trava": "" if Estado.liberado(item) else "Só para %s" % Estado.NIVEIS[dados.respeito][1],
-		"tem": "tem %d" % tem if tem else "", "folha": icones, "regiao": Itens.regiao(item)}
+		"tem": "vem %d" % Estado.a_caminho(item) if Estado.a_caminho(item) else "tem %d" % tem if tem else "", "folha": icones, "regiao": Itens.regiao(item)}
 
 
 func _oferta_de_obra(obra: String) -> Dictionary:
 	var dados: Dictionary = Obras.LISTA[obra]
 	var antes := Obras.falta_antes(obra)
-	return {"id": obra, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Obras.no_maximo(obra) else Obras.preco(obra), "sujo": dados.has("sujo"),
+	return {"id": obra, "nome": dados.nome, "texto": dados.texto, "preco": -1 if Obras.no_maximo(obra) else Obras.preco(obra),
 		"trava": "Antes, faça: %s" % antes if antes else "", "nota": Obras.efeito(obra), "tem": "nível %d" % Obras.nivel(obra) if Obras.nivel(obra) and not dados.has("equipe") else "",
 		"fim": "Contratado" if dados.has("equipe") else "Pronta" if dados.get("maximo") == 1 else "Nível máximo", "folha": desenhos_das_obras, "regiao": Obras.regiao(obra)}
 
 
-static func _no_bolso(sujo: bool) -> int:
-	return Estado.dinheiro_sujo if sujo else Estado.dinheiro_limpo
-
-
 static func _da_para_pagar(oferta: Dictionary) -> bool:
-	return oferta.preco >= 0 and not oferta.trava and oferta.preco <= _no_bolso(oferta.sujo)
+	return oferta.preco >= 0 and not oferta.trava and oferta.preco <= Estado.dinheiro_limpo
 
 
 func _fileiras_visiveis() -> int:
@@ -357,9 +357,9 @@ func _fileiras_visiveis() -> int:
 func _mover(x: int, y: int) -> void:
 	match _tela:
 		Tela.INICIO:
-			var novo := Vector2i(escolhido % COLUNAS + x, escolhido / COLUNAS + y)
-			if novo.x >= 0 and novo.x < COLUNAS and novo.y >= 0 and novo.y * COLUNAS < APPS.size():
-				_escolher(mini(novo.y * COLUNAS + novo.x, APPS.size() - 1))
+			var novo := Vector2i(escolhido % COLUNAS_DO_INICIO + x, escolhido / COLUNAS_DO_INICIO + y)
+			if novo.x >= 0 and novo.x < COLUNAS_DO_INICIO and novo.y >= 0 and novo.y * COLUNAS_DO_INICIO < APPS.size():
+				_escolher(mini(novo.y * COLUNAS_DO_INICIO + novo.x, APPS.size() - 1))
 		Tela.FEIRAO, Tela.BECO, Tela.OBRAS:
 			_andar_na_loja(x, y)
 		Tela.MENSAGENS:
@@ -471,50 +471,41 @@ func _investir(oferta: Dictionary) -> void:
 		recado = oferta.fim + "!"
 	elif Obras.falta_antes(oferta.id):
 		recado = "Antes, faça: %s" % Obras.falta_antes(oferta.id)
-	elif oferta.preco > (Estado.dinheiro_sujo if oferta.sujo else Estado.dinheiro_limpo):
-		recado = "Falta dinheiro " + ("sujo!" if oferta.sujo else "limpo!")
+	elif oferta.preco > Estado.dinheiro_limpo:
+		recado = "Falta dinheiro limpo!"
 	else:
 		_deu_certo = Obras.melhorar(oferta.id)
 		recado = "Contratado! Já vem aí." if Obras.LISTA[oferta.id].has("equipe") else "Obra pronta! Nível %d" % Obras.nivel(oferta.id)
 
 
 func _comprar(item: String) -> void:
-	var sujo := _tela == Tela.BECO
+	var do_ze := _tela == Tela.BECO
 	var preco: int = Itens.LISTA[item].preco
 	_deu_certo = false
 	if not Estado.liberado(item):
-		recado = "O Zé só vende pra quem tem respeito."
+		recado = "O Paulinho só vende pra quem tem respeito."
 		return
-	if preco > _no_bolso(sujo):
-		recado = "Falta dinheiro " + ("sujo!" if sujo else "limpo!")
+	if Estado.ja_tem(item):
+		recado = "Você já tem um. Use primeiro!"
 		return
-	var onde := Estado.destino(item)
+	if preco > Estado.dinheiro_limpo:
+		recado = "Falta dinheiro limpo!"
+		return
 	var quantos: int = Itens.LISTA[item].get("porcoes", 1)
-	# Com o baú cheio, o entregador põe na mochila. O que é do Zé, não: a polícia pode ver
-	if is_same(onde, Estado.bau) and not sujo and Estado.quantos_cabem(item, onde) < quantos:
-		onde = Estado.mochila
-	if Estado.quantos_cabem(item, onde) < quantos:
-		recado = _onde_lotou(onde)
+	if quantos > 1 and Estado.quantos_cabem(item, Estado.despensa) - Estado.a_caminho(item) < quantos:
+		recado = "A despensa está cheia!"
 		return
-	Estado.pagar(preco, sujo, Itens.LISTA[item].nome)
-	for i in quantos:
-		Estado.guardar(item, onde)
+	Estado.pagar(preco, false, "Material de jardinagem" if do_ze else Itens.LISTA[item].nome)
 	_deu_certo = true
-	if is_same(onde, Estado.bau):
-		recado = "Chegou no baú de casa!"
-	elif is_same(onde, Estado.mochila):
-		recado = "Baú cheio: foi para a mochila!"
-	else:
-		recado = "Chegou na despensa!" if is_same(onde, Estado.despensa) else "Chegou no bunker!"
+	# Nada chega na hora: o Feirão manda de caminhão, e o Paulinho entrega na esquina
+	var quando := Relogio.minutos + Parceiro.DEMORA if do_ze else Caminhao.previsao()
+	Estado.encomendar(item, quantos, "ze" if do_ze else "feirao", quando)
+	recado = ("Pega comigo na esquina, às %s." if do_ze else "O caminhão chega às %s!") % _as_horas(quando)
 
 
-## Por que a compra não coube, com o nome do lugar cheio.
-static func _onde_lotou(onde: Array[Dictionary]) -> String:
-	if is_same(onde, Estado.despensa):
-		return "A despensa está cheia!"
-	if is_same(onde, Estado.sementes):
-		return "O baú de sementes está cheio!"
-	return "O baú e a mochila estão cheios!" if is_same(onde, Estado.mochila) else "O baú de casa está cheio!"
+static func _as_horas(quando: float) -> String:
+	var minutos := int(quando) % Relogio.MINUTOS_DO_DIA
+	return "%02d:%02d" % [minutos / 60, minutos % 60]
 
 
 # --- onde fica cada coisa ---
@@ -533,11 +524,11 @@ func _conteudo() -> Rect2:
 
 
 func _app(i: int) -> Rect2:
-	return Rect2(_conteudo().position + Vector2(14 + i % COLUNAS * 96, 172 + i / COLUNAS * 80), Vector2(88, 76))
+	return Rect2(_conteudo().position + Vector2(10 + i % COLUNAS_DO_INICIO * 72.5, 190 + i / COLUNAS_DO_INICIO * 80), Vector2(70, 76))
 
 
 func _icone_do_app(i: int) -> Rect2:
-	return Rect2(_app(i).position + Vector2(20, 4), Vector2(48, 48))
+	return Rect2(_app(i).position + Vector2(11, 6), Vector2(48, 48))
 
 
 ## O quadro de um produto.
@@ -666,6 +657,8 @@ func _draw() -> void:
 func _desenhar_fundo() -> void:
 	var tudo := _tela_toda()
 	_redondo(tudo, TEMAS[_tela].fundo, 18)
+	if TEMAS[_tela].has("topo"):
+		_faixa_do_topo(tudo, TEMAS[_tela].topo)
 	# Longe das pontas, para não sair dos cantos redondos
 	var meio := tudo.grow_individual(0, -20, 0, -20)
 	match _tela:
@@ -682,6 +675,19 @@ func _desenhar_fundo() -> void:
 				draw_rect(Rect2(meio.position.x, meio.position.y + i * 14, meio.size.x, 1), Color(1, 1, 1, 0.13 if i % 4 == 0 else 0.05))
 			for i in range(1, int(meio.size.x / 14) + 1):
 				draw_rect(Rect2(meio.position.x + i * 14, meio.position.y, 1, meio.size.y), Color(1, 1, 1, 0.13 if i % 4 == 0 else 0.05))
+
+
+## A faixa colorida atrás da hora e do título.
+func _faixa_do_topo(tudo: Rect2, cor: Color) -> void:
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = cor
+	estilo.corner_radius_top_left = 18
+	estilo.corner_radius_top_right = 18
+	draw_style_box(estilo, Rect2(tudo.position, Vector2(tudo.size.x, _alto_do_topo())))
+
+
+func _alto_do_topo() -> float:
+	return BARRA + TITULO - 6.0
 
 
 ## Hora, câmera, sinal e bateria, e o risco embaixo.
@@ -708,13 +714,12 @@ func _desenhar_inicio() -> void:
 	var ceu := 0 if hora >= 6.0 and hora < 16.5 else 1 if hora >= 16.5 and hora < 19.0 or hora >= 5.0 and hora < 6.0 else 2
 	draw_texture_rect_region(papel, tudo, Rect2(ceu * 124, 0, 124, 230))
 	var area := _conteudo()
-	for sombra: Array in [[Vector2(1.5, 2), Color(0, 0, 0, 0.4)], [Vector2.ZERO, Color.WHITE]]:
-		_forte(Relogio.texto(), area.position + Vector2(14, 44) + sombra[0], 150, 42, sombra[1])
-		_forte(Relogio.dia_da_semana(), area.position + Vector2(0, 26) + sombra[0], area.size.x - 16, 15, sombra[1], HORIZONTAL_ALIGNMENT_RIGHT)
-		_letra("dia %d, %s" % [Relogio.dia(), Relogio.periodo()], area.position + Vector2(0, 43) + sombra[0], area.size.x - 16, 12, sombra[1], HORIZONTAL_ALIGNMENT_RIGHT)
+	_forte(Relogio.texto(), area.position + Vector2(0, 40), area.size.x, 42, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_letra("%s, dia %d, %s" % [Relogio.dia_da_semana(), Relogio.dia(), Relogio.periodo().to_lower()], area.position + Vector2(0, 58), area.size.x, 13, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 
 	_desenhar_resumo(area)
-	_desenhar_novidade(Rect2(area.position + Vector2(10, 120), Vector2(area.size.x - 20, 44)))
+	_desenhar_novidade(Rect2(area.position + Vector2(10, 134), Vector2(area.size.x - 20, 44)))
+	_desenhar_agenda(Rect2(area.position + Vector2(10, 352), Vector2(area.size.x - 20, 52)))
 
 	var marcado: int = escolhido if _tela == Tela.INICIO else APP_DA_TELA[_tela]
 	for i in APPS.size():
@@ -722,14 +727,14 @@ func _desenhar_inicio() -> void:
 		var icone := _icone_do_app(i)
 		var trancado := i == DO_ZE and not Estado.no_esquema
 		if i == marcado:
-			_redondo(app, Color(0.05, 0.06, 0.1, 0.62), 12)
+			_redondo(app, Color(0.05, 0.06, 0.1, 0.45), 12)
 			_redondo(icone.grow(3), COR_ESCOLHIDO, 15)
 		if i == DA_LANTERNA and jogador.lanterna_acesa():
 			_redondo(icone.grow(5), Color(1.0, 0.9, 0.4, 0.7), 17)
 		draw_texture_rect_region(apps, icone, Rect2(i * 24, 0, 24, 24), Color(0.25, 0.25, 0.3) if trancado else Color.WHITE)
 		if trancado:
 			_forte("?", icone.position + Vector2(0, 35), 48, 30, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
-		_escrever("Desconhecido" if trancado else APPS[i], app.position + Vector2(-4, 68), app.size.x + 8, 12, COR_ESCOLHIDO if i == marcado else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		_forte("???" if trancado else APPS[i].get_slice(" ", 0), app.position + Vector2(-2, 69), app.size.x + 4, 11, COR_ESCOLHIDO if i == marcado else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	if nao_lidas() > 0:
 		_contador(nao_lidas(), _icone_do_app(0).position + Vector2(47, 2))
 	if Encomendas.tem() and not Encomendas.fechada():
@@ -739,18 +744,18 @@ func _desenhar_inicio() -> void:
 
 ## Os dois cartões do início: quanto ele tem e quando vence o aluguel.
 func _desenhar_resumo(area: Rect2) -> void:
-	var fundo := Color(0.05, 0.06, 0.1, 0.72)
-	var caixa := Rect2(area.position + Vector2(10, 58), Vector2(150, 56))
+	var fundo := COR_DO_CARTAO
+	var caixa := Rect2(area.position + Vector2(10, 70), Vector2(150, 56))
 	_redondo(caixa, fundo, 10)
-	_letra("No caixa", caixa.position + Vector2(10, 22), 60, 11, Color(1, 1, 1, 0.75))
+	_letra("Limpo", caixa.position + Vector2(10, 22), 60, 11, Color(1, 1, 1, 0.75))
 	_forte(Estado.em_reais(Estado.dinheiro_limpo), caixa.position + Vector2(0, 23), caixa.size.x - 10, 14, COR_BOM, HORIZONTAL_ALIGNMENT_RIGHT)
-	_letra("Por fora", caixa.position + Vector2(10, 44), 60, 11, Color(1, 1, 1, 0.75))
+	_letra("Sujo", caixa.position + Vector2(10, 44), 60, 11, Color(1, 1, 1, 0.75))
 	_forte(Estado.em_reais(Estado.dinheiro_sujo), caixa.position + Vector2(0, 45), caixa.size.x - 10, 14, COR_SUJO, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	var casa := Rect2(caixa.end.x + 8, caixa.position.y, area.size.x - 178, 56)
 	var devendo := Estado.divida > 0
 	_redondo(casa, Color("#8f241c") if devendo else fundo, 10)
-	_letra("Deve ao Oswaldo" if devendo else "Aluguel", casa.position + Vector2(10, 17), 120, 11, Color(1, 1, 1, 0.8))
+	_letra("Dívida" if devendo else "Aluguel", casa.position + Vector2(10, 17), 120, 11, Color(1, 1, 1, 0.8))
 	_forte(Estado.em_reais(Estado.divida if devendo else Historia.aluguel()), casa.position + Vector2(10, 34), 120, 15, Color.WHITE)
 	_letra(_quando_vence(), casa.position + Vector2(10, 48), 120, 11, COR_ESCOLHIDO)
 
@@ -758,6 +763,39 @@ func _desenhar_resumo(area: Rect2) -> void:
 static func _quando_vence() -> String:
 	var dias := Historia.dia_do_aluguel() - Relogio.dia()
 	return "vence amanhã" if dias == 1 else "vence em %d dias" % dias
+
+
+## Embaixo dos aplicativos: a casa está aberta? E o próximo compromisso.
+func _desenhar_agenda(caixa: Rect2) -> void:
+	_redondo(caixa, COR_DO_CARTAO, 10)
+	var linhas := [_da_pizzaria(), _compromisso()]
+	for i in linhas.size():
+		var y := caixa.position.y + 21 + i * 21
+		draw_circle(Vector2(caixa.position.x + 14, y - 4), 4.0, linhas[i][2])
+		_letra(linhas[i][0], Vector2(caixa.position.x + 26, y), 160, 12, Color.WHITE)
+		_letra(linhas[i][1], Vector2(caixa.position.x, y), caixa.size.x - 10, 12, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## O que é, quando, e a cor da bolinha.
+func _da_pizzaria() -> Array:
+	var casa := metas.pizzaria if metas else null
+	if casa and casa.interditada():
+		return ["Pizzaria lacrada", "espere liberar", COR_ILEGAL]
+	if casa and casa.aberta:
+		return ["Pizzaria aberta", "até as %dh" % Pizzaria.FECHA, COR_BOM]
+	if casa and casa.atrasada() and Pizzaria.no_horario():
+		return ["Pizzaria fechada!", "era às %dh" % Pizzaria.ABRE, COR_ILEGAL]
+	return ["Pizzaria fechada", "abre das %dh às %dh" % [Pizzaria.ABRE, Pizzaria.FECHA], Color(1, 1, 1, 0.5)]
+
+
+func _compromisso() -> Array:
+	if Estado.carga:
+		return ["%s do Paulinho" % Carga.nome().capitalize(), "agora, até as %s" % Carga.vai_embora() if metas and metas.carga and metas.carga.encostado() else "vem às 18h", COR_ESCOLHIDO]
+	if Encomendas.fechada():
+		return ["Levar %s" % Encomendas.o_que(), Encomendas.prazo(), COR_ESCOLHIDO]
+	if Entregas.tem():
+		return ["Entregar uma pizza", Entregas.prazo(), COR_ESCOLHIDO]
+	return ["Nada marcado", "", Color(1, 1, 1, 0.5)]
 
 
 ## A última mensagem que ele não leu. Sem nenhuma, a meta de agora.
@@ -804,9 +842,8 @@ func _seta_de_voltar(cor: Color) -> void:
 
 
 func _titulo(texto: String) -> void:
-	var cor: Color = Color.WHITE if _tela == Tela.METAS else TEMAS[_tela].cor
-	_seta_de_voltar(cor)
-	_forte(texto, _conteudo().position + Vector2(30, 28), 200, 20, cor)
+	_seta_de_voltar(Color.WHITE)
+	_forte(texto, _conteudo().position + Vector2(30, 26), 200, 20, Color.WHITE)
 
 
 # --- Zipzop ---
@@ -851,10 +888,10 @@ func _desenhar_conversa() -> void:
 	# Estampa de fatias bem clarinhas no fundo
 	for i in 42:
 		_item("pizza", Rect2(area.position + Vector2(14 + i % 6 * 48 + i / 6 % 2 * 20, TITULO + 16 + i / 6 * 54), Vector2(24, 24)), Color(0.2, 0.4, 0.3, 0.09))
-	_seta_de_voltar(tema.cor)
-	_foto(_aberta, Rect2(area.position + Vector2(30, 5), Vector2(32, 32)))
-	_forte(_aberta, area.position + Vector2(70, 20), 200, 15, tema.texto)
-	_letra("digitando..." if _esta_digitando(_aberta) else "online", area.position + Vector2(70, 34), 200, 11, tema.cor)
+	_seta_de_voltar(Color.WHITE)
+	_foto(_aberta, Rect2(area.position + Vector2(30, 1), Vector2(32, 32)))
+	_forte(_aberta, area.position + Vector2(70, 15), 200, 15, Color.WHITE)
+	_letra("digitando..." if _esta_digitando(_aberta) else "online", area.position + Vector2(70, 29), 200, 11, Color(1, 1, 1, 0.8))
 
 	var opcoes: Array = c.opcoes
 	var y := area.end.y - 8.0
@@ -896,16 +933,15 @@ func _desenhar_conversa() -> void:
 			y -= 22.0
 
 
-# --- Feirão, Zé do Beco e Obras ---
+# --- Feirão, Paulinho 24 Horas e Obras ---
 
 func _desenhar_loja() -> void:
 	var area := _conteudo()
 	var ofertas := _ofertas()
-	var sujo: bool = ofertas[escolhido].sujo if ofertas else true
 	var tema: Dictionary = TEMAS[_tela]
 	_titulo(APPS[APP_DA_TELA[_tela]])
-	_letra("por fora" if sujo else "no caixa", area.position + Vector2(0, 15), area.size.x - 14, 11, tema.fraco, HORIZONTAL_ALIGNMENT_RIGHT)
-	_forte(Estado.em_reais(_no_bolso(sujo)), area.position + Vector2(0, 31), area.size.x - 14, 15, COR_SUJO if sujo else tema.texto, HORIZONTAL_ALIGNMENT_RIGHT)
+	_letra("dinheiro limpo", area.position + Vector2(0, 13), area.size.x - 14, 10, Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
+	_forte(Estado.em_reais(Estado.dinheiro_limpo), area.position + Vector2(0, 30), area.size.x - 14, 15, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
 	for s in SECOES[_tela].size():
 		var aba := _aba(s)
 		if s == _secao:
@@ -955,8 +991,8 @@ func _etiqueta(oferta: Dictionary, onde: Rect2, tema: Dictionary) -> void:
 	if oferta.preco < 0 or oferta.trava:
 		_forte("Trancado" if oferta.trava else oferta.fim, onde.position + Vector2(-6, 16), onde.size.x + 12, 11, tema.fraco, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var fundo: Color = COR_SUJO if oferta.sujo else tema.etiqueta
-	var letra: Color = Color("#1a1424") if oferta.sujo else tema.preco
+	var fundo: Color = tema.etiqueta
+	var letra: Color = tema.preco
 	if not _da_para_pagar(oferta):
 		fundo = fundo.lerp(tema.cartao, 0.55)
 		letra = Color(letra, 0.8)
@@ -994,7 +1030,7 @@ func _desenhar_missao(ficha: Rect2, tema: Dictionary) -> void:
 	var icone: String = missao.get("icone", "pacote")
 	_item(icone if Itens.LISTA.has(icone) else "pacote", Rect2(ficha.position + Vector2((ficha.size.x - 64) / 2.0, 22), Vector2(64, 64)), Color.WHITE if missao else Color(1, 1, 1, 0.4))
 	_forte("Missão: " + missao.nome if missao else "Nenhum corre agora", ficha.position + Vector2(0, 112), ficha.size.x, 15, tema.marca if missao else tema.texto, HORIZONTAL_ALIGNMENT_CENTER)
-	Texto.varias_linhas(self, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Zé avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
+	Texto.varias_linhas(self, ficha.position + Vector2(16, 134), Missoes.dica() if missao else "O Paulinho avisa no Zipzop quando aparecer um.", HORIZONTAL_ALIGNMENT_CENTER, ficha.size.x - 32, 12, 4, tema.texto if missao else tema.fraco)
 	if Estado.rival <= 0.0:
 		return
 	var barra := Rect2(ficha.position + Vector2(16, 232), Vector2(ficha.size.x - 32, 10))
@@ -1072,7 +1108,7 @@ func _desenhar_banco() -> void:
 	var casa := Rect2(colchao.end.x + 8, colchao.position.y, area.size.x - 168, 58)
 	var devendo := Estado.divida > 0
 	_redondo(casa, Color("#8f241c") if devendo else tema.cor, 9)
-	_letra("Aluguel atrasado" if devendo else "Aluguel", casa.position + Vector2(10, 17), 126, 11, Color(1, 1, 1, 0.8))
+	_letra("Dívida" if devendo else "Aluguel", casa.position + Vector2(10, 17), 126, 11, Color(1, 1, 1, 0.8))
 	_forte(Estado.em_reais(Estado.divida if devendo else Historia.aluguel()), casa.position + Vector2(10, 34), 126, 15, Color.WHITE)
 	_letra("metade de cada pizza" if devendo else _quando_vence(), casa.position + Vector2(10, 50), 126, 11, COR_ESCOLHIDO)
 

@@ -138,14 +138,14 @@ func passar_a_noite(segundos: float) -> void:
 
 
 ## Quem perdeu tudo não fica travado: sem planta, sem nada para vender e sem dinheiro
-## para semente, o Zé deixa duas das baratas.
+## para semente, o Paulinho deixa duas das baratas.
 func _ajuda_do_ze() -> void:
 	if not Estado.no_esquema:
 		return
 	if canteiros().any(func(c: Canteiro) -> bool: return c.fase in [Canteiro.Fase.CRESCENDO, Canteiro.Fase.PRONTO]):
 		return
-	if Estado.dinheiro_sujo >= Itens.LISTA.semente.preco or Estado.tem_da_plantacao():
+	if maxi(Estado.dinheiro_limpo, Lavadora.limpo_de(Estado.dinheiro_sujo)) >= Itens.LISTA.semente.preco or Estado.tem_da_plantacao():
 		return
 	for i in 2:
 		Estado.guardar("semente", Estado.sementes)
-	avisou.emit("O Zé deixou 2 sementes no bunker, por conta da casa.", 6.0, "semente", "sujo")
+	avisou.emit("O Paulinho deixou 2 sementes no bunker, por conta da casa.", 6.0, "semente", "sujo")

@@ -75,6 +75,12 @@ const BEM_TRATADO := 0.5
 const MAL_TRATADO := -1.5
 const CLIENTE_PERDIDO := -5.0
 const LACRADA := -10.0
+## Por hora de porta fechada, no dia em que ele não abre na hora certa. A polícia estranha: o
+## negócio está sempre fechado, e o dono não passa aperto.
+const ATRASO_NA_FAMA := -2.5
+const ATRASO_NA_SUSPEITA := 6.0
+## Minutos de porta aberta para o dia contar como trabalhado.
+const DIA_TRABALHADO := 60.0
 ## Todo dia a fama esfria um pouco, até este ponto.
 const ESFRIA := -1.5
 const FAMA_QUE_FICA := 20.0
@@ -84,7 +90,7 @@ const POPULARIDADE_POR_CLIENTE := 25.0
 const RESPIRO := 20.0
 ## Com a casa famosa, o cliente espera menos pelo sossego: esta parte dele, no máximo.
 const PRESSA_DA_FAMA := 0.6
-## Segundos entre um sujeito de capuz e outro, enquanto houver pacote para vender. Os
+## Segundos entre um comprador e outro, enquanto houver pacote para vender. Os
 ## primeiros vêm logo, para ele aprender.
 const ESPERA_DO_COMPRADOR := Vector2(55.0, 95.0)
 const PRIMEIROS_COMPRADORES := 12.0
@@ -97,6 +103,7 @@ var pedidos: Array[String] = []
 var prontas: Array[String] = []
 var jogador: Jogador
 var policia: Policia
+var disjuntor: Disjuntor
 ## Onde mais pode ter pizza sendo feita, para acertar_pedidos().
 var fornos: Array[Forno] = []
 var equipe: Equipe
@@ -111,6 +118,8 @@ var _proximo_cliente := 0.0
 var _proximo_comprador := PRIMEIROS_COMPRADORES
 var _abri_sozinha := false
 var _silencio := 0.0
+## Quantos minutos a casa ficou aberta hoje.
+var _aberta_hoje := 0.0
 
 
 func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void:
@@ -124,6 +133,7 @@ func preparar(dono: Jogador, gente: Gente, frente: Porta, fundos: Porta) -> void
 
 
 func _esfriar() -> void:
+	_aberta_hoje = 0.0
 	if Estado.popularidade > FAMA_QUE_FICA:
 		Estado.agradar(ESFRIA)
 
@@ -192,14 +202,14 @@ func policiais() -> Array[Pessoa]:
 	return _gente.policiais()
 
 
-## Os tipos de pacote que ele tem para vender, na estante, na mochila ou no baú de casa.
+## Os tipos de pacote que ele tem para vender, na estante, na mochila ou nos baús.
 func pacotes_a_venda() -> Array:
 	return Itens.LISTA.keys().filter(func(item: String) -> bool:
 		return e_especial(item) and quantos_pacotes(item) > 0)
 
 
 func quantos_pacotes(item: String) -> int:
-	return Estado.quantos_tem(item, Estado.estante) + Estado.quantos_tem(item) + Estado.quantos_tem(item, Estado.bau)
+	return Estado.quantos_tem(item, Estado.estante) + Estado.quantos_tem(item) + Estado.quantos_tem(item, Estado.bau) + Estado.quantos_tem(item, Estado.bau_do_bunker)
 
 
 func tem_pacote() -> bool:
@@ -243,6 +253,18 @@ func _ao_mudar_hora(hora: int) -> void:
 		avisou.emit("São %dh: já dá para abrir a pizzaria!" % ABRE, 5.0, "pizza:mucarela", "bom")
 	elif hora == FECHA - 1 and aberta:
 		avisou.emit("Falta uma hora para fechar.", 4.0, "pizza:mucarela")
+	if hora > ABRE and hora <= FECHA and atrasada():
+		mudar_popularidade(ATRASO_NA_FAMA)
+		Estado.suspeitar(ATRASO_NA_SUSPEITA)
+		# De hora em hora cansa: avisa na primeira e, depois, de três em três
+		if (hora - ABRE) % 3 == 1:
+			avisou.emit("%dh, e a pizzaria não abriu!\nA fama cai, e a polícia estranha." % hora, 5.0, "pizza:mucarela", "ruim")
+
+
+## Era para estar aberta, e ele não abriu hoje. No primeiro dia, preso ou com a casa lacrada
+## não conta.
+func atrasada() -> bool:
+	return not aberta and _aberta_hoje < DIA_TRABALHADO and Relogio.hora() >= ABRE and Relogio.dia() > 1 and not interditada() and not Prisao.preso() and not policia.em_batida
 
 
 func interditada() -> bool:
@@ -312,9 +334,11 @@ func _physics_process(delta: float) -> void:
 		avisou.emit("A polícia liberou a pizzaria.", 4.0, "policia", "bom")
 	if aberta and not no_horario():
 		fechar("Deu %dh: fim de expediente." % FECHA)
+	if aberta:
+		_aberta_hoje += delta * Relogio.MINUTOS_POR_SEGUNDO
 	_esperar_comprador(delta)
 	_proximo_cliente -= delta
-	if aberta and _proximo_cliente <= 0.0 and _pode_chegar():
+	if aberta and _proximo_cliente <= 0.0 and _pode_chegar() and not sem_luz():
 		if para_atender() < movimento():
 			_proximo_cliente = espera_do_cliente()
 			if chamar_cliente():
@@ -325,11 +349,16 @@ func _physics_process(delta: float) -> void:
 	_vigiar(delta)
 
 
+## Caiu o disjuntor. Freguês novo não entra no escuro; comprador, sim.
+func sem_luz() -> bool:
+	return disjuntor != null and not disjuntor.ligado
+
+
 func _pode_chegar() -> bool:
 	return Relogio.calma <= Relogio.SOSSEGO * PRESSA_DA_FAMA * Estado.popularidade / Estado.MAXIMO
 
 
-## O sujeito de capuz tem o relógio dele, separado do dos clientes da pizza: com a casa
+## Quem vem pelo produto tem o relógio dele, separado do dos clientes da pizza: com a casa
 ## aberta e pacote para vender, ele sempre aparece.
 func _esperar_comprador(delta: float) -> void:
 	if not aberta or not Estado.no_esquema or not tem_pacote() or clientes().any(func(p: Pessoa) -> bool: return p.suspeito):
@@ -409,7 +438,7 @@ func guardar_crua() -> void:
 ## Um forno vazio, ou null.
 func forno_livre() -> Forno:
 	for f in fornos:
-		if f.ligado and f.sabor == "":
+		if f.ligado and f.sabor == "" and not f.quebrado():
 			return f
 	return null
 
@@ -445,20 +474,24 @@ func avisar_venda(valor: int, com_gorjeta: bool, ficou: String) -> void:
 	avisou.emit("+%s%s%s" % [Estado.em_reais(valor), " com gorjeta" if com_gorjeta else "", ficou], 5.0 if ficou else 3.0, "limpo", "bom")
 
 
+## Cada pizza explica um pouco mais do que ela mesma: tem a bebida, a gorjeta, o troco...
+const NO_CAIXA := 1.5
+
+
 ## Uma pizza a mais vendida, no balcão ou por telefone. Metade paga as dívidas: primeiro o
 ## aluguel atrasado, depois a multa da delegacia. Devolve o que contar disso para o jogador.
 func registrar_venda(sabor: String, preco: int) -> String:
 	var do_aluguel := _descontar_divida(preco / 2)
 	var da_multa := _descontar_multa(preco / 2 - do_aluguel)
 	# O que entra de verdade ajuda a explicar o que sai da máquina de lavar
-	Estado.espaco_no_caixa += roundi(preco * Obras.fator("contador"))
+	Estado.espaco_no_caixa += roundi(preco * NO_CAIXA * Obras.fator("contador"))
 	Estado.contar("pizza")
 	if sabor == "verde":
 		Estado.bisbilhotar(CHEIRO_DA_VERDE)
 	for novo: String in CARDAPIO:
 		if CARDAPIO[novo].get("libera", -1) == Estado.contadores.pizza:
 			avisou.emit("Sabor novo no cardápio: %s!%s" % [CARDAPIO[novo].nome, "\nOs ingredientes estão no Feirão, em Cozinha." if falta_para(novo) else ""], 6.0, "pizza:" + novo, "bom", CARDAPIO[novo].leva)
-	return ("\nSeu Oswaldo ficou com %s pelo aluguel." % Estado.em_reais(do_aluguel) if do_aluguel else "") + ("\nA delegacia ficou com %s da multa." % Estado.em_reais(da_multa) if da_multa else "")
+	return ("\n%s foram para a dívida." % Estado.em_reais(do_aluguel) if do_aluguel else "") + ("\nA delegacia ficou com %s da multa." % Estado.em_reais(da_multa) if da_multa else "")
 
 
 ## O morador guarda como foi tratado.
@@ -473,14 +506,14 @@ func _lembrar(cliente: Pessoa, quanto: int) -> void:
 			avisou.emit("%s é amigo da casa:\nnão conta nada do que vê nos fundos." % Falas.NOMES[quem], 5.0, "gente:%d" % quem, "bom")
 
 
-## Com aluguel atrasado, o seu Oswaldo fica com uma parte de cada pizza.
+## Aluguel atrasado e fiado do mercadinho: vai uma parte de cada pizza.
 func _descontar_divida(ate: int) -> int:
 	var parte := mini(Estado.divida, ate)
-	if parte <= 0 or not Estado.pagar(parte, false, "Aluguel atrasado"):
+	if parte <= 0 or not Estado.pagar(parte, false, "Dívida"):
 		return 0
 	Estado.divida -= parte
 	if Estado.divida == 0:
-		avisou.emit("Aluguel em dia de novo!", 4.0, "limpo", "bom")
+		avisou.emit("Dívida paga!", 4.0, "limpo", "bom")
 	return parte
 
 
@@ -498,6 +531,7 @@ func _descontar_multa(ate: int) -> int:
 func entregar_especial(cliente: Pessoa) -> void:
 	for i in cliente.quantos:
 		Estado.gastar(cliente.pedido)
+	Estado.vendeu_escondido(cliente.quantos)
 	if policial_no_salao():
 		Estado.suspeitar(POLICIAL_VE_A_ENTREGA)
 		avisou.emit("O policial viu a entrega!", 4.0, "policia", "ruim")

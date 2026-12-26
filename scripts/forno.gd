@@ -18,11 +18,15 @@ var sabor := ""
 var tempo := 0.0
 ## Foi o cozinheiro que pôs: é ele que tira.
 var do_cozinheiro := false
+var _marcado := false
 var _queimou := false
 
 
 func _physics_process(delta: float) -> void:
-	if sabor == "":
+	if quebrado() or _marcado:
+		_marcado = quebrado()
+		queue_redraw()
+	if sabor == "" or pizzaria.sem_luz():
 		return
 	var estava_pronta := pronta()
 	tempo += delta
@@ -64,11 +68,20 @@ func _e_sobra() -> bool:
 	return na_mao != "" and not pizzaria.alguem_espera(na_mao)
 
 
+## Só o primeiro gasta: o segundo forno quebra o galho.
+func quebrado() -> bool:
+	return name == &"Forno" and Defeitos.quebrado("forno")
+
+
 func disponivel() -> bool:
 	return ligado and dica() != ""
 
 
 func dica() -> String:
+	if quebrado():
+		return Defeitos.dica("forno")
+	if pizzaria.sem_luz() and (sabor or pizzaria.jogador.ingredientes) and not pronta():
+		return "Sem luz! Religue o disjuntor, lá fora"
 	if _e_sobra():
 		return "E: guardar a sobra"
 	if sabor == "":
@@ -88,14 +101,17 @@ func dica() -> String:
 
 
 func interagir() -> void:
-	if _e_sobra():
+	if quebrado():
+		Defeitos.consertar("forno")
+		queue_redraw()
+	elif _e_sobra():
 		pizzaria.jogador.carregando = ""
 		pizzaria.avisou.emit("Virou pizza de ontem." if Estado.guardar("pizza") else "Mochila cheia: foi para o lixo.", 3.0, "pizza")
 	elif sabor == "":
 		if pizzaria.jogador.ingredientes:
 			_por_a_da_mao()
 		elif pizzaria.pedidos and pizzaria.qual_da_para_fazer() < 0:
-			pizzaria.avisou.emit("Compre no celular: Feirão, em Cozinha.", 4.0, "caixa_pizza")
+			pizzaria.avisou.emit("Compre no mercadinho,\nou no Feirão, pelo celular.", 4.0, "caixa_pizza")
 	elif queimada():
 		jogar_fora()
 		_por_a_da_mao()
@@ -123,6 +139,8 @@ func tirar() -> String:
 	sabor = ""
 	Som.tocar_perto("forno_poe", global_position)
 	_limpar_tempo()
+	if name == &"Forno":
+		Defeitos.usar("forno")
 	return saiu
 
 
@@ -143,6 +161,8 @@ func _limpar_tempo() -> void:
 
 ## Barra em cima do forno: laranja assando, verde pronta, vermelha quase queimando.
 func _draw() -> void:
+	if quebrado():
+		Defeitos.desenhar(self, Vector2(0, -52))
 	if sabor == "":
 		return
 	var quadro: int = Pizzaria.QUADRO_QUEIMADA if queimada() else Pizzaria.CARDAPIO[sabor].quadro

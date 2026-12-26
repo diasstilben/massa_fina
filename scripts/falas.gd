@@ -4,12 +4,15 @@ class_name Falas
 ## Cada conversa tem a fala da pessoa, depois a resposta simpática com a reação dela, e
 ## por último a grosseira com a reação.
 
-## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito, o Zé e quem
+## Na ordem das aparências de arte/gente.png: nove do bairro, dois policiais, o suspeito, o Paulinho e quem
 ## mais aparece na história.
+const DE_CAPUZ := "Sujeito de capuz"
 const NOMES: Array[String] = ["Juninho", "Bruna", "Tião", "Marquinhos", "Seu Jorge", "Cláudia", "Val", "Dudu", "Rafa",
-	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Zé do Beco", "Assaltante",
+	"Cabo Nunes", "Sargento Lima", "Sujeito de capuz", "Paulinho 24 Horas", "Assaltante",
 	"Dona Cida", "Marreco", "Madrinha", "Seu Biu", "Jéssica", "Tonho",
-	"Kelly", "Pastor Élio", "Neide", "Gringo", "Delegada Sônia"]
+	"Kelly", "Pastor Élio", "Neide", "Gringo", "Delegada Sônia",
+	"Surfista", "Moço do terno", "Metaleiro", "Moça da academia", "Mochileiro",
+	"Seu Bené", "Dona Lurdes", "Chico"]
 
 ## No balcão, qualquer um pode dizer.
 const CLIENTES := [
@@ -165,12 +168,43 @@ const POLICIAIS := [
 const BOA_COM_POLICIAL := -2.0
 const RUIM_COM_POLICIAL := 4.0
 
+## Quem vem pelo que sai do bunker. Cada um tem o seu jeito de pedir, e qualquer um pode dizer
+## as de COMPRADORES; as de SUSPEITOS são do sujeito de capuz.
+const COMPRADORES: Array[String] = [
+	"Pô, fiquei sabendo que tem um negócio aí... diferente. É aqui mesmo?",
+	"Oi! Me falaram que aqui sai mais coisa além da pizza. Procede?",
+	"Então... um amigo de um amigo disse que tu arruma um negócio aí.",
+	"Hoje não é pizza, não. É daquele outro negócio. Cê sabe.",
+	"Tô meio sem graça de pedir... mas ouvi dizer que tem da boa aqui.",
+	"Escuta, aquele cardápio que não fica no quadro. Tem hoje?",
+	"Passo aqui na porta todo dia. Só ontem me contaram do outro negócio.",
+	"Nunca fiz isso, tá? Como é que pede? Tem uma ficha pra preencher?",
+	"Minha semana foi tão ruim que pizza sozinha não resolve. Tá ligado?",
+]
+const COMPRADOR_DIZ := {
+	"Tião": ["Vinte anos de táxi, passageiro fala. E falaram de um negócio aí."],
+	"Marquinhos": ["Meu time perdeu de novo. Fiquei sabendo que tu tem o remédio."],
+	"Seu Jorge": ["É pro joelho, meu filho. Me disseram que tu tem um negócio bom aí."],
+	"Cláudia": ["Eu sei de tudo nesse bairro. Achou que eu não ia saber disso?"],
+	"Val": ["Uma cliente soltou no salão que aqui tem um negócio pra relaxar."],
+	"Dudu": ["Entregador sabe de tudo, pô. Ouvi que rola um negócio aí. Rola?"],
+	"Rafa": ["Li num fórum que esse lugar tem um menu escondido. Como acessa?"],
+	"Kelly": ["Me contaram enquanto eu fazia uma unha. Tem ou não tem do negócio?"],
+	"Pastor Élio": ["Irmão... é para a minha insônia. E isto fica entre nós e Ele."],
+	"Neide": ["Saí do plantão agora. Fiquei sabendo que tu tem um negócio pra dormir."],
+	"Gringo": ["Hello! My friend falar de um negócio verde. Não é o manjericão, né?"],
+	"Surfista": ["E aí, brother! Rolou um papo na praia que aqui tem um negócio irado.", "Altas ondas hoje. Só falta aquele negócio, tá ligado?"],
+	"Moço do terno": ["Boa noite. Um colega do escritório comentou de um... serviço à parte.", "Tenho reunião em vinte minutos. Podemos tratar daquele assunto?"],
+	"Metaleiro": ["Fala, chefe. Hoje tem show, e fiquei sabendo que tu tem um negócio aí.", "Minha banda ensaia aqui perto. O baterista disse pra falar contigo."],
+	"Moça da academia": ["Oi! Sem glúten, sem lactose... e me falaram de um negócio natural aí.", "Treinei perna hoje. Preciso daquele negócio pra relaxar, sabe qual?"],
+	"Mochileiro": ["Tô rodando o Brasil a pé. Me disseram pra não pular essa pizzaria.", "Opa! No hostel só se fala que aqui tem um negócio da hora. É verdade?"],
+}
 const SUSPEITOS: Array[String] = [
 	"Coé... suave? Um parceiro falou que aqui tem uma pizza diferenciada.",
 	"Psiu. É aqui que sai a... braba da casa?",
-	"Ô, do chapéu. O Zé que me mandou. Tu tá ligado no que é.",
+	"Ô, do chapéu. O Paulinho que me mandou. Tu tá ligado no que é.",
 	"Vim pela pizza não, chefe. Tá me entendendo?",
-	"A coruja canta à meia-noite. ...É a senha, pô. Não é? O Zé falou que era.",
+	"A coruja canta à meia-noite. ...É a senha, pô. Não é? O Paulinho falou que era.",
 	"Finge que tá me mostrando o cardápio. Isso. Agora fala: tem da boa?",
 	"Não olha agora, mas eu tô de capuz. É pra ninguém me filmar.",
 	"Minha vó tá com uma dor nas costas... e só melhora com a braba.",
@@ -179,7 +213,7 @@ const SUSPEITOS: Array[String] = [
 ]
 ## Quem espera a encomenda na rua. O policial à paisana tenta falar igual, e quase consegue.
 const FREGUES_DA_RUA: Array[String] = [
-	"Coé. Tu que é o do Zé, né? Trouxe o bagulho?",
+	"Coé. Tu que é o do Paulinho, né? Trouxe o bagulho?",
 	"Demorou, hein. Tô aqui faz mó cota.",
 	"Fala baixo, pô. Tá contigo?",
 	"Até que enfim, cria. Já ia meter o pé.",
@@ -194,22 +228,22 @@ const PAISANA: Array[String] = [
 ]
 ## Quando ele pergunta quem mandou.
 const FREGUES_RESPONDE: Array[String] = [
-	"O Zé, ué. Aquele que só anda de roxo. Vai enrolar?",
-	"Zé do Beco, pô. Ele falou que tu ia fazer charme.",
-	"Que pergunta é essa? Foi o Zé. Tá devendo até pra minha tia.",
+	"O Paulinho, ué. Aquele da corrente de ouro. Vai enrolar?",
+	"Paulinho 24 Horas, pô. Ele falou que tu ia fazer charme.",
+	"Que pergunta é essa? Foi o Paulinho. Tá devendo até pra minha tia.",
 ]
 const PAISANA_RESPONDE: Array[String] = [
 	"O senhor José. Do... logradouro. Do beco!",
-	"Foi o... aquele elemento lá. O suspeito. O Zé!",
+	"Foi o... aquele elemento lá. O suspeito. O Paulinho!",
 	"Ninguém me mandou! Eu vim por livre e espontânea vontade, sem mandado.",
 ]
 const PAISANA_PRENDE: Array[String] = [
 	"Perdeu, pizzaiolo! Polícia Civil!\nMão na cabeça e larga essa mochila.",
-	"Aqui é polícia! Três semanas de capuz nesse calor,\nmas valeu cada minuto.",
+	"Aqui é polícia! Três semanas com essa roupa nesse calor,\nmas valeu cada minuto.",
 ]
-## A proposta do Zé, na primeira vez que ele aparece.
+## A proposta do Paulinho, na primeira vez que ele aparece.
 const ZE := {
-	"chegada": "Coé, do chapéu! Zé do Beco, satisfação. Tô ligado que tu tá quebrado.\nTodo dia eu passo aí, e nunca tem ninguém. Quer sair dessa lama?",
+	"chegada": "Coé, do chapéu! Paulinho 24 Horas, satisfação. Tô ligado que tu tá quebrado.\nTodo dia eu passo aí, e nunca tem ninguém. Quer sair dessa lama?",
 	"explica": "Papo reto: tem um bunker debaixo da tua cozinha. Tu planta lá.\nEu te dou a primeira muda e mando os cria comprar. O resto é contigo.",
 	"medo": "Só se te pegarem, né, pô. Tranca os fundos e fica na encolha.\nE outra: preso no aluguel tu já tá.",
 	"ganho": "Um pacote dá mais grana que quatro pizza, mermão. E o aluguel tá aí, né?\nQuem vai desconfiar de pizzaria? É o disfarce brabo.",
@@ -218,7 +252,9 @@ const ZE := {
 }
 const ASSALTO: Array[String] = ["Perdeu, perdeu! Passa a mercadoria, anda!\nE sem gracinha, que eu tô nervosão.", "Boa noite, chefe. É assalto, tá? Nada pessoal.\nVai passando tudo que tem nessa mochila aí."]
 const REVISTA := "Encosta aí, cidadão! Mochila no chão.\nQue que tu tá levando aí dentro, hein?"
-const ACEITA: Array[String] = ["Tô ligado no que tu quer.", "Fala baixo, pô. Vai querer quanto?", "Brotou no lugar certo."]
+## O sargento é das antigas, e não cai em papo.
+const REVISTA_DO_SARGENTO := "Sargento Lima. Mão na parede e perna aberta.\nTrinta anos de rua, filho. Nem tenta me enrolar."
+const ACEITA: Array[String] = ["Tô ligado no que cê quer.", "Fala baixo, pô. Vai querer quanto?", "Brotou no lugar certo."]
 const RECUSA: Array[String] = ["Aqui é só pizza, irmão.", "Tô sabendo de nada não. Fé."]
 const PECHINCHOU: Array[String] = ["Tá salgado, hein... mas eu pago. Cadê?", "Tu é osso, hein? Fechou. Cadê?", "Vai me quebrar desse jeito. Já é, cadê?"]
 const NAO_PAGOU: Array[String] = ["Tá maluco? É %s e já era.", "Por esse preço eu planto em casa, pô. %s e pronto.", "Olha pra minha cara de rico. %s, no máximo."]
@@ -317,3 +353,12 @@ static func conversa(nome: String, policial: bool, popularidade: float) -> Array
 	if sorte < 0.55 and popularidade >= 70.0:
 		return sortear("famosa", FAMOSA)
 	return sortear("cliente", CLIENTES)
+
+
+## Como cada um pede o que sai do bunker.
+static func de_comprador(quem: String) -> String:
+	if quem == DE_CAPUZ:
+		return sortear("suspeito", SUSPEITOS)
+	if COMPRADOR_DIZ.has(quem) and randf() < 0.55:
+		return COMPRADOR_DIZ[quem].pick_random()
+	return sortear("comprador", COMPRADORES)

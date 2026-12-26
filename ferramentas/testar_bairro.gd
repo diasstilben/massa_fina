@@ -117,20 +117,25 @@ func _testar_mercadinho() -> void:
 	loja.interagir()
 	_conferir("abre a prateleira", prateleira.visible and j.ocupado and prateleira._itens().size() == 20)
 	est.dinheiro_limpo = 100_00
-	est.dinheiro_sujo = 100_00
-	est.suspeita = 0.0
 	var farinha: int = est.quantos_tem("farinha", est.despensa)
 	prateleira._usar()
-	_conferir("ingrediente vai para a despensa, mais barato que no Feirao", est.quantos_tem("farinha", est.despensa) == farinha + 5 and est.dinheiro_limpo == 93_60, est.dinheiro_limpo)
-	prateleira._segunda()
-	prateleira._usar()
-	_conferir("sem nota, aceita dinheiro sujo", est.dinheiro_sujo == 91_70 and est.dinheiro_limpo == 93_60 and est.suspeita > 0.3, est.dinheiro_sujo)
+	_conferir("ingrediente vai para a despensa, mais barato que no Feirao", est.quantos_tem("farinha", est.despensa) == farinha + 5 and est.dinheiro_limpo == 100_00 - loja.preco("farinha") and loja.preco("farinha") < load("res://scripts/itens.gd").LISTA.farinha.preco, est.dinheiro_limpo)
+	while est.gastar("chinelo", est.bau) or est.gastar("chinelo"):
+		pass
 	prateleira._escolher(prateleira._itens().find("chinelo"))
 	prateleira._usar()
 	_conferir("coisa vai para a mochila", est.tem("chinelo"), prateleira.recado)
-	est.dinheiro_sujo = 0
+	est.dinheiro_limpo = 0
+	est.dinheiro_sujo = 100_00
+	est.gastar("chinelo")
 	prateleira._usar()
-	_conferir("sem dinheiro, nao leva", est.quantos_tem("chinelo") == 1 and "Falta" in prateleira.recado, prateleira.recado)
+	_conferir("so com dinheiro sujo, nao leva", est.quantos_tem("chinelo") == 0 and "Falta" in prateleira.recado, prateleira.recado)
+	while est.gastar("queijo", est.despensa) or est.gastar("queijo"):
+		pass
+	est.divida = 0
+	_conferir("sem dinheiro e sem queijo, vende fiado", loja.vende_fiado("queijo") and loja.comprar("queijo").certo and est.tem("queijo", est.despensa) and est.divida == loja.preco("queijo"), est.divida)
+	_conferir("fiado, so o que acabou", not loja.vende_fiado("queijo") and not loja.vende_fiado("chinelo"))
+	est.divida = 0
 	for i in range(prateleira._itens().size()):
 		prateleira._escolher(i)
 	prateleira._mover(1, 0)
@@ -152,7 +157,16 @@ func _testar_chuva() -> void:
 	_conferir("a policia enxerga metade", cal.olho_da_policia() == 0.5)
 	await _ir(18.5, 35.0)
 	await _quadros(60)
-	_conferir("dentro de casa nao chove", not cena.get_node("Tela/Chuva").visible)
+	var chuva: Control = cena.get_node("Tela/Chuva")
+	var tetos: Array[Rect2] = chuva.na_tela()
+	var na_tela := func(quadro: Vector2) -> Vector2: return chuva.get_viewport().get_canvas_transform() * (quadro * T)
+	_conferir("de dentro de casa se ve a chuva la fora, e so la", chuva.visible and chuva.no_seco(na_tela.call(Vector2(18.5, 35.0)), tetos) and not chuva.no_seco(na_tela.call(Vector2(18.5, 28.0)), tetos), tetos)
+	var onde := j.position
+	cena.trocar_de_andar(true)
+	await _quadros(3)
+	_conferir("do bunker, nao", not chuva.visible)
+	cena.trocar_de_andar(false)
+	j.position = onde
 	rel.minutos += 200.0
 	await _quadros(3)
 	_conferir("e para", not cal.chovendo())
@@ -164,7 +178,7 @@ func _testar_dias() -> void:
 	rel.minutos = 6 * 1440.0 + 9 * 60
 	await _ir(47.8, 33.2)
 	_conferir("domingo de manha tem barraca", rel.dia_da_semana() == "Dom" and _dica() == "E: comprar na feira" and cena.lugar_em(j.position) == "Praça", _dica())
-	_conferir("pela metade do preco", feira.preco("queijo", false) == 15_00, feira.preco("queijo", false))
+	_conferir("pela metade do preco", feira.preco("queijo") == load("res://scripts/itens.gd").LISTA.queijo.preco / 2, feira.preco("queijo"))
 	rel.minutos = 6 * 1440.0 + 15 * 60
 	await _quadros(3)
 	_conferir("de tarde ela vai embora", _dica() == "" and not cena.get_node("Bairro").visible, _dica())

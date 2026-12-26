@@ -215,7 +215,7 @@ func _testar_conversas() -> void:
 	await _quadros(5)
 	_conferir("da para conversar na rua", _dica() == "E: conversar", _dica())
 	await _apertar_e()
-	_conferir("abre o papo", tela.visible and tela._na_rua and j.ocupado and tela._opcoes.size() == 2)
+	_conferir("abre o papo", tela.visible and tela._na_rua and j.ocupado and tela._opcoes.size() in [2, 3])
 	await _quadros(20)
 	_conferir("e ele fica parado ouvindo", tela.visible and p.conversando and not p.livre())
 	var antes: float = est.popularidade

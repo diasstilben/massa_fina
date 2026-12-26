@@ -3,9 +3,9 @@ Uso: python arte_gente.py <pasta_arte> [copia ampliada para conferir]
 
 gente.png: cada pessoa ocupa 4 colunas (os passos) e as linhas sao os lados, na
 mesma ordem do jogador: baixo, cima, esquerda, direita. Depois dos nove do bairro
-vem dois policiais, o sujeito suspeito, de capuz, o Ze do Beco, o assaltante, a
+vem dois policiais, o sujeito de capuz, o Paulinho, de rubro-negro, o assaltante, a
 Dona Cida, o Marreco, a Madrinha, a equipe (cozinheiro, garconete e jardineiro) e
-os quatro vizinhos novos e a delegada."""
+os quatro vizinhos novos, a delegada, cinco compradores de fora do bairro e tres moradores de rua."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -29,7 +29,7 @@ PESSOAS = [
     (P2, "#2a1d1a", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P4, "#1d1614", "#5a7394", "#435873", "#2c3950", "#1f293b", "quepe"),
     (P1, "#3a2620", "#565b68", "#3e424d", "#2f3440", "#21252e", "capuz"),
-    (P1, "#1b1026", "#5b3a86", "#3a2358", "#2f3440", "#21252e", "capuz"),
+    (P3, "#1d1614", "#d3202c", "#a11620", "#22242e", "#16171e", "paulinho"),
     (P1, "#2a2326", "#2f6b4f", "#1f4a37", "#3a3f52", "#2a2e3d", "touca"),
     (("#c98d62", "#a56d45"), "#d9d4e6", "#3f8fa8", "#2c6a80", "#8a5a94", "#68406f", "bobes"),
     (P2, "#1d1614", "#e8772e", "#b3551a", "#2f3440", "#21252e", "corrente"),
@@ -42,6 +42,16 @@ PESSOAS = [
     (P3, "#241a18", "#8fd0c8", "#5fa098", "#f0f4f4", "#c4cfd0", "coque"),
     (("#f7cdb4", "#dba68c"), "#d9803a", "#4fae5a", "#37803f", "#d8c49a", "#b39e74", "gringo"),
     (P3, "#3a2016", "#2c3950", "#1f293b", "#22242e", "#16171e", "delegada"),
+    # Gente de fora do bairro, que vem pelo que sai do bunker
+    (P2, "#e8c860", "#35b0a8", "#23827c", "#e0b25a", "#b3893c", "surfista"),
+    (P1, "#3a2a22", "#3b4458", "#2a3142", "#2f3747", "#212734", "terno"),
+    (P1, "#1a1418", "#1d1b20", "#121014", "#2b3a5c", "#1e2942", "metaleiro"),
+    (P3, "#241a18", "#f0569a", "#b83a72", "#2a2730", "#1b1920", "academia"),
+    (P4, "#1d1614", "#f0a030", "#bd7a1e", "#4a5a86", "#354264", "mochileiro"),
+    # Moradores de rua, que pedem uma pizza
+    (P2, "#b9b2a6", "#6b5a44", "#4e412f", "#4a4a44", "#34342f", "barbudo"),
+    (P3, "#a8a29a", "#7a4a4a", "#5a3434", "#5a5248", "#403a32", "manta"),
+    (P4, "#1d1614", "#8a8a7a", "#66665a", "#54483a", "#3b3228", "remendo"),
 ]
 
 
@@ -96,6 +106,55 @@ def touca(d, lado, b):
         d.point((i, 22 - b), fill="#f4d9d2")
 
 
+def listrar(im, b, cam, cam_s):
+    """Camisa rubro-negra: faixas deitadas, com a sombra do lado."""
+    px = im.load()
+    claro, escuro = (tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (cam, cam_s))
+    for y in range(23 - b, 37):
+        if (y + b - 23) // 2 % 2 == 0:
+            continue
+        for x in range(32):
+            if px[x, y][:3] == claro and px[x, y][3]:
+                px[x, y] = (30, 26, 30, 255)
+            elif px[x, y][:3] == escuro and px[x, y][3]:
+                px[x, y] = (16, 14, 18, 255)
+
+
+def paulinho(d, lado, b, pele):
+    """Careca, de barba, oculos escuros e a corrente grossa de ouro."""
+    ouro, brilho = "#ffc933", "#fff0a8"
+    d.rounded_rectangle((6, 7 - b, 25, 14 - b), 5, fill=pele)
+    if lado != "cima":
+        x = 10 if lado == "baixo" else 14
+        d.line((x, 8 - b, x + 4, 8 - b), fill="#d09a72")
+    if lado == "baixo":
+        d.rectangle((11, 20 - b, 20, 25 - b), fill="#1d1614")
+        d.rectangle((13, 22 - b, 18, 22 - b), fill="#c98a70")
+    elif lado == "lado":
+        d.rectangle((17, 20 - b, 25, 25 - b), fill="#1d1614")
+        d.rectangle((22, 22 - b, 25, 22 - b), fill="#c98a70")
+    if lado == "cima":
+        d.line((11, 26 - b, 20, 26 - b), fill=ouro)
+        return
+    if lado == "baixo":
+        d.rectangle((9, 14 - b, 22, 15 - b), fill="#15151a")
+        d.rectangle((9, 15 - b, 14, 17 - b), fill="#15151a")
+        d.rectangle((17, 15 - b, 22, 17 - b), fill="#15151a")
+        d.point([(10, 15 - b), (18, 15 - b)], fill="#9fb4cc")
+        for x, y in ((10, 26), (11, 27), (12, 28), (13, 29), (18, 29), (19, 28), (20, 27), (21, 26)):
+            d.rectangle((x, y - b, x, y + 1 - b), fill=ouro)
+        d.rectangle((14, 30 - b, 17, 32 - b), fill=ouro)
+        d.point([(14, 30 - b), (11, 27 - b), (20, 27 - b)], fill=brilho)
+    else:
+        d.rectangle((17, 14 - b, 25, 17 - b), fill="#15151a")
+        d.line((11, 15 - b, 17, 15 - b), fill="#15151a")
+        d.point((22, 15 - b), fill="#9fb4cc")
+        for x, y in ((14, 26), (16, 27), (18, 28), (19, 29)):
+            d.rectangle((x, y - b, x + 1, y + 1 - b), fill=ouro)
+        d.rectangle((19, 30 - b, 21, 32 - b), fill=ouro)
+        d.point((20, 30 - b), fill=brilho)
+
+
 def pessoa(cores, lado, passo):
     (pele, pele_s), cab, cam, cam_s, cal, cal_s, estilo = cores
     im = Image.new("RGBA", (32, 44), (0, 0, 0, 0))
@@ -131,6 +190,8 @@ def pessoa(cores, lado, passo):
             if lado == "baixo":
                 d.rectangle((15, 33 - b, 16, 34 - b), fill="#e2c04a")
                 d.rectangle((18, 27 - b, 20, 29 - b), fill="#e2c04a")
+    if estilo == "paulinho":
+        listrar(im, b, cam, cam_s)
     # cabelo comprido fica atras da cabeca
     if estilo == "longo" and lado != "cima":
         d.rounded_rectangle((4, 9 - b, 27 if lado == "baixo" else 17, 28 - b), 5, fill=cab)
@@ -151,6 +212,8 @@ def pessoa(cores, lado, passo):
         capuz(d, lado, b, cam, cam_s, pele)
     elif estilo == "touca":
         touca(d, lado, b)
+    elif estilo == "paulinho":
+        paulinho(d, lado, b, pele)
     elif estilo == "careca":
         if lado == "cima":
             d.rectangle((6, 17 - b, 25, 21 - b), fill=cab)
@@ -216,6 +279,108 @@ def pessoa(cores, lado, passo):
         if lado == "baixo":
             d.rectangle((11, 27 - b, 12, 35 - b), fill="#3a5a8a")
             d.rectangle((19, 27 - b, 20, 35 - b), fill="#3a5a8a")
+    if estilo == "surfista":
+        # Cabelo queimado de sol, colar de conchas e a camisa florida
+        if lado == "baixo":
+            for x in (4, 25):
+                d.rectangle((x, 10 - b, x + 2, 23 - b), fill=cab)
+            for x in range(11, 21, 2):
+                d.point((x, 26 - b), fill="#fff6e0")
+        elif lado == "lado":
+            d.rectangle((5, 10 - b, 10, 24 - b), fill=cab)
+        else:
+            d.rectangle((6, 18 - b, 25, 25 - b), fill=cab)
+        if lado != "cima":
+            for x, y in ((11, 29), (18, 31), (14, 33), (20, 28)):
+                d.point((x, y - b), fill="#fbe38c")
+                d.point((x + 1, y - b), fill="#e8553c")
+    if estilo == "terno" and lado != "cima":
+        x = 13 if lado == "baixo" else 18
+        d.polygon([(x, 25 - b), (x + 5, 25 - b), (x + 3, 31 - b), (x + 2, 31 - b)], fill="#f4f1e6")
+        d.line((x + 2, 26 - b, x + 2, 31 - b), fill="#2f6fb0")
+        d.line((x + 3, 26 - b, x + 3, 31 - b), fill="#2f6fb0")
+        for ox in ((9, 17) if lado == "baixo" else (19,)):
+            d.rectangle((ox, 14 - b, ox + 5, 18 - b), outline="#5a3a22")
+    if estilo == "metaleiro":
+        if lado == "baixo":
+            for x in (4, 24):
+                d.rectangle((x, 10 - b, x + 3, 29 - b), fill=cab)
+            d.rectangle((12, 20 - b, 19, 24 - b), fill="#2a1f22")
+            d.rectangle((14, 22 - b, 17, 22 - b), fill="#b97a68")
+            d.polygon([(14, 27 - b), (17, 27 - b), (17, 30 - b), (14, 30 - b)], fill="#e8e4da")
+            d.point([(15, 28 - b), (17, 28 - b)], fill="#1d1b20")
+        elif lado == "lado":
+            d.rectangle((5, 10 - b, 12, 30 - b), fill=cab)
+            d.rectangle((19, 20 - b, 25, 24 - b), fill="#2a1f22")
+        else:
+            d.rounded_rectangle((5, 10 - b, 26, 31 - b), 4, fill=cab)
+            d.line((12, 12 - b, 12, 28 - b), fill="#3a3036")
+    if estilo == "academia":
+        # Faixa na testa, rabo de cavalo e a garrafinha
+        if lado == "cima":
+            d.rounded_rectangle((13, 12 - b, 18, 29 - b), 2, fill=cab)
+            d.rectangle((13, 12 - b, 18, 13 - b), fill="#7ce0d0")
+        elif lado == "lado":
+            d.rounded_rectangle((2, 10 - b, 7, 25 - b), 2, fill=cab)
+            d.rectangle((10, 11 - b, 24, 12 - b), fill="#7ce0d0")
+        else:
+            d.rectangle((6, 11 - b, 25, 12 - b), fill="#7ce0d0")
+            d.line((13, 22 - b, 18, 22 - b), fill="#c0405a")
+        d.rectangle((25, 30 - b, 28, 35 - b), fill="#7ce0d0")
+        d.rectangle((26, 29 - b, 27, 29 - b), fill="#f4f1e6")
+    if estilo == "mochileiro":
+        # Fone no pescoco e a mochila nas costas
+        d.rounded_rectangle((5, 3 - b, 26, 12 - b), 5, fill=cab)
+        for x in range(6, 26, 4):
+            d.point((x, 4 - b), fill="#4a3a34")
+        if lado == "cima":
+            d.rounded_rectangle((10, 24 - b, 21, 35 - b), 2, fill="#3f8f5a")
+            d.rectangle((12, 29 - b, 19, 33 - b), fill="#2c6b42")
+        elif lado == "lado":
+            d.rounded_rectangle((6, 24 - b, 11, 34 - b), 2, fill="#3f8f5a")
+            d.rectangle((19, 24 - b, 22, 26 - b), fill="#e8e4da")
+        else:
+            for x in (10, 20):
+                d.rectangle((x, 25 - b, x + 1, 33 - b), fill="#3f8f5a")
+            d.rectangle((9, 23 - b, 11, 26 - b), fill="#e8e4da")
+            d.rectangle((20, 23 - b, 22, 26 - b), fill="#e8e4da")
+    if estilo == "barbudo":
+        # Gorro de la, barba comprida e o casaco remendado
+        d.rounded_rectangle((5, 3 - b, 26, 12 - b), 5, fill="#3f5f6a")
+        d.rectangle((5, 10 - b, 26, 12 - b), fill="#5a8290")
+        if lado == "baixo":
+            d.rounded_rectangle((8, 19 - b, 23, 29 - b), 3, fill=cab)
+            d.rectangle((13, 22 - b, 18, 22 - b), fill="#8a5a48")
+            d.line((12, 25 - b, 12, 28 - b), fill="#948d82")
+            d.line((18, 25 - b, 18, 28 - b), fill="#948d82")
+        elif lado == "lado":
+            d.rounded_rectangle((16, 19 - b, 26, 29 - b), 3, fill=cab)
+            d.rectangle((22, 22 - b, 25, 22 - b), fill="#8a5a48")
+        d.rectangle((9, 31 - b, 12, 34 - b) if lado != "cima" else (17, 28 - b, 20, 31 - b), fill="#8f7a4a")
+    if estilo == "manta":
+        # Lenco no cabelo grisalho e a manta xadrez nos ombros
+        d.rounded_rectangle((5, 5 - b, 26, 12 - b), 5, fill="#8a7a4a")
+        d.line((7, 11 - b, 24, 11 - b), fill="#b3a066")
+        lados = {"baixo": ((4, 24 - b, 11, 36 - b), (20, 24 - b, 27, 36 - b)), "cima": ((5, 24 - b, 26, 37 - b),), "lado": ((8, 24 - b, 18, 37 - b),)}[lado]
+        for x0, y0, x1, y1 in lados:
+            d.rounded_rectangle((x0, y0, x1, y1), 2, fill="#5f6f8a")
+            for x in range(x0 + 2, x1, 4):
+                d.line((x, y0 + 1, x, y1 - 1), fill="#8a9ab4")
+            for y in range(y0 + 3, y1, 4):
+                d.line((x0 + 1, y, x1 - 1, y), fill="#47556e")
+    if estilo == "remendo":
+        # Camiseta furada, barba por fazer e o saco das latinhas
+        d.rectangle((10, 32 - b, 12, 34 - b), fill="#b3703a")
+        if lado == "baixo":
+            d.rectangle((11, 21 - b, 20, 24 - b), fill="#3a2620")
+            d.rectangle((14, 22 - b, 17, 22 - b), fill="#8a5a48")
+            d.line((16, 28 - b, 18, 28 - b), fill=pele)
+        elif lado == "lado":
+            d.rectangle((19, 21 - b, 25, 24 - b), fill="#3a2620")
+        x = 23 if lado == "baixo" else 2 if lado == "cima" else 4
+        d.rounded_rectangle((x, 28 - b, x + 7, 38 - b), 3, fill="#d8d4c4")
+        d.point([(x + 2, 32 - b), (x + 5, 35 - b)], fill="#c9372c")
+        d.point([(x + 4, 31 - b), (x + 2, 36 - b)], fill="#3f8fc4")
     if estilo == "gravata" and lado == "baixo":
         d.rectangle((14, 24 - b, 17, 26 - b), fill="#b8302a")
         d.polygon([(15, 26 - b), (16, 26 - b), (18, 32 - b), (15, 34 - b), (13, 32 - b)], fill="#b8302a")

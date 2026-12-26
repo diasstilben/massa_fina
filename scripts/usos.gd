@@ -1,8 +1,8 @@
 class_name Usos
 extends Node
 ## O que cada coisa da mochila faz fora do óbvio. Quase tudo serve para o corre: o radinho
-## escuta a polícia, a bola distrai o guarda, o bigode engana, e a chave de fenda faz um
-## gato na luz do bunker. As armas ficam em assaltantes.gd, e o resto em estado.gd.
+## escuta a polícia, a bola distrai o guarda, o bigode engana, e a chave de fenda faz a
+## revisão do que gasta (defeitos.gd) e um gato na luz do bunker. As armas ficam em assaltantes.gd, e o resto em estado.gd.
 
 ## Mesmos dados de Avisos.avisar().
 signal avisou(texto: String, tempo: float, icone: String, tom: String)
@@ -38,6 +38,7 @@ var bunker: Bunker
 var gente: Gente
 var pizzaria: Pizzaria
 var mercadinho: Mercado
+var bicicleta: Bicicleta
 ## Devolve se ele está ao ar livre.
 var na_rua := Callable()
 
@@ -98,6 +99,13 @@ func _usar(item: String) -> void:
 
 
 func _fita() -> void:
+	if jogador.position.distance_to(pizzaria.disjuntor.position) < PERTO:
+		Estado.gastar("fita")
+		pizzaria.disjuntor.amarrar(FITA_SEGURA)
+		Som.tocar("embalar")
+		_responder("Disjuntor bem amarrado!")
+		avisou.emit("A fita segura a luz da pizzaria por um bom tempo.", 4.0, "fita", "bom")
+		return
 	if not _perto_da_luz():
 		return
 	var quadro := bunker.quadro_de_luz()
@@ -111,6 +119,11 @@ func _fita() -> void:
 
 
 func _chave_de_fenda() -> void:
+	var coisas: Dictionary[String, Node2D] = {"forno": pizzaria.fornos[0], "bicicleta": bicicleta, "lavadora": bunker.lavadora()}
+	for coisa in coisas:
+		if coisas[coisa].is_visible_in_tree() and jogador.position.distance_to(coisas[coisa].global_position) < (PERTO if coisa != "lavadora" else PERTO * 0.6):
+			_responder(Defeitos.revisar(coisa))
+			return
 	if not _perto_da_luz():
 		return
 	Estado.gato = not Estado.gato

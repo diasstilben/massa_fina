@@ -16,9 +16,10 @@ const FRASES := {
 	"mentira": "O cachorro da polícia não acreditou no orégano.",
 	"suborno": "O policial era honesto. Que azar.",
 	"paisana": "O freguês era policial. Nem boné ele usa.",
+	"provas": "Mexeu na caixa de provas com a delegada olhando.",
 	"flagrante": "Acharam a plantação. Levaram as plantas e metade do dinheiro sujo.",
 }
-const NA_PLACA := {"mochila": "MOCHILA CHEIA", "mentira": "\"ERA ORÉGANO\"", "suborno": "SUBORNO", "paisana": "VENDEU PRA POLÍCIA", "flagrante": "PLANTAÇÃO"}
+const NA_PLACA := {"mochila": "MOCHILA CHEIA", "mentira": "\"ERA ORÉGANO\"", "suborno": "SUBORNO", "paisana": "VENDEU PRA POLÍCIA", "provas": "SUMIU COM AS PROVAS", "flagrante": "PLANTAÇÃO"}
 
 @export var camburao: Texture2D
 

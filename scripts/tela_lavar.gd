@@ -99,7 +99,7 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([meio + Vector2(5 * lado, 0), meio + Vector2(-4 * lado, -7), meio + Vector2(-4 * lado, 7)]), COR_TEXTO)
 	_escrever(_em_reais(_quanto), canto + Vector2(156, 82), 140, 20, COR_SUJO, HORIZONTAL_ALIGNMENT_CENTER)
 	_nota(false, canto + Vector2(128, 97))
-	_escrever("sai limpo: " + _em_reais(Lavadora.limpo_de(_quanto)), canto + Vector2(154, 112), 170, 13, COR_BOM, HORIZONTAL_ALIGNMENT_LEFT, false)
+	_escrever("sai limpo: %s (-%d%%)" % [_em_reais(Lavadora.limpo_de(_quanto)), roundi(Lavadora.TAXA * 100)], canto + Vector2(154, 112), 176, 12, COR_BOM, HORIZONTAL_ALIGNMENT_LEFT, false)
 
 	# Quanto do valor escolhido cabe na desculpa das pizzas
 	var suspeita := Lavadora.suspeita_de(_quanto)

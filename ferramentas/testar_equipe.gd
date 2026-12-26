@@ -109,14 +109,14 @@ func _rodar() -> void:
 
 func _testar_contratar() -> void:
 	rel.minutos = 12 * 60.0
-	est.dinheiro_limpo = 1000_00
+	est.dinheiro_limpo = 1470_00
 	est.dinheiro_sujo = 1000_00
 	var obras: GDScript = load("res://scripts/obras.gd")
 	var total: int = obras.total()
 	for f: String in ["cozinheiro", "garconete", "jardineiro"]:
 		_conferir("contrata " + f, obras.melhorar(f) and equipe.tem(f))
 	_conferir("a equipe nao conta como obra", obras.total() == total and not est.contadores.has("obra"))
-	_conferir("limpo na pizzaria, sujo no bunker", est.dinheiro_limpo == 550_00 and est.dinheiro_sujo == 650_00, [est.dinheiro_limpo, est.dinheiro_sujo])
+	_conferir("todos contratados com dinheiro limpo", est.dinheiro_limpo == 200_00 and est.dinheiro_sujo == 1000_00, [est.dinheiro_limpo, est.dinheiro_sujo])
 	await _quadros(3)
 	_conferir("os tres vem trabalhar", equipe._turno.size() == 3 and equipe.trabalhando("jardineiro").position.y > bunker.position.y)
 	# Encurta a caminhada deles
@@ -192,9 +192,9 @@ func _testar_silencio() -> void:
 	await _falar_com(garconete)
 	_conferir("tres saidas", tela.visible and tela._opcoes.size() == 3, tela._fala)
 	await _responder("não viu nada")
-	_conferir("pagou pelo silencio", est.calados.has("garconete") and est.dinheiro_sujo == 450_00 and garconete.fase == TRABALHANDO, est.dinheiro_sujo)
+	_conferir("pagou pelo silencio", est.calados.has("garconete") and est.dinheiro_sujo == 800_00 and garconete.fase == TRABALHANDO, est.dinheiro_sujo)
 	equipe.dar_aumento("cozinheiro")
-	_conferir("aumento muda o salario", equipe.salario("cozinheiro") == 110_00, equipe.salario("cozinheiro"))
+	_conferir("aumento muda o salario", equipe.salario("cozinheiro") == 140_00, equipe.salario("cozinheiro"))
 	await _ate(func() -> bool: return garconete.chegou(), 5)
 	await _quadros(5)
 	await _falar_com(garconete)
@@ -225,7 +225,7 @@ func _testar_salarios() -> void:
 	rel.minutos = 1440.0 - 1
 	rel.avancar(2)
 	await _quadros(3)
-	_conferir("paga a meia-noite", est.dinheiro_limpo in range(85_00, 90_01), est.dinheiro_limpo)
+	_conferir("paga a meia-noite", est.dinheiro_limpo in range(55_00, 60_01), est.dinheiro_limpo)
 	_conferir("sem receber, pede as contas", not equipe.tem("jardineiro") and equipe.tem("cozinheiro"))
 	_conferir("de madrugada ninguem trabalha", equipe._turno.is_empty())
 	var celular: Control = cena.get_node("Tela/Celular")

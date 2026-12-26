@@ -219,7 +219,7 @@ func _testar_suspeito() -> void:
 	for i in 4:
 		est.guardar("pacote")
 	var s := await _suspeito()
-	_conferir("com pacote, vem o suspeito", s.suspeito and s.fase == 2 and s.aparencia() == 11)
+	_conferir("com pacote, vem o suspeito", s.suspeito and s.fase == 2)
 	var outro: Node2D = piz.chamar_cliente(true)
 	_conferir("um suspeito por vez", not outro.suspeito)
 	outro.sair()
@@ -238,7 +238,7 @@ func _testar_suspeito() -> void:
 	_conferir("nem a barra manda fechar a porta", not "fundos" in cena.get_node("Metas").perigo().get("texto", ""), cena.get_node("Metas").perigo())
 	fundos.interagir()
 	await _ir(s.position.x / T, 13.9)
-	_conferir("da para falar com ele", _dica() == "E: falar com ele", _dica())
+	_conferir("da para falar com ele", _dica() == "E: ver o que quer", _dica())
 	await _apertar(KEY_E)
 	await _responder(0)
 	_conferir("ele faz uma oferta", "Quero" in tela._fala and tela._opcoes.size() == 3 and s.quantos >= 1 and s.quantos <= 3, tela._fala)
@@ -247,7 +247,7 @@ func _testar_suspeito() -> void:
 	_conferir("com o pacote na mochila, da para entregar ali", tela._opcoes.size() == 2, tela._fala)
 	est.dinheiro_sujo = 0
 	await _responder("por baixo")
-	_conferir("entrega e recebe em dinheiro sujo", est.dinheiro_sujo == 60_00 * quantos and est.quantos_tem("pacote") == 4 - quantos and not tela.visible, est.dinheiro_sujo)
+	_conferir("entrega e recebe em dinheiro sujo", est.dinheiro_sujo == 50_00 * quantos and est.quantos_tem("pacote") == 4 - quantos and not tela.visible, est.dinheiro_sujo)
 	_conferir("e ele some pela rua", s.fase == 6 and s.cadeira == -1 and s._pago != "")
 
 	est._esvaziar(est.mochila, 6)
@@ -269,7 +269,7 @@ func _testar_suspeito() -> void:
 		est.guardar("pacote_flor")
 	est.dinheiro_sujo = 0
 	s.interagir()
-	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(125 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
+	_conferir("na mesa, paga o preco combinado", est.dinheiro_sujo == roundi(115 * quantos * 1.3 / 10) * 10_00, est.dinheiro_sujo)
 	s.sair()
 
 	s = await _suspeito()

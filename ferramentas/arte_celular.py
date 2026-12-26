@@ -4,7 +4,6 @@ apps.png: 9 icones de 24x24. contatos.png: 5 fotos de 32x32, na ordem de
 Celular.CONTATOS. papel_de_parede.png: dia, tarde e noite, 124x230 cada.
 cartao.png: o cartao do banco, 116x62. No jogo tudo aparece no dobro do tamanho,
 menos as fotos."""
-import random
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -57,14 +56,18 @@ def feirao():
 
 
 def beco():
-    im, d = degrade(24, 24, "#8a4fc0", "#2f1748", 6)
-    d.ellipse((5, 3, 18, 18), fill="#1b1026")
-    d.rectangle((4, 16, 19, 23), fill="#1b1026")
-    d.ellipse((8, 7, 15, 16), fill="#3a2550")
-    d.rectangle((8, 10, 10, 11), fill="#ffe25a")
-    d.rectangle((13, 10, 15, 11), fill="#ffe25a")
-    recorte = Image.new("L", (24, 24), 0)
-    ImageDraw.Draw(recorte).rounded_rectangle((0, 0, 23, 23), 6, fill=255)
+    """Rubro-negro, com o 24 em ouro."""
+    im, d = degrade(24, 24, "#d8283a", "#a8141f", 6)
+    recorte = im.getchannel("A")
+    for y in (4, 12, 20):
+        d.rectangle((0, y, 23, y + 3), fill="#1b161a")
+    for n, x0 in ((("###", "..#", "###", "#..", "###"), 3), (("#.#", "#.#", "###", "..#", "..#"), 13)):
+        for sombra in (1, 0):
+            for j, l in enumerate(n):
+                for i, c in enumerate(l):
+                    if c == "#":
+                        x, y = x0 + i * 3, 4 + j * 3
+                        d.rectangle((x + sombra, y + sombra, x + 2 + sombra, y + 2 + sombra), fill="#3a0c10" if sombra else "#ffc933" if j else "#ffe58a")
     im.putalpha(recorte)
     return im
 
@@ -146,17 +149,23 @@ def mae(d):
 
 
 def ze(d):
-    d.ellipse((6, 4, 25, 26), fill="#33204a")
-    rosto(d, "#f0c8a4", "#cfa07c")
-    d.rectangle((10, 9, 21, 11), fill="#1b1026")
-    d.rectangle((11, 14, 14, 16), fill="#14151b")
-    d.rectangle((17, 14, 20, 16), fill="#14151b")
-    d.line((14, 14, 17, 14), fill="#14151b")
-    d.point([(12, 14), (18, 14)], fill="#8fa8c8")
-    d.line((14, 20, 18, 19), fill="#a8604a")
-    d.ellipse((4, 25, 27, 42), fill="#33204a")
-    d.line((13, 25, 13, 29), fill="#d9a6e8")
-    d.line((18, 25, 18, 29), fill="#d9a6e8")
+    """O Paulinho: careca, de barba, oculos, rubro-negro e a corrente de ouro."""
+    d.ellipse((4, 24, 27, 42), fill="#d3202c")
+    for y in (26, 30):
+        d.rectangle((3, y, 28, y + 1), fill="#1b161a")
+    rosto(d, "#a86b45", "#85502f")
+    d.rounded_rectangle((9, 5, 22, 13), 5, fill="#a86b45")
+    d.line((12, 7, 15, 7), fill="#d09a72")
+    d.rectangle((11, 18, 20, 23), fill="#1d1614")
+    d.rectangle((13, 20, 18, 20), fill="#c98a70")
+    d.rectangle((10, 14, 21, 14), fill="#14151b")
+    d.rectangle((10, 14, 14, 17), fill="#14151b")
+    d.rectangle((17, 14, 21, 17), fill="#14151b")
+    d.point([(11, 15), (18, 15)], fill="#8fa8c8")
+    for x, y in ((11, 25), (12, 26), (13, 27), (18, 27), (19, 26), (20, 25)):
+        d.rectangle((x, y, x, y + 1), fill="#ffc933")
+    d.rectangle((14, 28, 17, 30), fill="#ffc933")
+    d.point((14, 28), fill="#fff0a8")
 
 
 def oswaldo(d):
@@ -192,70 +201,30 @@ def familia(d):
         d.point([(x + 3, y + 6), (x + 6, y + 6)], fill="#2a1c1c")
 
 
-# --- papel de parede: o morro visto da pizzaria ---
+# --- papel de parede: so a cor do ceu na hora e, embaixo, uma pizza bem apagada ---
 
-CEUS = [
-    (["#4f9fdc", "#8cc8ee", "#d6eef6"], "#5f9a58", "#47803f", 1.0),
-    (["#4a3a78", "#d0607a", "#ffb765"], "#5a5a58", "#3f4446", 0.72),
-    (["#0d1230", "#1d2752", "#3a4478"], "#1f3340", "#16242e", 0.42),
-]
-CASAS = ["#d8574a", "#e0a03c", "#4f9ab8", "#7fb060", "#d58ab0", "#c9b89a", "#a8623c"]
+CEUS = [["#2f7fc0", "#4fa3c8", "#7cc0c0"], ["#3f3568", "#8a4a74", "#d0785a"], ["#0f1630", "#1a2548", "#27385f"]]
 
 
 def papel(quadro):
-    faixas, morro, morro_perto, luz = CEUS[quadro]
-    sorte = random.Random(7)
+    faixas = CEUS[quadro]
     im = Image.new("RGBA", (124, 230))
-    d = ImageDraw.Draw(im)
     px = im.load()
     for y in range(230):
-        t = min(y / 165, 0.999) * (len(faixas) - 1)
+        t = min(y / 229, 0.999) * (len(faixas) - 1)
         i = int(t)
         for x in range(124):
             # Pontilhado entre uma cor e outra, como nos jogos antigos
-            passo = t - i + ((x + y) % 2 - 0.5) * 0.08
-            px[x, y] = (*mistura(faixas[i], faixas[i + 1], max(0, min(1, round(passo * 9) / 9))), 255)
-    if quadro == 2:
-        for _ in range(60):
-            px[sorte.randrange(124), sorte.randrange(110)] = (225, 230, 255, 255)
-        d.ellipse((88, 58, 105, 75), fill="#f4eecb")
-        d.ellipse((84, 55, 100, 71), fill=tuple(px[80, 62][:3]))
-    else:
-        d.ellipse((84, 62, 104, 82) if quadro == 0 else (50, 96, 78, 124), fill="#fff2b8" if quadro == 0 else "#ffe08a")
-        nuvem = "#ffffff" if quadro == 0 else "#f0899a"
-        for x, y, w in ((8, 66, 30), (58, 88, 36), (96, 48, 24), (24, 104, 24)):
-            d.rounded_rectangle((x, y, x + w, y + 5), 2, fill=nuvem)
-            d.ellipse((x + w // 4, y - 4, x + w // 4 + 11, y + 5), fill=nuvem)
-
-    def topo(x):
-        return int(142 - 26 * max(0, 1 - abs(x - 38) / 60) - 14 * max(0, 1 - abs(x - 104) / 34))
-
-    for x in range(124):
-        d.line((x, topo(x), x, 230), fill=morro)
-    # Casinhas empilhadas no morro, de tras para a frente
-    for y in range(124, 206, 9):
-        for x in range(-4 + y % 7, 124, 11):
-            if y < topo(max(0, min(123, x + 5))) + 6 or sorte.random() < 0.14:
-                continue
-            w, h = sorte.randint(9, 12), sorte.randint(9, 13)
-            base = tuple(round(c * luz) for c in cor(sorte.choice(CASAS)))
-            escura = tuple(round(c * 0.72) for c in base)
-            d.rectangle((x, y - h + 9, x + w, y + 9), fill=base)
-            d.rectangle((x, y - h + 9, x + w, y - h + 10), fill=escura)
-            d.line((x + w, y - h + 9, x + w, y + 9), fill=escura)
-            for jx in (x + 2, x + 6):
-                acesa = sorte.random() < (0.05, 0.5, 0.7)[quadro]
-                d.rectangle((jx, y - h + 13, jx + 1, y - h + 15), fill="#ffe28a" if acesa else escura)
-            if sorte.random() < 0.3:  # caixa d'agua
-                d.rectangle((x + 3, y - h + 5, x + 7, y - h + 8), fill=tuple(round(c * luz) for c in (70, 130, 200)))
-    d.rectangle((0, 206, 124, 230), fill=morro_perto)
-    # Poste com os fios
-    poste = tuple(round(c * luz * 0.55) for c in (120, 100, 90))
-    d.rectangle((110, 92, 112, 230), fill=poste)
-    d.rectangle((102, 98, 120, 99), fill=poste)
-    for y0 in (99, 105):
-        for x in range(104):
-            px[x, int(y0 + 10 * (1 - ((x - 52) / 52) ** 2))] = (*poste, 255)
+            passo = t - i + ((x + y) % 2 - 0.5) * 0.06
+            px[x, y] = (*mistura(faixas[i], faixas[i + 1], max(0, min(1, round(passo * 14) / 14))), 255)
+    # A pizza sai pelo canto, so um pouco mais clara que o fundo
+    claro = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(claro)
+    d.ellipse((38, 140, 168, 270), fill=(255, 255, 255, 14))
+    d.ellipse((46, 148, 160, 262), fill=(255, 255, 255, 14))
+    for x, y in ((66, 168), (92, 158), (74, 196), (104, 184), (58, 214), (92, 214), (114, 208)):
+        d.ellipse((x, y, x + 13, y + 13), fill=(255, 255, 255, 44))
+    im.alpha_composite(claro)
     recorte = Image.new("L", im.size, 0)
     ImageDraw.Draw(recorte).rounded_rectangle((0, 0, 123, 229), 9, fill=255)
     im.putalpha(recorte)
@@ -289,7 +258,7 @@ def fileira(quadros):
 
 tudo = {
     "apps": fileira([zipzop(), feirao(), beco(), banco(), lanterna(), ajuda(), metas(), obras()]),
-    "contatos": fileira([foto("#ffd0a8", "#e88a6a", mae), foto("#8a5ab8", "#4a2a70", ze), foto("#a8c8d8", "#5a8298", oswaldo),
+    "contatos": fileira([foto("#ffd0a8", "#e88a6a", mae), foto("#f0c05a", "#b8742a", ze), foto("#a8c8d8", "#5a8298", oswaldo),
                          foto("#f0d890", "#c89a4a", cida), foto("#b8e0a0", "#6aa860", familia)]),
     "papel_de_parede": fileira([papel(i) for i in range(3)]),
     "cartao": cartao(),

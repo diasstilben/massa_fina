@@ -1,7 +1,7 @@
 """As quatro cenas de quem comeca um jogo novo (arte/abertura.png), uma embaixo da outra.
 Uso: python arte_abertura.py <pasta_arte>
 
-O que se mexe (o relogio, a mosca, os papeis e o Ze) e desenhado por scripts/tela_abertura.gd."""
+O que se mexe (o relogio, a mosca, os papeis e o Paulinho) e desenhado por scripts/tela_abertura.gd."""
 import json
 import random
 import sys
@@ -198,7 +198,7 @@ def de_olho():
     morro(d, ("#33264a", "#3b2a4c", "#2c2546", "#402d4a"), "#ffc861", "#221a3a")
     fachada(im, d, 154, True)
     calcada(d, "#565066", "#453f55", "#22202e")
-    # O poste ilumina a calcada; o Ze fica na beira da luz
+    # O poste ilumina a calcada; o Paulinho fica na beira da luz
     luz = Image.new("RGBA", (L, A), (0, 0, 0, 0))
     ld = ImageDraw.Draw(luz)
     for passo in range(4):

@@ -167,8 +167,8 @@ func _testar_as_saidas() -> void:
 	_conferir("sao tres minutos de verdade", pri.falta() in ["3:00", "2:59", "2:58"], pri.falta())
 	_conferir("sem plantacao, sem multa", est.multa == 0)
 	await _responder("ligação")
-	await _responder("Zé do Beco")
-	_conferir("sem dinheiro sujo, o Ze da a dica", "Sem dinheiro sujo" in tela._fala, tela._fala)
+	await _responder("Paulinho 24 Horas")
+	_conferir("sem dinheiro sujo, o Paulinho da a dica", "Sem dinheiro sujo" in tela._fala, tela._fala)
 	await _responder("Valeu")
 	_conferir("uma ligacao so", not _tem_resposta("ligação"))
 	await _responder("esperar aqui")
@@ -207,9 +207,9 @@ func _testar_as_saidas() -> void:
 	await _prender("mochila", 5)
 	var preco: int = pri.preco_do_ze()
 	await _responder("ligação")
-	await _responder("Zé do Beco")
+	await _responder("Paulinho 24 Horas")
 	await _responder("Manda ele vir")
-	_conferir("o advogado do Ze cobra do sujo", est.preso.is_empty() and est.dinheiro_sujo == 5000_00 - preco, est.dinheiro_sujo)
+	_conferir("o advogado do Paulinho cobra do sujo", est.preso.is_empty() and est.dinheiro_sujo == 5000_00 - preco, est.dinheiro_sujo)
 	await _prender("mochila", 5)
 	await _responder("esperar aqui")
 	est.preso.ate = rel.minutos + 1.0
@@ -272,7 +272,7 @@ func _testar_o_flagrante() -> void:
 	est.divida = 5_00
 	est.dinheiro_limpo = 100_00
 	var ficou: String = piz.registrar_venda("mucarela", 30_00)
-	_conferir("a pizza paga o aluguel e depois a multa", est.divida == 0 and est.multa == 640_00 and est.dinheiro_limpo == 85_00 and "Oswaldo" in ficou and "delegacia ficou com R$ 10,00" in ficou, ficou)
+	_conferir("a pizza paga o aluguel e depois a multa", est.divida == 0 and est.multa == 640_00 and est.dinheiro_limpo == 85_00 and "dívida" in ficou and "delegacia ficou com R$ 10,00" in ficou, ficou)
 	for quanto: int in [640_00, 0]:
 		est.multa = quanto
 		est.suspeita = 50.0

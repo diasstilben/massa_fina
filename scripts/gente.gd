@@ -18,8 +18,22 @@ const JARDINEIRO := GARCONETE + 1
 const NOVOS := JARDINEIRO + 1
 const QUANTOS_NOVOS := 4
 const DELEGADA := NOVOS + QUANTOS_NOVOS
+## Gente de fora, de todo estilo, que ouviu falar do que sai do bunker.
+const DE_FORA := DELEGADA + 1
+const QUANTOS_DE_FORA := 5
+## Moradores de rua, que às vezes entram pedindo uma pizza. Ver pedintes.gd.
+const DA_RUA := DE_FORA + QUANTOS_DE_FORA
+const QUANTOS_DA_RUA := 3
+## Dos moradores, estes não compram: são novos demais.
+const MENORES: Array[int] = [0, 1]
+## Quem vem comprar: a chance de ser alguém que já estava na rua e a do sujeito de capuz.
+## Os outros vêm de fora.
+const COMPRADOR_DA_RUA := 0.45
+const COMPRADOR_DE_CAPUZ := 0.12
 const CABO := CIVIS
 const LADO := 32.0
+## Quantos quadros em volta do personagem a ronda da polícia chama de perto.
+const BAIRRO := 12.0
 ## Calçadas na beira do mapa, por onde elas chegam e vão embora.
 const PONTAS: Array[Vector2i] = [
 	Vector2i(0, 20), Vector2i(75, 21), Vector2i(0, 27), Vector2i(75, 28), Vector2i(0, 44),
@@ -114,6 +128,15 @@ func calcada_qualquer() -> Vector2i:
 	return _calcadas.pick_random()
 
 
+## Aonde o policial vai agora. Metade das vezes, para os lados de onde está o personagem.
+func ronda() -> Vector2i:
+	if randf() < 0.5:
+		var servem := _calcadas.filter(func(c: Vector2i) -> bool: return Vector2(c).distance_to(jogador_em() / LADO) < BAIRRO)
+		if servem:
+			return servem.pick_random()
+	return calcada_qualquer()
+
+
 ## Uma calçada que não aparece na tela de quem está aqui, mas não longe demais. Vector2i.MIN
 ## se não tem.
 func calcada_fora_da_tela(onde: Vector2, fora: Vector2, longe: float) -> Vector2i:
@@ -130,6 +153,10 @@ func caminho(de: Vector2, ate: Vector2i) -> PackedVector2Array:
 ## Onde está o personagem.
 func jogador_em() -> Vector2:
 	return _pizzaria.jogador.position
+
+
+func empurrar_jogador(onde: Vector2) -> void:
+	_pizzaria.jogador.position = onde
 
 
 ## Quem está mais perto e com vontade de comer, ou null.
@@ -158,12 +185,26 @@ func _physics_process(delta: float) -> void:
 				break
 
 
-## Ele chega pela ponta da rua, e some por lá depois.
+## Quem vem ao balcão pelo que sai do bunker: um vizinho que ia passando, alguém de fora ou,
+## de vez em quando, o sujeito de capuz. Depois, some pela rua.
 func criar_suspeito() -> Pessoa:
-	return criar_visita(por_onde_some(), SUSPEITO)
+	if randf() < COMPRADOR_DA_RUA:
+		var servem := pessoas().filter(func(p: Pessoa) -> bool: return p.livre() and p.aparencia() not in MENORES)
+		if servem:
+			var quem: Pessoa = servem.pick_random()
+			quem.suspeito = true
+			return quem
+	return criar_visita(por_onde_some(), SUSPEITO if randf() < COMPRADOR_DE_CAPUZ else de_fora())
 
 
-## Alguém da turma do Zé. Não entra na conta dos moradores e, ao sair, some pela rua.
+## A aparência de alguém de fora do bairro, de preferência que não esteja por aí agora.
+func de_fora() -> int:
+	var todos := range(DE_FORA, DE_FORA + QUANTOS_DE_FORA)
+	var livres := todos.filter(func(a: int) -> bool: return not pessoas().any(func(p: Pessoa) -> bool: return p.aparencia() == a))
+	return (livres if livres else todos).pick_random()
+
+
+## Alguém da turma do Paulinho. Não entra na conta dos moradores e, ao sair, some pela rua.
 func criar_visita(onde: Vector2i, aparencia: int) -> Pessoa:
 	var p := _criar(onde, false, aparencia)
 	p.suspeito = true

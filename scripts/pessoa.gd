@@ -26,7 +26,7 @@ const PERTO := 170.0
 @export var itens: Texture2D
 
 var policial := false
-## O sujeito de capuz, que vem pelo que sai do bunker.
+## Vem pelo que sai do bunker, e não pela pizza.
 var suspeito := false
 var fase := Fase.PASSEANDO
 var pedido := ""
@@ -44,6 +44,8 @@ var conversou := false
 ## Parado, falando com o jogador, e quanto falta para o policial topar outra conversa.
 var conversando := false
 var sem_conversa := 0.0
+## O policial já olhou para ele e deixou passar: por estes segundos, não olha de novo.
+var distraido := 0.0
 ## De quem veio falar com ele ou espera uma encomenda: o que fazer e o que a dica diz.
 var ao_falar := Callable()
 var dica_da_visita := ""
@@ -102,6 +104,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	descanso -= delta
 	sem_conversa -= delta
+	distraido -= delta
 	_desde_o_pago += delta
 	_resta_da_frase -= delta
 	if conversando:
@@ -116,7 +119,7 @@ func _physics_process(delta: float) -> void:
 				_pausa -= delta
 				if _pausa <= 0.0:
 					_pausa = randf_range(0.5, 5.0)
-					ir_para(_gente.calcada_qualquer())
+					ir_para(_gente.ronda() if policial else _gente.calcada_qualquer())
 		Fase.INDO_PEDIR:
 			if not andando:
 				_lado = Jogador.Lado.CIMA
@@ -128,7 +131,7 @@ func _physics_process(delta: float) -> void:
 				# Quem foi bem tratado espera mais
 				_esperar(Fase.ESPERANDO, PACIENCIA_NA_MESA * (1.0 + 0.25 * humor) * (Usos.COM_TV if Estado.contadores.has("gatonet") else 1.0))
 		Fase.QUER_PEDIR, Fase.ESPERANDO:
-			paciencia -= delta
+			paciencia -= delta * (Disjuntor.PRESSA_NO_ESCURO if _pizzaria.sem_luz() else 1.0)
 			if paciencia <= 0.0:
 				_pizzaria.perder_cliente(self)
 		Fase.COMENDO:
@@ -368,7 +371,7 @@ func dica() -> String:
 	if fase == Fase.BATIDA:
 		return _pizzaria.policia.dica_do_suborno()
 	if fase == Fase.QUER_PEDIR:
-		return "E: falar com ele" if suspeito else "E: atender"
+		return "E: ver o que quer" if suspeito else "E: atender"
 	return ("E: entregar o pacote" if quantos == 1 else "E: entregar %d pacotes" % quantos) if Pizzaria.e_especial(pedido) else "E: entregar"
 
 
@@ -417,16 +420,15 @@ func receber_no_balcao() -> void:
 
 func _pagar() -> void:
 	var estrela_de_antes := _estrela
-	mostrar_pagamento(_pizzaria.cobrar(self, paciencia / paciencia_total))
+	mostrar_pagamento(_pizzaria.cobrar(self, paciencia / paciencia_total), Pizzaria.e_especial(pedido))
 	_estrela = estrela_de_antes
-	_cor_do_pago = Color("#d9a2f2") if Pizzaria.e_especial(pedido) else Color("#8fe08a")
 
 
 ## O valor sobe em cima da cabeça.
-func mostrar_pagamento(valor: int) -> void:
+func mostrar_pagamento(valor: int, sujo := false) -> void:
 	_estrela = 0
 	_pago = "+" + Estado.em_reais(valor)
-	_cor_do_pago = Color("#d9a2f2")
+	_cor_do_pago = Color("#d9a2f2") if sujo else Color("#8fe08a")
 	_desde_o_pago = 0.0
 
 
